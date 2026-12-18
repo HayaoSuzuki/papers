@@ -1,0 +1,70 @@
+\chapter{Python Codes}
+\section*{Python code for Table~\ref{uppertable}}
+\begin{verbatim}
+from fractions import Fraction as F
+from math import isqrt
+
+def primes(count):
+    p = [0]  # one-based indexing
+    x = 2
+    while len(p) <= count:
+        if all(x % t for t in range(2, isqrt(x) + 1)):
+            p.append(x)
+        x += 1
+    return p
+
+def bounds(k, M, p):
+    d = k - 1
+    def delta(a, b):
+        return F(1, a**d) - F(1, b**d)
+    R = 1 - F(1, 2**k - 1)
+    S = F(2, 5) * delta(5, 6)
+    BG = 1 - F(1, 2**k) - S
+    NO = R - S - F(4, 15) * delta(7, 10)
+    U = NO
+    D = F(4, 15)  # primes through 5
+    for m in range(5, M + 1):
+        D *= F(p[m-1] - 1, p[m-1])
+        U -= D * delta(p[m], p[m+1])
+    return R, BG, NO, U
+
+def upper(x):
+    units = -((-100000 * x.numerator) // x.denominator)
+    return f"{units // 100000}.{units % 100000:05d}"
+
+M = 1000
+p = primes(M + 1)
+for k in (3, 4, 5):
+    print(k, *map(upper, bounds(k, M, p)))
+\end{verbatim}
+\newpage
+\section*{Python code for Lemma~\ref{MyAltResult}}
+\begin{verbatim}
+from math import isqrt
+
+def prime(x):
+    return x >= 2 and all(x % t for t in range(2, isqrt(x) + 1))
+
+for n in range(7, 371):
+    assert sum(prime(p) for p in range(n + 1, 2*n)) >= 2
+
+assert 371**28 < 2**239
+assert 742 * 25**2 < 681**2
+assert (9*25 + 6*681)*239 < 25*28*(4*371 - 12)
+\end{verbatim}
+
+\section*{Numerical checks for Theorem~\ref{GwSOD-improved-lower}}
+\begin{verbatim}
+from fractions import Fraction as F
+from math import factorial
+
+e_lower = sum(F(1, factorial(i)) for i in range(7))
+assert 27 < 4 * e_lower**2
+assert 12**2 < e_lower**5
+d = F('18.05')
+assert 18/d + F(1, 6600) + F(1, 1000) < 1
+a = F('0.0221')
+assert a * 10000 == 221
+assert a - F('0.0001') == F('0.022')
+assert (3+d)/10000 + d*a/F('0.4') == F('0.9993675') < 1
+\end{verbatim}

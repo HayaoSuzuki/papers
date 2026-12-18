@@ -1,0 +1,10 @@
+/.lake/
+/.idea/
+
+/papers/*.aux
+/papers/*.log
+/papers/*.dvi
+/papers/*.out
+/papers/*.toc
+/papers/*.synctex.gz
+/papers/*.blg

@@ -1,0 +1,89 @@
+\documentclass[12pt,a4j,disablejfam,english,papersize,uplatex]{jsbook}
+\pagestyle{headings}
+\setlength{\textwidth}{\fullwidth}
+\setlength{\evensidemargin}{\oddsidemargin}
+\renewcommand{\headfont}{\bfseries}
+\frenchspacing
+%\usepackage[margin=2cm,paper=a4paper]{geometry}
+\usepackage{mathtools,amssymb}
+\mathtoolsset{showonlyrefs=true}
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{definition}[theorem]{Definition}%[chapter]
+\newtheorem{proposition}[theorem]{Proposition}%[chapter]
+\newtheorem{lemma}[theorem]{Lemma}%[chapter]
+\newtheorem{corollary}[theorem]{Corollary}%[chapter]
+%\newtheorem*{conjecture}{Conjecture}
+%\newtheorem*{example}{Example}
+%\newtheorem*{remark}{Remark}
+%\newtheorem*{problem}{Problem}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage[utf8]{inputenc}
+%\usepackage[mono=false]{libertine}
+%\usepackage[libertine]{newtxmath}
+\usepackage{lmodern}
+\usepackage[uplatex]{otf}
+\usepackage{bm}
+\usepackage{time}
+\usepackage[at]{easylist}
+\usepackage[compress]{cite}
+%\usepackage[backend=bibtex, style=numeric-comp]{biblatex}
+%\addbibresource{GwSOD.bib}
+%\addbibresource{kgpf.bib}
+\renewcommand{\bibname}{References}
+\usepackage[dvipdfmx,%pdfencoding=auto, %
+bookmarks=true,%
+bookmarksnumbered=true,%
+%colorlinks=true,%
+pdftitle={Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics},%
+pdfsubject={Master Thesis},%
+pdfauthor={Hayao Suzuki},%
+pdfkeywords={},%
+pdfcreator={CirnoTeX}%
+]{hyperref}%
+\title{Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics}
+\author{Hayao Suzuki \\ The University of Electro--Communications, Tokyo, Japan}
+\date{January 30, 2014\\[1em]\small Chapters 1 and 2 revised on December 18, 2026}
+\begin{document}
+\frontmatter
+\maketitle
+\chapter{Abstract}
+\begin{abstract}
+We study two problems in discrete mathematics.
+
+The first concerns sets of positive integers that contain no geometric
+progression of length $k$, where $k\geq3$. We refine the upper bound of
+Nathanson and O'Bryant (2013) on the upper asymptotic density of such sets.
+We use a bound on gaps between primes to construct disjoint geometric
+progressions whose common ratios are quotients of consecutive primes.
+Each progression forces at least one integer to be missing from the set.
+
+The second problem concerns graphs on $n$ vertices with no odd cycle
+shorter than $\varepsilon n$, where $0<\varepsilon\leq1$.
+For each $\delta>0$ there is a constant $K>1$ such that deleting at most
+$(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ vertices suffices to
+make any such graph bipartite. This revision also gives an upper bound
+of $36/\varepsilon^2$ for edge deletions. For sufficiently small
+$\varepsilon$ and every $n\geq221\varepsilon^{-1}\log(1/\varepsilon)$,
+we construct graphs of girth at least $\varepsilon n$ requiring at least
+$0.022\varepsilon^{-1}\log(1/\varepsilon)$ vertex deletions.
+\end{abstract}
+\tableofcontents
+\mainmatter
+\chapter[An Upper Asymptotic Density]{An Upper Asymptotic Density of the Sequences without Geometric Progressions}
+\input{final_3rd_GPF}
+\chapter[Graphs without Short Odd Cycles]{Making Graphs without Short Odd Cycles Bipartite}
+\input{GwSOD-6th}
+\backmatter
+\chapter{Acknowledgments}
+The author is greatly indebted to Prof. Yoshiyasu Ishigami for several helpful comments.
+The author is also greatly indebted to Kawamoto--Mori Scholarship Foundation for the scholarship.
+%\addcontentsline{toc}{section}{\numberline{}References}
+\bibliographystyle{abbrv}
+\bibliography{kgpf,GwSOD}
+\newpage
+\input{pycodes}
+%\printbibliography
+\end{document}

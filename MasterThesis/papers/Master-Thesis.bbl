@@ -1,0 +1,117 @@
+\begin{thebibliography}{10}
+
+\bibitem{Aigner2009Proof}
+M.~Aigner and G.~Ziegler.
+\newblock {\em Proofs from {THE} {BOOK}}.
+\newblock Springer, 2009.
+
+\bibitem{alon1996bipartite}
+N.~Alon.
+\newblock Bipartite subgraphs.
+\newblock {\em Combinatorica}, 16(3):301--311, 1996.
+
+\bibitem{alon2003maximum}
+N.~Alon, B.~Bollob{\'a}s, M.~Krivelevich, and B.~Sudakov.
+\newblock Maximum cuts and judicious partitions in graphs without short cycles.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 88(2):329--346,
+  2003.
+
+\bibitem{alon2005maxcut}
+N.~Alon, M.~Krivelevich, and B.~Sudakov.
+\newblock Max{C}ut in {$H$}-free graphs.
+\newblock {\em Combinatorics Probability and Computing}, 14(5/6):629, 2005.
+
+\bibitem{beiglbock2006multiplicative}
+M.~Beiglb{\"o}ck, V.~Bergelson, N.~Hindman, and D.~Strauss.
+\newblock Multiplicative structures in additively large sets.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 113(7):1219--1242,
+  2006.
+
+\bibitem{bollobas1979graph}
+B.~Bollob{\'a}s.
+\newblock {\em Graph Theory: An Introductory Course}, volume~63 of {\em
+  Graduate Texts in Mathematics}.
+\newblock Springer, 1979.
+
+\bibitem{bollobas2002better}
+B.~Bollob{\'a}s and A.~Scott.
+\newblock Better bounds for max cut.
+\newblock {\em Contemporary Comb, Bolyai Soc Math Stud}, 10:185--246, 2002.
+
+\bibitem{brown1996sequences}
+B.~Brown and D.~Gordon.
+\newblock On sequences without geometric progressions.
+\newblock {\em Mathematics of Computation of the American Mathematical
+  Society}, 65(216):1749--1754, 1996.
+
+\bibitem{bylka1999maximum}
+S.~Bylka, A.~Idzik, and Z.~Tuza.
+\newblock Maximum cuts: Improvements and local algorithmic analogues of the
+  {E}dwards--{E}rd{\H{o}}s inequality.
+\newblock {\em Discrete Mathematics}, 194(1):39--58, 1999.
+
+\bibitem{Chandrasekharan1968Analytic}
+K.~Chandrasekharan.
+\newblock {\em Introduction to Analytic Number Theory}, volume 148 of {\em
+  Grundlehren der mathematischen Wissenschaften}.
+\newblock Springer, 1968.
+
+\bibitem{DeKoninck2012Analytic}
+J.-M. {D}e {K}oninck and F.~Luca.
+\newblock {\em Analytic Number Theory: Exploring the Anatomy of Integers},
+  volume 134 of {\em Graduate Studies in Mathematics}.
+\newblock American Mathematical Society, 2012.
+
+\bibitem{edwards1973some}
+C.~Edwards.
+\newblock Some extremal properties of bipartite subgraphs.
+\newblock {\em Canad. J. Math}, 25(3):475--483, 1973.
+
+\bibitem{edwards1975improved}
+C.~Edwards.
+\newblock An improved lower bound for the number of edges in a largest
+  bipartite subgraph.
+\newblock In {\em Proc. 2nd Czechoslovak Symposium on Graph Theory, Prague},
+  pages 167--181, 1975.
+
+\bibitem{erdos1932Beweis}
+P.~Erd\H{o}s.
+\newblock Beweis eines satzes von {T}schebyschef.
+\newblock {\em Acta Litterarum ac Scientiarum Szegediensis}, 5:194--198, 1932.
+
+\bibitem{erdos1965some}
+P.~Erd\H{o}s.
+\newblock On some extremal problems in graph theory.
+\newblock {\em Israel Journal of Mathematics}, 3(2):113--116, 1965.
+
+\bibitem{erdos1988make}
+P.~Erd{\H{o}}s, R.~Faudree, J.~Pach, and J.~Spencer.
+\newblock How to make a graph bipartite.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 45(1):86--98, 1988.
+
+\bibitem{gyori1997graphs}
+E.~Gy{\H{o}}ri, A.~V. Kostochka, and T.~{\L}uczak.
+\newblock Graphs without short odd cycles are nearly bipartite.
+\newblock {\em Discrete Mathematics}, 163(1):279--284, 1997.
+
+\bibitem{Legendre1886zahlentheorie}
+A.~M. Legendre.
+\newblock {\em Zahlentheorie}.
+\newblock Teubner, 1886.
+
+\bibitem{nathanson2013sequences}
+M.~B. Nathanson and K.~O'Bryant.
+\newblock On sequences without geometric progressions.
+\newblock {\em arXiv preprint arXiv:1306.0280}, 2013.
+
+\bibitem{riddell1969sets}
+J.~Riddell.
+\newblock Sets of integers containing no $n$ terms in geometric progression.
+\newblock {\em Glasgow Mathematical Journal}, 10(2):137--146, 1969.
+
+\bibitem{sudakov2007making}
+B.~Sudakov.
+\newblock Making a ${K}_{4}$--free graph bipartite.
+\newblock {\em Combinatorica}, 27(4):509--518, 2007.
+
+\end{thebibliography}

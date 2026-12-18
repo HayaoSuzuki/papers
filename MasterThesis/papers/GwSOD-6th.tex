@@ -1,0 +1,324 @@
+% !TEX root = Master-Thesis.tex
+\section{Introduction}
+\subsection{Terminology}
+Let $G= (V,E)$ be a finite undirected \textit{graph} with vertex set $V(G)$ and edge set $E(G)$ 
+containing no multiple edges and loops.
+A \textit{walk} of length $k$ in $G$ is a sequence $v_{0} ,v_{1}, \dotsc ,v_{k}$ of vertices 
+such that $v_{i}v_{i+1} \in E(G)$ for $0 \leq i \leq k-1$.
+A \textit{cycle} of length $k\geq3$ is a walk without repeated vertices except $v_{0} = v_{k}$.
+A graph $G$ is \textit{bipartite} if its vertex set can be partitioned into two independent sets.
+%The \textit{girth} $g(G)$ of a graph $G$ is the length of a shortest cycle in $G$.
+\subsection{Previous Results}
+The problem of making graphs bipartite has been studied since \cite{erdos1965some}.
+(See \cite{edwards1973some,edwards1975improved,alon2003maximum,bylka1999maximum,alon2005maxcut,
+alon1996bipartite,bollobas2002better,sudakov2007making}).
+\begin{theorem}[Erd\H{o}s 1965 \cite{erdos1965some}]
+Any graph $G$ can be made bipartite by removing at most $\frac{|E(G)|}{2}$ edges.
+\end{theorem}
+Many results of this kind ask to estimate how many vertices (or edges) we need to remove to make a graph bipartite
+as a function of $|V(G)|$ and $|E(G)|$.
+For example, Erd{\H{o}}s et al. \cite{erdos1988make} proved for triangle--free graphs as follows.
+%This studies restrict attention to families of $H$--free graphs for a subgraph $H$.
+%For example, Erd{\H{o}}s et al. \cite{erdos1988make} proved for triangle--free graphs, 
+%and Sudakov \cite{sudakov2007making} for $K_{4}$--free graphs.
+\begin{theorem}[Erd{\H{o}}s, Faudree, Pach and Spencer \cite{erdos1988make}, 1988]
+Any triangle--free graph $G$ with $n$ vertices and $m$ edges can be made bipartite by removing at most
+$\min \left \{\frac{m}{2}-\frac{2m(2m^{2}-n^{3})}{n^{2}(n^{2}-2m)},\;m-\frac{4m^{2}}{n^{2}} \right\}$ edges.
+\end{theorem}
+%
+%\begin{theorem}[Sudakov 2007 \cite{sudakov2007making}]
+%Any $K_{4}$--free graph $G$ with $n$ vertices can be made bipartite by removing at most $\frac{n^{2}}{9}$ edges.
+%\end{theorem}
+On the other hand, Gy\H{o}ri, Kostochka and {\L}uczak \cite{gyori1997graphs} proved that 
+we can make a graph bipartite by removing a constant number of vertices or edges independent of $|V(G)|$ and $|E(G)|$
+if $G$ has no odd cycles shorter than $\varepsilon n$.
+\begin{theorem}[Gy\H{o}ri, Kostochka and {\L}uczak \cite{gyori1997graphs}]\label{GKL}
+For a graph $G$, let $X_{v}(G)$ and $X_{e}(G)$ denote the minimum number of vertices 
+and edges, respectively, whose removal makes $G$ bipartite.
+Let $\mathcal{G}_{n,\varepsilon}$ be the family of all graphs with $n$ vertices 
+without odd cycles of length smaller than $\varepsilon n$. For sufficiently small $\varepsilon>0$, taking the maxima over all integer orders $n\geq1/\varepsilon$, we have
+%In 1997, Gy\H{o}ri, Kostochka and {\L}uczak \cite{gyori1997graphs} proved that
+\begin{equation}
+\begin{split}
+\frac{1}{600\varepsilon}\log\left(\frac{10}{\varepsilon}\right)\leq
+\max\{ X_{v}(G): G \in \mathcal{G}_{n,\varepsilon}, \;\text{and}\;n\geq \frac{1}{\varepsilon}\} 
+&\leq \frac{15}{\varepsilon}\log\left(\frac{10}{\varepsilon}\right) \\
+\left\lfloor \frac{1}{\varepsilon}\right\rfloor^{2} \leq\max\{ X_{e}(G): G \in \mathcal{G}_{n,\varepsilon}, \;\text{and}\;n\geq \frac{1}{\varepsilon}\} 
+&\leq \frac{200}{\varepsilon^{2}}\left(\log\left(\frac{10}{\varepsilon}\right)\right)^{2}.
+\end{split}
+\end{equation}
+\end{theorem}
+\subsection{Main Results}
+For $0<\varepsilon\leq1$ we give an upper bound valid for every order $n$.
+For the lower bound we specify how large $n$ must be in terms of $\varepsilon$.
+All logarithms are natural.
+
+\begin{theorem}\label{GwSOD-improved}
+For each $\delta>0$ there is a constant $K>1$ depending only on $\delta$
+such that every $G\in\mathcal G_{n,\varepsilon}$ satisfies
+\[
+ X_v(G)\leq\frac{2+\delta}{\varepsilon}\log\frac K\varepsilon,
+ \qquad X_e(G)\leq\frac{36}{\varepsilon^2}.
+\]
+\end{theorem}
+
+\begin{theorem}\label{GwSOD-improved-lower}
+Fix $\kappa>0$. For every sufficiently small $\varepsilon>0$ and every
+integer $n\geq 221\varepsilon^{-1}\log(\kappa/\varepsilon)$, there is
+an $n$-vertex graph $G$ of girth at least $\varepsilon n$ such that
+\[
+ X_v(G)\geq\frac{0.022}{\varepsilon}\log\frac{\kappa}{\varepsilon}.
+\]
+Here the girth is the length of a shortest cycle, with value $\infty$ for a forest.
+\end{theorem}
+
+\section{Proof of Theorem \ref{GwSOD-improved}}
+\subsection{Lemmas}
+\begin{lemma}\label{triviallemma}
+A graph is bipartite if and only if it contains no odd cycle.
+\end{lemma}
+\begin{proof}[Proof of Lemma~\ref{triviallemma} \cite{bollobas1979graph}]
+In a bipartite graph, the two colors alternate along every cycle.
+Conversely, every odd closed walk contains an odd cycle of at most its
+length. Indeed, a repeated vertex other than the required return to the
+starting vertex splits the walk into two shorter closed walks, one of
+which has odd length. Repeating the argument proves the claim.
+
+Now assume that there is no odd cycle. Choose a root in each component
+and color the vertices by the parity of their distance from the root.
+If adjacent vertices had the same color, two shortest paths from the
+root together with their joining edge would give an odd closed walk.
+Thus the two color classes are independent.
+\end{proof}
+
+We retain the distance layers of the original argument. The cost of
+deleting one layer depends on its size, whereas the cost of cutting
+between two layers depends on the product of their sizes. We choose the
+radius separately for these two operations.
+
+\begin{lemma}\label{GwSOD-mainlemma}
+Let $t\geq1$ be an integer and let $H$ be a nonempty graph on at most
+$n$ vertices with no odd cycle of length less than $2t+1$.
+Fix a vertex $v$ of $H$. Let $N_i$ be the set of vertices at distance
+$i$ from $v$, put $a_i=|N_i|$, and put
+\[
+ b_0=0,\qquad b_i=\sum_{h=0}^{i-1}a_h\quad (i\geq1).
+\]
+For $0\leq i<t$, the ball $B_i=\bigcup_{h=0}^i N_h$ induces a bipartite
+graph, and each edge leaving $B_i$ joins $N_i$ to $N_{i+1}$.
+Moreover, the following bounds hold, possibly at different indices.
+\begin{enumerate}
+\item For every integer $1\leq j<t$ with $j\leq n$, some $0\leq i<t$ satisfies
+\[
+ a_i\leq \frac{\log(n/j)}{t-j}\,b_{i+1}.
+\]
+\item Some $0\leq i<t$ satisfies
+\[
+ a_i a_{i+1}\leq \frac{4n}{t^2}\,b_{i+1}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Distances from $v$ differ by at most one along an edge in its component.
+An edge within a layer $N_h$ for $h\leq i$ gives an odd closed walk of
+length $2h+1\leq2i+1<2t+1$, which is impossible by the argument in
+Lemma~\ref{triviallemma}. Coloring by parity proves the assertion about
+$B_i$, and the distance bound proves the assertion about leaving edges.
+
+For the first estimate, an empty layer with $i<t$ suffices.
+Otherwise $b_j\geq j$. Using $1-x\leq-\log x$ for $x>0$ gives
+\[
+ \sum_{i=j}^{t-1}\frac{a_i}{b_{i+1}}
+ =\sum_{i=j}^{t-1}\left(1-\frac{b_i}{b_{i+1}}\right)
+ \leq\log\frac{b_t}{b_j}\leq\log\frac{n}{j}.
+\]
+At least one summand is at most the average.
+
+For the second estimate we use the identity
+\[
+ b(\sqrt c-\sqrt a)^2-(b-a)(c-b)=(b-\sqrt{ac})^2
+ \qquad (0\leq a\leq b\leq c).
+\]
+With $a=b_i$, $b=b_{i+1}$ and $c=b_{i+2}$ it gives
+\[
+ a_i a_{i+1}\leq b_{i+1}(\sqrt{b_{i+2}}-\sqrt{b_i})^2.
+\]
+The differences are nonnegative and their sum telescopes.
+\[
+ \sum_{i=0}^{t-1}(\sqrt{b_{i+2}}-\sqrt{b_i})
+ =\sqrt{b_{t+1}}+\sqrt{b_t}-\sqrt{b_1}-\sqrt{b_0}\leq2\sqrt n .
+\]
+Choosing a difference at most $2\sqrt n/t$ proves the second estimate.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{GwSOD-improved}}
+\begin{proof}
+We may assume $n\geq1$. Let
+\[
+ t=\max\left\{1,\left\lceil\frac{\varepsilon n-1}{2}\right\rceil\right\}.
+\]
+Every odd cycle has length at least $2t+1$, and this remains true in
+every induced subgraph. In each of the two procedures below, we apply
+Lemma~\ref{GwSOD-mainlemma} to the remaining graph, keeping the original
+$n$ and $t$ fixed. At every step we set aside all $b_{i+1}$ vertices
+of $B_i$ and continue on the induced graph outside $B_i$.
+The balls are disjoint, each contains its root, and their sizes sum to $n$.
+
+\medskip
+\noindent\textbf{Vertex deletions.}
+Fix an integer $1\leq j<t$ with $j\leq n$.
+At each step use the first estimate and delete $N_i$.
+This separates the surviving part of the bipartite ball from the remaining
+graph. Summing over all steps gives
+\[
+ X_v(G)\leq\frac{n}{t-j}\log\frac{n}{j}.
+\]
+To choose $j$, set
+\[
+ \eta=\frac{\delta}{2(2+\delta)},\qquad
+ K=\max\{2/\eta,\exp(3/\eta)\}.
+\]
+If $\varepsilon n\leq3/\eta$, deleting all vertices already gives the
+claimed bound. Otherwise take $j=\lceil\eta\varepsilon n/2\rceil$.
+Then $1\leq j\leq n$ and
+\[
+ t-j\geq\frac{\varepsilon n-1}{2}-\frac{\eta\varepsilon n}{2}-1
+ \geq(1/2-\eta)\varepsilon n=\frac{\varepsilon n}{2+\delta}.
+\]
+Since $n/j\leq 2/(\eta\varepsilon)\leq K/\varepsilon$, this proves
+the vertex bound.
+
+\medskip
+\noindent\textbf{Edge deletions.}
+Use the second estimate and delete all edges leaving $B_i$.
+There are at most $a_i a_{i+1}$ such edges. Each ball retains its
+bipartite coloring. Summing the costs and using $\varepsilon n\leq2t+1\leq3t$
+gives
+\[
+ X_e(G)\leq\frac{4n}{t^2}\sum_{\text{steps}}|B_i|
+          =\frac{4n^2}{t^2}\leq\frac{36}{\varepsilon^2}.
+\]
+\end{proof}
+
+
+\section{Proof of Theorem \ref{GwSOD-improved-lower}}
+\subsection{A random graph lemma}
+\begin{lemma}\label{keylamma-lower}
+For all sufficiently large integers $m$ and every integer $k\geq3$,
+there is a graph $H$ of girth at least $k$ with
+\[
+ 3m-100\cdot12^k\leq |V(H)|\leq3m,\qquad |E(H)|\leq18.05m,
+ \qquad X_v(H)\geq m-100\cdot12^k.
+\]
+\end{lemma}
+\begin{proof}
+On $3m$ vertices include each edge independently with probability
+$p=4/m$, where $m>4$. Let $A$, $D$ and $C$ count independent sets
+of size $m$, edges and cycles of length less than $k$, respectively.
+The term $\binom{3m}{m}2^{2m}$ in $(1+2)^{3m}$ gives
+$\binom{3m}{m}\leq(27/4)^m$. Hence
+\[
+ \mathbb E A=\binom{3m}{m}(1-4/m)^{\binom m2}
+ \leq e^2\left(\frac{27}{4e^2}\right)^m\longrightarrow0.
+\]
+Also $\mathbb E D=\binom{3m}{2}p<18m$. Each cycle of length $i$
+has $2i$ representations by ordered lists of distinct vertices.
+Consequently
+\[
+ \mathbb E C\leq\sum_{i=3}^{\min(k-1,3m)}\frac{(3m)^i p^i}{2i}
+ \leq\frac16\sum_{i=0}^{k-1}12^i<\frac{12^k}{66}.
+\]
+Take $m$ large enough that $\mathbb E A<1/1000$, independently of $k$.
+By Markov's inequality and the union bound, the probability that
+$A\geq1$, $D>18.05m$ or $C>100\cdot12^k$ is at most
+\[
+ \frac1{1000}+\frac{360}{361}+\frac1{6600}<1.
+\]
+Choose a graph avoiding all three events and remove one vertex from
+each short cycle, counting repeated choices only once. The remaining
+induced graph $H$ has the required girth and size. Each color class of
+any induced bipartite subgraph of $H$ has at most $m-1$ vertices.
+Thus $X_v(H)\geq |V(H)|-2(m-1)\geq m-100\cdot12^k$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{GwSOD-improved-lower}}
+\begin{proof}
+Fix $\kappa>0$ and put
+\[
+ L=\log(\kappa/\varepsilon),\qquad T=L/\varepsilon,\qquad
+ m=\lfloor0.0221T\rfloor,\qquad k=\lceil0.4L\rceil.
+\]
+As $\varepsilon$ decreases to zero, $m$ and $k$ tend to infinity.
+Apply Lemma~\ref{keylamma-lower}. Since $0.4\log12<1$, for $L>0$ we have
+\[
+ 12^k\leq12\exp(0.4L\log12)\leq12\kappa/\varepsilon.
+\]
+For sufficiently small $\varepsilon$, we have
+$\varepsilon+1200\kappa\leq0.0001L$. This absorbs both the rounding
+error and the cost of destroying short cycles, giving
+\[
+ X_v(H)\geq0.0221T-1-100\cdot12^k\geq0.022T.
+\]
+
+Let $n\geq221T$, so $n\geq10000m$. Take the least positive odd integer
+$s\geq\varepsilon n/k$. Replace each edge of $H$ by a path of $s$
+edges, using distinct new internal vertices for all paths.
+Since $s<\varepsilon n/k+2$, the resulting order is at most
+\[
+ \begin{aligned}
+ 3m+18.05m(s-1)
+ &\leq21.05m+18.05m\varepsilon n/k\\
+ &\leq\left(\frac{21.05}{10000}
+            +\frac{18.05\cdot0.0221}{0.4}\right)n
+ =0.9993675n<n .
+ \end{aligned}
+\]
+Add isolated vertices to obtain a graph $G$ on exactly $n$ vertices.
+Every cycle traverses whole replacement paths and contracts to a cycle
+in $H$. Its length is therefore at least $ks\geq\varepsilon n$.
+
+Suppose that deleting a set $S$ makes $G$ bipartite. In $H$ delete the
+original vertices in $S$ and one endpoint of each edge whose replacement
+path has an internal vertex in $S$. At most $|S|$ vertices are deleted,
+since the path interiors are disjoint. Each surviving edge corresponds
+to an intact odd path in $G-S$, so its endpoints have opposite colors.
+This gives a bipartite coloring of the remaining graph in $H$.
+Thus $X_v(G)\geq X_v(H)\geq0.022T$.
+\end{proof}
+
+\section{Conclusion}
+\begin{corollary}
+Fix $\delta,\kappa>0$ and take $K$ from Theorem~\ref{GwSOD-improved}.
+For sufficiently small $\varepsilon>0$ and every integer
+$n\geq221\varepsilon^{-1}\log(\kappa/\varepsilon)$ we have
+\[
+ \begin{aligned}
+ \frac{0.022}{\varepsilon}\log\frac{\kappa}{\varepsilon}
+ &\leq\max_{G\in\mathcal G_{n,\varepsilon}}X_v(G)
+ \leq\frac{2+\delta}{\varepsilon}\log\frac K\varepsilon,\\
+ \frac{1}{16\varepsilon^2}
+ &\leq\max_{G\in\mathcal G_{n,\varepsilon}}X_e(G)
+ \leq\frac{36}{\varepsilon^2}.
+ \end{aligned}
+\]
+\end{corollary}
+\begin{proof}
+Theorems~\ref{GwSOD-improved} and~\ref{GwSOD-improved-lower} give all
+but the edge lower bound, since a girth bound also bounds the odd girth.
+For that bound assume $\varepsilon n\geq2$ and $\varepsilon\leq1/4$.
+Let $g$ be the least odd integer at least $\varepsilon n$ and put
+$b=\lfloor n/g\rfloor$. Since $g\leq2\varepsilon n$, we have
+$b\geq1/(2\varepsilon)-1\geq1/(4\varepsilon)$.
+Replace each vertex of a $g$-cycle by an independent set of size $b$
+and join consecutive sets by all possible edges. Add isolated vertices
+to reach order $n$. Any odd cycle projects to an odd closed walk on
+the original cycle, so its length is at least $g$.
+Choosing one vertex from each set gives $b^g$ odd cycles, and each
+edge occurs in $b^{g-2}$ of them. At least $b^2$ edges must therefore
+be deleted.
+\end{proof}
+In this range of orders the two maxima grow as
+$\Theta(\varepsilon^{-1}\log(1/\varepsilon))$ and
+$\Theta(\varepsilon^{-2})$, respectively. The edge estimate in this
+revision removes the squared logarithm from the original upper bound.
