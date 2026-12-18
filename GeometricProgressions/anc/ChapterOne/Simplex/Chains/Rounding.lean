@@ -104,7 +104,7 @@ lemma triples_available {A : Set ℕ} (hv : Points 210 2 V) (hf : GPFree A 3) (n
     omega
   exact ⟨ne 0 (by decide),ne 1 (by decide),ne 2 le_rfl⟩
 
-private theorem uniform {k : ℕ} (hk : 0 < k) {b : ℝ}
+theorem uniform {k : ℕ} (hk : 0 < k) {b : ℝ}
     (h : ∀ {A : Set ℕ}, GPFree A k → upperDensity A ≤ b) : alpha k ≤ b := by
   refine csSup_le ?_ ?_
   · refine ⟨upperDensity ∅, ∅, ?_, rfl⟩
@@ -116,7 +116,7 @@ private theorem uniform {k : ℕ} (hk : 0 < k) {b : ℝ}
 -- Fix the precision of the block term independently of the other triple estimates.
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
-private theorem block_loss :
+theorem block_loss :
     (99451299586354 : ℝ) / 10^14 * (8/35) ≤ SmoothProof.loss SmoothProof.seven := by
   let units (l : List ℕ) := (l.map fun t => 10^14 / t).sum
   have lower (l : List ℕ) (hl : ∀ t ∈ l, 0 < t) :

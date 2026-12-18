@@ -1,0 +1,155 @@
+"""Exact coefficient and ordering checks for the simultaneous chain bounds.
+
+Run with python3 -B check_lift.py. Pass --write to regenerate LiftBounds.lean.
+"""
+
+from fractions import Fraction as Q
+from math import floor, gcd, prod
+import re
+import sys
+
+from check_chains import INTERNAL, LAYERS, OUT, PRIMES, first_occurrence
+
+TARGET = OUT.with_name("LiftBounds.lean")
+
+
+def attenuation(p, q, d):
+    # Probability of v_p(a)+v_q(a)<d, computed by complement.
+    excluded = Q(1, p**d) + sum(Q(p-1, p**(x+1) * q**(d-x)) for x in range(d))
+    restore = sum(Q(1, p**x * q**y) for x in range(d) for y in range(d-x))
+    assert 1 - excluded == Q((p-1)*(q-1), p*q) * restore
+    return 1 - excluded
+
+
+def volumes(k, p, q, labels):
+    for v, h in labels:
+        for layer in range(LAYERS):
+            for e in (0, 1):
+                power = k - 1 + layer*k + e
+                yield e, max(0, Q(1, q**power * v) - Q(1, p**power * h))
+
+
+def evaluate(k):
+    d = k - 1
+    offset = 4 if k == 3 else 2
+    primes = PRIMES[:offset]
+    vs = [1]
+    for p in primes:
+        vs = [v * p**i for v in vs for i in range(d)]
+    labels = [(v, first_occurrence(d, v)) for v in vs]
+    pairs = list(zip(PRIMES[offset::2], PRIMES[offset+1::2]))
+    factors = {r: attenuation(*r, d) for r in pairs}
+    terms = {r: list(volumes(k, *r, labels)) for r in pairs}
+    gains = {r: sum((-1)**e * v for e, v in terms[r]) for r in pairs}
+    ordered = sorted(pairs, key=lambda r: gains[r] / (1 - factors[r]), reverse=True)
+    source = OUT.with_name("LiftPairs.lean").read_text().split("].get i")[0]
+    table = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", source)]
+    assert table[:len(pairs)] == ordered
+
+    def run(order, lift):
+        weight = prod(Q(p-1, p) for p in primes)
+        exact = INTERNAL[k]
+        for r in order:
+            p, q = r
+            exact -= weight * gains[r]
+            weight *= factors[r] if lift else Q((p-1)*(q-1), p*q)
+        return exact, floor(exact * 10**9) + 1
+
+    old, natural, best = run(pairs, False), run(pairs, True), run(ordered, True)
+    assert best[0] < natural[0] < old[0]
+    print(f"k={k}  original, lifted, reordered: " +
+          "  ".join(f"0.{r[1]:09d}" for r in (old, natural, best)))
+    return natural, best
+
+
+def valuation(n, p):
+    e = 0
+    while n % p == 0:
+        n //= p
+        e += 1
+    return e
+
+
+def check_finite():
+    # Enumerate starts independently of the product formula, including p|a.
+    pairs = [(5, 7), (11, 13), (17, 19)]
+    for d in (2, 3, 4):
+        for order in (pairs, pairs[::-1]):
+            used = set()
+            for i, (p, q) in enumerate(order):
+                n = 2000000
+                before = order[:i]
+                starts = [a for a in range(n // ((2*p)**d)+1, n // q**d+1)
+                          if gcd(a, 6) == 1 and all(valuation(a, u) + valuation(a, v) < d
+                                                     for u, v in before)]
+                scales = [1]
+                for u, v in before:
+                    scales = [s*u**x*v**y for s in scales for x in range(d) for y in range(d-x)]
+                modulus = 6 * prod(u*v for u, v in before)
+                lifted = [s*b for s in scales for b in range(n // (s*(2*p)**d)+1, n // (s*q**d)+1)
+                          if gcd(b, modulus) == 1]
+                assert sorted(lifted) == starts
+                points = {a*p**(d-j)*q**j for a in starts for j in range(d+1)}
+                assert points.isdisjoint(used)
+                used.update(points)
+
+
+def theorem(k, ordered, result):
+    _, decimal = result
+    d = k - 1
+    base = INTERNAL[k]
+    if k == 3:
+        r, proof = (("bigR", "triple_reward big large_primes") if ordered
+                    else ("(plan 210 oldBig)", "triple_reward old_big_schedule old_big_prime"))
+        weight = "8/35"
+        norm = ""
+    else:
+        r, proof = (("allR", "table_reward small primes") if ordered
+                    else ("(plan 6 old)", "table_reward old_schedule old_prime"))
+        weight = "1/3"
+        proof += " (by decide)"
+        norm = ",Numeric.mass,Density.weight,show Nat.totient 6 = 2 by decide"
+    proof += f" points{k}" + (f" table{k}" if k > 3 else "")
+    name = "alpha" if ordered else "ascending"
+    return f"""
+theorem {name}{k} : alpha {k} < 0.{decimal:09d} := by
+  have cert : ({base.numerator}/{base.denominator} : ℚ) -
+      {weight} * rewardQ {d} {LAYERS} labels{k} (List.ofFn {r}) < {decimal}/10^9 := by decide +kernel
+  have h := (Rat.cast_lt (K := ℝ)).mpr cert
+  refine ({proof} {LAYERS}).trans_lt ?_
+  rw [← sub_sub]
+  norm_num [Rat.cast_sub,Rat.cast_mul,Rat.cast_div{norm}] at h ⊢
+  exact h
+"""
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
+    check_finite()
+    source = """module
+public import ChapterOne.Simplex.Chains.Transfer
+import Mathlib.Tactic.NormNum
+
+/-! Generated by MixedVanDerWaerdenNumbers/check_lift.py. The first estimate
+uses the earlier order. The second uses the exchange criterion. -/
+
+@[expose] public section
+noncomputable section
+namespace MasterThesis.Simplex.Chains.Lift
+
+set_option maxHeartbeats 20000000
+set_option maxRecDepth 20000
+"""
+    for k in range(3, 7):
+        natural, best = evaluate(k)
+        source += theorem(k, False, natural) + theorem(k, True, best)
+    source += "\nend MasterThesis.Simplex.Chains.Lift\n"
+    if sys.argv[1:] == ["--write"]:
+        TARGET.write_text(source)
+    elif sys.argv[1:] or TARGET.read_text() != source:
+        raise SystemExit("Use --write to regenerate LiftBounds.lean, or no arguments to check.")
+
+
+if __name__ == "__main__":
+    main()
