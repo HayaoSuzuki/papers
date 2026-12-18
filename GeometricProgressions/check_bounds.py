@@ -1,7 +1,7 @@
 """Reproduce the density table using integer and rational arithmetic."""
 
 from fractions import Fraction
-from math import isqrt
+from math import floor, isqrt, prod
 from pathlib import Path
 import re
 
@@ -60,6 +60,42 @@ def ceiling(x):
     return f"{n // 10**9}.{n % 10**9:09d}"
 
 
+def check_triples(tex, primes):
+    """Check the arithmetic of the triples theorem using the printed lists."""
+    lists = {}
+    for p in (3, 5, 7):
+        row = tex.split(f"L_{p}={{}}&(", 1)[1].split(")", 1)[0]
+        lists[p] = list(map(int, re.findall(r"\d+", row)))
+        assert len(lists[p]) == 30
+    thresholds = lists[3]
+    for p, r, cutoff in ((5, 7, 486), (7, 6, 224)):
+        extended = [t * p**j for t in thresholds for j in range(r)]
+        tail = [t for t in extended if t > cutoff]
+        assert len(extended) - len(tail) == len(lists[p])
+        assert max(lists[p]) <= cutoff
+        thresholds = lists[p] + tail
+    assert len(thresholds) == 1260
+
+    def pairs(name):
+        line = tex.split(r"\mathcal " + name + r"&=\{", 1)[1].split(r"\}", 1)[0]
+        return [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", line)]
+
+    scale = 10**11
+    within = sum(scale // t for t in thresholds)
+    across = []
+    for p, q in pairs("P"):
+        weight = prod(Fraction(r - 1, r) for r in primes if r <= p)
+        for v, h in pairs("V"):
+            term = weight * (Fraction(1, q*q*v) - Fraction(1, p*p*h))
+            assert term > 0
+            across.append(floor(scale * term))
+    assert len(across) == 35
+    assert (within, sum(across)) == (99451298971, 269678362)
+    bound = 1 - (Fraction(8, 35) * within + sum(across)) / scale
+    assert bound < Fraction("0.769986")
+    print(f"Certified triples bound with downward-rounded savings: {bound}")
+
+
 if __name__ == "__main__":
     primes = [p for p in range(2, 8000)
               if all(p % d for d in range(2, isqrt(p) + 1))][:1001]
@@ -67,5 +103,7 @@ if __name__ == "__main__":
     rows = list(zip(*(column(k, primes) for k in range(3, 7))))
     for row in rows:
         print(" & ".join(map(ceiling, row)))
-    table = Path(__file__).with_name("main.tex").read_text().split(r"\begin{tabular}")[1]
+    tex = Path(__file__).with_name("main.tex").read_text()
+    check_triples(tex, primes)
+    table = tex.split(r"\begin{tabular}")[1]
     assert re.findall(r"0\.\d{9}", table) == [ceiling(x) for row in rows for x in row]

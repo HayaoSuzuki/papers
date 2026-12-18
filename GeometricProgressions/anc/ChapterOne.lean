@@ -25,3 +25,6 @@ public import ChapterOne.Section1_3.«1_4».Gaps
 public import ChapterOne.Section1_3.«1_4»
 -- 7-smooth 公比に対する有限極値からの移行。McNew の数値評価は triples の仮定。
 public import ChapterOne.Section1_3.«1_4».Seven
+
+-- 3 項の場合の無条件の上界
+public import ChapterOne.Smooth.Density

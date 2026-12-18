@@ -57,6 +57,9 @@ is a mixed van der Waerden number. We combine these contributions
 with disjoint odd progressions of consecutive prime ratios and of
 ratio $9/7$. We give a divisor criterion for computing these numbers,
 including $w_2(k;5)=5k-9$ for $k\equiv4\pmod6$, $k\geq10$.
+For triples we improve McNew's upper bound from $0.772059$ to
+$0.769986$ by combining finite covers with triples that join
+isolated vertices in different blocks.
 We formalize the bounds and the criterion in Lean 4.
 \end{abstract}
 
@@ -101,8 +104,8 @@ Nathanson and O'Bryant~\cite[Theorem~1]{nathansonPowers} determined
 the limiting maximum proportion when the forbidden ratios are powers
 of a fixed integer. For $k=3$, McNew~\cite[Theorem~4.3]{mcnew} used
 ratios supported on the primes $2,3,5,7$ to obtain $d_U(A)<0.772059$.
-This is stronger for triples than the bound below. Our aim is an
-explicit refinement of $U_k$ valid for every $k\geq3$.
+We refine $U_k$ for every $k\geq3$. For triples we give a separate
+argument in Section~\ref{sec:triples} that improves McNew's bound.
 
 \subsection{Main result}
 Put $P_j=\prod_{i=1}^j p_i$ and $D_j=\prod_{i=1}^j(1-1/p_i)$.
@@ -688,7 +691,155 @@ asserted density bound. The strict comparisons follow from $H_k>0$, $G_k>0$, $E_
 and $\sum_{m\geq5}R_m\geq R_5>0$.
 \end{proof}
 
-\section{Numerical bounds}
+\section{A sharper bound for triples}\label{sec:triples}
+
+\begin{theorem}\label{thm:triples}
+If $A$ contains no three distinct terms in geometric progression, then
+\[
+ d_U(A)\leq 1-\frac{1}{10^{11}}
+ \left(\frac{8}{35}\cdot99451298971+269678362\right)<0.769986.
+\]
+\end{theorem}
+
+We first count omissions within blocks of integers whose prime factors
+above $7$ are fixed, following McNew~\cite[Section~4]{mcnew}.
+The key to a further saving is that some vertices can play no part
+in a triple within their own block. We can use these vertices to form
+triples across blocks and count the resulting omissions separately.
+
+\subsection{Finite bounds within a block}
+For a positive integer $D$ put $B_D(t)=\{x\leq t:x\geq1,\ x\mid D\}$.
+Call a list $L$ valid for $D$ if, for every $t$, a subset of $B_D(t)$
+free of geometric triples omits at least
+$|\{i:L_i\leq t\}|$ vertices of $B_D(t)$.
+This is the analogue of the thresholds in Section~\ref{sec:cover}
+with several primes. In prime exponent coordinates, $xz=y^2$
+says exactly that the three vectors form an arithmetic progression.
+We only need sufficient thresholds.
+
+\begin{lemma}\label{lem:tables}
+The lists below are valid for $6^{16},30^{16},210^{16}$, respectively.
+\begingroup\small
+\[
+\begin{aligned}
+ L_3={}&(4,9,16,18,32,36,64,81,96,128,144,192,243,256,288,\\
+       &\quad384,486,512,576,729,864,972,1024,1296,1458,\\
+       &\quad1728,1944,2048,2304,2592),\\
+ L_5={}&(4,9,16,18,20,25,32,36,50,60,64,75,80,96,100,108,\\
+       &\quad128,144,150,160,192,200,225,240,243,256,300,320,324,384),\\
+ L_7={}&(4,9,16,18,20,25,28,32,36,49,50,60,64,72,75,81,\\
+       &\quad96,98,100,108,112,126,128,144,147,150,160,175,192,196).
+\end{aligned}
+\]
+\endgroup
+\end{lemma}
+
+\begin{proof}[Computer-assisted proof]
+The first two lists and the first 26 entries of $L_7$ come from
+McNew~\cite[Table~1 and lists (3), (5)]{mcnew}. We verify all 90 entries
+independently. At the $m$th entry $t$ it suffices to prove that at least
+$m$ vertices of $B_D(t)$ are missing. Restriction to this prefix gives
+the same lower bound at every larger argument.
+
+Here is the certificate verified for each entry. A row specifies vertices
+required to be present and vertices required to be absent. The first
+row has no requirements. Each branching row points to two later rows.
+The left child can add only a presence requirement and the right child
+only an absence requirement, with at most one new vertex involved
+across both children. Either child may drop requirements.
+Thus any set satisfying a branching row satisfies at least one child.
+The last row satisfied by the set must be terminal.
+
+At a terminal row we count one singleton for each required absence
+and a selection of geometric triples, for a total of $m$ sets.
+The verifier checks that the vertices lie in $B_D(t)$, that each
+triple satisfies $x<y<z$ and $xz=y^2$, and that every vertex in two
+or more of the $m$ sets is required to be present. Each set must
+contain a missing vertex, and no missing vertex can serve twice.
+This proves the claim. The certificates and the Lean verification
+are described in Appendix~\ref{app:lean}.
+\end{proof}
+
+For a prime $p\nmid D$ and $r\leq16$, write
+$E_{p,r}(L)=\biguplus_{j=0}^{r-1}p^jL$, retaining multiplicities.
+If $L$ is valid for $D$, this list is valid for $Dp^{16}$.
+Indeed, the sets $p^j B_D(\lfloor t/p^j\rfloor)$ lie in
+$B_{Dp^{16}}(t)$ and are disjoint by their $p$-adic valuations.
+If $K$ and $L$ are valid for the same integer and exactly $|K|$
+entries of $L$ are at most $s$, we may replace these entries by $K$
+provided $\max K\leq s$. For $t\leq s$ this uses the bound from $K$,
+and for $t>s$ the number of counted entries is unchanged.
+
+Write $L_{>s}$ for the sublist of entries exceeding $s$. Set
+\[
+ F=L_5\uplus E_{5,7}(L_3)_{>486},\qquad
+ L=L_7\uplus E_{7,6}(F)_{>224}.
+\]
+The two cutoffs each remove exactly 30 entries. Hence $L$ is valid
+for $D=210^{16}$ and has $1260$ entries.
+
+\subsection{Triples across blocks}
+Fix $n$. For each $b\leq n$ coprime to $210$ consider the block
+$bB_D(\lfloor n/b\rfloor)$. The factors $b$ and $x$ of a vertex $bx$
+are unique since all prime divisors of $x$ divide $210$.
+Call $bx$ isolated if $x$ occurs in no geometric triple of positive
+integers up to $\lfloor n/b\rfloor$. Within a block we can restore
+all missing isolated vertices without creating a triple. Consequently
+the list $L$ counts omissions among the other vertices alone.
+
+Use the following pairs of primes and pairs of integers, respectively,
+\[
+\begin{aligned}
+ \mathcal P&=\{(11,13),(17,19),(23,29),(31,37),(41,43)\},\\
+ \mathcal V&=\{(1,4),(2,4),(3,9),(5,20),(7,28),(10,20),(14,28)\}.
+\end{aligned}
+\]
+For $(v,h)\in\mathcal V$, no triple $x<y<z<h$ with $xz=y^2$
+contains $v$. This finite check takes only $1\leq x<z\leq27$.
+For $(p,q)\in\mathcal P$ put $M_p=\prod_{\ell\leq p,\ \ell\ \mathrm{prime}}\ell$.
+For each choice of the two pairs set $l=q^2v$ and $u=p^2h$.
+We have $l<u$. Take the triples
+\[
+        avp^2,\quad avpq,\quad avq^2,\qquad
+        n/u<a\leq n/l,\quad \gcd(a,M_p)=1.
+\]
+All terms are at most $n$. Each has the form $bv$ with
+$b=ap^{2-i}q^i$ for $0\leq i\leq2$, so $\gcd(b,210)=1$ and
+$bh\geq ap^2h>n$. Thus all three terms are isolated.
+
+These triples are pairwise disjoint. A term determines $b$ and $v$.
+Of two distinct prime pairs, at least one prime in the earlier pair
+would divide $b$ if it came from that pair. Neither prime can divide
+a cofactor from the later pair, by the condition on $a$.
+For the fixed pair, the exponent of $p$ in $b$ is $2-i$.
+This recovers $i$ and then $a$, as required.
+
+\begin{proof}[Proof of Theorem~\ref{thm:triples}]
+The contribution of $t\in L$ is the number of $b\leq n/t$
+coprime to $210$. Each additional triple forces one further omission.
+Counting coprime integers by complete periods, dividing by $n$ and
+taking the upper limit gives
+\[
+ d_U(A)\leq 1-\frac{8}{35}\sum_{t\in L}\frac1t
+ -\sum_{(p,q)\in\mathcal P}\sum_{(v,h)\in\mathcal V}
+ \frac{\varphi(M_p)}{M_p}\left(\frac1{q^2v}-\frac1{p^2h}\right),
+\]
+since $\varphi(210)/210=8/35$. To round down the two savings, put
+$C=10^{11}$. Direct integer arithmetic gives
+\[
+\begin{aligned}
+ \sum_{t\in L}\lfloor C/t\rfloor &=99451298971,\\
+ \sum_{(p,q)\in\mathcal P}\sum_{(v,h)\in\mathcal V}
+ \left\lfloor\frac{C\varphi(M_p)(u-l)}{M_p l u}\right\rfloor
+ &=269678362.
+\end{aligned}
+\]
+Substitution yields the stated bound.
+\end{proof}
+
+\section{Numerical bounds for general lengths}
+The separate bound in Theorem~\ref{thm:triples} is stronger for $k=3$
+than any entry in the first column of numerical values below.
 Table~\ref{uppertable} shows the successive improvements. In the last
 five rows we truncate the prime sums at $M=1000$. The omitted terms
 $B_m-C_m$ and $R_m$ are positive. The penultimate row includes $G_k$.
@@ -840,6 +991,30 @@ theorem five_colours (t : ℕ) : mixed (6*t+10) 4 + 1 = 5*(6*t+10)-9 := by
     · exact ⟨2,by decide,by decide,by omega⟩
 
 theorem ten_five : mixed 10 4 + 1 = 41 := five_colours 0
+\end{lstlisting}
+
+The proof of Theorem~\ref{thm:triples} is in
+\href{https://github.com/HayaoSuzuki/papers/tree/main/GeometricProgressions/anc/ChapterOne/Smooth}{\texttt{ChapterOne/Smooth}}.
+The files \texttt{Table3.lean}, \texttt{Table5.lean} and
+\texttt{Table7.lean} contain the certificates for Lemma~\ref{lem:tables}.
+Each bit column records a condition across rows. The theorem
+\texttt{checked} in \texttt{Leaf.lean} proves the verification rule.
+The kernel checks the resulting Boolean tests using \texttt{decide +kernel}.
+Running \texttt{lake build} in \texttt{anc} suffices to check the proof.
+The optional command \texttt{python3 generate\_smooth.py} regenerates
+the certificates. The proof is independent of the search program.
+
+In the namespace \texttt{MasterThesis.SmoothProof},
+\texttt{valid\_seven} proves the bound within each block,
+\texttt{finite} combines the two counts without overlap, and
+\texttt{certified\_bound} in \texttt{Density.lean} proves the rational
+bound including the rounding steps. The following corollary has only
+the three axioms listed above.
+\begin{lstlisting}
+theorem triples {A : Set ℕ} (hf : GPFree A 3) :
+    Density.upperDensity A < 0.769986 := by
+  apply (certified_bound hf).trans_lt
+  norm_num
 \end{lstlisting}
 
 \end{document}
