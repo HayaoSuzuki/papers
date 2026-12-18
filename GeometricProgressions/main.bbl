@@ -1,5 +1,17 @@
 \begin{thebibliography}{1}
 
+\bibitem{landman2005}
+B.~Landman, A.~Robertson, and C.~Culver.
+\newblock Some new exact {van der Waerden} numbers.
+\newblock {\em Integers}, 5(2), 2005.
+\newblock \href{https://math.colgate.edu/~integers/a10int2003/a10int2003.pdf}{Article A10}.
+
+\bibitem{maran2018}
+K.~Maran, S.~P. Reddy, D.~Sharma, and A.~Tripathi.
+\newblock Some results on a class of mixed {van der Waerden} numbers.
+\newblock {\em Rocky Mountain Journal of Mathematics}, 48(3):885--904, 2018.
+\newblock \href{https://doi.org/10.1216/RMJ-2018-48-3-885}{doi:10.1216/RMJ-2018-48-3-885}.
+
 \bibitem{mcnew}
 N.~{McNew}.
 \newblock On sets of integers which contain no three terms in geometric progression.
@@ -11,5 +23,23 @@ M.~B. Nathanson and K.~O'Bryant.
 \newblock On sequences without geometric progressions.
 \newblock {\em Integers}, 13, 2013.
 \newblock \href{https://math.colgate.edu/~integers/n73/n73.pdf}{Article A73}.
+
+\bibitem{nathansonPowers}
+M.~B. Nathanson and K.~O'Bryant.
+\newblock Irrational numbers associated to sequences without geometric progressions.
+\newblock {\em Integers}, 14, 2014.
+\newblock \href{https://www.theoryofnumbers.com/melnathanson/pdfs/nath2014-154.pdf}{Article A40}.
+
+\bibitem{obryant2015}
+K.~O'Bryant.
+\newblock Sets of natural numbers with proscribed subsets.
+\newblock {\em Journal of Integer Sequences}, 18, 2015.
+\newblock \href{https://cs.uwaterloo.ca/journals/JIS/VOL18/OBryant/obr3.pdf}{Article 15.7.7}.
+
+\bibitem{thesis}
+H.~Suzuki.
+\newblock {Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics}.
+\newblock Master's thesis, The University of Electro-Communications, 2014.
+\newblock \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/papers/Master-Thesis.pdf}{Revised edition, 2026}.
 
 \end{thebibliography}

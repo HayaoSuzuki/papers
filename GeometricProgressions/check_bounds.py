@@ -1,4 +1,4 @@
-"""Check the triples bound, or reproduce the earlier general-length table."""
+"""Check the triples bound or the table for general lengths against main.tex."""
 
 from argparse import ArgumentParser
 from fractions import Fraction
@@ -102,14 +102,19 @@ def check_triples(tex, primes):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--general", action="store_true",
-                        help="print the general-length table from revision 224e3d6")
+                        help="check the table for general lengths and print all comparison rows")
     args = parser.parse_args()
     primes = [p for p in range(2, 8000 if args.general else 42)
               if all(p % d for d in range(2, isqrt(p) + 1))][:1001]
+    tex = Path(__file__).with_name("main.tex").read_text()
     if args.general:
         assert primes[-2:] == [7919, 7927]
-        rows = zip(*(column(k, primes) for k in range(3, 7)))
+        rows = list(zip(*(column(k, primes) for k in range(3, 7))))
+        # The printed comparison starts with Nathanson and O'Bryant.
+        table = tex.split(r"\label{tab:allk}", 1)[1].split(r"\end{tabular}", 1)[0]
+        printed = re.findall(r"0\.\d{9}", table)
+        assert printed == [ceiling(x) for row in rows[2:] for x in row]
         for row in rows:
             print(" & ".join(map(ceiling, row)))
     else:
-        check_triples(Path(__file__).with_name("main.tex").read_text(), primes)
+        check_triples(tex, primes)

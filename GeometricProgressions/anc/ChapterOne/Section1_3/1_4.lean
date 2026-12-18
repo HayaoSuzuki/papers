@@ -317,4 +317,21 @@ theorem theorem_1_4 (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
       - (∑' i, mainTerm (k-1) i) + ∑' i, overlapTerm (k-1) i :=
   (theorem_1_4_improved A k hk hf).trans ((improvedBound_lt k hk).trans (primeBound_lt k hk)).le
 
+/-- Express the bound for all lengths as three improvements to Theorem 1.4. -/
+theorem density_thesis_refinement (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
+      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) ∧
+    thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
+      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) < thesisBound k := by
+  have eq : mixedBound k = thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
+      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) := by
+    have hs := shiftedSum (k-1) (by omega)
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ k)] at hs
+    unfold mixedBound saving coverBound improvedBound primeBound
+    rw [(mixedSummable hk).tsum_sub hs.summable, hs.tsum_eq]
+    ring
+  rw [← eq]
+  exact ⟨density_mixed A k hk hf, (mixedBound_lt k hk).trans
+    ((coverBound_lt k hk).trans ((improvedBound_lt k hk).trans (primeBound_lt k hk)))⟩
+
 end MasterThesis
