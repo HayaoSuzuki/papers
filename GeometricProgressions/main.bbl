@@ -8,8 +8,7 @@ M.~Aigner and G.~Ziegler.
 \bibitem{beiglbock2006multiplicative}
 M.~Beiglb{\"o}ck, V.~Bergelson, N.~Hindman, and D.~Strauss.
 \newblock Multiplicative structures in additively large sets.
-\newblock {\em Journal of Combinatorial Theory, Series A}, 113(7):1219--1242,
-  2006.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 113(7):1219--1242, 2006.
 
 \bibitem{brown1996sequences}
 B.~Brown and D.~Gordon.
@@ -18,14 +17,12 @@ B.~Brown and D.~Gordon.
 
 \bibitem{Chandrasekharan1968Analytic}
 K.~Chandrasekharan.
-\newblock {\em Introduction to Analytic Number Theory}, volume 148 of {\em
-  Grundlehren der mathematischen Wissenschaften}.
+\newblock {\em Introduction to Analytic Number Theory}, volume 148 of {\em Grundlehren der mathematischen Wissenschaften}.
 \newblock Springer, 1968.
 
 \bibitem{DeKoninck2012Analytic}
 J.-M. {D}e {K}oninck and F.~Luca.
-\newblock {\em Analytic Number Theory: Exploring the Anatomy of Integers},
-  volume 134 of {\em Graduate Studies in Mathematics}.
+\newblock {\em Analytic Number Theory: Exploring the Anatomy of Integers}, volume 134 of {\em Graduate Studies in Mathematics}.
 \newblock American Mathematical Society, 2012.
 
 \bibitem{erdos1932Beweis}
@@ -40,14 +37,24 @@ A.~M. Legendre.
 
 \bibitem{mcnew}
 N.~McNew.
-\newblock On sets of integers which contain no three terms in geometric
-  progression.
+\newblock On sets of integers which contain no three terms in geometric progression.
 \newblock \href{https://arxiv.org/abs/1310.2277}{arXiv:1310.2277}, 2013.
+
+\bibitem{nathansonPowers}
+M.~B. Nathanson and K.~O'Bryant.
+\newblock Irrational numbers associated to sequences without geometric progressions.
+\newblock \href{https://arxiv.org/abs/1307.8135}{arXiv:1307.8135}, 2013.
 
 \bibitem{nathanson2013sequences}
 M.~B. Nathanson and K.~O'Bryant.
 \newblock On sequences without geometric progressions.
 \newblock {\em \href{https://arxiv.org/abs/1306.0280}{arXiv:1306.0280}}, 2013.
+
+\bibitem{obryant2015}
+K.~O'Bryant.
+\newblock Sets of natural numbers with proscribed subsets.
+\newblock {\em Journal of Integer Sequences}, 18, 2015.
+\newblock \href{https://cs.uwaterloo.ca/journals/JIS/VOL18/OBryant/obr3.pdf}{Article 15.7.7}.
 
 \bibitem{riddell1969sets}
 J.~Riddell.
@@ -56,11 +63,8 @@ J.~Riddell.
 
 \bibitem{thesis}
 H.~Suzuki.
-\newblock {Geometric Progressions and Nearly Bipartite Graphs in Discrete
-  Mathematics}.
+\newblock {Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics}.
 \newblock Master's thesis, The University of Electro-Communications, 2014.
-\newblock
-  \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/papers/Master-Thesis.pdf}{Revised
-  edition, 2026}.
+\newblock \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/papers/Master-Thesis.pdf}{Revised edition, 2026}.
 
 \end{thebibliography}

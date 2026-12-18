@@ -1,5 +1,6 @@
 module
 
+public import ChapterOne.Section1_3.«1_4».Cover
 public import ChapterOne.Section1_2.«1_5»
 public import ChapterOne.Section1_2.«1_11»
 public import Mathlib.NumberTheory.Primorial
@@ -89,13 +90,12 @@ lemma stops (m : ℕ) : p (m+1) < stop m ∧ stop m ≤ 2*p m ∧ stop m ≤ p (
     exact ⟨inc (by omega), h.le, le_rfl⟩
 
 def seeds (r l u : ℕ) := (Ioc l u).filter (Nat.Coprime r)
-def X (n d l : ℕ) := seeds 2 0 (n / 2^(l*(d+1)+d))
+def X (n d l : ℕ) := seeds 2 0 (n / 2^(Exponents.cutoff (d+1) l))
 -- The lower part of the interval is empty for S₃ and S₄. Otherwise
 -- discard only seeds coprime to the shared prime as well.
 def excluded (n d m : ℕ) := seeds (modulus m * p (m+1)) (n / (2*p m)^d) (n / stop m ^ d)
 def S (n d m : ℕ) :=
   seeds (modulus m) (n / (2*p m)^d) (n / p (m+1)^d) \ excluded n d m
-def x (d l a i : ℕ) := 2^(l*(d+1)+i)*a
 def y (d m a i : ℕ) := p m^(d-i)*p (m+1)^i*a
 
 variable {n d m l a b i j : ℕ}
@@ -199,26 +199,26 @@ lemma bounds (ha : a ∈ S n d m) (hi : i ≤ d) :
   exact Nat.mul_le_mul_left _ lo
 
 lemma xmem (ha : a ∈ X n d l) :
-    0 < a ∧ 2^(l*(d+1)+d)*a ≤ n ∧ a % 2 = 1 := by
+    0 < a ∧ 2^(Exponents.cutoff (d+1) l)*a ≤ n ∧ a % 2 = 1 := by
   obtain ⟨h,c⟩ := mem_filter.mp ha
   obtain ⟨lo,hi⟩ := mem_Ioc.mp h
   have := Nat.prime_two.coprime_iff_not_dvd.mp c
   exact ⟨lo, by rw [mul_comm]; exact (Nat.le_div_iff_mul_le (by positivity)).mp hi, by omega⟩
 
 lemma separateOdd {t : ℕ} (ha : a ∈ X n d l) (ht : t.factorization 2 = 0)
-    (hlow : n < 2^d * t) (e : x d l a i = t) : False := by
+    (hlow : n < 2^d * t) (e : 2^i*a = t) : False := by
   rw [← e] at ht
   have h := (xmem ha).1
-  unfold x at ht e
   rw [Nat.factorization_mul (by positivity) h.ne', Finsupp.add_apply,
       Nat.factorization_pow_self Nat.prime_two] at ht
-  rw [show l*(d+1)+i = 0 by omega, pow_zero, one_mul] at e
+  rw [show i = 0 by omega, pow_zero, one_mul] at e
   rw [← e] at hlow
+  have he : d ≤ Exponents.cutoff (d+1) l := by simpa using Exponents.cutoff_ge (d+1) l
   exact hlow.not_ge ((Nat.mul_le_mul_right a
-    (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : d ≤ l*(d+1)+d))).trans (xmem ha).2.1)
+    (Nat.pow_le_pow_right (by decide : 0 < 2) he)).trans (xmem ha).2.1)
 
 lemma separate (ha : a ∈ X n d l) (hb : b ∈ S n d m) (hj : j ≤ d)
-    (e : x d l a i = y d m b j) : False := by
+    (e : 2^i*a = y d m b j) : False := by
   have hd : 2 ∣ modulus m := by
     unfold modulus
     split
@@ -285,7 +285,7 @@ lemma zSame (ha : a ∈ Z n d) (hb : b ∈ Z n d) (hi : i ≤ d) (hj : j ≤ d)
   exact Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 7^(d-i)*9^i) e
 
 lemma zSeparate (ha : a ∈ X n d l) (hb : b ∈ Z n d) (hj : j ≤ d)
-    (e : x d l a i = z d b j) : False := by
+    (e : 2^i*a = z d b j) : False := by
   apply separateOdd ha _ (zBounds hb hj).1 e
   simp [zVal hb, zAbsent hb Nat.prime_two (by decide)]
 
@@ -354,28 +354,67 @@ def holes (A : Set ℕ) (n : ℕ) : Finset ℕ := by
   classical
   exact (Ioc 0 n).filter (fun z => z ∉ A)
 
--- Choose one omitted term from each progression. Disjointness makes the choice injective.
-lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (n L M : ℕ) :
+def omissions (A : Set ℕ) (n a : ℕ) : Finset ℕ := by
+  classical
+  exact (range n).filter (fun i => 2^i*a ≤ n ∧ 2^i*a ∉ A)
+
+variable {A : Set ℕ}
+
+lemma enoughOmissions (hf : GPFree A (d+1)) (hd : 2 ≤ d) (ha : a ∈ X n d l) :
+    l < #(omissions A n a) := by
+  classical
+  have hpos := (xmem ha).1
+  apply Exponents.cutoff_lower (by omega : 3 ≤ d+1)
+  intro u s hs hlast
+  obtain ⟨i,hi,miss⟩ := hf (fun j => 2^(u+s*j)*a) ((2:ℝ)^s)
+    (one_lt_pow₀ (by norm_num) hs.ne') (by positivity) (by
+      intro j _
+      rw [Nat.mul_succ, ← Nat.add_assoc, pow_add]
+      push_cast
+      ring)
+  have he : u+s*i ≤ Exponents.cutoff (d+1) l :=
+    (Nat.add_le_add_left (Nat.mul_le_mul_left s (by omega : i ≤ d+1-1)) u).trans (by omega)
+  have up : 2^(u+s*i)*a ≤ n :=
+    (Nat.mul_le_mul_right a (Nat.pow_le_pow_right (by decide : 0 < 2) he)).trans (xmem ha).2.1
+  have small := (u+s*i).lt_two_pow_self.trans_le ((Nat.le_mul_of_pos_right _ hpos).trans up)
+  exact ⟨i,hi,mem_filter.mpr ⟨mem_range.mpr small,up,miss⟩⟩
+
+/-- Index the omitted exponents in increasing order for each fixed odd part. -/
+def missingIndex (A : Set ℕ) (n a l : ℕ) :=
+  if h : l < #(omissions A n a) then
+    (omissions A n a).orderEmbOfFin rfl ⟨l,h⟩
+  else 0
+
+lemma missingIndex_mem (hf : GPFree A (d+1)) (hd : 2 ≤ d) (ha : a ∈ X n d l) :
+    2^(missingIndex A n a l)*a ∈ holes A n := by
+  classical
+  have h := enoughOmissions hf hd ha
+  rw [missingIndex, dite_eq_left h]
+  obtain ⟨_,up,miss⟩ := mem_filter.mp
+    ((omissions A n a).orderEmbOfFin_mem rfl ⟨l,h⟩)
+  exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨mul_pos (by positivity) (xmem ha).1,up⟩,miss⟩
+
+lemma missingIndex_unique (hf : GPFree A (d+1)) (hd : 2 ≤ d)
+    (ha : a ∈ X n d l) (hb : b ∈ X n d m)
+    (he : 2^(missingIndex A n a l)*a = 2^(missingIndex A n b m)*b) :
+    l = m ∧ a = b := by
+  obtain ⟨hi,rfl⟩ := oddPartUnique (xmem ha).2.2 (xmem hb).2.2 he
+  rw [missingIndex, dite_eq_left (enoughOmissions hf hd ha),
+      missingIndex, dite_eq_left (enoughOmissions hf hd hb)] at hi
+  exact ⟨congrArg Fin.val (((omissions A n a).orderEmbOfFin rfl).injective hi),rfl⟩
+
+-- Each dyadic label uses its own omitted exponent. Each S or Z uses a missing term.
+lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (n L M : ℕ) :
     (∑ l ∈ range L, #(X n d l)) + ((∑ m ∈ range M, #(S n d m)) + #(Z n d)) ≤ #(holes A n) := by
   classical
   let B : Finset ((Σ _ : ℕ, ℕ) ⊕ (Σ _ : ℕ, ℕ) ⊕ ℕ) :=
     ((range L).sigma (X n d)).disjSum (((range M).sigma (S n d)).disjSum (Z n d))
   let seq : ((Σ _ : ℕ, ℕ) ⊕ (Σ _ : ℕ, ℕ) ⊕ ℕ) → ℕ → ℕ :=
-    Sum.elim (fun w => x d w.1 w.2) (Sum.elim (fun w => y d w.1 w.2) (z d))
+    Sum.elim (fun w _ => 2^(missingIndex A n w.2 w.1)*w.2) (Sum.elim (fun w => y d w.1 w.2) (z d))
   have choose (z : ↥B) : ∃ i ≤ d, seq z.val i ∈ holes A n := by
     rcases z with ⟨⟨l,a⟩ | (⟨m,a⟩ | a),hz⟩
     · have ha := (mem_sigma.mp (inl_mem_disjSum.mp hz)).2
-      have h := xmem ha
-      have hu : 0 < x d l a 0 := mul_pos (by positivity) h.1
-      obtain ⟨i, hi, miss⟩ := hf (x d l a) 2 (by norm_num) hu (by
-        intro i _
-        unfold x
-        rw [← Nat.add_assoc, pow_succ]
-        push_cast
-        ring)
-      refine ⟨i,by omega,mem_filter.mpr ⟨mem_Ioc.mpr ⟨mul_pos (by positivity) h.1,?_⟩,miss⟩⟩
-      exact (Nat.mul_le_mul_right a (Nat.pow_le_pow_right (by decide : 0 < 2)
-        (show l*(d+1)+i ≤ l*(d+1)+d by omega))).trans h.2.1
+      exact ⟨0,Nat.zero_le _,missingIndex_mem hf hd ha⟩
     · have ha := (mem_sigma.mp (inl_mem_disjSum.mp (inr_mem_disjSum.mp hz))).2
       obtain ⟨i,hi,miss⟩ := missingRatio hf (spos ha) (prime m).pos (inc (Nat.lt_succ_self m))
       have h := bounds ha hi
@@ -401,20 +440,19 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (n L M : ℕ) :
   clear huv
   rcases u with ⟨⟨l,a⟩ | (⟨l,a⟩ | a),ha⟩ <;> rcases v with ⟨⟨m,b⟩ | (⟨m,b⟩ | b),hb⟩ <;>
     simp only [B, inl_mem_disjSum, inr_mem_disjSum, mem_sigma] at ha hb
-  · have h := blockTermUnique (l := l+1) (m := m+1) (k := d+1) (by omega) (by omega)
-      (xmem ha.2).2.2 (xmem hb.2).2.2 (Nat.lt_succ_of_le hu) (Nat.lt_succ_of_le hv) he
-    simp [h.2.1, Nat.succ.inj h.1]
+  · obtain ⟨rfl,rfl⟩ := missingIndex_unique hf hd ha.2 hb.2 he
+    rfl
   · exact (separate ha.2 hb.2 hv he).elim
   · exact (zSeparate ha.2 hb hv he).elim
   · exact (separate hb.2 ha.2 hu he.symm).elim
   · rcases lt_trichotomy l m with h|h|h
-    · exact (different hd h ha.2 hb.2 hu hv he).elim
+    · exact (different (by omega) h ha.2 hb.2 hu hv he).elim
     · subst m
       simp [same ha.2 hb.2 hu hv he]
-    · exact (different hd h hb.2 ha.2 hv hu he.symm).elim
-  · exact (zDifferent hd hb ha.2 hv hu he.symm).elim
+    · exact (different (by omega) h hb.2 ha.2 hv hu he.symm).elim
+  · exact (zDifferent (by omega) hb ha.2 hv hu he.symm).elim
   · exact (zSeparate hb.2 ha hu he.symm).elim
-  · exact (zDifferent hd ha hb.2 hu hv he).elim
+  · exact (zDifferent (by omega) ha hb.2 hu hv he).elim
   · simp [zSame ha hb hu hv he]
 
 end Density

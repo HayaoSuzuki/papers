@@ -17,5 +17,7 @@ public import ChapterOne.Section1_2.«1_9»
 public import ChapterOne.Section1_2.«1_11»
 
 -- §1.3 Proof of the Theorem
--- 定理1.4 とその改良 theorem_1_4_improved、上界の比較 improvedBound_lt
+-- 指数の等差数列の最小被覆とその閾値 first_improvement
+public import ChapterOne.Section1_3.«1_4».Cover
+-- 定理1.4 の改良 density_cover、上界の比較 coverBound_lt
 public import ChapterOne.Section1_3.«1_4»

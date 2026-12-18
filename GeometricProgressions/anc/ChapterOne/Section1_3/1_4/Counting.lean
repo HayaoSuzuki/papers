@@ -83,6 +83,8 @@ lemma initialLimit (r a : ℕ) (hr : 0 < r) (ha : 0 < a) :
     exact_mod_cast this
 
 def dyadic (d l : ℕ) := weight 2 / (↑(2^(l*(d+1)+d) : ℕ) : ℝ)
+def shiftedDyadic (d l : ℕ) := weight 2 / (↑(2^(Exponents.cutoff (d+1) l) : ℕ) : ℝ)
+
 def mass (r d u v : ℕ) := weight r * (1 / (u:ℝ)^d - 1 / (v:ℝ)^d)
 
 def row (d m : ℕ) :=
@@ -140,13 +142,13 @@ def countA (A : Set ℕ) (n : ℕ) : ℕ := by
 
 def upperDensity (A : Set ℕ) : ℝ := limsup (fun n : ℕ => (countA A n : ℝ) / n) atTop
 
-lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (L M : ℕ) :
-    upperDensity A ≤ 1 - ((∑ l ∈ range L, dyadic d l) +
+lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (L M : ℕ) :
+    upperDensity A ≤ 1 - ((∑ l ∈ range L, shiftedDyadic d l) +
       ((∑ m ∈ range M, row d m) + extra d)) := by
   classical
   have hx : Tendsto (fun n : ℕ => ∑ l ∈ range L, (#(X n d l) : ℝ) / n)
-      atTop (𝓝 (∑ l ∈ range L, dyadic d l)) :=
-    tendsto_finsetSum _ (fun l _ => initialLimit 2 (2^(l*(d+1)+d)) (by decide) (by positivity))
+      atTop (𝓝 (∑ l ∈ range L, shiftedDyadic d l)) :=
+    tendsto_finsetSum _ (fun l _ => initialLimit 2 (2^(Exponents.cutoff (d+1) l)) (by decide) (by positivity))
   have hy : Tendsto (fun n : ℕ => ∑ m ∈ range M, (#(S n d m) : ℝ) / n)
       atTop (𝓝 (∑ m ∈ range M, row d m)) :=
     tendsto_finsetSum _ (fun m _ => rowLimit d m)

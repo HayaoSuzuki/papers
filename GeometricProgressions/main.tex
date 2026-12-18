@@ -49,23 +49,27 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For every integer $k\geq3$, we give an explicit upper bound on the
-upper asymptotic density of sets of positive integers containing no
-geometric progression of length $k$. We refine a packing of disjoint
-progressions with consecutive prime ratios in two ways. When consecutive
-ratios share a prime, we retain parameters divisible by that prime.
-We also fit progressions of ratio $9/7$ between the families of ratios
-$7/5$ and $11/7$. Each change strictly improves the bound in the
-author's revised thesis for every $k\geq3$. We formalize the density
-bound and both strict comparisons in Lean 4.
+Let $q$ be the least prime factor of an integer $k\geq3$. We show
+that $q(k-1)+1$ is the shortest interval of integers in which every
+set meeting all $k$-term arithmetic progressions has more elements
+than a maximum family of disjoint such progressions. Applied to
+exponents of $2$, this gives an explicit improvement in the upper
+density bound for sets avoiding $k$-term geometric progressions.
+We combine it with two further improvements from consecutive prime
+ratios and the ratio $9/7$. We prove the threshold and the density
+bound in Lean 4.
 \end{abstract}
 
 \section{Introduction}
 How dense can a set of positive integers be if it contains no $k$ terms
 in geometric progression? A useful way to bound its density is to pack
 disjoint progressions into $\{1,\ldots,n\}$. Each progression accounts
-for a different missing integer. We extend the packing of Nathanson and
-O'Bryant~\cite{nathanson2013sequences} to infinitely many rational ratios.
+for a different missing integer. But overlapping progressions can
+force more omissions than any disjoint family. For example, among
+$1,2,4,8,16,32,64$ at most two disjoint triples fit, yet at least
+three terms must be omitted to destroy all geometric triples.
+We use this phenomenon together with an extension of the packing
+of Nathanson and O'Bryant~\cite{nathanson2013sequences}.
 
 Fix an integer $k\geq3$ and write $d=k-1$. We call a set $A$ of positive
 integers \emph{$k$-geometric progression free} if it contains no sequence
@@ -102,19 +106,24 @@ Theorem~1.4 of the revised thesis~\cite{thesis} gives the bound
 \[
  V_k=U_k-\sum_{m=5}^{\infty}D_{m-1}(p_m^{-d}-p_{m+1}^{-d}).
 \]
-We improve this bound by two positive amounts. Write
+Let $q$ be the least prime divisor of $k$. Define
 \[
+ G_k=\frac{2^{q-1}-1}{2^{(q-1)k}(2^k-1)},\qquad
+ E_k=\frac{12}{35}(10^{-d}-11^{-d}),
+ \qquad
  R_m=\frac{D_{m-1}}{p_m}
-      \bigl(p_{m+1}^{-d}-(2p_{m-1})^{-d}\bigr) \quad (m\geq5),
- \qquad E_k=\frac{12}{35}(10^{-d}-11^{-d}).
+      \bigl(p_{m+1}^{-d}-(2p_{m-1})^{-d}\bigr)
 \]
+where $m\geq5$ in the last definition.
 \begin{theorem}\label{mainresult}
 If $A$ is $k$-geometric progression free, then
 \[
- d_U(A)\leq V_k-\sum_{m=5}^{\infty}R_m-E_k
-          < V_k-\sum_{m=5}^{\infty}R_m < V_k .
+ d_U(A)\leq V_k-\sum_{m=5}^{\infty}R_m-E_k-G_k
+          < V_k-\sum_{m=5}^{\infty}R_m-E_k < V_k .
 \]
 \end{theorem}
+The gain $G_k$ comes from counting omissions among integers with
+the same odd part. For example, $G_3=3/448$ and $G_4=1/240$.
 The term $R_m$ comes from progressions of ratio $p_m/p_{m-1}$.
 The earlier construction discarded an interval of parameters to avoid
 intersections with progressions of ratio $p_{m+1}/p_m$. We keep every
@@ -307,32 +316,92 @@ $t<rs+c+1=q+s+1$. It follows that
 \]
 \end{proof}
 
-\section{Packing disjoint progressions}
-\begin{proof}[Proof of Theorem \ref{mainresult}]
+\section{A vertex cover on the exponents}\label{sec:cover}
+For an integer $t\geq1$, let $H_k(t)$ be the hypergraph on
+$\{0,\ldots,t-1\}$ whose edges are the $k$-term arithmetic
+progressions of positive common difference. Write $\tau_k(t)$ for
+the minimum size of a vertex cover, a set meeting every edge.
+The maximum number of disjoint edges is $\lfloor t/k\rfloor$,
+attained by consecutive blocks of length $k$. Thus
+$\tau_k(t)\geq\lfloor t/k\rfloor$.
+
+In the notation of Nathanson and O'Bryant~\cite{nathansonPowers},
+$r_k(t)=t-\tau_k(t)$ is the maximum size of a subset containing no
+such progression. O'Bryant~\cite[Section~3.1]{obryant2015} discusses
+the first length at which the bound from consecutive blocks can be
+improved. The following lemma determines this length.
+
+\begin{lemma}\label{lem:threshold}
+Let $q$ be the least prime divisor of $k$ and put $T=q(k-1)+1$.
+Then
+\[
+ \tau_k(t)=\lfloor t/k\rfloor\quad(1\leq t<T),\qquad
+ \tau_k(T)=q=\lfloor T/k\rfloor+1.
+\]
+\end{lemma}
+\begin{proof}
+If $t<T$, every edge has common difference $s<q$. Thus
+$\gcd(s,k)=1$, so the $k$ terms run through all residue classes
+modulo $k$. The vertices congruent to $-1$ modulo $k$ form a cover
+of size $\lfloor t/k\rfloor$.
+
+At $t=T$, the only additional difference to consider is $q$, and
+the unique edge with this difference is
+$\{0,q,2q,\ldots,(k-1)q\}$. Adding $0$ to the preceding cover
+suffices, giving at most $q$ vertices since $T=qk-(q-1)$.
+
+Conversely, any cover contains a vertex $x$ of this last edge.
+Write $x=uk+r$ with $0\leq r<k$. As $q$ divides both $x$ and $k$,
+we have $r\leq k-q$. There are $u$ disjoint blocks of length $k$
+strictly to the left of $x$. To the right there are at least
+$q-1-u$ more, since
+\[
+ T-1-x=(q-1-u)k+(k-q-r).
+\]
+The cover must meet each of these $q-1$ blocks in addition to
+containing $x$.
+\end{proof}
+
+\section{Counting missing integers}
+\begin{proof}[Proof of Theorem~\ref{mainresult}]
 Fix integers $L\geq1$ and $M\geq5$ independently of $n$.
-We construct disjoint geometric progressions in $\{1,\ldots,n\}$.
-Each progression forces at least one distinct integer to be absent from $A$.
 
 \medskip
-\noindent\textbf{Progressions of ratio two.}
-For $1\leq l\leq L$, take every positive odd integer $a$ satisfying
-\begin{equation}\label{RangeOfA}
- a\leq n/2^{lk-1}.
-\end{equation}
-Define
+\noindent\textbf{Integers with a fixed odd part.}
+For each positive odd integer $a\leq n$, consider the chain
+$a,2a,4a,\ldots$ up to $n$. An arithmetic progression of exponents
+with difference $s$ gives a geometric progression of ratio $2^s$.
+Hence among the first $t$ terms of any chain of length at least $t$,
+the exponents of terms missing from $A$ form a vertex cover of $H_k(t)$.
+
+Let $T=q(k-1)+1$ as in Lemma~\ref{lem:threshold}. For $j\geq1$ put
 \[
- X_l(a)=\{2^{(l-1)k+i}a:0\leq i\leq d\}.
+ t_j=\begin{cases}
+ jk & 1\leq j<q,\\
+ T+(j-q)k & j\geq q.
+ \end{cases}
 \]
-The last term is at most $n$ by \eqref{RangeOfA}.
-If two terms agree, their odd parts agree, and so do their exponents of $2$.
-The exponent determines $l$ and $i$ by division by $k$. Thus all the
-$X_l(a)$ are pairwise disjoint, even when the odd parts coincide.
-By the count in the proof of Lemma~\ref{countresidue} with $r=2$,
-their total number is
+A chain of length at least $t_j$ has at least $j$ omissions. For
+$j<q$ this follows from $j$ consecutive blocks. For $j\geq q$ the
+first $T$ terms give $q$ omissions by the lemma, and the remaining
+$j-q$ full blocks give one each.
+
+For every $1\leq j\leq L$ and odd $a\leq n/2^{t_j-1}$, count the
+$j$th missing term in the chain with odd part $a$. The pair $(a,j)$
+is recovered from that term by taking its odd part and its rank
+among the omissions. By Lemma~\ref{countresidue} and its proof, this
+counts $nF_L+O(L)$ distinct missing integers, where
 \[
- \sum_{l=1}^{L}\left(\frac{n}{2^{lk}}+O(1)\right)
- = n\frac{1-2^{-Lk}}{2^k-1}+O(L).
+ F_L=\sum_{j=1}^L 2^{-t_j}.
 \]
+For $j\geq q$ the new length $t_j$ is $jk-(q-1)$. Thus
+\[
+ \lim_{L\to\infty} F_L
+ =\sum_{j\geq1}2^{-jk}+(2^{q-1}-1)\sum_{j\geq q}2^{-jk}
+ =\frac1{2^k-1}+G_k .
+\]
+Every odd integer counted here is the first term of its chain and
+is at most $n/2^d$, since $t_j\geq k$.
 
 \medskip
 \noindent\textbf{Progressions of consecutive prime ratios.}
@@ -364,8 +433,7 @@ All the terms of $S_m(a_m)$ are odd. By \eqref{RangeOfA3} and
 \[
  \frac{n}{2^d}<p_{m-1}^d a_m<\cdots<p_m^d a_m\leq n.
 \]
-The only possible odd term of an $X_l(a)$ is the first term for $l=1$,
-and this is at most $n/2^d$. Hence the two types of progressions are disjoint.
+Thus no term of $S_m(a_m)$ was counted among the omissions on the chains.
 
 \medskip
 \noindent\textbf{Disjointness within the prime-ratio families.}
@@ -401,7 +469,7 @@ take
  Z(a)=\{7^{d-i}9^i a:0\leq i\leq d\}.
 \]
 These terms are odd and lie between $7^d a>n/2^d$ and $9^d a<n$,
-so they avoid every $X_l$. Their exponents of $7$ are $d-i$,
+so they avoid the omissions on the chains. Their exponents of $7$ are $d-i$,
 which determine $i$ and hence $a$.
 
 No term of $Z(a)$ is divisible by $5$. The only term of $S_3(a_3)$
@@ -458,9 +526,10 @@ Thus the contribution of $S_m$ is $n(B_m-C_m+R_m)+O(P_m)$ for
 $m\geq5$. Finally, $\varphi(70)=24$, so \eqref{rangeZ} gives
 $nE_k+O(1)$ additional progressions.
 
-Each progression requires a distinct missing integer. Hence
+Each odd progression contributes a distinct omission
+in addition to those counted on the chains. Hence
 \begin{align*}
- n-A(n)\ \geq\ n\bigg(&\frac{1-2^{-Lk}}{2^k-1}
+ n-A(n)\ \geq\ n\bigg(&F_L
   +\frac25(5^{-d}-6^{-d})+B_4\\
   &+\sum_{m=5}^M (B_m-C_m+R_m)+E_k\bigg)-O_{L,M}(1).
 \end{align*}
@@ -468,7 +537,7 @@ Divide by $n$ and take the upper limit of $A(n)/n$ with $L,M$ fixed.
 Using $B_4=\frac4{15}(7^{-d}-10^{-d})$ and
 $B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})$, we obtain
 \[
- d_U(A)\leq U_k+\frac{2^{-Lk}}{2^k-1}
+ d_U(A)\leq U_k+\frac1{2^k-1}-F_L
  -\sum_{m=5}^M\bigl[D_{m-1}(p_m^{-d}-p_{m+1}^{-d})+R_m\bigr]-E_k .
 \]
 By Bertrand's postulate and Lemma~\ref{MyAltResult},
@@ -476,13 +545,13 @@ $0<B_m\leq p_m^{-d}$ for $m\geq4$ and
 $0<R_m=C_m/p_m<C_m\leq p_{m+1}^{-d}$ for $m\geq5$.
 All three series converge by comparison with $\sum_{j\geq1}j^{-d}$,
 since $d\geq2$. Letting $L$ and $M$ tend to infinity gives the
-asserted density bound. The strict comparisons follow from $E_k>0$
+asserted density bound. The strict comparisons follow from $G_k>0$, $E_k>0$
 and $\sum_{m\geq5}R_m\geq R_5>0$.
 \end{proof}
 
 \section{Numerical bounds}
-Table~\ref{uppertable} separates the two improvements. In the last
-three rows we take $L\to\infty$ and truncate all prime sums at
+Table~\ref{uppertable} shows the successive improvements. In the last
+four rows we take $L\to\infty$ and truncate all prime sums at
 $M=1000$. The omitted terms $B_m-C_m$ and $R_m$ are positive, so
 each truncation gives a valid upper bound. We evaluated the finite
 sums in rational arithmetic and rounded each result upward to nine
@@ -491,14 +560,16 @@ decimal places.
 \centering
 \caption{Upper bounds for $d_U(A)$}\label{uppertable}
 \small
-\begin{tabular}{lccc}\hline
- & $k=3$ & $k=4$ & $k=5$ \\\hline
-Riddell & 0.857142858 & 0.933333334 & 0.967741936 \\
-Brown and Gordon & 0.870111112 & 0.936151852 & 0.968418642 \\
-Nathanson and O'Bryant ($U_k$) & 0.849478459 & 0.931474399 & 0.967326180 \\
-Revised thesis ($V_k$) & 0.847846985 & 0.931318619 & 0.967311631 \\
-With retained multiples & 0.847766873 & 0.931312895 & 0.967311215 \\
-Theorem~\ref{mainresult} (including $9/7$) & 0.847171831 & 0.931227632 & 0.967300347 \\\hline
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\hline
+ & $k=3$ & $k=4$ & $k=5$ & $k=6$ \\\hline
+Riddell & 0.857142858 & 0.933333334 & 0.967741936 & 0.984126985 \\
+Brown and Gordon & 0.870111112 & 0.936151852 & 0.968418642 & 0.984298441 \\
+Nathanson and O'Bryant & 0.849478459 & 0.931474399 & 0.967326180 & 0.984037225 \\
+Revised thesis ($V_k$) & 0.847846985 & 0.931318619 & 0.967311631 & 0.984035880 \\
+With retained multiples & 0.847766873 & 0.931312895 & 0.967311215 & 0.984035849 \\
+Adding ratio $9/7$ & 0.847171831 & 0.931227632 & 0.967300347 & 0.984034549 \\
+Theorem~\ref{mainresult} (vertex cover) & 0.840475403 & 0.927060965 & 0.967299885 & 0.983786533 \\\hline
 \end{tabular}
 \end{table}
 
@@ -514,24 +585,30 @@ helpful comments and the Kawamoto--Mori Scholarship Foundation for its support.
 \appendix
 \section{Lean proof}\label{app:lean}
 The \href{https://github.com/HayaoSuzuki/papers/tree/main/GeometricProgressions/anc}{ancillary project}
-uses Lean and Mathlib v4.36.0. The file
-\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}}
-contains the proof of Theorem~\ref{mainresult}.
-In the namespace \texttt{MasterThesis}, the declaration
-\texttt{theorem\_1\_4\_improved} proves the density bound.
-The two strict inequalities
-are \texttt{improvedBound\_lt} and \texttt{primeBound\_lt} in
-\texttt{MasterThesis.Density}. For all three declarations,
-\texttt{\#print axioms} reports only \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}.
+uses Lean and Mathlib v4.36.0. In
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4/Cover.lean}{\texttt{Cover.lean}},
+\texttt{Covers k n C} means that $C$ meets every edge of $H_k(n)$.
+The declarations \texttt{below\_threshold}, \texttt{threshold\_lower}
+and \texttt{threshold\_exact} prove Lemma~\ref{lem:threshold}.
+The theorem \texttt{first\_improvement} in the same namespace
+\texttt{MasterThesis.Exponents} identifies $T$ as the first length
+where every cover exceeds $\lfloor t/k\rfloor$.
 
-With $d=k-1$, the terms \texttt{mainTerm d i}, \texttt{overlapTerm d i},
-\texttt{gain d i} and \texttt{extra d} correspond to $B_{i+4}$,
-$C_{i+5}$, $R_{i+5}$ and $E_k$, respectively. The predicate
-\texttt{GPFree} uses ratios greater than one. The lemma
-\texttt{finiteBound} first takes the upper limit in $n$. The proof
-below then lets both finite sums grow together.
+The file
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}}
+contains \texttt{MasterThesis.density\_cover}, the density inequality
+in Theorem~\ref{mainresult}. The terms \texttt{mainTerm d i},
+\texttt{overlapTerm d i}, \texttt{gain d i}, \texttt{extra d} and
+\texttt{coverGain k} represent $B_{i+4}$, $C_{i+5}$, $R_{i+5}$,
+$E_k$ and $G_k$, respectively. The lemma \texttt{finiteBound}
+takes the upper limit in $n$ before the two cutoffs grow.
+For \texttt{first\_improvement}, \texttt{density\_cover} and the three
+strict comparisons below, \texttt{\#print axioms} reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 \begin{lstlisting}
+def coverGain (k : ℕ) : ℝ :=
+  (2^(k.minFac-1) - 1) / (2^((k.minFac-1)*k) * (2^k-1))
+
 def thesisBound (k : ℕ) := 1 - 1 / ((2:ℝ)^k - 1)
   - 2/5 * (1/(5:ℝ)^(k-1) - 1/(6:ℝ)^(k-1))
   - (∑' i, mainTerm (k-1) i) + ∑' i, overlapTerm (k-1) i
@@ -549,14 +626,19 @@ theorem improvedBound_lt (k : ℕ) (hk : 3 ≤ k) : improvedBound k < primeBound
   exact one_div_lt_one_div_of_lt (by positivity)
     (pow_lt_pow_left₀ (by norm_num) (by norm_num) (by omega))
 
-theorem theorem_1_4_improved (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
-    upperDensity A ≤ improvedBound k := by
+def coverBound (k : ℕ) := improvedBound k - coverGain k
+
+theorem coverBound_lt (k : ℕ) (hk : 3 ≤ k) : coverBound k < improvedBound k :=
+  sub_lt_self _ (coverGain_pos hk)
+
+theorem density_cover (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ coverBound k := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  have hx := (dyadicSum d).tendsto_sum_nat
+  have hx := (shiftedSum d (by omega)).tendsto_sum_nat
   have hy := (rowsSum (show 1 < d by omega)).tendsto_sum_nat
   have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add (hy.add_const (extra d)))
   have hlim := ge_of_tendsto' h (fun m => finiteBound hf (by omega) m m)
-  unfold improvedBound primeBound thesisBound
+  unfold coverBound improvedBound primeBound thesisBound
   simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
   linarith only [hlim]
 \end{lstlisting}

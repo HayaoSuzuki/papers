@@ -29,6 +29,59 @@ lemma dyadicSum (d : ℕ) : HasSum (dyadic d) (1 / ((2:ℝ)^(d+1)-1)) := by
     field_simp]
   exact h
 
+/-- Increase in the guaranteed density of omissions on dyadic chains. -/
+def coverGain (k : ℕ) : ℝ :=
+  (2^(k.minFac-1) - 1) / (2^((k.minFac-1)*k) * (2^k-1))
+
+lemma coverGain_pos {k : ℕ} (hk : 3 ≤ k) : 0 < coverGain k := by
+  have := (Nat.minFac_prime (by omega : k ≠ 1)).two_le
+  have pow (m : ℕ) (hm : m ≠ 0) : 0 < (2:ℝ)^m - 1 :=
+    sub_pos.mpr (one_lt_pow₀ (by norm_num) hm)
+  exact div_pos (pow _ (by omega)) (mul_pos (by positivity) (pow _ (by omega)))
+
+lemma shiftedSum (d : ℕ) (hd : 2 ≤ d) :
+    HasSum (shiftedDyadic d) (1 / ((2:ℝ)^(d+1)-1) + coverGain (d+1)) := by
+  let b := (d+1).minFac-1
+  let diff := fun l => shiftedDyadic d l - dyadic d l
+  have early : ∑ l ∈ range b, diff l = 0 := by
+    apply sum_eq_zero
+    intro l hl
+    have h : l < (d+1).minFac-1 := mem_range.mp hl
+    simp [diff, shiftedDyadic, Exponents.cutoff, h, dyadic]
+  have tail (l : ℕ) : diff (l+b) =
+      ((2:ℝ)^b - 1) / 2^(b*(d+1)) * dyadic d l := by
+    have he : Exponents.cutoff (d+1) (l+b) + b = (l+b)*(d+1)+d := by
+      have h : ¬ l+b < (d+1).minFac-1 := Nat.not_lt.mpr (Nat.le_add_left _ _)
+      have ht := Exponents.threshold_eq (show 3 ≤ d+1 by omega)
+      unfold Exponents.threshold at ht
+      rw [Exponents.cutoff, ite_eq_right h, Nat.add_sub_cancel l b, Nat.add_mul l b]
+      have hb : (d+1).minFac * (d+1) = b*(d+1) + (d+1) := by
+        rw [← Nat.succ_mul, show b.succ = (d+1).minFac by
+          have := Nat.minFac_pos (d+1); unfold b; omega]
+      rw [hb] at ht
+      unfold b at *
+      omega
+    have hs : shiftedDyadic d (l+b) = (2:ℝ)^b * dyadic d (l+b) := by
+      unfold shiftedDyadic dyadic
+      rw [← he]
+      push_cast
+      rw [pow_add]
+      field_simp
+    unfold diff
+    rw [hs]
+    unfold dyadic
+    rw [Nat.add_mul, Nat.add_right_comm (l*(d+1)) (b*(d+1)) d]
+    push_cast
+    rw [pow_add _ (l*(d+1)+d)]
+    field_simp
+  have hh : HasSum diff (coverGain (d+1)) := by
+    rw [← hasSum_nat_add_iff' b, early, sub_zero, funext tail]
+    convert (dyadicSum d).mul_left (((2:ℝ)^b - 1) / 2^(b*(d+1))) using 1
+    unfold coverGain b
+    simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
+    ring
+  simpa [diff] using (dyadicSum d).add hh
+
 lemma euler (b : ℕ) : weight (primorial b) =
     ∏ q ∈ Nat.primesLE b, (1 - 1 / (q : ℝ)) := by
   have h := congrArg (fun x : ℚ => (x : ℝ)) (Nat.totient_eq_mul_prod_factors (primorial b))
@@ -164,24 +217,33 @@ theorem improvedBound_lt (k : ℕ) (hk : 3 ≤ k) : improvedBound k < primeBound
   exact one_div_lt_one_div_of_lt (by positivity)
     (pow_lt_pow_left₀ (by norm_num) (by norm_num) (by omega))
 
+def coverBound (k : ℕ) := improvedBound k - coverGain k
+
+theorem coverBound_lt (k : ℕ) (hk : 3 ≤ k) : coverBound k < improvedBound k :=
+  sub_lt_self _ (coverGain_pos hk)
+
 end MasterThesis.Density
 
 namespace MasterThesis
 open Density Filter Topology
 
-/-- The article's refinement of Theorem 1.4 of the thesis. -/
-theorem theorem_1_4_improved (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
-    upperDensity A ≤ improvedBound k := by
+/-- The upper density bound with the exponent cover and both odd families. -/
+theorem density_cover (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ coverBound k := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  have hx := (dyadicSum d).tendsto_sum_nat
+  have hx := (shiftedSum d (by omega)).tendsto_sum_nat
   have hy := (rowsSum (show 1 < d by omega)).tendsto_sum_nat
   have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add (hy.add_const (extra d)))
   have hlim := ge_of_tendsto' h (fun m => finiteBound hf (by omega) m m)
-  unfold improvedBound primeBound thesisBound
+  unfold coverBound improvedBound primeBound thesisBound
   simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
   linarith only [hlim]
 
-/-- The original thesis estimate follows by dropping both positive gains. -/
+theorem theorem_1_4_improved (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ improvedBound k :=
+  (density_cover A k hk hf).trans (coverBound_lt k hk).le
+
+/-- The original thesis estimate follows by dropping the two odd-family gains. -/
 theorem theorem_1_4 (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
     upperDensity A ≤ 1 - 1 / ((2:ℝ)^k - 1)
       - 2/5 * (1/(5:ℝ)^(k-1) - 1/(6:ℝ)^(k-1))
