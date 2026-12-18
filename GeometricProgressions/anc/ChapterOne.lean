@@ -19,5 +19,7 @@ public import ChapterOne.Section1_2.«1_11»
 -- §1.3 Proof of the Theorem
 -- 指数の等差数列の最小被覆とその閾値 first_improvement
 public import ChapterOne.Section1_3.«1_4».Cover
--- 定理1.4 の改良 density_cover、上界の比較 coverBound_lt
+-- 混合ファン・デル・ヴェルデン数の上界と等号条件
+public import ChapterOne.Section1_3.«1_4».Gaps
+-- 定理1.4 の改良 density_mixed、上界の比較 mixedBound_lt
 public import ChapterOne.Section1_3.«1_4»

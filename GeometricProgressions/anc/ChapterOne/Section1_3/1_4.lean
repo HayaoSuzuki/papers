@@ -222,22 +222,89 @@ def coverBound (k : ℕ) := improvedBound k - coverGain k
 theorem coverBound_lt (k : ℕ) (hk : 3 ≤ k) : coverBound k < improvedBound k :=
   sub_lt_self _ (coverGain_pos hk)
 
+/-- The gain from moving the (l+1)-st omission to its exact threshold. -/
+def saving (k l : ℕ) := mixedDyadic k l - shiftedDyadic (k-1) l
+
+def mixedBound (k : ℕ) := coverBound k - ∑' l, saving k l
+
+lemma mixedValue (k l : ℕ) : mixedDyadic k l = 1 / (2:ℝ)^(Exponents.mixed k l + 1) := by
+  unfold mixedDyadic weight
+  rw [Nat.totient_two, pow_succ]
+  push_cast
+  field_simp
+
+lemma mixedSummable {k : ℕ} (hk : 3 ≤ k) : Summable (mixedDyadic k) := by
+  refine Summable.of_nonneg_of_le ?_ ?_
+    (summable_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 2⁻¹) (by norm_num))
+  · intro l
+    rw [mixedValue]
+    positivity
+  · intro l
+    rw [mixedValue, inv_pow, ← one_div]
+    exact one_div_le_one_div_of_le (by positivity)
+      (pow_le_pow_right₀ (by norm_num) (Nat.le_succ_of_le (Exponents.index_le_mixed hk l)))
+
+lemma savingSummable {k : ℕ} (hk : 3 ≤ k) : Summable (saving k) :=
+  (mixedSummable hk).sub (shiftedSum (k-1) (by omega)).summable
+
+lemma savingEq {k : ℕ} (hk : 3 ≤ k) (l : ℕ) :
+    saving k l = 1 / (2:ℝ)^(Exponents.mixed k l + 1) -
+      1 / (2:ℝ)^(Exponents.cutoff k l + 1) := by
+  rw [saving, mixedValue]
+  unfold shiftedDyadic weight
+  rw [Nat.sub_add_cancel (by omega : 1 ≤ k), Nat.totient_two, pow_succ _ (Exponents.cutoff k l)]
+  push_cast
+  field_simp
+
+lemma saving_nonneg {k : ℕ} (hk : 3 ≤ k) (l : ℕ) : 0 ≤ saving k l := by
+  rw [savingEq hk, sub_nonneg]
+  exact one_div_le_one_div_of_le (by positivity)
+    (pow_le_pow_right₀ (by norm_num) (Nat.succ_le_succ (Exponents.mixed_le_cutoff hk l)))
+
+theorem mixedBound_lt (k : ℕ) (hk : 3 ≤ k) : mixedBound k < coverBound k := by
+  apply sub_lt_self
+  apply (savingSummable hk).tsum_pos (saving_nonneg hk) (k.minFac-1 + (k.minFac-1) + 1)
+  rw [savingEq hk, sub_pos]
+  exact one_div_lt_one_div_of_lt (by positivity)
+    (pow_lt_pow_right₀ (by norm_num) (Nat.succ_lt_succ (Exponents.twice_lt hk)))
+
 end MasterThesis.Density
 
 namespace MasterThesis
-open Density Filter Topology
+open Density Filter Topology Finset
 
-/-- The upper density bound with the exponent cover and both odd families. -/
-theorem density_cover (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
-    upperDensity A ≤ coverBound k := by
+/-- All mixed van der Waerden thresholds can be used simultaneously. -/
+theorem density_mixed (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ mixedBound k := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  have hx := (shiftedSum d (by omega)).tendsto_sum_nat
+  have hx := (mixedSummable hk).hasSum.tendsto_sum_nat
   have hy := (rowsSum (show 1 < d by omega)).tendsto_sum_nat
   have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add (hy.add_const (extra d)))
   have hlim := ge_of_tendsto' h (fun m => finiteBound hf (by omega) m m)
-  unfold coverBound improvedBound primeBound thesisBound
-  simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+  have he := shiftedSum d (by omega)
+  unfold mixedBound saving coverBound improvedBound primeBound thesisBound
+  rw [Nat.succ_sub_one, (mixedSummable hk).tsum_sub he.summable, he.tsum_eq]
+  simp only [Nat.succ_eq_add_one]
   linarith only [hlim]
+
+/-- Each supplied last exponent t l guarantees at least l+1 omissions.
+The lengths need not be ordered, nor improve the old cutoff everywhere. -/
+theorem density_savings (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k)
+    (I : Finset ℕ) (t : ℕ → ℕ)
+    (ht : ∀ l ∈ I, ∀ C, Exponents.Covers k (t l + 1) C → l < #C) :
+    upperDensity A ≤ coverBound k - ∑ l ∈ I,
+      (1 / (2:ℝ)^(t l + 1) - 1 / (2:ℝ)^(Exponents.cutoff k l + 1)) := by
+  refine (density_mixed A k hk hf).trans (sub_le_sub_left ?_ _)
+  refine le_trans ?_ ((savingSummable hk).sum_le_tsum I (fun l _ => saving_nonneg hk l))
+  apply sum_le_sum
+  intro l hl
+  rw [savingEq hk]
+  exact sub_le_sub (one_div_le_one_div_of_le (by positivity)
+    (pow_le_pow_right₀ (by norm_num) (Nat.succ_le_succ (Exponents.mixed_le hk (ht l hl))))) le_rfl
+
+theorem density_cover (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ coverBound k :=
+  (density_mixed A k hk hf).trans (mixedBound_lt k hk).le
 
 theorem theorem_1_4_improved (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
     upperDensity A ≤ improvedBound k :=

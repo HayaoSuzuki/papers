@@ -1,6 +1,6 @@
 module
 
-public import ChapterOne.Section1_3.«1_4».Cover
+public import ChapterOne.Section1_3.«1_4».Mixed
 public import ChapterOne.Section1_2.«1_5»
 public import ChapterOne.Section1_2.«1_11»
 public import Mathlib.NumberTheory.Primorial
@@ -90,7 +90,7 @@ lemma stops (m : ℕ) : p (m+1) < stop m ∧ stop m ≤ 2*p m ∧ stop m ≤ p (
     exact ⟨inc (by omega), h.le, le_rfl⟩
 
 def seeds (r l u : ℕ) := (Ioc l u).filter (Nat.Coprime r)
-def X (n d l : ℕ) := seeds 2 0 (n / 2^(Exponents.cutoff (d+1) l))
+def X (n d l : ℕ) := seeds 2 0 (n / 2^(Exponents.mixed (d+1) l))
 -- The lower part of the interval is empty for S₃ and S₄. Otherwise
 -- discard only seeds coprime to the shared prime as well.
 def excluded (n d m : ℕ) := seeds (modulus m * p (m+1)) (n / (2*p m)^d) (n / stop m ^ d)
@@ -199,7 +199,7 @@ lemma bounds (ha : a ∈ S n d m) (hi : i ≤ d) :
   exact Nat.mul_le_mul_left _ lo
 
 lemma xmem (ha : a ∈ X n d l) :
-    0 < a ∧ 2^(Exponents.cutoff (d+1) l)*a ≤ n ∧ a % 2 = 1 := by
+    0 < a ∧ 2^(Exponents.mixed (d+1) l)*a ≤ n ∧ a % 2 = 1 := by
   obtain ⟨h,c⟩ := mem_filter.mp ha
   obtain ⟨lo,hi⟩ := mem_Ioc.mp h
   have := Nat.prime_two.coprime_iff_not_dvd.mp c
@@ -213,7 +213,7 @@ lemma separateOdd {t : ℕ} (ha : a ∈ X n d l) (ht : t.factorization 2 = 0)
       Nat.factorization_pow_self Nat.prime_two] at ht
   rw [show i = 0 by omega, pow_zero, one_mul] at e
   rw [← e] at hlow
-  have he : d ≤ Exponents.cutoff (d+1) l := by simpa using Exponents.cutoff_ge (d+1) l
+  have he : d ≤ Exponents.mixed (d+1) l := by simpa using Exponents.mixed_ge (d+1) l
   exact hlow.not_ge ((Nat.mul_le_mul_right a
     (Nat.pow_le_pow_right (by decide : 0 < 2) he)).trans (xmem ha).2.1)
 
@@ -364,7 +364,7 @@ lemma enoughOmissions (hf : GPFree A (d+1)) (hd : 2 ≤ d) (ha : a ∈ X n d l) 
     l < #(omissions A n a) := by
   classical
   have hpos := (xmem ha).1
-  apply Exponents.cutoff_lower (by omega : 3 ≤ d+1)
+  apply Exponents.mixed_lower (by omega : 3 ≤ d+1)
   intro u s hs hlast
   obtain ⟨i,hi,miss⟩ := hf (fun j => 2^(u+s*j)*a) ((2:ℝ)^s)
     (one_lt_pow₀ (by norm_num) hs.ne') (by positivity) (by
@@ -372,7 +372,7 @@ lemma enoughOmissions (hf : GPFree A (d+1)) (hd : 2 ≤ d) (ha : a ∈ X n d l) 
       rw [Nat.mul_succ, ← Nat.add_assoc, pow_add]
       push_cast
       ring)
-  have he : u+s*i ≤ Exponents.cutoff (d+1) l :=
+  have he : u+s*i ≤ Exponents.mixed (d+1) l :=
     (Nat.add_le_add_left (Nat.mul_le_mul_left s (by omega : i ≤ d+1-1)) u).trans (by omega)
   have up : 2^(u+s*i)*a ≤ n :=
     (Nat.mul_le_mul_right a (Nat.pow_le_pow_right (by decide : 0 < 2) he)).trans (xmem ha).2.1

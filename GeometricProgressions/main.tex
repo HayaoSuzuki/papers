@@ -30,7 +30,7 @@
     {ℕ}{{\(\mathbb N\)}}1 {ℝ}{{\(\mathbb R\)}}1
     {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
     {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
-    {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
+    {∨}{{\(\lor\)}}1 {∈}{{\(\in\)}}1 {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
     {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
     {⌈}{{\(\lceil\)}}1 {⌉}{{\(\rceil\)}}1
     {⌊}{{\(\lfloor\)}}1 {⌋}{{\(\rfloor\)}}1
@@ -49,15 +49,15 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For every $k\geq3$ we give an explicit upper bound on the upper
-asymptotic density of sets of positive integers avoiding $k$-term
-geometric progressions. We combine a vertex cover on the exponents
-of $2$ with disjoint progressions of odd integers. The cover uses a
-threshold known from mixed van der Waerden numbers. For consecutive
-prime ratios we retain multiples of the shared prime. We also use
-the gap between two parameter ranges to add progressions of
-ratio $9/7$. We give a direct proof of
-the threshold and formalize the argument in Lean 4.
+We bound the upper asymptotic density of sets of positive integers
+avoiding $k$-term geometric progressions for every $k\geq3$.
+The $r$th forced omission on a chain with fixed odd part contributes
+$2^{-w_2(k;r)}$ to the density of missing integers, where $w_2(k;r)$
+is a mixed van der Waerden number. We combine these contributions
+with disjoint odd progressions of consecutive prime ratios and of
+ratio $9/7$. We give a divisor criterion for computing these numbers,
+including $w_2(k;5)=5k-9$ for $k\equiv4\pmod6$, $k\geq10$.
+We formalize the bounds and the criterion in Lean 4.
 \end{abstract}
 
 \section{Introduction}
@@ -118,16 +118,34 @@ Let $q$ be the least prime divisor of $k$. Define
  R_m=\frac{D_{m-1}}{p_m}
       \bigl(p_{m+1}^{-d}-(2p_{m-1})^{-d}\bigr)
 \]
-where $m\geq5$ in the last definition.
+where $m\geq5$ in the last definition. Let $w_r=w_2(k;r)$ be the
+least length of an interval in which every set meeting all $k$-term
+arithmetic progressions has at least $r$ points. In particular $w_1=k$.
+Define
+\[
+ t_r=\begin{cases}
+ rk & 1\leq r<q,\\
+ rk-(q-1) & r\geq q,
+ \end{cases}
+ \qquad H_k=\sum_{r\geq1}(2^{-w_r}-2^{-t_r}).
+\]
 \begin{theorem}\label{mainresult}
 If $A$ is $k$-geometric progression free, then
 \[
- d_U(A)\leq V_k-\sum_{m=5}^{\infty}R_m-E_k-G_k
-          < V_k-\sum_{m=5}^{\infty}R_m-E_k < V_k .
+ d_U(A)\leq V_k-\sum_{m=5}^{\infty}R_m-E_k-G_k-H_k
+ <V_k-\sum_{m=5}^{\infty}R_m-E_k-G_k<V_k.
 \]
+Each summand of $H_k$ is nonnegative. For any finite set $I$ of
+positive integers and any upper estimates $w_r\leq u_r$ for $r\in I$,
+one may replace $H_k$ in the weak inequality by
+$\sum_{r\in I}(2^{-u_r}-2^{-t_r})$.
 \end{theorem}
-The gain $G_k$ comes from counting omissions among integers with
-the same odd part. For example, $G_3=3/448$ and $G_4=1/240$.
+The lengths $t_r$ use only the first improvement over consecutive
+blocks. The term $H_k$ measures the additional gain from all the
+mixed van der Waerden numbers. The series $\sum_r 2^{-w_r}$ describes the omissions
+on chains with fixed odd part, the case of powers of $2$ in
+\cite{nathansonPowers}.
+For example, $G_3=3/448$ and $G_4=1/240$.
 The term $R_m$ comes from progressions of ratio $p_m/p_{m-1}$.
 The earlier construction discarded an interval of parameters to avoid
 intersections with progressions of ratio $p_{m+1}/p_m$. We keep every
@@ -382,6 +400,112 @@ The cover must meet each of these $q-1$ blocks in addition to
 containing $x$.
 \end{proof}
 
+\subsection{Bounds from the divisors of short gaps}
+
+Recall that $w_r=w_2(k;r)$ and $w_1=k$. Two disjoint consecutive
+intervals give
+\begin{equation}\label{concat}
+ w_{r+s}\leq w_r+w_s .
+\end{equation}
+Indeed the restriction of a cover to either interval must meet
+every progression contained in that interval.
+
+The following criterion uses the residue argument of
+Landman, Robertson and Culver~\cite[Section~3]{landman2005}.
+We state it with local conditions on the integers immediately
+below $k$. For further work on the range $2\leq r\leq k$ see
+Sim, Tan and Wong~\cite{sim2021}.
+
+\begin{theorem}\label{gaps}
+Let $b\geq1$ and $1\leq g\leq k$. Suppose every integer $u$ with
+$g<u\leq k$ has a divisor in $[2,b]$. Put $N=2k+(b-1)g$. Then
+\[
+ w_{b+1}\leq\max\{bk,N\}.
+\]
+Equality with $N$ holds if, in addition, $1\leq k-g\leq g$,
+$bk\leq N\leq (b+1)(k-1)+1$, and $\gcd(g,s)=1$ for all $1\leq s\leq b$.
+\end{theorem}
+\begin{proof}
+Suppose a cover of an interval of length $\max\{bk,N\}$ has at most
+$b$ points. Its first $b$ consecutive blocks of length $k$ each
+contain exactly one point. Two successive points have distance
+$u\leq k$, since otherwise the cover misses a whole block of length $k$.
+If $d\mid u$ with $2\leq d\leq b$, take $d$ consecutive blocks
+containing the pair. In their union each residue modulo $d$ forms a
+$k$-term progression. The $d$ cover points must therefore have
+distinct residues, a contradiction. All gaps are thus at most $g$.
+With at most $k-1$ uncovered positions at either end, the interval
+has length at most $2k-1+(b-1)g=N-1$.
+
+For the reverse inequality set $e=k-g$ and work on $[1,N-1]$.
+We claim that the $b$ points
+\[
+ k,\ k+g,\ \ldots,\ k+(b-1)g
+\]
+form a cover. A progression $a+si$ for $0\leq i<k$ has $s\leq b$
+by the upper bound on $N$. Among its first $g$ terms choose a term
+$a+si$ congruent to $e$ modulo $g$. At least $e$ further terms
+remain, so $a+si\leq N-1-e=k+bg-1$. The only positive possibility
+below $k$ is $e$ itself. In that case $i<e$ and the term of index
+$i+g$ equals $e+sg=k+(s-1)g$, as required.
+\end{proof}
+
+\begin{corollary}\label{five}
+For $k=6t+10$ with $t\geq0$ an integer, $w_2(k;5)=5k-9$.
+In particular $w_2(10;5)=41$.
+\end{corollary}
+\begin{proof}
+Take $b=4$ and $g=k-3$. Both $k-2$ and $k$ are even and
+$3\mid k-1$, whereas $g$ is coprime to $6$. The size conditions
+reduce to $4k\leq5k-9\leq5(k-1)+1$ and $3\leq k-3$.
+\end{proof}
+
+For comparison, in the notation of \cite[Section~3, part~IV]{landman2005},
+the first offset for which $k$ minus the offset is coprime to $6$
+is $m=3$. Thus the size condition in part~IV(iii) is
+$k\geq\pi(5)^3(5-2)=81$, where $\pi$ counts primes.
+The local criterion also covers $k=10,16,\ldots,76$.
+
+\subsection{The next threshold for odd primes}
+
+We give a direct proof of the odd case of
+Maran et al.~\cite[Theorem~2.3 and Corollary~2.6]{maran2018}.
+The proof uses two progressions of difference $k$ and a final
+progression of difference $2$.
+
+\begin{lemma}\label{odd}
+For odd $k\geq3$, $w_{k+1}\leq k(k-1)+2$, with equality for prime $k$.
+\end{lemma}
+\begin{proof}
+Let $n=k(k-1)+2$. Suppose $C$ covers $[0,n)$ with at most $k$ points.
+Write $F(z)=|C\cap[0,z)|$. The progressions of difference $k$
+starting at $0$ and $1$ give hits $ik$ and $jk+1$, with $0\leq i,j<k$.
+Choose $j$ maximal. For either hit $z=hk$ or $hk+1$, there are $h$
+full blocks of length $k$ before it and $k-1-h$ after it.
+Consequently $F(z)=h$ and $F(z+1)=h+1$.
+If $i\leq j$, the $j-i$ blocks between $ik$ and $jk+1$ force
+$F(jk+1)\geq j+1$. Hence $j<i$.
+
+Put $y=jk+1$ and $x=(j+1)k$. The first $i$ blocks contain exactly
+one hit each, so the block starting at $jk$ contains only $y$.
+The $k$ positions following $y$ must contain a hit, which can only
+be $x$ or $x+1$. Maximality of $j$ excludes $x+1$. Thus $x\in C$
+and $F(x)=F(y+1)=j+1$.
+
+There is no hit $y-d$ for $1\leq d\leq j+1$. Indeed $[x-dk,x)$
+contains exactly $d$ hits and would contain both $y-d$ and $y$,
+since $k-1+d\leq dk$. This contradicts the distinct residues modulo
+$d$ required in any such interval. Likewise $[y+1,n)$ consists of
+$k-1-j$ full blocks with one hit each. Its first $d$ blocks rule
+out a hit at $x+d$ for $1\leq d\leq k-1-j$ by the same argument.
+Thus the $2k$ positions from $y-(j+1)$ through $x+(k-1-j)$
+contain only the two hits $y,x$. They have the same parity,
+leaving a progression of length $k$ in the opposite parity class.
+
+For prime $k$, Lemma~\ref{lem:threshold} supplies a cover of size $k$
+at length $n-1$, proving equality.
+\end{proof}
+
 \section{Counting missing integers}
 \begin{proof}[Proof of Theorem~\ref{mainresult}]
 Fix integers $L\geq1$ and $M\geq5$ independently of $n$.
@@ -394,34 +518,29 @@ with difference $s$ gives a geometric progression of ratio $2^s$.
 Hence among the first $t$ terms of any chain of length at least $t$,
 the exponents of terms missing from $A$ form a vertex cover of $H_k(t)$.
 
-Let $T=q(k-1)+1$ as in Lemma~\ref{lem:threshold}. For $j\geq1$ put
-\[
- t_j=\begin{cases}
- jk & 1\leq j<q,\\
- T+(j-q)k & j\geq q.
- \end{cases}
-\]
-A chain of length at least $t_j$ has at least $j$ omissions. For
-$j<q$ this follows from $j$ consecutive blocks. For $j\geq q$ the
-first $T$ terms give $q$ omissions by the lemma, and the remaining
-$j-q$ full blocks give one each.
-
-For every $1\leq j\leq L$ and odd $a\leq n/2^{t_j-1}$, count the
-$j$th missing term in the chain with odd part $a$. The pair $(a,j)$
+A chain of length at least $w_r$ has at least $r$ omissions.
+For every $1\leq r\leq L$ and odd $a\leq n/2^{w_r-1}$, count the
+$r$th missing term in the chain with odd part $a$. The pair $(a,r)$
 is recovered from that term by taking its odd part and its rank
 among the omissions. By Lemma~\ref{countresidue} and its proof, this
 counts $nF_L+O(L)$ distinct missing integers, where
 \[
- F_L=\sum_{j=1}^L 2^{-t_j}.
+ F_L=\sum_{r=1}^L 2^{-w_r}.
 \]
-For $j\geq q$ the new length $t_j$ is $jk-(q-1)$. Thus
+Since $w_r\geq r$, the series converges. Lemma~\ref{lem:threshold}
+and \eqref{concat} give $w_r\leq t_r$ by appending blocks of
+length $k$ to the first $T$ positions for $r\geq q$.
+Moreover $w_{2q}\leq2T=t_{2q}-(q-1)<t_{2q}$, so $H_k>0$.
+Summing the two geometric series gives
 \[
  \lim_{L\to\infty} F_L
- =\sum_{j\geq1}2^{-jk}+(2^{q-1}-1)\sum_{j\geq q}2^{-jk}
- =\frac1{2^k-1}+G_k .
+ =H_k+\sum_{r\geq1}2^{-rk}+(2^{q-1}-1)\sum_{r\geq q}2^{-rk}
+ =H_k+\frac1{2^k-1}+G_k .
 \]
+The finite estimate in Theorem~\ref{mainresult} follows by keeping
+only the indicated summands of $H_k$ and using $w_r\leq u_r$.
 Every odd integer counted here is the first term of its chain and
-is at most $n/2^d$, since $t_j\geq k$.
+is at most $n/2^d$, since $w_r\geq k$.
 
 \medskip
 \noindent\textbf{Progressions of consecutive prime ratios.}
@@ -565,17 +684,23 @@ $0<B_m\leq p_m^{-d}$ for $m\geq4$ and
 $0<R_m=C_m/p_m<C_m\leq p_{m+1}^{-d}$ for $m\geq5$.
 All three series converge by comparison with $\sum_{j\geq1}j^{-d}$,
 since $d\geq2$. Letting $L$ and $M$ tend to infinity gives the
-asserted density bound. The strict comparisons follow from $G_k>0$, $E_k>0$
+asserted density bound. The strict comparisons follow from $H_k>0$, $G_k>0$, $E_k>0$
 and $\sum_{m\geq5}R_m\geq R_5>0$.
 \end{proof}
 
 \section{Numerical bounds}
 Table~\ref{uppertable} shows the successive improvements. In the last
-four rows we take $L\to\infty$ and truncate all prime sums at
-$M=1000$. The omitted terms $B_m-C_m$ and $R_m$ are positive, so
-each truncation gives a valid upper bound. We evaluated the finite
-sums in rational arithmetic and rounded each result upward to nine
-decimal places.
+five rows we truncate the prime sums at $M=1000$. The omitted terms
+$B_m-C_m$ and $R_m$ are positive. The penultimate row includes $G_k$.
+The final row also uses the finite estimate for $H_k$ with $1\leq r\leq16$.
+
+In increasing order of $r$, take $u_r$ to be the least of $t_r$,
+the bounds in Theorem~\ref{gaps} and Lemma~\ref{odd} when applicable,
+and $u_i+u_{r-i}$ for $1\leq i<r$. In Theorem~\ref{gaps}, take
+$b=r-1$ and the largest $g\leq k$ with no divisor in $[2,b]$.
+For example, $k=3$ gives $u_4=8$ in place of $t_4=10$, saving
+$2^{-8}-2^{-10}$ from this term alone. We evaluated the finite
+sums in rational arithmetic and rounded upward to nine decimal places.
 \begin{table}[htbp]
 \centering
 \caption{Upper bounds for $d_U(A)$}\label{uppertable}
@@ -589,7 +714,8 @@ Nathanson and O'Bryant & 0.849478459 & 0.931474399 & 0.967326180 & 0.984037225 \
 Revised thesis ($V_k$) & 0.847846985 & 0.931318619 & 0.967311631 & 0.984035880 \\
 With retained multiples & 0.847766873 & 0.931312895 & 0.967311215 & 0.984035849 \\
 Adding ratio $9/7$ & 0.847171831 & 0.931227632 & 0.967300347 & 0.984034549 \\
-Theorem~\ref{mainresult} (vertex cover) & 0.840475403 & 0.927060965 & 0.967299885 & 0.983786533 \\\hline
+Adding $G_k$ & 0.840475403 & 0.927060965 & 0.967299885 & 0.983786533 \\
+Theorem~\ref{mainresult} ($r\leq16$) & 0.837087798 & 0.926832027 & 0.967299655 & 0.983786408 \\\hline
 \end{tabular}
 \end{table}
 
@@ -617,17 +743,24 @@ The theorem \texttt{first\_improvement} in the same namespace
 \texttt{MasterThesis.Exponents} identifies $T$ as the first length
 where every cover exceeds $\lfloor t/k\rfloor$.
 
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4/Mixed.lean}{\texttt{Mixed.lean}}, \texttt{mixed k l} is $w_{l+1}-1$.
+The lemma \texttt{mixed\_add} gives \eqref{concat}.
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4/Gaps.lean}{\texttt{Gaps.lean}}, \texttt{gap\_bound} and \texttt{gap\_exact}
+prove Theorem~\ref{gaps}, \texttt{five\_colours} proves
+Corollary~\ref{five}, and \texttt{odd\_next} and \texttt{prime\_next}
+prove Lemma~\ref{odd}.
+
 The file
 \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}}
-contains \texttt{MasterThesis.density\_cover}, the density inequality
-in Theorem~\ref{mainresult}. The terms \texttt{mainTerm d i},
+contains \texttt{density\_mixed} and
+\texttt{density\_savings}, the infinite and finite
+bounds in Theorem~\ref{mainresult}. The terms \texttt{mainTerm d i},
 \texttt{overlapTerm d i}, \texttt{gain d i}, \texttt{extra d} and
 \texttt{coverGain k} represent $B_{i+4}$, $C_{i+5}$, $R_{i+5}$,
-$E_k$ and $G_k$, respectively. The lemma \texttt{finiteBound}
-takes the upper limit in $n$ before the two cutoffs grow.
-For \texttt{first\_improvement}, \texttt{density\_cover} and the three
-strict comparisons below, \texttt{\#print axioms} reports only
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+$E_k$ and $G_k$. The sum of \texttt{saving k l} over $l\geq0$ is $H_k$.
+For these theorems and the strict comparisons,
+\texttt{\#print axioms} reports only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
 \begin{lstlisting}
 def coverGain (k : ℕ) : ℝ :=
   (2^(k.minFac-1) - 1) / (2^((k.minFac-1)*k) * (2^k-1))
@@ -640,30 +773,73 @@ def primeBound (k : ℕ) := thesisBound k - ∑' i, gain (k-1) i
 
 def improvedBound (k : ℕ) := primeBound k - extra (k-1)
 
-theorem primeBound_lt (k : ℕ) (hk : 3 ≤ k) : primeBound k < thesisBound k := by
-  have hd : 1 < k-1 := by omega
-  exact sub_lt_self _ ((gainSummable hd).tsum_pos (fun i => (gain_pos hd i).le) 0 (gain_pos hd 0))
-
-theorem improvedBound_lt (k : ℕ) (hk : 3 ≤ k) : improvedBound k < primeBound k := by
-  refine sub_lt_self _ (mul_pos (by norm_num : (0:ℝ) < 12/35) (sub_pos.mpr ?_))
-  exact one_div_lt_one_div_of_lt (by positivity)
-    (pow_lt_pow_left₀ (by norm_num) (by norm_num) (by omega))
-
 def coverBound (k : ℕ) := improvedBound k - coverGain k
 
-theorem coverBound_lt (k : ℕ) (hk : 3 ≤ k) : coverBound k < improvedBound k :=
-  sub_lt_self _ (coverGain_pos hk)
+def saving (k l : ℕ) := mixedDyadic k l - shiftedDyadic (k-1) l
 
-theorem density_cover (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
-    upperDensity A ≤ coverBound k := by
+def mixedBound (k : ℕ) := coverBound k - ∑' l, saving k l
+
+theorem mixedBound_lt (k : ℕ) (hk : 3 ≤ k) : mixedBound k < coverBound k := by
+  apply sub_lt_self
+  apply (savingSummable hk).tsum_pos (saving_nonneg hk) (k.minFac-1 + (k.minFac-1) + 1)
+  rw [savingEq hk, sub_pos]
+  exact one_div_lt_one_div_of_lt (by positivity)
+    (pow_lt_pow_right₀ (by norm_num) (Nat.succ_lt_succ (Exponents.twice_lt hk)))
+
+theorem density_mixed (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ mixedBound k := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  have hx := (shiftedSum d (by omega)).tendsto_sum_nat
+  have hx := (mixedSummable hk).hasSum.tendsto_sum_nat
   have hy := (rowsSum (show 1 < d by omega)).tendsto_sum_nat
   have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add (hy.add_const (extra d)))
   have hlim := ge_of_tendsto' h (fun m => finiteBound hf (by omega) m m)
-  unfold coverBound improvedBound primeBound thesisBound
-  simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+  have he := shiftedSum d (by omega)
+  unfold mixedBound saving coverBound improvedBound primeBound thesisBound
+  rw [Nat.succ_sub_one, (mixedSummable hk).tsum_sub he.summable, he.tsum_eq]
+  simp only [Nat.succ_eq_add_one]
   linarith only [hlim]
+
+theorem density_savings (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k)
+    (I : Finset ℕ) (t : ℕ → ℕ)
+    (ht : ∀ l ∈ I, ∀ C, Exponents.Covers k (t l + 1) C → l < #C) :
+    upperDensity A ≤ coverBound k - ∑ l ∈ I,
+      (1 / (2:ℝ)^(t l + 1) - 1 / (2:ℝ)^(Exponents.cutoff k l + 1)) := by
+  refine (density_mixed A k hk hf).trans (sub_le_sub_left ?_ _)
+  refine le_trans ?_ ((savingSummable hk).sum_le_tsum I (fun l _ => saving_nonneg hk l))
+  apply sum_le_sum
+  intro l hl
+  rw [savingEq hk]
+  exact sub_le_sub (one_div_le_one_div_of_le (by positivity)
+    (pow_le_pow_right₀ (by norm_num) (Nat.succ_le_succ (Exponents.mixed_le hk (ht l hl))))) le_rfl
+\end{lstlisting}
+
+The five-colour calculation uses the local criterion in
+\texttt{MasterThesis.Exponents}.
+\begin{lstlisting}
+theorem five_colours (t : ℕ) : mixed (6*t+10) 4 + 1 = 5*(6*t+10)-9 := by
+  have two : (6*t+7).Coprime 2 := by
+    rw [show 6*t+7 = 7+2*(3*t) by omega, Nat.coprime_add_mul_left_left]
+    decide
+  have three : (6*t+7).Coprime 3 := by
+    rw [show 6*t+7 = 7+3*(2*t) by omega, Nat.coprime_add_mul_left_left]
+    decide
+  rw [show 5*(6*t+10)-9 = 2*(6*t+10)+(4-1)*(6*t+7) by omega]
+  apply gap_exact (g := 6*t+7) (e := 3) (by omega) (by decide) (by omega)
+    (by decide) (by omega) (by omega) (by omega)
+  · intro s hs sb
+    have : s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 := by omega
+    rcases this with rfl | rfl | rfl | rfl
+    · simp
+    · exact two
+    · exact three
+    · change (6*t+7).Coprime (2*2)
+      exact Nat.coprime_mul_iff_right.mpr ⟨two,two⟩
+  · intro u hu hl
+    by_cases h : u = 6*t+9
+    · exact ⟨3,by decide,by decide,by omega⟩
+    · exact ⟨2,by decide,by decide,by omega⟩
+
+theorem ten_five : mixed 10 4 + 1 = 41 := five_colours 0
 \end{lstlisting}
 
 \end{document}
