@@ -146,6 +146,6 @@ theorem packed : CageInput := by
   change 3*(n*d) ≤ _ at he
   omega
 
-theorem vertex_lower : Lower 0.1165 := from_cages packed
+theorem vertex_lower : Lower 0.1235 := from_cages packed
 
 end MasterThesis.LowerBound.Cubic.Quaternion

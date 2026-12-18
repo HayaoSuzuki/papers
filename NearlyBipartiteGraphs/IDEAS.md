@@ -10,15 +10,16 @@ $X_v$ と $X_e$ を、二部グラフにするために必要な頂点と辺の�
 
 | 対象 | 当初の改善案 | 現在の結果 | Lean での検証範囲 |
 |---|---|---|---|
-| 頂点下界（初等的な構成） | $0.0425T$ | $0.0877T$ | [`Cubic.vertex_lower`](anc/ChapterTwo/CubicBounds.lean) で全体を証明 |
-| 頂点下界（ランダムな 3 正則グラフ） | — | $0.1085T$ | `from_maxcut` は `Source 0.11415` を仮定。仮定の証明は原稿第 3.3 節 |
-| 頂点下界（周長の大きい 3 正則グラフ） | — | $0.1165T$ | [`Quaternion.packed` と `Quaternion.vertex_lower`](anc/ChapterTwo/Cages.lean) で `CageInput` の証明を含め全体を検証 |
-| $\varepsilon^2$ 倍した辺削除数の最大値 | $1-\delta$ 以上、$16+\delta$ 以下 | $1-\delta$ 以上、$\pi^2/2$ 以下 | [`Fixed.extremal_bounds`](anc/ChapterTwo/Extremal.lean) で全体を証明 |
+| 頂点下界（初等的な構成） | $0.0425T$ | $0.0928T$ | [`Cubic.vertex_lower`](anc/ChapterTwo/CubicBounds.lean) で全体を証明 |
+| 頂点下界（ランダムな 3 正則グラフ） | — | $0.1090T$ | `from_maxcut` は `Source 0.11415` を仮定。仮定の証明は原稿第 3.3 節 |
+| 頂点下界（周長の大きい 3 正則グラフ） | — | $0.1235T$ | [`Quaternion.packed` と `Quaternion.vertex_lower`](anc/ChapterTwo/Cages.lean) で `CageInput` の証明を含め全体を検証 |
+| $\varepsilon^2$ 倍した辺削除数の最大値 | $1-\delta$ 以上、$16+\delta$ 以下 | $1-\delta$ 以上、$3.1752+\delta$ 以下 | [`Fixed.extremal_bounds`](anc/ChapterTwo/Extremal.lean) で全体を証明 |
 
-- 頂点下界では、[前稿の構成](anc/ChapterTwo/Construction.lean)に加え、最大次数 3 のグラフの各辺に 2 色の一致・不一致を指定する。[符号の数え上げ](anc/ChapterTwo/Signing.lean)で全ての彩色が違反する辺数を下から押さえ、[各辺の細分](anc/ChapterTwo/SignedPaths.lean)でその指定を道の長さの偶奇として実現した。削除した頂点を一つ戻すごとに増える違反は高々一つである。
+- 頂点下界では、[前稿の構成](anc/ChapterTwo/Construction.lean)に加え、最大次数 3 のグラフの各辺に 2 色の一致・不一致を指定する。違反数を最小にする彩色では違反辺がマッチングになる。各違反辺の両端の色を保つか片端だけを変えるかの [3 通りを数える](anc/ChapterTwo/Matching.lean)と、違反数の下界の係数は $0.0922$ から $0.0972$ に上がる。さらに[符号の切り替え](anc/ChapterTwo/Switching.lean)で長さ $\ell+1$ の道を高々 $N/2$ 本に抑え、[細分後の頂点数](anc/ChapterTwo/SignedPaths.lean)を $3N\ell/2$ 以下にした。削除した頂点を一つ戻すごとに増える違反は高々一つである。
 - [Harangi (2025)](https://arxiv.org/abs/2506.21296v1) の定理 1.2 と表 2 から最大カットの割合を $0.9239$ 以下と評価した。第 3.3 節には数値の有理数による検算と、短い閉路の個数を周長のパラメータに一様に評価する議論を記した。
 - [四元数グラフ](anc/ChapterTwo/QuaternionGraph.lean) の頂点は、素数 $p$ を法とする四元数でノルムが 1 または 2 のもの。例えば 1 の隣は $u,1-u,v$ の 3 頂点となる。[四元数の積とノルム](anc/ChapterTwo/Quaternion.lean) で短い閉路を排除する。四元数は隣接関係を決めるラベルであり、各頂点の削除費用は一律 1。構成の背景は [Chiu (1992)](https://doi.org/10.1007/BF01285816) を参照。
 - [辺上界](anc/ChapterTwo/AngleCut.lean) は偶数番目の層を候補にし、球の外の頂点が少ない場合は外側を同色で塗る。奇周長が $2t+1$ 以上なら $X_e\le(n^2/2)\sin^2(\pi/(2(t+1)))$。全ての $n$ での上界を $9\pi^2/(8\varepsilon^2)$ から $\pi^2/(2\varepsilon^2)$ に改善した。有限サイズ評価では $x=\varepsilon n$ として上界に掛かる因子が $(x/(x-1))^2$ から $(x/(x+1))^2$ に変わった。
+- $x=\varepsilon n\ge1601$ のときは、[二つの球の和集合](anc/ChapterTwo/TwoBalls.lean)で切断する。第 1 の球から出る辺の多くを第 2 の球に取り込み、[対象の層を広げながら距離層の増加率を 7 回評価](anc/ChapterTwo/Growth.lean)して $\varepsilon^2 X_e\le3.1752(x/(x-81))^2$ を得た。四元数の構成や最小次数の仮定は使わない。原稿第 2.4 節を参照。
 - [メビウスのはしごへの準同型がある場合](anc/ChapterTwo/LadderSharp.lean) は、$k\ge2$、はしごの頂点数 $4k$ に対して $X_e\le n^2/(2k+1)^2$ を証明した。各列の上下の頂点数を[二通りの列の組合せ](anc/ChapterTwo/LadderWeights.lean)で評価する。等号例は奇閉路の均等な膨張。[Lu・Wang (2026) の定理 1.2](https://arxiv.org/pdf/2607.04323#page=3) により、奇周長 $2k+1$ 以上、最小次数 $4n/(6k-1)$ 超の場合にも従う。準同型の存在を保証するこの外部定理は Lean 検証の範囲外。
 - [頂点上界](anc/ChapterTwo/Components.lean) の主要係数は 2 のまま。`component_bound` の評価は [Har-Peled・Rahul (2018)](https://arxiv.org/abs/1810.01832) のランダム分割で半径の範囲を変えても導ける。比較は原稿第 2.3 節に記した。連結グラフで $j$ の最適化だけでは一様な主要係数 2 を下げられないことは `rate_floor` と原稿第 2.2 節を参照。
 

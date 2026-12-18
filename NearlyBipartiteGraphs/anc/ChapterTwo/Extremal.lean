@@ -1,6 +1,6 @@
 module
 public import ChapterTwo.Construction
-public import ChapterTwo.AngleCut
+public import ChapterTwo.Growth
 public import ChapterTwo.Cages
 public import ChapterTwo.Section2_4.«2_9»
 import Mathlib.Tactic.Linarith
@@ -88,11 +88,27 @@ theorem edge_bounds (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1 < ε*n) :
   obtain ⟨V,i,G,hv,hg,hh⟩ := edge_example n ε hp hx
   exact ⟨V,i,G,hv,hg,fun h => lower_e h hh⟩
 
+def twoBallUpper (x : ℝ) := 3.1752 * (x/(x-81))^2
+
+theorem large_edge_bounds (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1601 ≤ ε*n) :
+    Bounds n ε true (lo ε (ε*n) / ε^2) (twoBallUpper (ε*n) / ε^2) := by
+  apply extrema
+  · intro V inst G hv hg
+    have h := large_girth (G:=G) (ε:=ε) (by rw [hv]; exact hx) (by rw [hv]; exact hg)
+    rw [hv] at h
+    apply h.weaken
+    unfold twoBallUpper
+    have hpos : 0 < ε*n-81 := by linarith
+    apply le_of_eq
+    field_simp
+  · obtain ⟨V,i,G,hv,hg,hh⟩ := edge_example n ε hp (by linarith)
+    exact ⟨V,i,G,hv,hg,fun h => lower_e h hh⟩
+
 lemma uniform_estimates {ε x δ : ℝ} (hd : 0 < δ) (he : ε ≤ δ/4)
-    (hx : 2 + 8/δ ≤ x) :
-    1-δ ≤ lo ε x ∧ hi x ≤ π^2/2 := by
-  have hx' : 2 ≤ x := by linarith [show 0 < 8/δ by positivity]
-  have hb := (div_le_iff₀ hd).mp (by linarith : 8/δ ≤ x-2)
+    (hx : 1601 + 1000/δ ≤ x) :
+    1-δ ≤ lo ε x ∧ twoBallUpper x ≤ 3.1752+δ := by
+  have hx' : 1601 ≤ x := by linarith [show 0 < 1000/δ by positivity]
+  have hb := (div_le_iff₀ hd).mp (by linarith : 1000/δ ≤ x-1601)
   constructor
   · have h : 1-δ/2 ≤ max 0 (x/(x+2)-ε) := by
       apply le_trans _ (le_max_right _ _)
@@ -100,24 +116,25 @@ lemma uniform_estimates {ε x δ : ℝ} (hd : 0 < δ) (he : ε ≤ δ/4)
       linarith [mul_le_mul_of_nonneg_right he (show 0 ≤ x+2 by linarith)]
     unfold lo
     linarith [sq_nonneg (max 0 (x/(x+2)-ε)-1)]
-  · have hp : 0 < x := by linarith
-    have h1 : x/(x+1) ≤ 1 := (div_le_iff₀ (by positivity)).mpr (by linarith)
-    unfold hi
-    exact mul_le_of_le_one_right (by positivity)
-      (pow_le_one₀ (by positivity) h1)
+  · have h0 : 0 < x-81 := by linarith
+    have h1 : 1 ≤ x/(x-81) := (le_div_iff₀ h0).mpr (by linarith)
+    have h2 : x/(x-81) ≤ 2 := (div_le_iff₀ h0).mpr (by linarith)
+    have hh : x/(x-81) ≤ 1+δ/12 := (div_le_iff₀ h0).mpr (by linarith)
+    unfold twoBallUpper
+    linarith [mul_nonneg (sub_nonneg.mpr h2) (sub_nonneg.mpr h1)]
 
 /-- The same threshold works for every prescribed order in the range. -/
 theorem extremal_bounds (δ : ℝ) (hd : 0 < δ) :
     ∃ K : ℝ, 1 < K ∧ ∀ κ : ℝ, 0 < κ →
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
     ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
-    Bounds n ε false (0.1165 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
-    Bounds n ε true ((1-δ)/ε^2) ((π^2/2)/ε^2) := by
+    Bounds n ε false (0.1235 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
+    Bounds n ε true ((1-δ)/ε^2) ((3.1752+δ)/ε^2) := by
   obtain ⟨K,hK,hup⟩ := theorem_2_4.{0} δ hd
   refine ⟨K,hK,?_⟩
   intro κ hκ
   obtain ⟨ε₀,h₀,hlo⟩ := Cubic.Quaternion.vertex_lower κ hκ
-  let B := 2 + 8/δ
+  let B := 1601 + 1000/δ
   refine ⟨min ε₀ (min 1 (min (δ/4) (κ/exp B))),by positivity,?_⟩
   intro ε hp hu n hn
   obtain ⟨he,h₁,h₂,h₃⟩ := show ε ≤ ε₀ ∧ ε ≤ 1 ∧ ε ≤ δ/4 ∧ ε ≤ κ/exp B by
@@ -133,10 +150,10 @@ theorem extremal_bounds (δ : ℝ) (hd : 0 < δ) :
     have hx : B ≤ ε*n := by
       rw [← mul_div_assoc] at hn
       linarith [(div_le_iff₀ hp).mp hn,show 0 < B by unfold B; positivity]
-    have hx' : 1 < ε*n := by
+    have hx' : 1601 ≤ ε*n := by
       unfold B at hx
-      linarith [show 0 < 8/δ by positivity]
-    obtain ⟨m,hm,hl,hr⟩ := edge_bounds n ε hp hx'
+      linarith [show 0 < 1000/δ by positivity]
+    obtain ⟨m,hm,hl,hr⟩ := large_edge_bounds n ε hp hx'
     obtain ⟨ha,hb⟩ := uniform_estimates hd h₂ hx
     exact ⟨m,hm,(div_le_div_of_nonneg_right ha (sq_nonneg ε)).trans hl,
       hr.trans (div_le_div_of_nonneg_right hb (sq_nonneg ε))⟩

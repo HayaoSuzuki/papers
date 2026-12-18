@@ -31,9 +31,13 @@ public import ChapterTwo.FixedGraph
 public import ChapterTwo.Block
 public import ChapterTwo.Construction
 public import ChapterTwo.AngleCut
+public import ChapterTwo.TwoBalls
+public import ChapterTwo.Growth
 public import ChapterTwo.LadderSharp
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
+public import ChapterTwo.Matching
+public import ChapterTwo.Switching
 public import ChapterTwo.SignedPaths
 public import ChapterTwo.CubicBounds
 public import ChapterTwo.Cages

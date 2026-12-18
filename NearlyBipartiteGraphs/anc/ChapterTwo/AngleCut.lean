@@ -207,9 +207,16 @@ lemma terminal {t : ℕ} (hg : OddGirthAtLeast G (2*t+1)) (v : V) :
     exact hcover a (mem_compl.mpr fun ha => proper a b e ha he)
       b (mem_compl.mpr fun hb => proper b a e.symm hb he.symm) e.ne
 
-/-- Compare the cut cost with the decrease in the square of the remaining order. -/
-theorem quadratic_cut {t : ℕ} (hg : OddGirthAtLeast G (2*t+1)) (ht : 0 < t) :
-    Covered G true (((Fintype.card V:ℝ)^2 * sin (angle t)^2)/2) := by
+/-- Peel an arbitrary bipartite set, or finish directly on the remaining graph. -/
+theorem quadratic_peel {g : ℕ} (hg : OddGirthAtLeast G g) (r : ℝ)
+    (choose : ∀ {W : Type u} [Fintype W] [Nonempty W] (H : SimpleGraph W),
+      OddGirthAtLeast H g →
+      Covered H true (((Fintype.card W:ℝ)^2 * r)/2) ∨
+      ∃ S : Set W, S.Nonempty ∧ (H.induce S).IsBipartite ∧
+        ∃ F : Finset (W × W),
+          (#F:ℝ) ≤ ((Fintype.card W:ℝ)^2 - (Fintype.card ↥(Sᶜ : Set W):ℝ)^2) * r ∧
+          ∀ x y, H.Adj x y → x ∈ S → y ∉ S → (x,y) ∈ F) :
+    Covered G true (((Fintype.card V:ℝ)^2 * r)/2) := by
   generalize hn : Fintype.card V = n
   induction n using Nat.strong_induction_on generalizing V with
   | ind n ih =>
@@ -217,45 +224,24 @@ theorem quadratic_cut {t : ℕ} (hg : OddGirthAtLeast G (2*t+1)) (ht : 0 < t) :
     cases isEmpty_or_nonempty V with
     | inl h => exact ⟨fun _ => 0,∅,by simp,fun a => isEmptyElim a⟩
     | inr h =>
-      obtain ⟨v⟩ := h
-      have : Nonempty V := ⟨v⟩
-      have hp : (0:ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
-      rcases angle_layer (size G v) hp ht (size_mono v) (size_zero v)
-        (fun _ => Nat.cast_le.mpr (card_le_univ _)) with ⟨i,hi,hcut⟩ | small
-      case inr =>
-        apply (terminal hg v).weaken
-        rw [← mul_pow]
-        have hh : size G v t ≤ (Fintype.card V:ℝ) := Nat.cast_le.mpr (card_le_univ _)
-        exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (sub_nonneg.mpr hh) small 2)
-          (by norm_num)
-      rw [size_step,size_step,ball_card] at hcut
-      let S := distanceBall G v i
-      have hv : v ∈ S := ⟨Reachable.refl _,by simp⟩
+      rcases choose G hg with done|⟨S,⟨v,hv⟩,⟨s⟩,F,hF,hcross⟩
+      · exact done
       have lt : Fintype.card ↥(Sᶜ : Set V) < Fintype.card V :=
         Fintype.card_subtype_lt (x:=v) (by exact not_not.mpr hv)
-      have gs : OddGirthAtLeast (G.induce Sᶜ) (2*t+1) := by
+      have gs : OddGirthAtLeast (G.induce Sᶜ) g := by
         intro a w hc ho
         let e : SimpleGraph.Embedding (G.induce Sᶜ) G := SimpleGraph.Embedding.induce _
         have hlen := Walk.length_map e.toHom w
         exact hlen ▸ hg _ (w.map e.toHom) (hc.map e.injective) (by rwa [hlen])
       obtain ⟨c,D,hD,hc⟩ := ih _ lt gs rfl
-      obtain ⟨s⟩ := inside hg hi v
-      obtain ⟨F,hF,hcross⟩ := costCut (G:=G) true v i
       obtain ⟨f,T,hT,hinside,hout,hrest⟩ := flip (G:=G) S s c F hcross
       let lift : (↥(Sᶜ : Set V) × ↥(Sᶜ : Set V)) → V × V := fun p => (p.1.val,p.2.val)
       refine ⟨f,T ∪ D.image lift,?_,?_⟩
       · have h1 := (card_union_le T (D.image lift)).trans (Nat.add_le_add_left card_image_le _)
         apply le_trans (Nat.cast_le.mpr h1)
         rw [Nat.cast_add]
-        have hco : (Fintype.card ↥(Sᶜ : Set V) : ℝ) = Fintype.card V - (Fintype.card ↥S:ℝ) := by
-          have hh : Fintype.card ↥(Sᶜ : Set V) = Fintype.card V - Fintype.card ↥S :=
-            Fintype.card_subtype_compl (fun a => a ∈ S)
-          rw [hh,Nat.cast_sub (Fintype.card_subtype_le _)]
-        rw [hco] at hD
         have ht' : 2*(#T:ℝ) ≤ #F := by exact_mod_cast hT
-        have hh := hF.trans hcut
-        unfold S at hD
-        linarith only [ht',hh,hD]
+        linarith only [ht',hF,hD]
       intro a b e he
       by_cases ha : a ∈ S <;> by_cases hb : b ∈ S
       · exact (hinside a b e ha hb he).elim
@@ -264,6 +250,36 @@ theorem quadratic_cut {t : ℕ} (hg : OddGirthAtLeast G (2*t+1)) (ht : 0 < t) :
       · rcases hc ⟨a,ha⟩ ⟨b,hb⟩ (induce_adj.mpr e) (hrest ⟨a,ha⟩ ⟨b,hb⟩ he) with h|h
         · exact Or.inl (mem_union_right _ (mem_image.mpr ⟨_,h,rfl⟩))
         · exact Or.inr (mem_union_right _ (mem_image.mpr ⟨_,h,rfl⟩))
+
+/-- Compare the cut cost with the decrease in the square of the remaining order. -/
+theorem quadratic_cut {t : ℕ} (hg : OddGirthAtLeast G (2*t+1)) (ht : 0 < t) :
+    Covered G true (((Fintype.card V:ℝ)^2 * sin (angle t)^2)/2) := by
+  apply quadratic_peel hg
+  intro W inst h H hg
+  obtain ⟨v⟩ := h
+  have : Nonempty W := ⟨v⟩
+  have hp : (0:ℝ) < Fintype.card W := by exact_mod_cast Fintype.card_pos
+  rcases angle_layer (size H v) hp ht (size_mono v) (size_zero v)
+    (fun _ => Nat.cast_le.mpr (card_le_univ _)) with ⟨i,hi,hcut⟩ | small
+  case inr =>
+    left
+    apply (terminal hg v).weaken
+    rw [← mul_pow]
+    have hh : size H v t ≤ (Fintype.card W:ℝ) := Nat.cast_le.mpr (card_le_univ _)
+    exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (sub_nonneg.mpr hh) small 2)
+      (by norm_num)
+  rw [size_step,size_step,ball_card] at hcut
+  let S := distanceBall H v i
+  have hv : v ∈ S := ⟨Reachable.refl _,by simp⟩
+  right
+  obtain ⟨F,hF,hcross⟩ := costCut (G:=H) true v i
+  refine ⟨S,⟨v,hv⟩,inside hg hi v,F,?_,hcross⟩
+  have hco : (Fintype.card ↥(Sᶜ : Set W) : ℝ) = Fintype.card W - (Fintype.card ↥S:ℝ) := by
+    have hh : Fintype.card ↥(Sᶜ : Set W) = Fintype.card W - Fintype.card ↥S :=
+      Fintype.card_subtype_compl (fun a => a ∈ S)
+    rw [hh,Nat.cast_sub (Fintype.card_subtype_le _)]
+  rw [hco]
+  exact hF.trans hcut
 
 lemma relaxed_cut {t : ℕ} (hg : OddGirthAtLeast G (2*t+1)) (ht : 0 < t) :
     Covered G true (π^2/8 * ((Fintype.card V:ℝ)/(t+1:ℝ))^2) := by

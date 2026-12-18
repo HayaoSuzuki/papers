@@ -20,25 +20,25 @@ def SourceWith (g : ℕ → ℕ) (a : ℝ) : Prop :=
 
 abbrev Source := SourceWith id
 
-theorem elementary : Source 0.0922 := by
+theorem elementary : Source 0.0972 := by
   refine ⟨5,by norm_num,?_⟩
   filter_upwards [eventually_ge_atTop 1] with m hm
   intro k hk
   obtain ⟨G,hg,ht,lo,hi⟩ := base (Fin (5000*m)) k hk
   rw [Fintype.card_fin] at lo hi
-  obtain ⟨σ,hσ⟩ := signing G.edgeFinset m hm (Fintype.card_fin _) (by omega)
+  obtain ⟨σ,hσ⟩ := matching_signing hg hm (Fintype.card_fin _) (by omega)
   refine ⟨G,hg,ht,σ,?_⟩
   intro c
   have h := hσ c
-  have h' : 461*m ≤ #(faults G.edgeFinset σ c) + 5*2^k := by omega
-  have hh : 461*(m:ℝ) ≤ (#(faults G.edgeFinset σ c):ℝ) + 5*2^k := by exact_mod_cast h'
+  have h' : 486*m ≤ #(faults G.edgeFinset σ c) + 5*2^k := by omega
+  have hh : 486*(m:ℝ) ≤ (#(faults G.edgeFinset σ c):ℝ) + 5*2^k := by exact_mod_cast h'
   linarith
 
 lemma fit {α β d ε L : ℝ} {n m k l : ℕ} (hp : 0 < ε) (hl : 0 < L)
-    (ha : 0.9 ≤ α) (hβ : 0 < β) (had : α ≤ d*β) (hcost : 2.5*α/221+1.5*d ≤ 1)
+    (ha : 0.9 ≤ α) (hβ : 0 < β) (had : α ≤ d*β) (hcost : 1.5*α/221+1.5*d ≤ 1)
     (hn : 221*(L/ε) ≤ (n:ℝ)) (hm : 5000*(m:ℝ) ≤ α*(L/ε))
     (hk : β*L ≤ (k:ℝ)) (hu : (l:ℝ) ≤ ε*n/k + 1) :
-    5000*m + 7500*m*l ≤ n := by
+    7500*m*l ≤ n := by
   have hα : 0 < α := by linarith
   have hd : 0 < d := pos_of_mul_pos_left (hα.trans_le had) hβ.le
   have h₁ : 5000*(m:ℝ)*ε ≤ α*L := by
@@ -52,7 +52,7 @@ lemma fit {α β d ε L : ℝ} {n m k l : ℕ} (hp : 0 < ε) (hl : 0 < L)
       linarith only [mul_le_mul_of_nonneg_right had hl.le,mul_le_mul_of_nonneg_left hk hd.le]
     linarith only [mul_le_mul_of_nonneg_left h₃ (by positivity : 0 ≤ 5000*(m:ℝ)),
       mul_le_mul_of_nonneg_right (h₁.trans h₅) (Nat.cast_nonneg n : (0:ℝ) ≤ n)]
-  have h : 5000*(m:ℝ) + 7500*m*l ≤ n := by
+  have h : 7500*(m:ℝ)*l ≤ n := by
     linarith only [h₂,h₄,mul_le_mul_of_nonneg_right hcost (Nat.cast_nonneg n : (0:ℝ) ≤ n)]
   exact_mod_cast h
 
@@ -63,7 +63,7 @@ def Lower (b : ℝ) : Prop :=
 
 theorem amplifyWith {g : ℕ → ℕ} {α β d a b : ℝ} (hs : SourceWith g a)
     (ha : 0 < a) (hb : b < α*a) (hα : 0.9 ≤ α) (hβ : 0 < β)
-    (had : α ≤ d*β) (hcost : 2.5*α/221+1.5*d ≤ 1)
+    (had : α ≤ d*β) (hcost : 1.5*α/221+1.5*d ≤ 1)
     (hgrow : ∀ k : ℕ, β*k ≤ 1.4426*(g k:ℝ)) :
     Lower b := by
   obtain ⟨C,hC,hs⟩ := hs
@@ -112,13 +112,9 @@ theorem amplifyWith {g : ℕ → ℕ} {α β d a b : ℝ} (hs : SourceWith g a)
   have hm' : 0 < m := by omega
   have : Nonempty (Fin (5000*m)) := Fintype.card_pos_iff.mp (by simp; omega)
   obtain ⟨G,hg,htg,σ,hr⟩ := hM m (by omega) k hk'
-  have hedges : #G.edgeFinset ≤ 7500*m := by
-    have h := sum_le_sum (s:=univ) (fun v _ => hg v)
-    rw [G.sum_degrees_eq_twice_card_edges,sum_const,card_univ,Fintype.card_fin,smul_eq_mul] at h
-    omega
   obtain ⟨V,inst,H,hv,hc,hh⟩ := realize hg htg hr hl' hlen (by
     rw [Fintype.card_fin]
-    exact (Nat.add_le_add_left (Nat.mul_le_mul_right l hedges) _).trans hf)
+    linarith only [hf])
   have pow : (2:ℝ)^k ≤ 2*(κ/ε) := by
     calc
       _ = exp (↑k * log 2) := by rw [exp_nat_mul,exp_log (by norm_num)]
@@ -140,15 +136,15 @@ theorem amplifyWith {g : ℕ → ℕ} {α β d a b : ℝ} (hs : SourceWith g a)
   have hmlo : α*(L/ε)/5000 < (m:ℝ)+1 := Nat.lt_floor_add_one _
   linarith only [loss,mul_le_mul_of_nonneg_left pow hC.le,mul_lt_mul_of_pos_left hmlo ha]
 
-theorem amplify {a b : ℝ} (hs : Source a) (ha : 0 < a) (hb : b < 0.9513*a) :
+theorem amplify {a b : ℝ} (hs : Source a) (ha : 0 < a) (hb : b < 0.955*a) :
     Lower b := by
-  apply amplifyWith (β:=1.4426) (d:=0.65944) hs ha hb <;> norm_num
+  apply amplifyWith (β:=1.4426) (d:=0.66205) hs ha hb <;> norm_num
 
-theorem vertex_lower : Lower 0.0877 :=
+theorem vertex_lower : Lower 0.0928 :=
   amplify elementary (by norm_num) (by norm_num)
 
 /-- This second result explicitly requires the external cubic graph estimate. -/
-theorem from_maxcut (h : Source 0.11415) : Lower 0.1085 :=
+theorem from_maxcut (h : Source 0.11415) : Lower 0.1090 :=
   amplify h (by norm_num) (by norm_num)
 
 /-- The larger girth available at cost O(2^k) from small cubic graphs. -/
@@ -159,7 +155,7 @@ def CageInput : Prop :=
     ∃ G : SimpleGraph (Fin (5000*m)), Subcubic G ∧ Thin G (target k) ∧
       7500*m ≤ #G.edgeFinset + D*2^k
 
-theorem cage_signing (h : CageInput) : SourceWith target 0.0922 := by
+theorem cage_signing (h : CageInput) : SourceWith target 0.0972 := by
   obtain ⟨D,h⟩ := h
   refine ⟨D+1,by positivity,?_⟩
   filter_upwards [eventually_ge_atTop 1] with m hm
@@ -167,16 +163,16 @@ theorem cage_signing (h : CageInput) : SourceWith target 0.0922 := by
   obtain ⟨G,hg,ht,lo⟩ := h m k hk
   have hi := sum_le_sum (s:=univ) (fun v _ => hg v)
   rw [G.sum_degrees_eq_twice_card_edges,sum_const,card_univ,Fintype.card_fin,smul_eq_mul] at hi
-  obtain ⟨σ,hσ⟩ := signing G.edgeFinset m hm (Fintype.card_fin _) (by omega)
+  obtain ⟨σ,hσ⟩ := matching_signing hg hm (Fintype.card_fin _) (by omega)
   refine ⟨G,hg,ht,σ,?_⟩
   intro c
   have hc := hσ c
-  have h' : 461*m ≤ #(faults G.edgeFinset σ c) + D*2^k := by omega
-  have hh : 461*(m:ℝ) ≤ (#(faults G.edgeFinset σ c):ℝ) + D*(2:ℝ)^k := by exact_mod_cast h'
+  have h' : 486*m ≤ #(faults G.edgeFinset σ c) + D*2^k := by omega
+  have hh : 486*(m:ℝ) ≤ (#(faults G.edgeFinset σ c):ℝ) + D*(2:ℝ)^k := by exact_mod_cast h'
   linarith [show (0:ℝ) ≤ 2^k by positivity]
 
-theorem from_cages (h : CageInput) : Lower 0.1165 := by
-  apply amplifyWith (α:=1.2636) (β:=1.9234) (d:=0.657) (cage_signing h)
+theorem from_cages (h : CageInput) : Lower 0.1235 := by
+  apply amplifyWith (α:=1.271) (β:=1.9234) (d:=0.66085) (cage_signing h)
   · norm_num
   · norm_num
   · norm_num

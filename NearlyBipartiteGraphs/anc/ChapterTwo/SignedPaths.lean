@@ -1,5 +1,5 @@
 module
-public import ChapterTwo.Signing
+public import ChapterTwo.Switching
 public import Mathlib.Data.Finset.Sum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -58,23 +58,39 @@ lemma transfer (hg : Subcubic G) {σ : G.edgeFinset → Fin 2} {r : ℝ}
   rw [add_comm]
   exact (Nat.add_le_add_left hb _).trans_eq card_toLeft_add_card_toRight
 
-/-- Each prescribed parity occurs among two consecutive lengths.
-All paths have at most l internal vertices. -/
+/-- Switching before subdivision bounds the total order by 3|V|l/2. -/
 theorem realize {k l n : ℕ} {r ε : ℝ} (hg : Subcubic G) (hk : Thin G k)
     {σ : G.edgeFinset → Fin 2} (hr : Resistant G.edgeFinset σ r)
     (hl : 0 < l) (hlen : ε*n ≤ (k:ℝ)*l)
-    (hfit : Fintype.card V + #G.edgeFinset * l ≤ n) : Witness n (ε*n) r := by
-  have choice (e : G.edgeFinset) : ∃ i : ℕ, l ≤ i+1 ∧ i ≤ l ∧ (i+1)%2 = (σ e).val := by
-    by_cases h : l%2 = (σ e).val
-    · exact ⟨l-1,by omega⟩
-    · exact ⟨l,by omega⟩
-  choose d hmin hmax hmod using choice
+    (hfit : 3 * Fintype.card V * l ≤ 2*n) : Witness n (ε*n) r := by
+  let p : Fin 2 := ⟨l%2,by omega⟩
+  obtain ⟨τ,hτ,hle⟩ := switch_signs hg hr p
+  let d (e : G.edgeFinset) := (l-1) + if τ e ≠ p then 1 else 0
+  have hmin (e) : l ≤ d e + 1 := by unfold d; omega
+  have hmod (e) : (d e + 1)%2 = (τ e).val := by
+    unfold d
+    split
+    · rename_i hx
+      have : (τ e).val ≠ l%2 := fun he => hx (Fin.ext he)
+      omega
+    · have : (τ e).val = l%2 := by
+        change (τ e).val = p.val
+        rw [show τ e = p by tauto]
+      omega
+  have hedges : 2 * #G.edgeFinset ≤ 3*Fintype.card V := by
+    have h := sum_le_sum (s:=univ) (fun v _ => hg v)
+    rw [G.sum_degrees_eq_twice_card_edges,sum_const,card_univ,smul_eq_mul] at h
+    omega
   have fit : Fintype.card V + ∑ e, d e ≤ n := by
-    have hh := sum_le_sum (s:=univ) (fun e _ => hmax e)
-    rw [sum_const,card_univ,Fintype.card_coe,smul_eq_mul] at hh
-    exact (Nat.add_le_add_left hh _).trans hfit
+    unfold d
+    rw [sum_add_distrib,sum_const,card_univ,Fintype.card_coe,smul_eq_mul,← card_filter]
+    have h := Nat.mul_le_mul_right (l-1) hedges
+    have eq : 3 * Fintype.card V * l = 3 * Fintype.card V * (l-1) + 3 * Fintype.card V := by
+      conv_lhs => rw [show l = l-1+1 by omega, mul_add, mul_one]
+    rw [mul_assoc 2] at h
+    omega
   let z := n - (Fintype.card V + ∑ e, d e)
-  refine ⟨Space G.edgeFinset d z,inferInstance,net G.edgeFinset d z,?_,?_,transfer hg hr d hmod z⟩
+  refine ⟨Space G.edgeFinset d z,inferInstance,net G.edgeFinset d z,?_,?_,transfer hg hτ d hmod z⟩
   · simp only [Space,Fintype.card_sum,Fintype.card_sigma,Fintype.card_fin,z]
     omega
   · intro v p hp

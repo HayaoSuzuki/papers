@@ -24,13 +24,13 @@ def Resistant (E : Finset (Sym2 V)) (σ : E → Fin 2) (r : ℝ) :=
   ∀ c : V → Fin 2, r ≤ (#(faults E σ c) : ℝ)
 
 omit [Fintype V] in
-lemma weight (E : Finset (Sym2 V)) (c : V → Fin 2) :
-    ∑ σ : E → Fin 2, (15:ℕ)^(#E - #(faults E σ c)) = 16^#E := by
-  let f (e : E) (x : Fin 2) : ℕ := if label c e.val ≠ x then 1 else 15
-  have hs (e : E) : ∑ x, f e x = 16 := by
+lemma weight_base (k : ℕ) (E : Finset (Sym2 V)) (c : V → Fin 2) :
+    ∑ σ : E → Fin 2, k^(#E - #(faults E σ c)) = (k+1)^#E := by
+  let f (e : E) (x : Fin 2) : ℕ := if label c e.val ≠ x then 1 else k
+  have hs (e : E) : ∑ x, f e x = (k+1) := by
     rw [Fin.sum_univ_two]
     have : label c e.val = 0 ∨ label c e.val = 1 := by omega
-    rcases this with h|h <;> norm_num [f,h]
+    rcases this with h|h <;> simp [f,h,add_comm]
   calc
     _ = ∑ σ : E → Fin 2, ∏ e, f e (σ e) := by
       refine sum_congr rfl fun σ _ => ?_
@@ -42,6 +42,11 @@ lemma weight (E : Finset (Sym2 V)) (c : V → Fin 2) :
       congr 1
       omega
     _ = _ := by rw [← Fintype.prod_sum f]; simp [hs]
+
+omit [Fintype V] in
+lemma weight (E : Finset (Sym2 V)) (c : V → Fin 2) :
+    ∑ σ : E → Fin 2, (15:ℕ)^(#E - #(faults E σ c)) = 16^#E :=
+  weight_base 15 E c
 
 set_option exponentiation.threshold 7500 in
 theorem signing (E : Finset (Sym2 V)) (m : ℕ) (hm : 0 < m)
