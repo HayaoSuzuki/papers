@@ -1,0 +1,224 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor,listings}
+\usepackage[colorlinks,allcolors=teal!55!black,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\raggedbottom
+
+% A compact listings language for the proof appendix, following
+% https://lean-lang.org/documentation/latex-syntax-highlighting/
+\definecolor{declaration}{HTML}{872645}
+\definecolor{tactic}{HTML}{164F96}
+\definecolor{sort}{HTML}{11634E}
+\lstdefinelanguage{Lean}{
+  alsoletter={_},
+  morekeywords={def,theorem,by,let,have,obtain,show,at,using,fun,only},
+  morekeywords=[2]{apply,change,constructor,convert,exact,field_simp,
+    intro,linarith,nlinarith,norm_num,omega,positivity,push_cast,refine,
+    rw,rwa,simp,simpa,unfold},
+  morekeywords=[3]{Type,Prop,true,false},
+  keywordstyle=\color{declaration},
+  keywordstyle=[2]\color{tactic},
+  keywordstyle=[3]\color{sort},
+  literate=
+    {ℕ}{{\(\mathbb N\)}}1 {ℝ}{{\(\mathbb R\)}}1
+    {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
+    {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
+    {∨}{{\(\lor\)}}1 {∈}{{\(\in\)}}1 {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
+    {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
+    {⌈}{{\(\lceil\)}}1 {⌉}{{\(\rceil\)}}1
+    {⌊}{{\(\lfloor\)}}1 {⌋}{{\(\rfloor\)}}1
+    {₀}{{\({}_0\)}}1 {₁}{{\({}_1\)}}1 {₂}{{\({}_2\)}}1 {₊}{{\({}_+\)}}1
+    {α}{{\(\alpha\)}}1 {δ}{{\(\delta\)}}1 {ε}{{\(\varepsilon\)}}1
+    {η}{{\(\eta\)}}1 {κ}{{\(\kappa\)}}1
+}
+\lstset{language=Lean,basicstyle=\ttfamily\small,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
+  frame=lines,rulecolor=\color{black!25},framesep=5pt}
+
+\title{A Divisor Criterion for Mixed\\ van der Waerden Numbers}
+\author{Hayao Suzuki}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We bound the mixed van der Waerden number $w_2(k;b+1)$ by
+examining the divisors of possible gaps between points that meet
+all $k$-term arithmetic progressions in an interval. We give
+conditions under which an arithmetic progression of $b$ points attains
+the corresponding lower bound. In particular, $w_2(k;5)=5k-9$ for
+$k\geq10$ with $k\equiv4\pmod6$. The proof is formalized in Lean 4.
+\end{abstract}
+
+\section{From colourings to covers}
+Fix integers $k\geq3$ and $b\geq1$. The mixed van der Waerden number
+\[
+ w_2(k;b+1)=w(\underbrace{2,\ldots,2}_{b},k;b+1)
+\]
+is the least $n$ for which every colouring of $[1,n]$ with $b+1$
+colours has either two points in one of the first $b$ colours or a
+$k$-term arithmetic progression of positive difference in the last
+colour. All intervals in this paper consist of integers.
+
+Call a set meeting every such progression a \emph{cover}. An avoiding
+colouring gives a cover of at most $b$ points by taking all points
+outside the last colour. Conversely, give the points of any such cover
+distinct colours and use the last colour elsewhere. Thus $w_2(k;b+1)$
+is the first length at which every cover has at least $b+1$ points.
+
+For example, on $[1,40]$ the four points $10,17,24,31$ meet every
+ten-term progression. On $[1,41]$ the first four consecutive blocks
+of length ten would each have to contain one of the four points.
+We will see that their successive gaps can be at most seven, so
+they cannot reach both ends of the interval within the required distance.
+
+\section{A criterion for equality}
+Landman, Robertson and Culver~\cite[Section~3]{landman2005} used
+residue classes to restrict the distances between singleton colours.
+We formulate this argument in terms of the divisors of a short
+interval of integers ending at $k$. For other results on $w_2(k;r)$
+see Maran et al.~\cite{maran2018} for $k\leq r$ and
+Sim, Tan and Wong~\cite{sim2021} for $2\leq r\leq k$.
+
+\clearpage
+\begin{theorem}\label{criterion}
+Let $1\leq g\leq k$ and suppose each integer in $(g,k]$ has a divisor
+in $[2,b]$. Put $N=2k+(b-1)g$. Then
+\[
+ w_2(k;b+1)\leq \max\{bk,N\}.
+\]
+Moreover, $w_2(k;b+1)=N$ if
+\begin{equation}\label{sizes}
+ 1\leq k-g\leq g,\qquad bk\leq N\leq(b+1)(k-1)+1
+\end{equation}
+and $g$ is coprime to every integer in $[1,b]$.
+\end{theorem}
+
+\begin{proof}
+Suppose an interval of length $\max\{bk,N\}$ has a cover of size
+at most $b$. Split the first $bk$ positions into $b$ consecutive
+blocks of length $k$. Each block must contain a cover point.
+Hence each contains exactly one and there are no others.
+
+Let $u$ be the distance between two consecutive cover points.
+We have $u\leq k$ since the $k$ positions after the first point
+cannot all be uncovered. If $u>g$, choose a divisor $d$ of $u$
+with $2\leq d\leq b$. The two points lie in adjacent blocks, so
+we can take $d$ consecutive blocks containing both. In their union
+each residue class modulo $d$ forms a progression of length $k$.
+Its $d$ cover points must represent all $d$ classes, yet the chosen
+pair has the same residue. This proves $u\leq g$.
+
+There are at most $k-1$ uncovered positions at either end.
+Counting both ends and the span of the cover gives length at most
+\[
+ (k-1)+1+(b-1)g+(k-1)=N-1,
+\]
+which proves the upper estimate.
+
+Now assume the extra hypotheses and put $e=k-g$. We construct
+a cover of $[1,N-1]$ using
+\[
+ C=\{k+jg:0\leq j<b\}.
+\]
+Consider a progression $a+si$ for $0\leq i<k$ in this interval.
+Since $1+s(k-1)\leq N-1$, condition~\eqref{sizes} gives $s\leq b$.
+The first $g$ terms therefore run through all residues modulo $g$.
+Choose $i<g$ such that $a+si\equiv e\pmod g$. At least $e$ terms
+follow this term, so
+\[
+ a+si\leq N-1-e=k+bg-1.
+\]
+If $a+si\geq k$, it belongs to $C$. Otherwise the only possible
+positive value is $e$, since $1\leq e\leq g$. In that case $i<e$,
+so the term at index $i+g<k$ exists and equals
+$e+sg=k+(s-1)g\in C$. This proves the matching lower bound.
+\end{proof}
+
+\clearpage
+\section{Five colours}
+\begin{corollary}
+If $k=6t+10$ with $t$ a nonnegative integer, then
+\[
+ w_2(k;5)=5k-9.
+\]
+\end{corollary}
+\begin{proof}
+Choose $b=4$ and $g=k-3=6t+7$. The three possible gaps above $g$
+are $k-2,k-1,k$, divisible by $2,3,2$, respectively. Since $g$
+is coprime to $6$, it is coprime to every integer in $[1,4]$.
+Finally $3\leq g$ and $4k\leq5k-9\leq5(k-1)+1$.
+Theorem~\ref{criterion} applies.
+\end{proof}
+
+In particular $w_2(10;5)=41$. The four points in the opening
+example are obtained by putting $g=7$ in the construction of $C$.
+
+\paragraph{Comparison with the 2005 theorem.}
+For $r=5$, the parameter $m$ in part~IV of
+\cite[Section~3]{landman2005} is the least offset $j$ for which
+$\gcd(k-j,30)$ is either $1$ or $5$. The divisibilities in the
+proof give $m=3$. The size hypothesis of part~IV(iii) is then
+$k\geq\pi(5)^3(5-2)=81$, where $\pi$ counts primes.
+The criterion above also covers $k=10,16,\ldots,76$.
+This comparison concerns the sufficient hypotheses in that theorem.
+
+\paragraph{Related manuscript.}
+The divisor argument also appears in the author's companion draft
+\href{https://github.com/HayaoSuzuki/papers/blob/c55fb586fd206333173607471716088d1cb338550565c3d97545cdcf346ece02/GeometricProgressions/main.pdf}{\emph{Upper Density Bounds for Sets Avoiding Geometric Progressions of Length $k$}},
+where mixed numbers count omissions along chains of integers with
+a common odd part.
+
+\begingroup
+\raggedright
+\bibliographystyle{abbrv}
+\bibliography{references}
+\endgroup
+
+\clearpage
+\appendix
+\section{Lean formalization}
+The \href{https://github.com/HayaoSuzuki/papers/tree/main/MixedVanDerWaerdenNumbers/anc}{ancillary project}
+uses Lean and Mathlib v4.36.0. In \texttt{MixedVanDerWaerden/Cover.lean},
+\texttt{colouring\_iff} identifies avoiding colourings with the existence
+of a cover of size at most $b$. The formal interval is $[0,n)$.
+The theorem \texttt{least\_uncolourable} verifies that the definition
+via covers gives the least length in the colouring problem.
+
+In \texttt{MixedVanDerWaerden.lean}, \texttt{gap\_bound} and
+\texttt{gap\_exact} prove Theorem~\ref{criterion}. The following
+excerpt specializes the criterion to five colours.
+\begin{lstlisting}
+theorem five_colours (t : ℕ) : w₂ (6*t+10) 5 = 5*(6*t+10)-9 := by
+  have two : (6*t+7).Coprime 2 := by
+    rw [show 6*t+7 = 7+2*(3*t) by omega, Nat.coprime_add_mul_left_left]
+    decide
+  have three : (6*t+7).Coprime 3 := by
+    rw [show 6*t+7 = 7+3*(2*t) by omega, Nat.coprime_add_mul_left_left]
+    decide
+  rw [show 5*(6*t+10)-9 = 2*(6*t+10)+(4-1)*(6*t+7) by omega]
+  apply gap_exact (g := 6*t+7) (e := 3) (by omega) (by decide) (by omega)
+    (by decide) (by omega) (by omega) (by omega)
+  · intro s hs sb
+    have : s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 := by omega
+    rcases this with rfl | rfl | rfl | rfl
+    · simp
+    · exact two
+    · exact three
+    · change (6*t+7).Coprime (2*2)
+      exact Nat.coprime_mul_iff_right.mpr ⟨two,two⟩
+  · intro u hu hl
+    by_cases h : u = 6*t+9
+    · exact ⟨3,by decide,by decide,by omega⟩
+    · exact ⟨2,by decide,by decide,by omega⟩
+
+theorem ten_five : w₂ 10 5 = 41 := five_colours 0
+\end{lstlisting}
+\end{document}

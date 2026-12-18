@@ -5,15 +5,16 @@
 | Article | Manuscript | Bibliography | Lean 4 |
 | --- | --- | --- | --- |
 | Upper Density Bounds for Sets Avoiding Geometric Progressions of Length *k* | [PDF](GeometricProgressions/main.pdf) · [LaTeX](GeometricProgressions/main.tex) | [BibTeX](GeometricProgressions/references.bib) | [ChapterOne](GeometricProgressions/anc/ChapterOne.lean) |
+| A Divisor Criterion for Mixed van der Waerden Numbers | [PDF](MixedVanDerWaerdenNumbers/main.pdf) · [LaTeX](MixedVanDerWaerdenNumbers/main.tex) | [BibTeX](MixedVanDerWaerdenNumbers/references.bib) | [MixedVanDerWaerden](MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean) |
 | Making Graphs without Short Odd Cycles Bipartite | [PDF](NearlyBipartiteGraphs/main.pdf) · [LaTeX](NearlyBipartiteGraphs/main.tex) | [BibTeX](NearlyBipartiteGraphs/references.bib) | [ChapterTwo](NearlyBipartiteGraphs/anc/ChapterTwo.lean) |
 
 Each directory is self-contained. The appendix prints the principal Lean proofs using
 [Lean's listings approach](https://lean-lang.org/documentation/latex-syntax-highlighting/).
-The full project in `anc/` includes the supporting lemmas. Declaration names retain
-the thesis numbering. If a proof changes, update the corresponding listing in
+The full project in `anc/` includes the supporting lemmas. The two thesis chapters
+retain their theorem numbering. If a proof changes, update the corresponding listing in
 `main.tex` and its source link.
 
-### Building either article
+### Building an article
 
 Run the following commands inside the article directory. The included `main.bbl`
 also allows pdfLaTeX to run without BibTeX when the bibliography is unchanged.
@@ -35,13 +36,13 @@ lake build
 
 ### Local source archives
 
-From the repository root, rebuild the two local ZIP files with the following command.
+From the repository root, rebuild the local ZIP files with the following command.
 Each contains the [TeX sources and bibliography](https://info.arxiv.org/help/submit_tex.html)
 and the [ancillary Lean project](https://info.arxiv.org/help/ancillary_files.html).
-This step works locally and does not submit either draft.
+This step works locally and does not submit any draft.
 
 ```sh
-for paper in GeometricProgressions NearlyBipartiteGraphs; do
+for paper in GeometricProgressions MixedVanDerWaerdenNumbers NearlyBipartiteGraphs; do
   (
     cd "$paper" || exit 1
     zip -FS -X -r "$paper.zip" main.tex main.bbl references.bib anc -x 'anc/.lake/*' '*/.*'
