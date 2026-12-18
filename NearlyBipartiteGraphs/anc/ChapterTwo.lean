@@ -37,7 +37,11 @@ public import ChapterTwo.LadderSharp
 public import ChapterTwo.Bridge
 public import ChapterTwo.Core
 public import ChapterTwo.Sparse
+public import ChapterTwo.LinearCore
 public import ChapterTwo.Degenerate
+public import ChapterTwo.Annulus
+public import ChapterTwo.Codegree
+public import ChapterTwo.FourCycles
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

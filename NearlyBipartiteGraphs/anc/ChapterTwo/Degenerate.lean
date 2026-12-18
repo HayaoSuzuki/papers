@@ -32,43 +32,51 @@ lemma restrict_degree (hd : Degenerate G d) (e : H ↪g G) : Degenerate H d := b
   simpa [card_image_of_injective _ e.injective] using card_le_card sub
 
 omit [Fintype V] in
-lemma rectangle (hd : Degenerate G d) (A B : Finset V) (dis : Disjoint A B)
-    (F : Finset (V × V)) (prop : ∀ p ∈ F, p.1 ∈ A ∧ p.2 ∈ B ∧ G.Adj p.1 p.2) :
-    #F ≤ d*(#A+#B) := by
-  suffices h : ∀ S : Finset V, ∀ T ⊆ F, (∀ p ∈ T, p.1 ∈ S ∧ p.2 ∈ S) → #T ≤ d*#S by
-    rw [← card_union_of_disjoint dis]
-    exact h _ _ (Subset.refl _) fun p hp =>
-      ⟨mem_union_left _ (prop p hp).1,mem_union_right _ (prop p hp).2.1⟩
+lemma count_once (F : Finset (V × V))
+    (edge : ∀ p ∈ F, G.Adj p.1 p.2) (orient : ∀ a b, (a,b) ∈ F → (b,a) ∉ F)
+    (R : Finset V) (hd : ∀ S ⊆ R, S.Nonempty → ∃ x ∈ S, #(row G S x) ≤ d)
+    (incl : ∀ p ∈ F, p.1 ∈ R ∧ p.2 ∈ R) : #F ≤ d*#R := by
+  suffices h : ∀ S ⊆ R, ∀ T ⊆ F, (∀ p ∈ T, p.1 ∈ S ∧ p.2 ∈ S) → #T ≤ d*#S by
+    exact h R (Subset.refl _) F (Subset.refl _) incl
   intro S
   induction S using Finset.strongInductionOn with
   | _ S ih =>
-    intro T ht ends
+    intro hS T ht ends
     rcases S.eq_empty_or_nonempty with rfl|hne
     · have he : T = ∅ := eq_empty_of_forall_notMem fun p hp => notMem_empty _ (ends p hp).1
       simp [he]
-    obtain ⟨x,hx,le⟩ := hd S hne
+    obtain ⟨x,hx,le⟩ := hd S hS hne
     let U := T.filter fun p => p.1 ≠ x ∧ p.2 ≠ x
     have hU : #U ≤ d*#(S.erase x) :=
-      ih _ (erase_ssubset hx) U ((filter_subset _ _).trans ht) (by
+      ih _ (erase_ssubset hx) ((erase_subset _ _).trans hS) U ((filter_subset _ _).trans ht) (by
         intro p hp
         obtain ⟨h0,h1,h2⟩ := mem_filter.mp hp
         exact ⟨mem_erase.mpr ⟨h1,(ends p h0).1⟩,mem_erase.mpr ⟨h2,(ends p h0).2⟩⟩)
-    let f (y : V) := if x ∈ A then (x,y) else (y,x)
+    let f (y : V) := if (x,y) ∈ F then (x,y) else (y,x)
     have sub : T ⊆ U ∪ (row G S x).image f := by
       rintro ⟨a,b⟩ hp
-      obtain ⟨ha,hb,e⟩ := prop _ (ht hp)
+      have e := edge _ (ht hp)
       obtain ⟨sa,sb⟩ := ends _ hp
       by_cases h : a = x
       · subst a
-        exact mem_union_right _ (mem_image.mpr ⟨b,mem_filter.mpr ⟨sb,e⟩,ite_eq_left ha⟩)
+        exact mem_union_right _ (mem_image.mpr ⟨b,mem_filter.mpr ⟨sb,e⟩,ite_eq_left (ht hp)⟩)
       by_cases h' : b = x
       · subst b
-        have hn : x ∉ A := fun h => Finset.disjoint_left.mp dis h hb
+        have hn := orient _ _ (ht hp)
         exact mem_union_right _ (mem_image.mpr ⟨a,mem_filter.mpr ⟨sa,e.symm⟩,ite_eq_right hn⟩)
       exact mem_union_left _ (mem_filter.mpr ⟨hp,h,h'⟩)
     have h := (card_le_card sub).trans ((card_union_le _ _).trans
       (Nat.add_le_add hU (card_image_le.trans le)))
     exact h.trans_eq (by rw [← Nat.mul_succ,Nat.succ_eq_add_one,card_erase_add_one hx])
+
+omit [Fintype V] in
+lemma rectangle (hd : Degenerate G d) (A B : Finset V) (dis : Disjoint A B)
+    (F : Finset (V × V)) (prop : ∀ p ∈ F, p.1 ∈ A ∧ p.2 ∈ B ∧ G.Adj p.1 p.2) :
+    #F ≤ d*(#A+#B) := by
+  rw [← card_union_of_disjoint dis]
+  exact count_once F (fun p hp => (prop p hp).2.2)
+    (fun _ _ h h' => Finset.disjoint_left.mp dis (prop _ h).1 (prop _ h').2.1)
+    _ (fun S _ => hd S) fun p hp => ⟨mem_union_left _ (prop p hp).1,mem_union_right _ (prop p hp).2.1⟩
 
 lemma cross_bound (hd : Degenerate G d) (v : V) (i : ℕ) :
     (#(crossing G v i):ℝ) ≤ d*(size G v (i+2)-size G v i) := by
@@ -150,52 +158,5 @@ theorem dense_pair (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
     ∃ i ∈ Ico (2*((2*k+1+15)/16)) k, ¬thinPair G v k (Fintype.card V) i := by
   by_contra! bad
   exact peel_at hk le_rfl v bad (fast (hard_balls hc hg v))
-
-lemma can_peel (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n) (hd : Degenerate G d)
-    (hcost : 40*(2*k+1)^2*d + 60*n ≤ 3*(2*k+1)*n) (v : V) :
-    ¬Fast G v k n := by
-  apply peel_at hk hn
-  intro i _
-  unfold thinPair
-  let g : ℝ := ↑(2*k+1:ℕ)
-  have h : 40*g^2*d + 60*(n:ℝ) ≤ 3*g*n := by unfold g; exact_mod_cast hcost
-  have hl := size_mono (G:=G) v (show i ≤ i+2 by omega)
-  have h2 := mul_le_mul_of_nonneg_left (cross_bound hd v i) (sq_nonneg g)
-  have ht := mul_le_mul_of_nonneg_right h (sub_nonneg.mpr hl)
-  unfold g at *
-  linarith only [h2,ht]
-
-theorem degenerate (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : Degenerate G d)
-    (hcost : 40*(2*k+1)^2*d + 60*Fintype.card V ≤ 3*(2*k+1)*Fintype.card V) :
-    Sharp G k := by
-  unfold Sharp budget
-  rw [div_pow,sq (Fintype.card V:ℝ)]
-  apply peel_by hg le_rfl
-  intro X i h J e le
-  obtain ⟨v⟩ := h
-  exact Or.inl ⟨v,can_peel hk le (restrict_degree hd e) hcost v⟩
-
-theorem mixed (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
-    (low : ∀ {X : Type} [Fintype X] (J : SimpleGraph X), (J ↪g G) →
-      (∃ v, (6*k-1)*J.degree v ≤ 4*Fintype.card X) →
-      (∃ w, 100*#(radii J w k (Fintype.card V)) + 250 ≤ 7*(2*k+1)) ∨
-      ∃ d, Degenerate J d ∧ 40*(2*k+1)^2*d + 60*Fintype.card V ≤ 3*(2*k+1)*Fintype.card V) :
-    Sharp G k := by
-  unfold Sharp budget
-  rw [div_pow,sq (Fintype.card V:ℝ)]
-  apply peel_by hg le_rfl
-  intro X i h J e le
-  by_cases small : ∃ v, (6*k-1)*J.degree v ≤ 4*Fintype.card X
-  · rcases low J e small with ⟨v,hv⟩|⟨d,hdeg,hcost⟩
-    · exact Or.inl ⟨v,fun hb => (many_radii hk hb le).not_ge hv⟩
-    obtain ⟨v⟩ := h
-    exact Or.inl ⟨v,can_peel hk le hdeg hcost v⟩
-  push Not at small
-  have hh : OddGirthAtLeast J (2*k+1) := by
-    intro x w hw ho
-    have hl := Walk.length_map e.toHom w
-    exact hl ▸ hg _ (w.map e.toHom) (hw.map e.injective) (by rwa [hl])
-  obtain ⟨f,hf⟩ := hd J hh small
-  exact Or.inr (mapped (by omega) hf)
 
 end MasterThesis.Layers.Bridge

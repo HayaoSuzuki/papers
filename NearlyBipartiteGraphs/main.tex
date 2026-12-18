@@ -45,6 +45,7 @@
     {₀}{{\({}_0\)}}1 {₁}{{\({}_1\)}}1 {₂}{{\({}_2\)}}1 {₊}{{\({}_+\)}}1
     {α}{{\(\alpha\)}}1 {δ}{{\(\delta\)}}1 {ε}{{\(\varepsilon\)}}1
     {β}{{\(\beta\)}}1 {≥}{{\(\geq\)}}1 {₃}{{\({}_3\)}}1
+    {μ}{{\(\mu\)}}1 {⊆}{{\(\subseteq\)}}1
     {η}{{\(\eta\)}}1 {κ}{{\(\kappa\)}}1
 }
 \lstset{language=Lean,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
@@ -68,10 +69,13 @@ If $G$ maps homomorphically to the M\"obius ladder on $4k$ vertices,
 $k\geq2$, we prove the sharp bound $n^2/(2k+1)^2$.
 By a theorem of Lu and Wang this bound applies to graphs of odd girth
 at least $2k+1$ and minimum degree greater than $4n/(6k-1)$.
-For odd $g\geq41$ we also prove an edge bound of $n^2/g^2$ when the odd
-girth is at least $g$ and at most $(7g-250)/100$ vertices have degree
-greater than $n/(4g)$. The bound also holds for $d$-degenerate graphs
-of odd girth at least $g$ when $40g^2d\leq3(g-20)n$.
+For odd $g\geq41$ and odd girth at least $g$, we prove
+$X_e(G)\leq n^2/g^2$ if at most $(7g-250)/100$ vertices have degree
+greater than $n/(4g)$. Counting disjoint subgraphs of large minimum
+degree gives two further criteria for $g\geq221$. The same bound
+holds if $n\geq1000g$ and each pair of distinct vertices has at most
+$n/(1000g)$ common neighbors, or if $n\geq4000g$ and there are at
+most $n^4/(3\,200\,000g^3)$ four-cycles.
 For vertex deletions, we give an upper bound of
 $(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ for each $\delta>0$,
 where $K$ depends only on $\delta$. For all sufficiently small
@@ -169,13 +173,38 @@ at least $g$. Put $q=|\{v:d_G(v)>n/(4g)\}|$. If $100q+250\leq7g$,
 then $X_e(G)\leq n^2/g^2$.
 \end{theorem}
 
+The next theorem allows vertices of large degree throughout the graph.
+Write $c_4(G)$ for the number of four-cycles, counted without a
+choice of starting vertex or direction.
+
+\begin{theorem}\label{thm:four}
+Let $G$ have $n$ vertices and odd girth at least an odd integer
+$g\geq41$. Then $X_e(G)\leq n^2/g^2$ under either of the following
+conditions.
+\begin{enumerate}
+\item Every pair of distinct vertices has at most $\mu$ common
+neighbors, for some integer $\mu\geq1$, and either $n\geq2352g\mu$
+or both $g\geq221$ and $n\geq1000g\mu$.
+\item We have $g\geq221$, $n\geq4000g$ and
+$c_4(G)\leq n^4/(3\,200\,000g^3)$.
+\end{enumerate}
+\end{theorem}
+
+In particular, a graph with no four-cycle satisfies the first
+codegree condition with $\mu=1$. The proof finds many disjoint
+induced subgraphs of large minimum degree whenever all cuts
+around a vertex are too expensive. Counting paths of length two
+inside these subgraphs then forces common neighbors and four-cycles.
+
 Section~\ref{sec:upper} proves the upper bounds by cutting along
 distance layers. Section~\ref{sec:vertex} combines a counting argument
 for signed graphs with a construction of cubic graphs of large girth.
 Section~\ref{sec:ladder} connects a sharp edge bound for graphs
 mapping to a ladder with recursive cuts at low minimum degree.
-It proves Theorem~\ref{thm:sparse} and a bound for graphs
-of small degeneracy (Theorem~\ref{thm:degenerate}).
+It proves Theorems~\ref{thm:sparse} and~\ref{thm:four} and gives
+a packing criterion in Theorem~\ref{thm:degenerate}.
+Corollary~\ref{cor:unit} gives the resulting bound $\varepsilon^2X_e(G)\leq1$
+under restrictions on common neighbors or four-cycles.
 Section~\ref{sec:extrema} compares the bounds at each prescribed order
 and discusses the remaining gaps. Appendix~\ref{app:alternatives} gives
 two other constructions for vertex deletions. Appendix~\ref{app:lean}
@@ -801,7 +830,7 @@ For an induced subgraph $H$ of order $N$, we can stop the recursion
 if $\delta(H)>4N/(3g-4)$, by Corollary~\ref{cor:dense}.
 At or below that threshold we look for a bipartite set with a small edge
 boundary. We first use the average degrees of distance layers in $H$.
-We then derive criteria in terms of degrees and degeneracy in $G$.
+We then derive conditions on degrees, common neighbors and four-cycles in $G$.
 
 Fix a vertex $v$ of $H$ and use the notation $N_i,a_i,b_i,B_i$ of
 Lemma~\ref{GwSOD-mainlemma}, with distances measured in $H$.
@@ -952,57 +981,141 @@ Lemma~\ref{lem:linear}. It suffices to check the condition on $q_H(v)$
 only for induced subgraphs with $\delta(H)\leq4N/(3g-4)$.
 Theorem~\ref{thm:sparse} itself uses no minimum degree theorem.
 
-\subsection{A degeneracy condition}\label{sec:degen}
-A graph is $d$-degenerate if every nonempty induced subgraph
-has a vertex of degree at most $d$. This allows many vertices of
-large degree. The following criterion uses the same cost $nN/g^2$
-as in Lemma~\ref{lem:linear}.
+\paragraph{Applying the structure theorem to one side of a cut.}
+The fixed value of $n$ also lets us use the structure theorem
+inside a graph of low minimum degree. For any nonempty $S\subseteq V(H)$
+of size $s$, color $H[S]$ and $H-S$ optimally. Reversing the colors
+on $H-S$ preserves both internal costs and interchanges the two
+types of boundary edges. We obtain
+\begin{equation}\label{eq:join}
+ X_e(H)\leq X_e(H[S])+\tfrac12|\partial_H S|+X_e(H-S).
+\end{equation}
+If the first term is at most $s^2/g^2$, we can spend up to
+$s(n-s)/g^2$ on reattaching $S$.
 
-\begin{theorem}\label{thm:degenerate}
-Let $g=2k+1\geq41$ and let $G$ be a $d$-degenerate graph on $n$
-vertices of odd girth at least $g$. If
-\[
- d\leq D(n,g):=\frac{3(g-20)n}{40g^2},
-\]
-then $X_e(G)\leq n^2/g^2$. In particular, $d\leq n/(16g)$ suffices
-for $g\geq121$.
+\begin{theorem}\label{thm:split}
+Let $G$ have order $n$ and odd girth at least $g=2k+1\geq41$.
+Suppose that in every nonempty induced subgraph $H$ there is
+either a ball $B_i$ with $i<k$ and $g^2e_i\leq2nb_{i+1}$,
+or a nonempty set $S$ of size $s$ satisfying
+\begin{equation}\label{eq:split}
+ \delta(H[S])>\frac{4s}{3g-4},\qquad
+ g^2|\partial_H S|\leq2s(n-s).
+\end{equation}
+Then $X_e(G)\leq n^2/g^2$.
 \end{theorem}
 \begin{proof}
-We prove $X_e(H)\leq nN/g^2$ by induction on the order $N$ of an
-induced subgraph $H$. For $N>0$ choose any root $v$ in $H$.
-The edges between two successive layers satisfy
-\begin{equation}\label{eq:thin}
- e_i\leq d(a_i+a_{i+1})\leq D(n,g)(b_{i+2}-b_i).
-\end{equation}
-Indeed, repeatedly remove a vertex of degree at most $d$ in the
-subgraph induced by the remaining vertices of the two layers.
-Each edge is counted once, at the removal of its first endpoint.
-
-As in Lemma~\ref{lem:linear}, a cut with $g^2e_i\leq2nb_{i+1}$
-at any $i<k$ suffices. Otherwise set $j=\lceil g/16\rceil$.
-Again $b_{2j}\geq n/128$. For $2j\leq i<k$, put $x=b_i$ and
-$y=b_{i+2}$. Since $2nx\leq2nb_{i+1}<g^2e_i$,
-inequality~\eqref{eq:thin} gives $80x<3(g-20)(y-x)$. Hence
+Induct with the bound $nN/g^2$ for $H$ of order $N$. The ball case
+is as in Lemma~\ref{lem:linear}. In the other case apply
+Corollary~\ref{cor:dense} to $H[S]$ and induction to $H-S$.
+By~\eqref{eq:join} the cost is at most
 \[
- \log y-\log x\geq\frac{2(y-x)}{x+y}>\frac{80}{3g-20}.
+ \frac{s^2+s(n-s)+n(N-s)}{g^2}=\frac{nN}{g^2}.
 \]
-Summing over all indices in this interval gives
-\[
- 2\log128\geq\log\frac{b_k b_{k+1}}{b_{2j}b_{2j+1}}
- > (k-2j)\frac{80}{3g-20}\geq10,
-\]
-a contradiction. Here $k-2j\geq(3g-20)/8$ and $2\log128<10$.
 \end{proof}
 
-This proof identifies a necessary local structure in any minimal
-counterexample $H$ of order $N$ to $X_e(H)\leq N^2/g^2$.
-Around every vertex, some $2\lceil g/16\rceil\leq i<k$ satisfies
+Taking $S=V(H)$ recovers the stopping rule for large minimum degree.
+A proper subset in~\eqref{eq:split} lets the recursion continue
+on the remaining vertices even when $\delta(H)$ is small.
+
+\subsection{Packing subgraphs of large minimum degree}\label{sec:degen}
+The degree test can fail because a few vertices in each of many
+layers have large degree. We now count the edges across several
+successive boundaries together. This gives a different obstruction.
+If every cut is expensive, many disjoint sets of vertices must each
+have large minimum degree within the set.
+
+Put $r=2\lceil g/16\rceil$. For nonnegative integers $d,h$ consider
+the inequality
+\begin{equation}\label{eq:allowance}
+ 5g^2d\leq(g-6-2r-4h)n.
+\end{equation}
+Write $U_H(v)=\bigcup_{i=r}^{k}N_i$ for the indicated layers in $H$.
+
+\begin{lemma}\label{lem:packing}
+Let $H$ have at most $n$ vertices, $g=2k+1\geq41$, and suppose
+that~\eqref{eq:allowance} holds. If a vertex $v$ of $H$ satisfies
+\begin{equation}\label{eq:fast}
+ g^2 e_i>2nb_{i+1}\qquad(0\leq i<k),
+\end{equation}
+then $U_H(v)$ contains $h+1$ pairwise disjoint nonempty sets $S$
+with $\delta(H[S])>d$.
+\end{lemma}
+\begin{proof}
+Set $L=k-r-2h$. Since $n>0$ and $2L-5=g-6-2r-4h$ is odd,
+\eqref{eq:allowance} gives $2L-5>0$. Put $\alpha=10/(2L-5)$.
+Then
 \[
- e_i>D(N,g)(a_i+a_{i+1}).
+ \alpha g^2d\leq2n,\qquad
+ L\log(1+\alpha)\geq L\frac{2\alpha}{2+\alpha}=5.
 \]
-Indeed,~\eqref{eq:critical} rules out the small cut used in the proof,
-so the second inequality in~\eqref{eq:thin} cannot hold throughout
-the interval with $n=N$.
+Lemma~\ref{lem:seed} gives $b_r\geq n/128$, so
+\begin{equation}\label{eq:short}
+ \log(b_{k+1}/b_r)\leq\log128<5\leq L\log(1+\alpha).
+\end{equation}
+
+For $r\leq s\leq s+t\leq k$ let $A(s,t)=\bigcup_{i=s}^{s+t}N_i$.
+Suppose that $A(s,t)$ contains no nonempty set of minimum degree
+greater than $d$ in its induced subgraph. For every $0\leq u\leq t$
+we can remove the vertices of $A(s,u)$ one at a time, always choosing
+a vertex of current degree at most $d$. Counting each edge when its
+first endpoint is removed gives
+\[
+ \sum_{i=s}^{s+u-1} e_i\leq d(b_{s+u+1}-b_s).
+\]
+Each intermediate layer contributes its size just once to this bound.
+By~\eqref{eq:fast} and $\alpha g^2d\leq2n$,
+\[
+ T_u:=b_s+\alpha\sum_{i=s}^{s+u-1}b_{i+1}\leq b_{s+u+1}.
+\]
+Thus $T_{u+1}=T_u+\alpha b_{s+u+1}\geq(1+\alpha)T_u$ for $u<t$,
+and hence
+\begin{equation}\label{eq:annulus}
+ \log(b_{s+t+1}/b_s)\geq t\log(1+\alpha).
+\end{equation}
+
+Start with $s=r$. Choose the least $t$ for which $A(s,t)$ contains
+a nonempty set $S$ with $\delta(H[S])>d$. Record one such set and
+continue at $s+t+1$. Stop when there is no such $t$ or when
+$s=k+1$. The recorded sets are disjoint. For each interval used,
+minimality and~\eqref{eq:annulus} give
+\[
+ \log(b_{s+t+1}/b_s)\geq(t-1)\log(1+\alpha).
+\]
+For $t=0$ this follows from monotonicity. Each interval thus uses
+$t+1$ layers and loses at most two terms of size $\log(1+\alpha)$.
+If any layers remain when the procedure stops, apply~\eqref{eq:annulus}
+with $t=k-s$ to them. In all, if $p$ sets were recorded, we get
+\[
+ \log(b_{k+1}/b_r)\geq(k-r-2p)\log(1+\alpha).
+\]
+By~\eqref{eq:short}, $p>h$.
+\end{proof}
+
+\begin{theorem}\label{thm:degenerate}
+Let $G$ have order $n$ and odd girth at least $g=2k+1\geq41$.
+Suppose that~\eqref{eq:allowance} holds and that $G$ contains
+no $h+1$ vertex-disjoint nonempty induced subgraphs of minimum
+degree greater than $d$. Then $X_e(G)\leq n^2/g^2$.
+\end{theorem}
+\begin{proof}
+The packing restriction passes to every induced subgraph $H$.
+At any vertex of a nonempty $H$, Lemma~\ref{lem:packing} gives
+some $i<k$ with $g^2e_i\leq2nb_{i+1}$. Induction with the cost
+$n|V(H)|/g^2$, as in Lemma~\ref{lem:linear}, proves the result.
+\end{proof}
+
+Taking $h=0$ gives the bound for every $d$-degenerate graph
+of the prescribed odd girth whenever
+\[
+ d\leq\frac{(g-6-4\lceil g/16\rceil)n}{5g^2}
+ =\left(\frac{3}{20}+O(g^{-1})\right)\frac ng.
+\]
+Indeed, $d$-degeneracy means that every nonempty induced subgraph
+has a vertex of degree at most $d$. In particular $d\leq n/(8g)$
+suffices for $g\geq81$. More generally, the theorem applies if
+deleting at most $h$ vertices leaves a $d$-degenerate graph, since
+each member of a packing must meet the deleted set.
 
 \begin{corollary}\label{cor:mixed}
 Let $G$ have odd girth at least $g=2k+1\geq41$. Suppose that each
@@ -1011,18 +1124,140 @@ $\delta(H)\leq4N/(3g-4)$ satisfies at least one of the following
 conditions.
 \begin{enumerate}
 \item Some vertex $v$ satisfies $100q_H(v)+250\leq7g$.
-\item $H$ is $d$-degenerate for some $d\leq D(n,g)$.
+\item For some $d,h$ satisfying~\eqref{eq:allowance} with $n=|V(G)|$,
+$H$ has no $h+1$ vertex-disjoint nonempty induced subgraphs of minimum
+degree greater than $d$.
 \end{enumerate}
 Then $X_e(G)\leq n^2/g^2$.
 \end{corollary}
 \begin{proof}
-Induct on $N$ with the bound $nN/g^2$ and fixed $n=|V(G)|$.
 Above the minimum degree threshold, Corollary~\ref{cor:dense}
-gives $N^2/g^2\leq nN/g^2$. Otherwise the arguments of
-Lemma~\ref{lem:linear} and Theorem~\ref{thm:degenerate}, respectively,
-give a ball with $g^2e_i\leq2nb_{i+1}$. Removing it and applying
-induction proves the bound.
+gives $X_e(H)\leq N^2/g^2\leq nN/g^2$. Below or at the threshold,
+the proof of Lemma~\ref{lem:linear} or Lemma~\ref{lem:packing} gives
+a ball with $g^2e_i\leq2nb_{i+1}$. The same induction applies.
 \end{proof}
+
+\subsection{Common neighbors and four-cycles}\label{sec:four}
+For distinct vertices $x,y$ let $c(x,y)$ be their number of common
+neighbors. Define
+\[
+ F_G(x)=\sum_{y\ne x}c(x,y)(c(x,y)-1),\qquad
+ F(G)=\sum_{x\in V(G)}F_G(x).
+\]
+Each term counts a choice of opposite vertex $y$ and two distinct
+common neighbors in order. Thus $F(G)=8c_4(G)$, where $c_4(G)$ counts
+four-cycles up to rotation and reversal.
+
+\begin{lemma}\label{lem:four}
+Let $G$ have odd girth at least seven. Suppose $U\subseteq V(G)$
+contains $p$ pairwise disjoint nonempty sets $S$ with
+$\delta(G[S])>d$. Put $D=d(d+1)$. Then
+\begin{equation}\label{eq:four}
+ pD^2\leq\sum_{x\in U}F_G(x)+|U|D.
+\end{equation}
+If $c(x,y)\leq\mu$ for every pair of distinct vertices, then also
+\begin{equation}\label{eq:codegree}
+ 2p(D+\mu)\leq |U|\mu.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a set $S$ in the packing and $x\in S$. There are at least $D$
+paths of length two in $G[S]$ starting at $x$, since each of at least
+$d+1$ neighbors offers at least $d$ choices for the last vertex.
+With $s=|S|$ and $A=\sum_{y\in S\setminus\{x\}}c(x,y)$ we have
+$A\geq D$. Cauchy's inequality gives
+\[
+ A^2\leq s\sum_{y\in S\setminus\{x\}}c(x,y)^2
+       \leq s(F_G(x)+A).
+\]
+If $D\geq s$, then $(A-D)(A+D-s)\geq0$ gives
+$D^2\leq s(F_G(x)+D)$. The latter bound also holds for $D<s$.
+Summing over $x\in S$ and dividing by $s$ gives
+$D^2\leq\sum_{x\in S}F_G(x)+sD$. Now sum over the packing.
+
+For~\eqref{eq:codegree}, let $T_x$ consist of the vertices reached
+from $x$ by a walk of length two in $G[S]$, including $x$ itself.
+Each endpoint other than $x$ accounts for at most $\mu$ of the
+paths counted above. Thus $\mu|T_x|\geq D+\mu$.
+For an edge $xx'$ of $G[S]$, the sets $T_x,T_{x'}$ are disjoint.
+A common vertex would give a closed walk of length five, contrary
+to the odd girth assumption. Consequently $s\mu\geq2(D+\mu)$,
+and summation proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+For $g\geq41$ and $n\geq2352g$, take
+\[
+ d=\lfloor n/(14g)\rfloor+1,\qquad h=\lfloor g/24\rfloor.
+\]
+For $g\geq221$ and $n\geq1000g$, we can instead take
+\begin{equation}\label{eq:largepar}
+ d=\lfloor n/(10g)\rfloor+1,\qquad h=\lfloor g/20\rfloor.
+\end{equation}
+Both choices satisfy~\eqref{eq:allowance}. For the first,
+$5g^2d/n\leq(5/14+5/2352)g<0.36g$ and
+$6+4\lceil g/16\rceil+4\lfloor g/24\rfloor\leq0.64g$.
+The latter follows from $6+4\lceil g/16\rceil+
+4\lfloor g/24\rfloor\leq 9.75+5g/12$ for $g\geq45$ and direct
+substitution for $g=41,43$. For the second choice,
+$5g^2d/n\leq0.505g$ and $6+4\lceil g/16\rceil+
+4\lfloor g/20\rfloor\leq9.75+0.45g\leq0.495g$.
+
+If the edge bound fails, Theorem~\ref{thm:degenerate} gives a
+packing with $p=h+1$. Under the codegree hypothesis, the first
+choice gives
+\[
+ n\mu\geq2p(D+\mu)>2\frac{g}{24}\left(\frac{n}{14g}\right)^2
+ =\frac{n^2}{2352g}
+\]
+by~\eqref{eq:codegree}, a contradiction when $n\geq2352g\mu$.
+With~\eqref{eq:largepar} the same calculation gives
+$n\mu>n^2/(1000g)$.
+
+Finally suppose $g\geq221$ and $n\geq4000g$.
+With~\eqref{eq:largepar} we have $D>n^2/(100g^2)$ and $gD>40n$.
+By~\eqref{eq:four},
+\begin{equation}\label{eq:manyfour}
+ F(G)\geq pD^2-nD>\frac{gD^2}{40}>\frac{n^4}{400\,000g^3}.
+\end{equation}
+Dividing by eight proves the last assertion.
+\end{proof}
+
+\begin{corollary}\label{cor:residual}
+Suppose $G$ has odd girth at least $g=2k+1\geq221$,
+$n\geq4000g$ and $X_e(G)>n^2/g^2$. Then there is a nonempty induced
+subgraph $H$ of order $N$ with $X_e(H)>N^2/g^2$ and no homomorphism
+to the M\"obius ladder on $4k$ vertices. Every nonempty $S\subseteq V(H)$
+satisfies
+\begin{equation}\label{eq:expand}
+ g^2\bigl(2X_e(H[S])+|\partial_H S|\bigr)>2n|S|.
+\end{equation}
+For every $v\in V(H)$,
+\eqref{eq:fast} holds with the original $n$, $100q_H(v)+250>7g$, and
+\[
+ \sum_{x\in U_H(v)} F_H(x)>\frac{n^4}{400\,000g^3}.
+\]
+Moreover, for every $d,h$ satisfying~\eqref{eq:allowance},
+$U_H(v)$ contains $h+1$ disjoint nonempty sets $S$ with
+$\delta(H[S])>d$.
+\end{corollary}
+\begin{proof}
+Take an induced subgraph $H$ of least order $N$ for which
+$X_e(H)>nN/g^2$. The ladder bound excludes the homomorphism.
+By minimality $X_e(H-S)\leq n(N-|S|)/g^2$ for nonempty $S$.
+Substitution in~\eqref{eq:join} gives~\eqref{eq:expand}. Taking
+$S=B_i$ for $i<k$ gives~\eqref{eq:fast}, so the proof of
+Lemma~\ref{lem:linear} gives the bound on $q_H(v)$. Lemma~\ref{lem:packing} now gives the packing
+inside $U_H(v)$. Apply~\eqref{eq:four} in $H$ with $U=U_H(v)$,
+using $|U|\leq n$ in the calculation~\eqref{eq:manyfour}.
+\end{proof}
+
+The last count restricts the starting vertex of an ordered four-cycle
+to $U_H(v)$. The other three vertices may lie outside this set.
+Corollary~\ref{cor:dense} gives $\delta(H)\leq4N/(3g-4)$ for this
+same $H$. More generally, if $S$ has size $s$ and
+$\delta(H[S])>4s/(3g-4)$, then~\eqref{eq:expand} and
+Corollary~\ref{cor:dense} imply $g^2|\partial_H S|>2s(n-s)$.
 
 \section{Extremal bounds and open problems}\label{sec:extrema}
 Write $M_i(n,\varepsilon)=\max_{G\in\mathcal G_{n,\varepsilon}} X_i(G)$
@@ -1030,6 +1265,25 @@ for $i=v,e$. The maxima exist because we can label the vertices
 by $1,\ldots,n$ and the empty graph belongs to the family.
 
 \subsection{Bounds at a prescribed order}
+\begin{corollary}\label{cor:unit}
+Let $G\in\mathcal G_{n,\varepsilon}$ with $\varepsilon n\geq221$.
+Then $\varepsilon^2 X_e(G)\leq1$ if either
+\begin{enumerate}
+\item every two distinct vertices have at most $\mu$ common neighbors,
+where $\mu\geq1$ is an integer and $1010\varepsilon\mu\leq1$, or
+\item $4040\varepsilon\leq1$ and $3\,300\,000\varepsilon^3c_4(G)\leq n$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Let $g$ be the least odd integer at least $x=\varepsilon n$.
+Then $221\leq x\leq g<x+2\leq1.01x$. In the first case
+$1000g\mu\leq n$. In the second case $4000g\leq n$ and
+\[
+ 3\,200\,000g^3c_4(G)\leq3\,300\,000\varepsilon^3 n^3 c_4(G)\leq n^4.
+\]
+Theorem~\ref{thm:four} now gives $X_e(G)\leq n^2/g^2\leq1/\varepsilon^2$.
+\end{proof}
+
 \begin{theorem}\label{thm:finite-edge}
 For $x=\varepsilon n>1$,
 \[
@@ -1114,9 +1368,12 @@ to the bound $N^2/g^2$ for $g\geq41$ would have to satisfy
  (4N-2)/g^2<\delta(H)\leq 4N/(3g-4)
 \]
 and have more than $3g/20-4$ heavy layers around every vertex.
-Can one exploit the edges between those layers to find a bipartite
-set satisfying $|\partial S|\leq2(N^2-r^2)/g^2$, with $r$ as
-in~\eqref{eq:critical}?
+For $g\geq221$ and $n\geq4000g$, Corollary~\ref{cor:residual}
+gives an induced subgraph in which many four-cycles start far
+from each root. Can the overlapping neighborhoods on these cycles
+be used to find a set satisfying~\eqref{eq:split}? More generally,
+can one combine the disjoint sets in Lemma~\ref{lem:packing} to
+violate~\eqref{eq:expand}?
 For the fixed case $g=5$, Balogh, Clemen and Lidick\'y~\cite{balogh2021max}
 prove $X_e(G)\leq n^2/23.5$ for sufficiently large triangle-free graphs.
 The asymptotic question concerns growing odd girth and imposes no
@@ -1127,7 +1384,6 @@ This paper is based on Chapter~2 of the revised version of the author's
 master's thesis~\cite{thesis}. The author thanks Yoshiyasu Ishigami for
 helpful comments and the Kawamoto--Mori Scholarship Foundation for its support.
 
-\clearpage
 {\small
 \bibliographystyle{abbrv}
 \bibliography{references}
@@ -1292,8 +1548,9 @@ The formalization covers the upper bounds, the quaternion construction,
 the ladder bound and the extremal estimates. Two arguments use external
 results. The homomorphism theorem of Lu and Wang supplies
 the dense case in Corollaries~\ref{cor:dense} and~\ref{cor:mixed}
-and Theorem~\ref{thm:hybrid}. Theorems~\ref{thm:sparse}
-and~\ref{thm:degenerate} are formalized in full.
+and Theorems~\ref{thm:hybrid} and~\ref{thm:split}. Theorems~\ref{thm:sparse},
+\ref{thm:four} and~\ref{thm:degenerate} and the obstruction
+in Corollary~\ref{cor:residual} are formalized without that hypothesis.
 For Appendix~\ref{sec:external}, the Lean theorem
 \texttt{from\_maxcut} assumes the estimate $\mathcal S(0.11415)$
 proved there. The proof for Appendix~\ref{sec:elementary} combines
@@ -1915,53 +2172,173 @@ theorem sparse (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
 \end{lstlisting}
 
 \clearpage
-\subsection{Degeneracy and the combined criterion}
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Degenerate.lean}{\texttt{Degenerate.lean}},
-\texttt{rectangle} counts edges between disjoint sets by removing
-vertices of low degree. The lemma \texttt{peel\_at} gives the
-contradiction from~\eqref{eq:thin}. The theorem \texttt{dense\_pair}
-applies this argument to a minimal counterexample. Theorem~\ref{thm:degenerate}
-is unconditional, while Corollary~\ref{cor:mixed} uses \texttt{DenseInput}.
+\subsection{Applying the structure theorem inside a cut}
+The lemma \texttt{flip\_parts} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/AngleCut.lean}{\texttt{AngleCut.lean}}
+preserves both internal costs. In
+\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/LinearCore.lean}{\texttt{LinearCore.lean}},
+\texttt{combine} gives~\eqref{eq:join} and \texttt{linear\_witness}
+finds an induced subgraph satisfying~\eqref{eq:expand} if the
+bound fails. Theorem~\ref{thm:split} uses \texttt{DenseInput} on
+the chosen set $S$.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def Expands (G : SimpleGraph V) (k n : ℕ) :=
+  ∀ (S : Set V), S.Nonempty → ∀ a r : ℝ, Covered (G.induce S) true a → Cut G S r →
+    2*(n:ℝ)*Fintype.card ↥S < ((2*k+1:ℕ):ℝ)^2*(2*a+r)
+
+lemma sharp_boundary (he : Expands G k n) {S : Set V} (hne : S.Nonempty)
+    (hs : Sharp (G.induce S) k) {r : ℝ} (hc : Cut G S r) :
+    2*(Fintype.card ↥S:ℝ)*(n-Fintype.card ↥S) < ((2*k+1:ℕ):ℝ)^2*r := by
+  have h := he S hne _ _ hs hc
+  unfold budget at h
+  field_simp at h
+  linarith only [h]
+
+lemma dense_boundary (hk : 2 ≤ k) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
+    (he : Expands G k n) {S : Set V} (hne : S.Nonempty)
+    (large : ∀ v, 4*Fintype.card ↥S < (6*k-1)*(G.induce S).degree v)
+    {r : ℝ} (hc : Cut G S r) :
+    2*(Fintype.card ↥S:ℝ)*(n-Fintype.card ↥S) < ((2*k+1:ℕ):ℝ)^2*r := by
+  let e : G.induce S ↪g G := .induce _
+  have hh : OddGirthAtLeast (G.induce S) (2*k+1) := by
+    intro x w hw ho
+    have hl := Walk.length_map e.toHom w
+    exact hl ▸ hg _ (w.map e.toHom) (hw.map e.injective) (by rwa [hl])
+  obtain ⟨f,hf⟩ := hd _ hh large
+  exact sharp_boundary he hne (mapped hk hf) hc
+
+theorem split_dense (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
+    (test : ∀ {W : Type} [Fintype W] [Nonempty W] (H : SimpleGraph W), (H ↪g G) →
+      (∃ v, ¬Fast H v k (Fintype.card V)) ∨
+      ∃ S : Set W, S.Nonempty ∧
+        (∀ v, 4*Fintype.card ↥S < (6*k-1)*(H.induce S).degree v) ∧
+        ∃ r, Cut H S r ∧ ((2*k+1:ℕ):ℝ)^2*r ≤
+          2*(Fintype.card ↥S:ℝ)*(Fintype.card V-Fintype.card ↥S)) : Sharp G k := by
+  by_contra bad
+  unfold Sharp budget at bad
+  rw [div_pow,sq (Fintype.card V:ℝ)] at bad
+  obtain ⟨W,i,H,ne,⟨e⟩,hh,_,he⟩ := linear_witness hg le_rfl bad
+  rcases test H e with ⟨v,hv⟩|⟨S,hs,large,r,hc,le⟩
+  · exact hv (expand_fast he hh v)
+  · exact (dense_boundary (by omega) hh hd he hs large hc).not_ge le
+\end{lstlisting}
+
+\clearpage
+\subsection{Packing subgraphs in distance layers}
+The lemma \texttt{count\_once} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Degenerate.lean}{\texttt{Degenerate.lean}}
+bounds an oriented edge set by removing vertices of low degree.
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Annulus.lean}{\texttt{Annulus.lean}},
+\texttt{cumulative} applies this count to successive boundaries and
+\texttt{grow\_prefix} proves~\eqref{eq:annulus}.
+The argument of Lemma~\ref{lem:packing} is completed by
+\texttt{pack\_forced} and \texttt{packed\_shells}.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 omit [Fintype V] in
-def Degenerate (G : SimpleGraph V) (d : ℕ) :=
-  ∀ S : Finset V, S.Nonempty → ∃ x ∈ S, #(row G S x) ≤ d
+def CoreSet (G : SimpleGraph V) (d : ℕ) (S : Finset V) :=
+  S.Nonempty ∧ ∀ x ∈ S, d < #(row G S x)
 
-def thinPair (G : SimpleGraph V) (v : V) (k n i : ℕ) :=
-  40*((2*k+1:ℕ):ℝ)^2*#(crossing G v i) ≤
-    (3*((2*k+1:ℕ):ℝ)-60)*n*(size G v (i+2)-size G v i)
+omit [Fintype V] in
+/-- Disjoint vertex sets, each inducing minimum degree strictly above d. -/
+def Packs (G : SimpleGraph V) (d : ℕ) : ℕ → Finset V → Prop
+  | 0, _ => True
+  | h+1, U => ∃ S ⊆ U, CoreSet G d S ∧ Packs G d h (U \ S)
 
-theorem dense_pair (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
-    (hc : Critical G k) (v : V) :
-    ∃ i ∈ Ico (2*((2*k+1+15)/16)) k, ¬thinPair G v k (Fintype.card V) i := by
-  by_contra! bad
-  exact peel_at hk le_rfl v bad (fast (hard_balls hc hg v))
+def allowance (k n d h : ℕ) :=
+  5*(2*k+1)^2*d + (5+4*((2*k+1+15)/16)+4*h)*n ≤ 2*k*n
 
-theorem degenerate (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : Degenerate G d)
-    (hcost : 40*(2*k+1)^2*d + 60*Fintype.card V ≤ 3*(2*k+1)*Fintype.card V) :
+lemma packed_shells (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
+    (hc : allowance k n d h) {v : V} (hb : Fast G v k n) :
+    Packs G d (h+1) (innerSet G v (k+1) \ innerSet G v (2*((2*k+1+15)/16))) := by
+  let j := (2*k+1+15)/16
+  have hj : 2*j ≤ k := by unfold j; omega
+  have : Nonempty V := ⟨v⟩
+  have hp : 0 < n := Fintype.card_pos.trans_le hn
+  obtain ⟨a,ha,hd,hl⟩ := rate hp hc
+  obtain ⟨pos,cap⟩ := log_window hb hn hj (by unfold j; omega)
+  exact pack_forced ha hd hp hb (by omega : 2*j ≤ k+1) pos
+    ((cap (k+1) (by omega)).trans_le (le_trans (by norm_num) hl)) (Subset.refl _)
+
+lemma can_peel (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
+    (cost : allowance k n d h) (no : ¬Packs G d (h+1) univ) (v : V) :
+    ¬Fast G v k n := by
+  intro hb
+  exact no (pack_map .refl (packed_shells hk hn cost hb) fun _ _ => mem_univ _)
+
+theorem packing_bound (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (cost : allowance k (Fintype.card V) d h) (no : ¬Packs G d (h+1) univ) :
     Sharp G k := by
   unfold Sharp budget
   rw [div_pow,sq (Fintype.card V:ℝ)]
   apply peel_by hg le_rfl
   intro X i h J e le
   obtain ⟨v⟩ := h
-  exact Or.inl ⟨v,can_peel hk le (restrict_degree hd e) hcost v⟩
+  exact Or.inl ⟨v,can_peel hk le cost (fun hp =>
+    no (pack_map e hp fun _ _ => mem_univ _)) v⟩
 
+theorem degenerate (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : Degenerate G d)
+    (cost : allowance k (Fintype.card V) d 0) : Sharp G k := by
+  apply packing_bound hk hg cost
+  rintro ⟨S,_,⟨hne,large⟩,_⟩
+  obtain ⟨x,hx,small⟩ := hd S hne
+  exact (large x hx).not_ge small
+
+theorem eighth (hk : 81 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hd : Degenerate G d) (bound : 8*(2*k+1)*d ≤ Fintype.card V) : Sharp G k := by
+  apply degenerate (by omega) hg hd
+  have room : 5*(2*k+1) + 8*(5+4*((2*k+1+15)/16)) ≤ 8*(2*k) := by omega
+  unfold allowance
+  linarith only [Nat.mul_le_mul_right (Fintype.card V) room, Nat.mul_le_mul_left (2*k+1) bound]
+\end{lstlisting}
+
+\clearpage
+\subsection{Codegrees and the minimum degree test}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Codegree.lean}{\texttt{Codegree.lean}},
+\texttt{core\_order} counts endpoints and
+\texttt{pack\_order} proves~\eqref{eq:codegree}. The last listing
+gives Corollary~\ref{cor:mixed} from \texttt{Annulus.lean}.
+Only its dense case requires the external hypothesis \texttt{DenseInput}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def CodegreeBound (G : SimpleGraph V) (μ : ℕ) :=
+  ∀ x y : V, x ≠ y → #(G.neighborFinset x ∩ G.neighborFinset y) ≤ μ
+
+theorem codegree_bound (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hc : CodegreeBound G μ) (cost : allowance k (Fintype.card V) d h)
+    (lim : Fintype.card V*μ < (h+1)*(2*((d+1)*d + μ))) : Sharp G k := by
+  apply packing_bound hk hg cost
+  intro hp
+  exact lim.not_ge (by simpa only [card_univ] using pack_order (by omega) hg hc hp)
+
+theorem bounded_codegree (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hm : 0 < μ) (hc : CodegreeBound G μ)
+    (low : 2352*(2*k+1)*μ ≤ Fintype.card V ∨
+      221 ≤ 2*k+1 ∧ 1000*(2*k+1)*μ ≤ Fintype.card V) : Sharp G k := by
+  rcases low with hs|⟨hl,hs⟩
+  · have hn := (Nat.le_mul_of_pos_right _ hm).trans hs
+    apply codegree_bound hk hg hc (small_allowance hk hn)
+    apply scale_order (by decide) (by decide) (by omega)
+    linarith only [hs]
+  · have hn := (Nat.le_mul_of_pos_right _ hm).trans hs
+    apply codegree_bound hk hg hc (large_allowance hl hn)
+    apply scale_order (by decide) (by decide) (by omega)
+    linarith only [hs]
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 theorem mixed (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
     (low : ∀ {X : Type} [Fintype X] (J : SimpleGraph X), (J ↪g G) →
       (∃ v, (6*k-1)*J.degree v ≤ 4*Fintype.card X) →
       (∃ w, 100*#(radii J w k (Fintype.card V)) + 250 ≤ 7*(2*k+1)) ∨
-      ∃ d, Degenerate J d ∧ 40*(2*k+1)^2*d + 60*Fintype.card V ≤ 3*(2*k+1)*Fintype.card V) :
+      ∃ d h, allowance k (Fintype.card V) d h ∧ ¬Packs J d (h+1) univ) :
     Sharp G k := by
   unfold Sharp budget
   rw [div_pow,sq (Fintype.card V:ℝ)]
   apply peel_by hg le_rfl
   intro X i h J e le
   by_cases small : ∃ v, (6*k-1)*J.degree v ≤ 4*Fintype.card X
-  · rcases low J e small with ⟨v,hv⟩|⟨d,hdeg,hcost⟩
+  · rcases low J e small with ⟨v,hv⟩|⟨d,m,hcost,no⟩
     · exact Or.inl ⟨v,fun hb => (many_radii hk hb le).not_ge hv⟩
     obtain ⟨v⟩ := h
-    exact Or.inl ⟨v,can_peel hk le hdeg hcost v⟩
+    exact Or.inl ⟨v,can_peel hk le hcost no v⟩
   push Not at small
   have hh : OddGirthAtLeast J (2*k+1) := by
     intro x w hw ho
@@ -1969,6 +2346,54 @@ theorem mixed (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseIn
     exact hl ▸ hg _ (w.map e.toHom) (hw.map e.injective) (by rwa [hl])
   obtain ⟨f,hf⟩ := hd J hh small
   exact Or.inr (mapped (by omega) hf)
+\end{lstlisting}
+
+\clearpage
+\subsection{Counting ordered four-cycles}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/FourCycles.lean}{\texttt{FourCycles.lean}},
+\texttt{packed\_fours} proves~\eqref{eq:four}. The theorem
+\texttt{few\_fours} uses $F(G)=8c_4(G)$. The theorem
+\texttt{unit\_bound} proves Corollary~\ref{cor:unit} by rounding
+$\varepsilon n$ up to an odd integer.
+Corollary~\ref{cor:residual} keeps the original order in every
+inequality concerning the distance layers.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def common (G : SimpleGraph V) (x y : V) := #(G.neighborFinset x ∩ G.neighborFinset y)
+
+def fourAt (G : SimpleGraph V) (x : V) :=
+  ∑ y ∈ univ.erase x, common G x y * (common G x y - 1)
+
+def orderedFours (G : SimpleGraph V) := ∑ x, fourAt G x
+
+theorem few_fours (hk : 221 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hn : 4000*(2*k+1) ≤ Fintype.card V)
+    (lim : 400000*(2*k+1)^3*orderedFours G ≤ (Fintype.card V)^4) : Sharp G k :=
+  four_bound (by omega) hg (large_allowance hk (by omega)) (four_scale (by omega) hn lim)
+
+def outer (G : SimpleGraph V) (v : V) (k : ℕ) :=
+  innerSet G v (k+1) \ innerSet G v (2*((2*k+1+15)/16))
+
+def outerFours (G : SimpleGraph V) (v : V) (k : ℕ) :=
+  ∑ x ∈ outer G v k, fourAt G x
+
+theorem residual (hk : 221 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hs : 4000*(2*k+1) ≤ Fintype.card V) (bad : ¬Sharp G k) :
+    ∃ (W : Type) (_ : Fintype W) (H : SimpleGraph W), Nonempty W ∧ Nonempty (H ↪g G) ∧
+      OddGirthAtLeast H (2*k+1) ∧ ¬Sharp H k ∧ Expands H k (Fintype.card V) ∧
+      (¬∃ f : W → Fin (2*(2*k)), Ladder.Valid H f) ∧
+      ∀ v, Fast H v k (Fintype.card V) ∧
+        7*(2*k+1) < 100*#(radii H v k (Fintype.card V)) + 250 ∧
+        (∀ d h, allowance k (Fintype.card V) d h → Packs H d (h+1) (outer H v k)) ∧
+        (Fintype.card V)^4 < 400000*(2*k+1)^3*outerFours H v k := by
+  unfold Sharp budget at bad
+  rw [div_pow,sq (Fintype.card V:ℝ)] at bad
+  obtain ⟨X,i,J,ne,⟨e⟩,hh,done,he⟩ := linear_witness hg le_rfl bad
+  have fast := expand_fast he hh
+  have le := Fintype.card_le_of_injective e e.injective
+  refine ⟨X,i,J,ne,⟨e⟩,hh,done,he,?_,fun v => ⟨fast v,many_radii (by omega) (fast v) le,
+    fun d h cost => packed_shells (by omega) le cost (fast v),many_outer hk le hs (fast v)⟩⟩
+  rintro ⟨f,hf⟩
+  exact done (mapped (by omega) hf)
 \end{lstlisting}
 
 \clearpage

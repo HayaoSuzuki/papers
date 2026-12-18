@@ -107,11 +107,11 @@ lemma angle_layer (b : ℕ → ℝ) {n : ℝ} (hn : 0 < n) {t : ℕ} (ht : 0 < t
 variable {V : Type u} [Fintype V] {G : SimpleGraph V}
 
 omit [Fintype V] in
-lemma flip (S : Set V) (s : (G.induce S).Coloring (Fin 2)) (c : ↥(Sᶜ : Set V) → Fin 2)
+lemma flip_parts (S : Set V) (s : ↥S → Fin 2) (c : ↥(Sᶜ : Set V) → Fin 2)
     (F : Finset (V × V))
     (hc : ∀ a b, G.Adj a b → a ∈ S → b ∉ S → (a,b) ∈ F) :
     ∃ (f : V → Fin 2) (T : Finset (V × V)), 2*#T ≤ #F ∧
-      (∀ a b, G.Adj a b → a ∈ S → b ∈ S → f a ≠ f b) ∧
+      (∀ a b : ↥S, f a.val = f b.val → s a = s b) ∧
       (∀ a b, G.Adj a b → a ∈ S → b ∉ S → f a = f b → (a,b) ∈ T) ∧
       ∀ a b : ↥(Sᶜ : Set V), f a.val = f b.val → c a = c b := by
   let g (a : V) := if ha : a ∈ S then s ⟨a,ha⟩ else c ⟨a,ha⟩
@@ -119,9 +119,8 @@ lemma flip (S : Set V) (s : (G.induce S).Coloring (Fin 2)) (c : ↥(Sᶜ : Set V
   have count := card_filter_add_card_filter_not (s:=F) P
   by_cases small : 2 * #(F.filter P) ≤ #F
   · refine ⟨g,F.filter P,small,?_,?_,?_⟩
-    · intro a b h ha hb
-      simp only [g,dite_eq_left ha,dite_eq_left hb]
-      exact s.valid (induce_adj.mpr h)
+    · intro a b he
+      simpa [g,a.property,b.property] using he
     · intro a b h ha hb he
       exact mem_filter.mpr ⟨hc a b h ha hb,he⟩
     · intro a b he
@@ -129,9 +128,8 @@ lemma flip (S : Set V) (s : (G.induce S).Coloring (Fin 2)) (c : ↥(Sᶜ : Set V
         dite_eq_right (show b.val ∉ S from b.property)] using he
   · let f (a : V) := if a ∈ S then g a else (1:Fin 2) - g a
     refine ⟨f,F.filter (fun p => ¬ P p),by omega,?_,?_,?_⟩
-    · intro a b h ha hb
-      simp only [f,g,ite_eq_left ha,ite_eq_left hb,dite_eq_left ha,dite_eq_left hb]
-      exact s.valid (induce_adj.mpr h)
+    · intro a b he
+      simpa [f,g,a.property,b.property] using he
     · intro a b h ha hb he
       refine mem_filter.mpr ⟨hc a b h ha hb,?_⟩
       simp only [f,ite_eq_left ha,ite_eq_right hb] at he
@@ -144,6 +142,18 @@ lemma flip (S : Set V) (s : (G.induce S).Coloring (Fin 2)) (c : ↥(Sᶜ : Set V
       have ha : a.val ∉ S := a.property
       have hb : b.val ∉ S := b.property
       simpa [f,g,ha,hb] using he
+
+omit [Fintype V] in
+lemma flip (S : Set V) (s : (G.induce S).Coloring (Fin 2)) (c : ↥(Sᶜ : Set V) → Fin 2)
+    (F : Finset (V × V))
+    (hc : ∀ a b, G.Adj a b → a ∈ S → b ∉ S → (a,b) ∈ F) :
+    ∃ (f : V → Fin 2) (T : Finset (V × V)), 2*#T ≤ #F ∧
+      (∀ a b, G.Adj a b → a ∈ S → b ∈ S → f a ≠ f b) ∧
+      (∀ a b, G.Adj a b → a ∈ S → b ∉ S → f a = f b → (a,b) ∈ T) ∧
+      ∀ a b : ↥(Sᶜ : Set V), f a.val = f b.val → c a = c b := by
+  obtain ⟨f,T,ht,hs,hout,hr⟩ := flip_parts (G:=G) S s c F hc
+  exact ⟨f,T,ht,fun a b e ha hb he =>
+    s.valid (induce_adj.mpr e) (hs ⟨a,ha⟩ ⟨b,hb⟩ he),hout,hr⟩
 
 lemma outside_pairs (S : Finset V) :
     ∃ F : Finset (V × V), 2*#F ≤ #S*#S ∧
