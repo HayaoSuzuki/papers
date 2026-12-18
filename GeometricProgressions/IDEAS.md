@@ -1,10 +1,25 @@
-# 等比数列を含まない集合の上密度をさらに下げる案
+# 公比に使える素数を増やすと上密度の上界はどれだけ下がるか
 
 [原稿](main.tex) · [PDF](main.pdf) · [先行研究と新規性の調査](PRIOR_WORK.md) · [修論の定理 1.4 の Lean 証明](../MasterThesis/ChapterOne/Section1_3/1_4.lean)
 
-## 三項の場合の上界
+## 主定理とその系
 
-[原稿の定理1](main.tex) で、三項等比数列を含まない集合の上密度を $0.769986$ 未満に抑えた。[Density.lean](anc/ChapterOne/Smooth/Density.lean) の `MasterThesis.SmoothProof.triples` の仮定は `GPFree A 3` だけである。[McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の上界 $0.772059$ を改善した。
+$k\ge3$ を固定し、$d=k-1$ とする。有限素数集合 $P$ に対し、公比の既約分数の分子・分母に現れる素因数がすべて $P$ に属する $k$ 項等比数列を禁止する。$F_P(n)$ をこの条件を満たす $\{1,\ldots,n\}$ の部分集合の最大要素数とし、$\beta_P=\limsup_{n\to\infty}F_P(n)/n$ とおく。
+
+[定理1](main.tex) では、$M=\prod_{r\in P}r$ とし、$P$ の外の素数 $p<q<2p$ を加えると
+
+$$
+\beta_{P\cup\{p,q\}}\le\beta_P-\frac{\varphi(Mp)}{Mp}
+\left(\frac1{q^d}-\frac1{(2p)^d}\right)<\beta_P
+$$
+
+となることを示した。$(n/2^d,n]$ のうち $M$ と互いに素な点は、もとの禁止条件に関わらない。これらの点から公比 $q/p$ の等比数列を互いに重ならないように作る。どの有限集合 $P$ からでもこの操作を繰り返せる。系2では、すべての公比を禁止した集合の上密度と $\beta_P$ の間に、$P$ と $k$ だけで決まる正の差を保証した。
+
+[Support.lean](anc/ChapterOne/Smooth/Support.lean) の名前空間 `MasterThesis.PrimeSupport` で、`finite_extension` が有限区間の不等式、`extension` が定理1、`strict_extension` が素数対の存在、`uniform_gap` が系2に対応する。
+
+## 三項への応用
+
+[原稿の定理3](main.tex) で、三項等比数列を含まない集合の上密度を $0.769986$ 未満に抑えた。[Density.lean](anc/ChapterOne/Smooth/Density.lean) の `MasterThesis.SmoothProof.triples` の仮定は `GPFree A 3` だけである。[McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の上界 $0.772059$ を改善した。
 
 $2,3,5,7$ 以外の素因数とその指数を固定して、整数をブロックに分ける。ブロック内の三項等比数列に一度も現れない点をすべて戻しても、必要な欠落数の下界は変わらない。このような点を異なるブロックから集め、たとえば $n/484<a\le n/169$ かつ $\gcd(a,2310)=1$ なら $121a,143a,169a$ を使う。各項のブロックでは倍率が $4$ に届かず、倍率 $1$ を含む三項等比数列を作れない。この族を含む35通りを[重複なく数える](anc/ChapterOne/Smooth/Bonus.lean)と、上界がさらに $0.00269678362$ 以上下がる。
 

@@ -4,7 +4,7 @@
 
 | Article | Manuscript | Bibliography | Lean 4 |
 | --- | --- | --- | --- |
-| An Upper Density Bound for Sets Avoiding Three-Term Geometric Progressions | [PDF](GeometricProgressions/main.pdf) · [LaTeX](GeometricProgressions/main.tex) | [BibTeX](GeometricProgressions/references.bib) | [Smooth.Density](GeometricProgressions/anc/ChapterOne/Smooth/Density.lean) |
+| Avoiding Geometric Progressions with Ratios Supported on a Finite Set of Primes | [PDF](GeometricProgressions/main.pdf) · [LaTeX](GeometricProgressions/main.tex) | [BibTeX](GeometricProgressions/references.bib) | [PrimeSupport](GeometricProgressions/anc/ChapterOne/Smooth/Support.lean) · [Triples](GeometricProgressions/anc/ChapterOne/Smooth/Density.lean) |
 | A Divisor Criterion for Mixed van der Waerden Numbers | [PDF](MixedVanDerWaerdenNumbers/main.pdf) · [LaTeX](MixedVanDerWaerdenNumbers/main.tex) | [BibTeX](MixedVanDerWaerdenNumbers/references.bib) | [MixedVanDerWaerden](MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean) |
 | Making Graphs without Short Odd Cycles Bipartite | [PDF](NearlyBipartiteGraphs/main.pdf) · [LaTeX](NearlyBipartiteGraphs/main.tex) | [BibTeX](NearlyBipartiteGraphs/references.bib) | [ChapterTwo](NearlyBipartiteGraphs/anc/ChapterTwo.lean) |
 

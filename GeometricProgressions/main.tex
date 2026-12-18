@@ -8,6 +8,7 @@
 \usepackage[colorlinks,allcolors=teal!55!black,pdfusetitle]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \raggedbottom
 
 % A compact listings language for the proof appendix, following
@@ -41,61 +42,157 @@
   keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
   frame=lines,rulecolor=\color{black!25},framesep=5pt}
 
-\title{An Upper Density Bound for Sets Avoiding\\ Three-Term Geometric Progressions}
+\title{Avoiding Geometric Progressions with Ratios\\ Supported on a Finite Set of Primes}
 \author{Hayao Suzuki}
 \date{}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-We prove that a set of positive integers containing no three distinct
-terms in geometric progression has upper asymptotic density less than
-$0.769986$, improving McNew's bound of $0.772059$. We partition
-$\{1,\ldots,n\}$ into blocks according to the prime factors above $7$,
-counted with multiplicity. We use points that lie in no geometric
-triple in their own block to form disjoint triples across blocks.
-These force at least $0.00269678362n-O(1)$ additional omissions.
-The proof, including the finite computations, is verified in Lean~4.
+For $k\geq3$ and a finite set $P$ of primes, let $F_P(n)$ be the largest
+size of a subset of $\{1,\ldots,n\}$ avoiding $k$-term geometric
+progressions whose common ratio is supported on $P$. We prove that
+adjoining any two primes $p,q\notin P$ with $p<q<2p$ strictly
+decreases $\limsup_{n\to\infty} F_P(n)/n$. We give an explicit
+lower bound for the decrease. The proof constructs disjoint
+progressions of ratio $q/p$ from integers that occur in none of the
+previously forbidden progressions. For triples, a refinement of this
+construction improves McNew's upper density bound for unrestricted
+ratios from $0.772059$ to $0.769986$. We verify the proofs in Lean~4.
 \end{abstract}
 
-\section{Main result}
-A \emph{geometric triple} consists of positive integers $x<y<z$
-with $xz=y^2$. The common ratio $y/x$ may be any rational number
-greater than one. Write $[n]=\{1,\ldots,n\}$ and
+\section{The effect of adjoining two primes}\label{sec:main}
+One way to bound the density of a set avoiding geometric progressions
+is to consider only ratios built from a finite set of primes.
+McNew~\cite[Section~4]{mcnew} used this method for three-term progressions.
+How much can we gain by enlarging the set of primes?
+
+Fix $k\geq3$, write $d=k-1$, and let $P$ be any finite set of primes.
+Put $M=\prod_{r\in P}r$ and $[n]=\{1,\ldots,n\}$. We say that a ratio
+is \emph{supported on $P$} if, in lowest terms, its numerator and
+denominator have no prime divisors outside $P$. Write $F_P(n)$ for the largest
+size of a subset of $[n]$ containing no progression
+\begin{equation}\label{eq:form}
+             a u^{d-i}v^i,\qquad i=0,\ldots,d,
+\end{equation}
+where $a,u,v$ are positive integers, $u<v$, and all prime divisors
+of $u$ and $v$ belong to $P$. The multiplier $a$ is unrestricted.
+This describes exactly the increasing integer progressions with ratio
+supported on $P$. Indeed, if $v/u$ is in lowest terms, integrality
+of the last term forces $u^d$ to divide the first.
+
+Set
 \[
- d_U(A)=\limsup_{n\to\infty}\frac{|A\cap[n]|}{n}.
+ \beta_P=\limsup_{n\to\infty}\frac{F_P(n)}{n}.
 \]
-McNew~\cite[Theorem~4.3]{mcnew} proved that the supremum of $d_U(A)$
-over sets avoiding geometric triples is less than $0.772059$.
-We obtain the following uniform bound.
+Enlarging $P$ can only decrease $F_P(n)$ or leave it unchanged.
+The following bound gives a strict decrease in $\beta_P$.
+
+\begin{theorem}\label{thm:extension}
+Let $p,q$ be primes outside $P$ with $p<q<2p$, and set
+$P'=P\cup\{p,q\}$. Then
+\[
+ \boxed{\displaystyle
+ \beta_{P'}\leq\beta_P-
+ \frac{\varphi(Mp)}{Mp}\left(\frac1{q^d}-\frac1{(2p)^d}\right)
+ <\beta_P .}
+\]
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:extension}}\label{sec:argument}
+We find points of $[n]$ that belong to no progression forbidden by $P$.
+Among these points we construct disjoint progressions forbidden by $P'$.
+Each forces a separate omission that we can restore when we return to $P$.
+
+\begin{proof}
+Choose $B\subseteq[n]$ attaining $F_{P'}(n)$ and put
+\[
+ I=\{x\in[n]:x>n/2^d,\ \gcd(x,M)=1\}.
+\]
+No point of $I$ belongs to a progression of the form \eqref{eq:form}
+in $[n]$ for $P$. Indeed, if $x=au^{d-i}v^i\in I$, then every prime
+divisor of $u^{d-i}v^i$ divides $M$. Since $\gcd(x,M)=1$, we have
+$u^{d-i}v^i=1$ and $x=a$. The last term would be
+$av^d\geq2^dx>n$. Thus $B\cup I$ is admissible for $P$ and
+\[
+                 F_{P'}(n)+|I\setminus B|\leq F_P(n).
+\]
+
+To bound $|I\setminus B|$ from below, take all progressions
+\begin{equation}\label{eq:family}
+ ap^{d-i}q^i,\qquad i=0,\ldots,d,\qquad
+ \frac{n}{(2p)^d}<a\leq\frac{n}{q^d},\quad \gcd(a,Mp)=1.
+\end{equation}
+The first term exceeds $n/2^d$, the last is at most $n$, and every
+term is coprime to $M$. Hence all terms lie in $I$. Each progression
+has ratio $q/p$, so at least one term lies outside $B$.
+The exponent of $p$ in a term is $d-i$, since $p\nmid a$. The term therefore determines $i$ and
+then $a$, so distinct choices of $a$ give disjoint progressions.
+
+Write $C_m(X)=\#\{a\in\mathbb Z:1\leq a\leq X,\ \gcd(a,m)=1\}$.
+We have proved the finite inequality
+\begin{equation}\label{eq:extension}
+ F_{P'}(n)+C_{Mp}(n/q^d)-C_{Mp}(n/(2p)^d)\leq F_P(n).
+\end{equation}
+Each interval of $m$ consecutive integers contains $\varphi(m)$
+integers coprime to $m$, so $C_m(X)=X\varphi(m)/m+O_m(1)$.
+Divide \eqref{eq:extension} by $n$ and take the limit superior.
+The normalized difference of the two counts converges to the stated
+quantity, which is positive because $q<2p$.
+\end{proof}
+
+\begin{corollary}\label{cor:gap}
+For each finite $P$ there is an $\varepsilon>0$, depending only on
+$P$ and $k$, such that every set $A$ of positive integers avoiding
+all $k$-term geometric progressions satisfies
+\[
+ d_U(A):=\limsup_{n\to\infty}\frac{|A\cap[n]|}{n}
+       \leq \beta_P-\varepsilon.
+\]
+\end{corollary}
+\begin{proof}
+Choose a prime $p$ larger than every element of $P$.
+Bertrand's postulate gives a prime $q$ with $p<q<2p$.
+Since $|A\cap[n]|\leq F_{P'}(n)$, we may take $\varepsilon$ equal
+to the decrease guaranteed by Theorem~\ref{thm:extension}.
+\end{proof}
+
+The same choice is available after every finite enlargement of $P$.
+Thus we can iterate Theorem~\ref{thm:extension}, adding the successive
+lower bounds for the decrease.
+
+\section{Application to three-term progressions}\label{sec:triples}
+A geometric triple consists of positive integers $x<y<z$ with $xz=y^2$.
+McNew~\cite[Theorem~4.3]{mcnew} bounded the supremum of the upper
+densities of sets avoiding such triples by $0.772059$.
+We refine the construction in \eqref{eq:family} to obtain the following bound.
 
 \begin{theorem}\label{thm:triples}
 If $A$ is a set of positive integers containing no geometric triple, then
 \[
- \boxed{d_U(A)<0.769986}
+                         d_U(A)<0.769986.
 \]
 \end{theorem}
 
-We count omissions within blocks and then across blocks.
-Following McNew~\cite[Section~4]{mcnew}, write each integer in $[n]$ as $bx$,
-where $\gcd(b,210)=1$ and the prime divisors of $x$ lie in
-$\{2,3,5,7\}$. Fixing $b$ gives a block. Any geometric triple in
-the block forces an omission from $A$. A point that belongs to no
-such triple can be put back without affecting this count.
-
-For example, take $n/484<a\leq n/169$ with $\gcd(a,2310)=1$.
-The numbers
+Take $P=\{2,3,5,7\}$, so $M=210$. For $p=11$ and $q=13$,
+\eqref{eq:family} becomes
 \[
-                   121a,\qquad 143a,\qquad 169a
+       121a,\quad 143a,\quad 169a,\qquad
+       n/484<a\leq n/169,\quad \gcd(a,2310)=1.
 \]
-form a geometric triple of ratio $13/11$ in $[n]$. Each is the least
-member $b$ of its own block. Since $4b>n$, the block is contained
-in $\{b,2b,3b\}$ and has no geometric triple. We therefore gain one
-omission beyond the count within blocks. We give 35 families of
-triples with this property and prove that they are pairwise disjoint. Appendix~\ref{app:support}
-extends the example to arbitrary finite sets of primes.
+Write each integer of $[n]$ uniquely as $bx$, where $\gcd(b,210)=1$
+and every prime divisor of $x$ belongs to $P$. Fixing $b$ gives a
+block. Each of the three terms above is the least point of its own
+block, with multiplier $x=1$. Since $4b>n$, the block lies in
+$\{b,2b,3b\}$ and contains no geometric triple.
 
-\section{Counting omissions across blocks}\label{sec:across}
+The proof of Theorem~\ref{thm:extension} uses only the multiplier $1$.
+For triples we can also restore points with other multipliers that
+occur in no triple within their block. We use seven multipliers
+with five prime pairs and combine the resulting 35 families with
+a finite bound on the omissions within blocks.
+
+\subsection{Counting omissions across blocks}\label{sec:across}
 Fix $n$ and put $D=210^{16}$. For positive integers $E$ and real $t\geq0$
 let $B_E(t)$ consist of the positive divisors of $E$ at most $t$.
 We use only the part
@@ -109,8 +206,7 @@ geometric triple of positive integers at most $n/b$.
 A finite list $L$ of positive integers is \emph{valid for $E$} if every
 subset of $B_E(t)$ avoiding geometric triples omits at least
 $\#\{i:L_i\leq t\}$ elements of $B_E(t)$, for every $t\geq0$.
-Entries are counted with multiplicity. Write
-$C_m(X)=\#\{a\in\mathbb Z:1\leq a\leq X,\ \gcd(a,m)=1\}$.
+Entries are counted with multiplicity.
 
 \begin{lemma}\label{lem:count}
 Let $L$ be valid for $D$, and let $\mathcal T$ be a family of pairwise
@@ -130,8 +226,9 @@ once for each $b\leq n/t$ coprime to $210$. Each member of
 $\mathcal T$ requires a separate omission among the isolated points.
 \end{proof}
 
-To construct $\mathcal T$, we adapt the disjoint progressions of
-Nathanson and O'Bryant~\cite{nathanson2013sequences}. Use the pairs
+To construct $\mathcal T$, we combine \eqref{eq:family} with the
+disjoint progression method of Nathanson and O'Bryant~\cite{nathanson2013sequences}.
+Use the pairs
 \[
 \begin{aligned}
  \mathcal P&=\{(11,13),(17,19),(23,29),(31,37),(41,43)\},\\
@@ -166,7 +263,7 @@ Hence the first pair with a prime dividing $b$ is precisely $(p,q)$.
 The exponent of $p$ in $b$ is $2-i$, which determines $i$ and then $a$.
 \end{proof}
 
-\section{Counting omissions within blocks}\label{sec:within}
+\subsection{Counting omissions within blocks}\label{sec:within}
 It remains to supply a valid list for $D$. In each of the following
 lists the $m$th entry is a value by which at least $m$ omissions are
 necessary. A smaller value may also suffice.
@@ -218,7 +315,7 @@ The cutoffs $486$ and $224$ each remove exactly 30 entries.
 Thus $F$ is valid for $30^{16}$ and $L$ is valid for $210^{16}$.
 The latter list has $30\cdot7\cdot6=1260$ entries.
 
-\section{Proof of Theorem~\ref{thm:triples}}
+\subsection{Proof of Theorem~\ref{thm:triples}}
 Apply Lemma~\ref{lem:count} with this $L$ and the triples of
 Lemma~\ref{lem:isolated}. In the sums below, $z$ ranges over
 $\mathcal P\times\mathcal V$. We write $z=((p,q),(v,h))$,
@@ -227,8 +324,7 @@ $l=q^2v$ and $u=p^2h$. We obtain
  n-|A\cap[n]|\geq \sum_{t\in L}C_{210}(n/t)
        +\sum_z\bigl(C_{M_p}(n/l)-C_{M_p}(n/u)\bigr).
 \]
-Every interval of $m$ consecutive integers contains
-$\varphi(m)$ integers coprime to $m$, so $C_m(X)=X\varphi(m)/m+O_m(1)$.
+We use the same estimate for $C_m$ as in Section~\ref{sec:argument}.
 Both sums are finite and $\varphi(210)/210=8/35$.
 Dividing by $n$ and taking the limit superior of $|A\cap[n]|/n$ gives
 \[
@@ -290,120 +386,52 @@ sets is required to be present. Each set contains a missing vertex
 and no missing vertex can serve twice. This proves the required bound.
 \end{proof}
 
-\clearpage
-\section{Lean proof}
+\section{Lean proofs}\label{app:proofs}
+\small
+\setlength{\emergencystretch}{2em}
 The \href{https://github.com/HayaoSuzuki/papers/tree/main/GeometricProgressions/anc/ChapterOne/Smooth}{Lean sources}
-use Lean and Mathlib v4.36.0. Run \texttt{lake build} in \texttt{anc}
-to check the proof. The files \texttt{Table3.lean}, \texttt{Table5.lean}
-and \texttt{Table7.lean} encode the rows as bit columns.
-The theorem \texttt{checked} in \texttt{Leaf.lean} proves the
-verification rule. The kernel checks the data with \texttt{decide +kernel}.
-The optional command \texttt{python3 generate\_smooth.py} regenerates
-the certificates independently of the verification step.
+use Lean and Mathlib v4.36.0. Run \texttt{lake build} in \texttt{anc}.
+For the theorems below \texttt{\#print axioms} reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
-In the namespace \texttt{MasterThesis.SmoothProof}, \texttt{valid\_seven}
-establishes the list $L$. The following proof from
-\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Bonus.lean}{\texttt{Bonus.lean}}
-combines the omissions within blocks (\texttt{block\_bound}) with
-the disjoint triples across blocks (\texttt{reserve}).
+\paragraph{Theorem~\ref{thm:extension} and Corollary~\ref{cor:gap}.}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Support.lean}{\texttt{Support.lean}},
+the prime divisors of $M$ form the set $P$.
+The namespace \texttt{MasterThesis.PrimeSupport} uses
+\texttt{ceiling M d} for $\beta_P$ and \texttt{Outside M} for a pair
+of primes satisfying the hypotheses.
+The theorem \texttt{finite\_extension} gives \eqref{eq:extension},
+\texttt{comparison} passes to the limit superior, and
+\texttt{saving\_pos} proves the strict decrease.
 \begin{lstlisting}
-theorem finite (hf : GPFree A 3) (n : ℕ) (hl : ∀ t ∈ seven, 0 < t) :
-    countA A n + (total n seven + ∑ z : Label, #(starts n z)) ≤ n := by
-  classical
-  have h1 := block_bound hf n
-  rw [interchange hl] at h1
-  have h2 := reserve hf n
-  rw [tickets, card_sigma] at h2
-  have hc : countA A n + #(Density.holes A n) = n := by
-    unfold countA Density.holes
-    rw [card_filter_add_card_filter_not,Nat.card_Ioc,Nat.sub_zero]
-  have hc' : #(spareHoles A n) + #(regular A n) = #(Density.holes A n) :=
-    card_filter_add_card_filter_not (s := Density.holes A n) (Spare n)
-  omega
+theorem extension (hm : 0 < M) (w : Outside M) (d : ℕ) :
+    ceiling (M*w.p*w.q) d + saving w d ≤ ceiling M d :=
+  comparison hm w (maximum (M*w.p*w.q) d) (finite_extension w d)
+
+theorem strict_extension (hm : 0 < M) (hd : 0 < d) :
+    ∃ w : Outside M, ceiling (M*w.p*w.q) d < ceiling M d := by
+  obtain ⟨w⟩ := outside_exists hm
+  exact ⟨w, lt_of_lt_of_le (lt_add_of_pos_right _ (saving_pos hm w hd)) (extension hm w d)⟩
+
+theorem uniform_gap (hm : 0 < M) (hd : 0 < d) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ A : Set ℕ, GPFree A (d+1) → upperDensity A + ε ≤ ceiling M d := by
+  obtain ⟨w⟩ := outside_exists hm
+  exact ⟨saving w d, saving_pos hm w hd, fun _ hf => transfer hm w hf⟩
 \end{lstlisting}
 
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Density.lean}{\texttt{Density.lean}},
-\texttt{density\_bound} passes to the limit superior.
-The lemmas \texttt{units\_seven} and \texttt{ticks} evaluate the two
-integer sums. For both theorems below, \texttt{\#print axioms}
-reports only \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound}.
+\paragraph{Theorem~\ref{thm:triples}.}
+In \texttt{MasterThesis.SmoothProof}, the kernel checks all 90 certificates
+with \texttt{decide +kernel} using \texttt{checked} from \texttt{Leaf.lean}.
+To regenerate them, run \texttt{python3 generate\_smooth.py} in \texttt{anc}.
+The theorem \texttt{finite} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Bonus.lean}{\texttt{Bonus.lean}}
+combines the counts, and \texttt{certified\_bound} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Density.lean}{\texttt{Density.lean}}
+includes the rounding steps.
 \begin{lstlisting}
-theorem certified_bound {A : Set ℕ} (hf : GPFree A 3) :
-    Density.upperDensity A ≤ 1 - (99451298971 / 10^11 * (8/35) + 269678362 / 10^11) := by
-  have hb := rounded_loss seven positive_steps
-  have he := Finset.sum_le_sum (s := (univ : Finset Label)) (fun z _ => tick_le z)
-  simp only [div_eq_mul_inv, ← Finset.sum_mul, ← Nat.cast_sum, ticks] at he
-  rw [← div_eq_mul_inv] at he
-  rw [units_seven] at hb
-  apply (density_bound hf).trans
-  apply sub_le_sub_left
-  simpa only [scale, Nat.cast_pow, Nat.cast_ofNat] using add_le_add hb he
-
 theorem triples {A : Set ℕ} (hf : GPFree A 3) :
     Density.upperDensity A < 0.769986 := by
   apply (certified_bound hf).trans_lt
   norm_num
 \end{lstlisting}
-\clearpage
-\section{Extension to any finite set of primes}\label{app:support}
-The construction with ratio $13/11$ in Section~1 works for any finite
-set of primes and any progression length $k\geq3$. In fact, two more
-primes suffice to decrease the limiting upper bound strictly.
-
-Let $P$ be a finite set of primes, $M=\prod_{r\in P}r$ and $d=k-1$.
-Write $F_P(n)$ for the largest size of a subset of $[n]$ that avoids
-all progressions
-\[
-             a u^{d-i}v^i,\qquad 0\leq i\leq d,
-\]
-where $a,u,v$ are positive integers, $u<v$, and all prime factors
-of $u$ and $v$ belong to $P$. Set
-$\beta_P=\limsup_{n\to\infty}F_P(n)/n$ with $k$ fixed.
-The prime divisors of $u$ and $v$ determine which ratios are forbidden.
-The integer $a$ is unrestricted.
-
-\begin{theorem}\label{thm:extension}
-For primes $p,q\notin P$ with $p<q<2p$, put $P'=P\cup\{p,q\}$. Then
-\[
- \beta_{P'}\leq\beta_P-
- \frac{\varphi(Mp)}{Mp}\left(\frac1{q^d}-\frac1{(2p)^d}\right)
- <\beta_P .
-\]
-\end{theorem}
-
-\begin{proof}
-Take a set $B$ attaining $F_{P'}(n)$. Adjoin to $B$ all integers $x$
-in $(n/2^d,n]$ coprime to $M$. No such $x$ can lie in any progression
-forbidden by $P$. Indeed, if $x=au^{d-i}v^i$, then $u^{d-i}v^i$ is
-both supported on $P$ and coprime to $M$, hence equals one.
-It follows that $x=a$ and the last term is $av^d\geq 2^dx>n$.
-The augmented set therefore has size at most $F_P(n)$.
-
-For each integer $a$ satisfying
-\[
-             n/(2p)^d<a\leq n/q^d,\qquad \gcd(a,Mp)=1,
-\]
-the progression $ap^{d-i}q^i$ is forbidden by $P'$.
-All its terms lie in $(n/2^d,n]$ and are coprime to $M$, so the
-augmentation restores at least one missing term. The exponent of $p$
-recovers $d-i$, and the term then determines $a$. Thus different
-values of $a$ give disjoint progressions. We have proved
-\[
- F_{P'}(n)+C_{Mp}(n/q^d)-C_{Mp}(n/(2p)^d)\leq F_P(n).
-\]
-Dividing by $n$ and taking the limit superior proves the assertion.
-\end{proof}
-
-Choose a prime $p$ larger than every element of $P$ and apply
-Bertrand's postulate to obtain $p<q<2p$. The theorem can thus be
-iterated from any finite $P$. For a set avoiding all $k$-term
-geometric progressions, $d_U(A)\leq\beta_{P'}$.
-The size of the improvement depends on the pair of primes.
-
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Support.lean}{\texttt{Support.lean}},
-\texttt{PrimeSupport.finite\_extension} proves the finite inequality,
-\texttt{extension} gives the explicit saving, and
-\texttt{strict\_extension} proves the existence of a suitable pair.
-
 \end{document}
