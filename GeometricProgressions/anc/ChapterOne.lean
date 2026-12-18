@@ -23,3 +23,5 @@ public import ChapterOne.Section1_3.«1_4».Cover
 public import ChapterOne.Section1_3.«1_4».Gaps
 -- 定理1.4 の改良 density_mixed、上界の比較 mixedBound_lt
 public import ChapterOne.Section1_3.«1_4»
+-- 7-smooth 公比に対する有限極値からの移行。McNew の数値評価は triples の仮定。
+public import ChapterOne.Section1_3.«1_4».Seven
