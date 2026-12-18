@@ -83,8 +83,11 @@ lemma initialLimit (r a : ℕ) (hr : 0 < r) (ha : 0 < a) :
     exact_mod_cast this
 
 def dyadic (d l : ℕ) := weight 2 / (↑(2^(l*(d+1)+d) : ℕ) : ℝ)
-def row (d m : ℕ) := weight (modulus m) / (↑(p (m+1)^d) : ℝ) -
-  weight (modulus m) / (↑(stop m ^ d) : ℝ)
+def mass (r d u v : ℕ) := weight r * (1 / (u:ℝ)^d - 1 / (v:ℝ)^d)
+
+def row (d m : ℕ) :=
+  mass (modulus m) d (p (m+1)) (2*p m) -
+  mass (modulus m * p (m+1)) d (stop m) (2*p m)
 
 lemma modpos (m : ℕ) : 0 < modulus m := by
   unfold modulus
@@ -92,18 +95,44 @@ lemma modpos (m : ℕ) : 0 < modulus m := by
   · decide
   · exact primorial_pos _
 
+lemma massLimit (r d u v : ℕ) (hr : 0 < r) (hu : 0 < u) (huv : u ≤ v) :
+    Tendsto (fun n : ℕ => (#(seeds r (n / v^d) (n / u^d)) : ℝ) / n)
+      atTop (𝓝 (mass r d u v)) := by
+  have hv := hu.trans_le huv
+  have h := (initialLimit r (u^d) hr (by positivity)).sub (initialLimit r (v^d) hr (by positivity))
+  rw [show mass r d u v = weight r / (↑(u^d) : ℝ) - weight r / (↑(v^d) : ℝ) by
+    unfold mass; push_cast; ring]
+  apply h.congr'
+  filter_upwards with n
+  have le : n / v^d ≤ n / u^d :=
+    Nat.div_le_div_left (Nat.pow_le_pow_left huv d) (by positivity)
+  rw [splitSeeds _ _ _ le, Nat.cast_add, add_div, add_sub_cancel_left]
+
 lemma rowLimit (d m : ℕ) :
     Tendsto (fun n : ℕ => (#(S n d m) : ℝ) / n) atTop (𝓝 (row d m)) := by
   have hp := (prime (m+1)).pos
-  have ht := hp.trans (stops m).1
-  have h := (initialLimit (modulus m) (p (m+1)^d) (modpos m) (by positivity)).sub
-    (initialLimit (modulus m) (stop m ^ d) (modpos m) (by positivity))
-  apply h.congr'
+  obtain ⟨hlt,hle,_⟩ := stops m
+  have full := massLimit _ d _ _ (modpos m) hp (hlt.le.trans hle)
+  have cut := massLimit _ d _ _ (mul_pos (modpos m) hp) (hp.trans hlt) hle
+  apply (full.sub cut).congr'
   filter_upwards with n
-  have le : n / stop m ^ d ≤ n / p (m+1)^d :=
-    Nat.div_le_div_left (Nat.pow_le_pow_left (stops m).1.le d) (by positivity)
+  have sub : excluded n d m ⊆ seeds (modulus m) (n / (2*p m)^d) (n / p (m+1)^d) := by
+    intro a ha
+    obtain ⟨hi,hc⟩ := mem_filter.mp ha
+    obtain ⟨lo,up⟩ := mem_Ioc.mp hi
+    exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨lo, up.trans (Nat.div_le_div_left
+      (Nat.pow_le_pow_left hlt.le d) (by positivity))⟩, (Nat.coprime_mul_iff_left.mp hc).1⟩
   dsimp [S]
-  rw [splitSeeds _ _ _ le, Nat.cast_add, add_div, add_sub_cancel_left]
+  rw [card_sdiff_of_subset sub, Nat.cast_sub (card_le_card sub), sub_div]
+  rfl
+
+def extra (d : ℕ) := (12:ℝ)/35 * (1/(10:ℝ)^d - 1/(11:ℝ)^d)
+
+lemma extraLimit (d : ℕ) :
+    Tendsto (fun n : ℕ => (#(Z n d) : ℝ) / n) atTop (𝓝 (extra d)) := by
+  have h : Nat.totient 70 = 24 := by decide
+  rw [show extra d = mass 70 d 10 11 by norm_num [extra, mass, weight, h]]
+  exact massLimit 70 d 10 11 (by decide) (by decide) (by decide)
 
 def countA (A : Set ℕ) (n : ℕ) : ℕ := by
   classical
@@ -112,7 +141,8 @@ def countA (A : Set ℕ) (n : ℕ) : ℕ := by
 def upperDensity (A : Set ℕ) : ℝ := limsup (fun n : ℕ => (countA A n : ℝ) / n) atTop
 
 lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (L M : ℕ) :
-    upperDensity A ≤ 1 - ((∑ l ∈ range L, dyadic d l) + ∑ m ∈ range M, row d m) := by
+    upperDensity A ≤ 1 - ((∑ l ∈ range L, dyadic d l) +
+      ((∑ m ∈ range M, row d m) + extra d)) := by
   classical
   have hx : Tendsto (fun n : ℕ => ∑ l ∈ range L, (#(X n d l) : ℝ) / n)
       atTop (𝓝 (∑ l ∈ range L, dyadic d l)) :=
@@ -120,7 +150,7 @@ lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (L 
   have hy : Tendsto (fun n : ℕ => ∑ m ∈ range M, (#(S n d m) : ℝ) / n)
       atTop (𝓝 (∑ m ∈ range M, row d m)) :=
     tendsto_finsetSum _ (fun m _ => rowLimit d m)
-  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub (hx.add hy)
+  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub (hx.add (hy.add (extraLimit d)))
   rw [← h.limsup_eq]
   apply limsup_le_limsup _ (isCoboundedUnder_le_of_eventually_le (x := (0 : ℝ))
     _ (Eventually.of_forall fun n => by positivity)) h.isBoundedUnder_le
@@ -132,7 +162,7 @@ lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (L 
   rw [hc] at hpack
   simp only [div_eq_mul_inv, ← Finset.sum_mul]
   simp only [← div_eq_mul_inv]
-  rw [ le_sub_iff_add_le, ← add_div, ← add_div,
+  rw [le_sub_iff_add_le, ← add_div, ← add_div, ← add_div,
     div_le_iff₀ (by positivity), one_mul]
   exact_mod_cast hpack
 

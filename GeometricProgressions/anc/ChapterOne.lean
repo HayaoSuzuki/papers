@@ -17,5 +17,5 @@ public import ChapterOne.Section1_2.«1_9»
 public import ChapterOne.Section1_2.«1_11»
 
 -- §1.3 Proof of the Theorem
--- pp. 6–10  定理1.4  長さ k の等比数列を含まない集合の上密度
+-- 定理1.4 とその改良 theorem_1_4_improved、上界の比較 improvedBound_lt
 public import ChapterOne.Section1_3.«1_4»

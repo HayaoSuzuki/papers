@@ -18,7 +18,7 @@
 \definecolor{sort}{HTML}{11634E}
 \lstdefinelanguage{Lean}{
   alsoletter={_},
-  morekeywords={theorem,by,let,have,obtain,show,at,using,fun,only},
+  morekeywords={def,theorem,by,let,have,obtain,show,at,using,fun,only},
   morekeywords=[2]{apply,change,constructor,convert,exact,field_simp,
     intro,linarith,nlinarith,norm_num,omega,positivity,push_cast,refine,
     rw,rwa,simp,simpa,unfold},
@@ -49,14 +49,15 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For every integer $k\geq3$, we refine the upper bound of Nathanson and
-O'Bryant on the upper asymptotic density of sets of positive integers
-containing no geometric progression of length $k$. We extend their
-construction by using successive primes $p_{m-1},p_m$ to form progressions
-of ratio $p_m/p_{m-1}$. A restriction on the initial terms keeps all
-the progressions disjoint. Each additional ratio gives a strictly
-positive improvement, so every finite truncation yields an explicit
-bound. We give a Lean 4 formalization of the density estimate.
+For every integer $k\geq3$, we give an explicit upper bound on the
+upper asymptotic density of sets of positive integers containing no
+geometric progression of length $k$. We refine a packing of disjoint
+progressions with consecutive prime ratios in two ways. When consecutive
+ratios share a prime, we retain parameters divisible by that prime.
+We also fit progressions of ratio $9/7$ between the families of ratios
+$7/5$ and $11/7$. Each change strictly improves the bound in the
+author's revised thesis for every $k\geq3$. We formalize the density
+bound and both strict comparisons in Lean 4.
 \end{abstract}
 
 \section{Introduction}
@@ -96,19 +97,30 @@ For $k=3$, McNew~\cite{mcnew} obtained the stronger upper bound $0.772059$.
 Here we seek an explicit refinement of $U_k$ valid for every $k\geq3$.
 
 \subsection{Main result}
-For $m\geq4$, put $D_{m-1}=\prod_{p\leq p_{m-1}}(1-1/p)$.
+Put $P_j=\prod_{i=1}^j p_i$ and $D_j=\prod_{i=1}^j(1-1/p_i)$.
+Theorem~1.4 of the revised thesis~\cite{thesis} gives the bound
+\[
+ V_k=U_k-\sum_{m=5}^{\infty}D_{m-1}(p_m^{-d}-p_{m+1}^{-d}).
+\]
+We improve this bound by two positive amounts. Write
+\[
+ R_m=\frac{D_{m-1}}{p_m}
+      \bigl(p_{m+1}^{-d}-(2p_{m-1})^{-d}\bigr) \quad (m\geq5),
+ \qquad E_k=\frac{12}{35}(10^{-d}-11^{-d}).
+\]
 \begin{theorem}\label{mainresult}
 If $A$ is $k$-geometric progression free, then
 \[
- d_U(A)\leq U_k-\sum_{m=5}^{\infty}
- D_{m-1}\bigl(p_m^{-d}-p_{m+1}^{-d}\bigr).
+ d_U(A)\leq V_k-\sum_{m=5}^{\infty}R_m-E_k
+          < V_k-\sum_{m=5}^{\infty}R_m < V_k .
 \]
 \end{theorem}
-Each summand is positive. For example, taking only $m=5$ reduces
-$U_k$ by $\frac{8}{35}(11^{-d}-13^{-d})$ using ratio $11/7$.
-The main difficulty is that two consecutive ratios share a prime.
-We separate the ranges of the corresponding parameters before counting
-the progressions. Appendix~\ref{app:lean} gives the Lean proof.
+The term $R_m$ comes from progressions of ratio $p_m/p_{m-1}$.
+The earlier construction discarded an interval of parameters to avoid
+intersections with progressions of ratio $p_{m+1}/p_m$. We keep every
+multiple of $p_m$ in that interval that satisfies the original coprimality
+condition. The term $E_k$ comes from a separate family of ratio $9/7$.
+Appendix~\ref{app:lean} gives the Lean formalization.
 
 \section{Two auxiliary estimates}
 \subsection{Two primes in a dyadic interval}
@@ -332,22 +344,20 @@ For $m=3$ take the positive integers $a_3$ satisfying
 \begin{equation}\label{RangeOfA3}
  \frac{n}{6^d}<a_3\leq\frac{n}{5^d},\qquad \gcd(a_3,10)=1.
 \end{equation}
-For $m\geq4$ put $P_{m-1}=\prod_{p\leq p_{m-1}}p$.
-Start with the conditions
+For $m\geq4$ start with
 \begin{equation}\label{RangeOfApm}
  \frac{n}{(2p_{m-1})^d}<a_m\leq\frac{n}{p_m^d},
  \qquad \gcd(a_m,P_{m-1})=1 .
 \end{equation}
-For $m\geq5$ impose the additional restriction
+For $m\geq5$ require in addition that
 \begin{equation}\label{trim}
- a_m>\frac{n}{p_{m+1}^d}.
+ a_m>\frac{n}{p_{m+1}^d}\qquad\text{or}\qquad p_m\mid a_m .
 \end{equation}
-Lemma~\ref{MyAltResult} gives $p_{m+1}<2p_{m-1}$ for $m\geq5$.
-Thus \eqref{trim} raises the lower endpoint in \eqref{RangeOfApm}.
-This removes possible intersections between consecutive families before
-we count them. For $m=3,4$ the original intervals already separate
-consecutive parameters, since $6<7$ and $10<11$.
-In particular, if both parameters are selected then $a_m>a_{m+1}$.
+Lemma~\ref{MyAltResult} gives $p_{m+1}<2p_{m-1}$, so the second
+alternative recovers parameters in a nonempty real interval. For instance,
+when $m=5$ we retain multiples of $11$ coprime to $210$ in
+$(n/14^d,n/13^d]$. We apply \eqref{trim} even at $m=M$ so the selection
+for each family is independent of the cutoff.
 
 All the terms of $S_m(a_m)$ are odd. By \eqref{RangeOfA3} and
 \eqref{RangeOfApm} they lie in the interval
@@ -374,8 +384,37 @@ $p_{m-1}<p_{m'-1}$. Hence $i=d$.
 If $m'>m+1$, the right side is also coprime to $p_m$, a contradiction.
 If $m'=m+1$, the exponent of $p_m$ on the right is $d-j$,
 whereas on the left it is at least $d$. Thus $j=0$ and cancellation
-gives $a_m=a_{m+1}$, contrary to our choice of intervals.
-This includes the pair $S_3,S_4$.
+gives $a_m=a_{m+1}$. For $m=3,4$ this is impossible since $6<7$ and
+$10<11$, respectively. For $m\geq5$ we have
+$a_{m+1}\leq n/p_{m+1}^d$ and $\gcd(a_{m+1},P_m)=1$.
+Thus $a_{m+1}$ fails both alternatives in \eqref{trim}. This rules
+out intersections even when both families use the enlarged ranges.
+
+\medskip
+\noindent\textbf{Progressions of ratio $9/7$.}
+For every integer $a$ satisfying
+\begin{equation}\label{rangeZ}
+  \frac{n}{11^d}<a\leq\frac{n}{10^d},\qquad \gcd(a,70)=1,
+\end{equation}
+take
+\[
+ Z(a)=\{7^{d-i}9^i a:0\leq i\leq d\}.
+\]
+These terms are odd and lie between $7^d a>n/2^d$ and $9^d a<n$,
+so they avoid every $X_l$. Their exponents of $7$ are $d-i$,
+which determine $i$ and hence $a$.
+
+No term of $Z(a)$ is divisible by $5$. The only term of $S_3(a_3)$
+that can avoid $5$ is its first, and
+\[
+ 3^d a_3\leq (3/5)^d n < (7/11)^d n < 7^d a .
+\]
+In particular, we can allow $3\mid a$. For $m\geq4$ every term of
+$S_m(a_m)$ is coprime to $3$, so only $7^d a$ could be shared.
+In $S_4(a_4)$ the only candidate is the last term $7^d a_4$, but
+$a_4>n/10^d\geq a$. In $S_5(a_5)$ only the first term $7^d a_5$
+has exponent $d$ at $7$, and $a_5\leq n/11^d<a$. For $m\geq6$ no
+term is divisible by $7$. This proves disjointness of all the families.
 
 \medskip
 \noindent\textbf{Counting the progressions.}
@@ -403,53 +442,63 @@ and
  C_m=D_{m-1}\left(\frac1{p_{m+1}^d}-\frac1{(2p_{m-1})^d}\right)
  \quad(m\geq5).
 \]
-The contribution for $m=4$ is $nB_4+O(1)$. For $m\geq5$,
-the shortened interval contributes
+The full interval in \eqref{RangeOfApm} contributes $nB_m+O(P_{m-1})$.
+For $m\geq5$, the parameters excluded by \eqref{trim} are precisely
 \[
- nD_{m-1}\left(\frac1{p_m^d}-\frac1{p_{m+1}^d}\right)
- +O(P_{m-1})=n(B_m-C_m)+O(P_{m-1}).
+ \frac{n}{(2p_{m-1})^d}<a_m\leq\frac{n}{p_{m+1}^d},
+ \qquad \gcd(a_m,P_m)=1 .
 \]
-Thus the correction $C_m$ accounts for the entire discarded interval.
-We need no assumption that every discarded parameter causes an intersection.
+Only this count uses the larger modulus $P_m$. Since
+$D_m=D_{m-1}(1-1/p_m)$, the number excluded is
+\[
+ nD_m\bigl(p_{m+1}^{-d}-(2p_{m-1})^{-d}\bigr)+O(P_m)
+ =n(C_m-R_m)+O(P_m).
+\]
+Thus the contribution of $S_m$ is $n(B_m-C_m+R_m)+O(P_m)$ for
+$m\geq5$. Finally, $\varphi(70)=24$, so \eqref{rangeZ} gives
+$nE_k+O(1)$ additional progressions.
 
-Since these progressions are pairwise disjoint, we have
+Each progression requires a distinct missing integer. Hence
 \begin{align*}
  n-A(n)\ \geq\ n\bigg(&\frac{1-2^{-Lk}}{2^k-1}
-  +\frac25\left(\frac1{5^d}-\frac1{6^d}\right)\\
-  &+\sum_{m=4}^M B_m-\sum_{m=5}^M C_m\bigg)-O_{L,M}(1).
+  +\frac25(5^{-d}-6^{-d})+B_4\\
+  &+\sum_{m=5}^M (B_m-C_m+R_m)+E_k\bigg)-O_{L,M}(1).
 \end{align*}
 Divide by $n$ and take the upper limit of $A(n)/n$ with $L,M$ fixed.
-The error divided by $n$ tends to zero, giving
+Using $B_4=\frac4{15}(7^{-d}-10^{-d})$ and
+$B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})$, we obtain
 \[
- d_U(A)\leq 1-\frac{1-2^{-Lk}}{2^k-1}
- -\frac25\left(\frac1{5^d}-\frac1{6^d}\right)
- -\sum_{m=4}^M B_m+\sum_{m=5}^M C_m .
+ d_U(A)\leq U_k+\frac{2^{-Lk}}{2^k-1}
+ -\sum_{m=5}^M\bigl[D_{m-1}(p_m^{-d}-p_{m+1}^{-d})+R_m\bigr]-E_k .
 \]
 By Bertrand's postulate and Lemma~\ref{MyAltResult},
 $0<B_m\leq p_m^{-d}$ for $m\geq4$ and
-$0<C_m\leq p_{m+1}^{-d}$ for $m\geq5$.
-Both series converge by comparison with $\sum_{j\geq1}j^{-d}$, since $d\geq2$.
-Since $B_4=\frac4{15}(7^{-d}-10^{-d})$ and
-$B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})$ for $m\geq5$,
-letting $L$ and $M$ tend to infinity gives the stated bound.
+$0<R_m=C_m/p_m<C_m\leq p_{m+1}^{-d}$ for $m\geq5$.
+All three series converge by comparison with $\sum_{j\geq1}j^{-d}$,
+since $d\geq2$. Letting $L$ and $M$ tend to infinity gives the
+asserted density bound. The strict comparisons follow from $E_k>0$
+and $\sum_{m\geq5}R_m\geq R_5>0$.
 \end{proof}
 
 \section{Numerical bounds}
-Table~\ref{uppertable} compares four explicit bounds valid for all $k\geq3$.
-The last row uses $M=1000$ after taking $L\to\infty$.
-The terms through $m=4$ give the bound of Nathanson and O'Bryant.
-For each $m\geq5$, we subtract the positive difference
-$B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})$, where $d=k-1$.
-Truncating the sum therefore preserves the upper bound. All entries are rounded upward to five decimal places.
+Table~\ref{uppertable} separates the two improvements. In the last
+three rows we take $L\to\infty$ and truncate all prime sums at
+$M=1000$. The omitted terms $B_m-C_m$ and $R_m$ are positive, so
+each truncation gives a valid upper bound. We evaluated the finite
+sums in rational arithmetic and rounded each result upward to nine
+decimal places.
 \begin{table}[htbp]
 \centering
 \caption{Upper bounds for $d_U(A)$}\label{uppertable}
+\small
 \begin{tabular}{lccc}\hline
  & $k=3$ & $k=4$ & $k=5$ \\\hline
-Riddell (1969) & 0.85715 & 0.93334 & 0.96775 \\
-Brown and Gordon (1996) & 0.87012 & 0.93616 & 0.96842 \\
-Nathanson and O'Bryant (2013) & 0.84948 & 0.93148 & 0.96733 \\
-Theorem~\ref{mainresult} ($M=1000$) & 0.84785 & 0.93132 & 0.96732 \\\hline
+Riddell & 0.857142858 & 0.933333334 & 0.967741936 \\
+Brown and Gordon & 0.870111112 & 0.936151852 & 0.968418642 \\
+Nathanson and O'Bryant ($U_k$) & 0.849478459 & 0.931474399 & 0.967326180 \\
+Revised thesis ($V_k$) & 0.847846985 & 0.931318619 & 0.967311631 \\
+With retained multiples & 0.847766873 & 0.931312895 & 0.967311215 \\
+Theorem~\ref{mainresult} (including $9/7$) & 0.847171831 & 0.931227632 & 0.967300347 \\\hline
 \end{tabular}
 \end{table}
 
@@ -461,34 +510,53 @@ helpful comments and the Kawamoto--Mori Scholarship Foundation for its support.
 \bibliographystyle{abbrv}
 \bibliography{references}
 
+\clearpage
 \appendix
 \section{Lean proof}\label{app:lean}
-The following listing reproduces the main declaration with
-its proof from the
-\href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/README.md}{Lean project} (Lean and Mathlib v4.36.0).
-The \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterOne.lean}{chapter module} lists the
-supporting lemmas in reading order. The identifiers retain the thesis
-numbering. The command \texttt{\#print axioms} reports only
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
-for this declaration.
+The \href{https://github.com/HayaoSuzuki/papers/tree/main/GeometricProgressions/anc}{ancillary project}
+uses Lean and Mathlib v4.36.0. The file
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}}
+contains the proof of Theorem~\ref{mainresult}.
+In the namespace \texttt{MasterThesis}, the declaration
+\texttt{theorem\_1\_4\_improved} proves the density bound.
+The two strict inequalities
+are \texttt{improvedBound\_lt} and \texttt{primeBound\_lt} in
+\texttt{MasterThesis.Density}. For all three declarations,
+\texttt{\#print axioms} reports only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
 
-Theorem~\ref{mainresult} is \texttt{MasterThesis.theorem\_1\_4}
-in \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}}. The predicate \texttt{GPFree}
-uses ratios greater than one. For $d=k-1$, \texttt{mainTerm d i} is
-$B_{i+4}$ and \texttt{overlapTerm d i} is $C_{i+5}$. Thus the formal
-statement keeps the two convergent series separate. The proof applies
-\texttt{finiteBound} and passes to the limit with both cutoffs increasing
-together.
+With $d=k-1$, the terms \texttt{mainTerm d i}, \texttt{overlapTerm d i},
+\texttt{gain d i} and \texttt{extra d} correspond to $B_{i+4}$,
+$C_{i+5}$, $R_{i+5}$ and $E_k$, respectively. The predicate
+\texttt{GPFree} uses ratios greater than one. The lemma
+\texttt{finiteBound} first takes the upper limit in $n$. The proof
+below then lets both finite sums grow together.
 \begin{lstlisting}
-theorem theorem_1_4 (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
-    upperDensity A ≤ 1 - 1 / ((2:ℝ)^k - 1)
-      - 2/5 * (1/(5:ℝ)^(k-1) - 1/(6:ℝ)^(k-1))
-      - (∑' i, mainTerm (k-1) i) + ∑' i, overlapTerm (k-1) i := by
+def thesisBound (k : ℕ) := 1 - 1 / ((2:ℝ)^k - 1)
+  - 2/5 * (1/(5:ℝ)^(k-1) - 1/(6:ℝ)^(k-1))
+  - (∑' i, mainTerm (k-1) i) + ∑' i, overlapTerm (k-1) i
+
+def primeBound (k : ℕ) := thesisBound k - ∑' i, gain (k-1) i
+
+def improvedBound (k : ℕ) := primeBound k - extra (k-1)
+
+theorem primeBound_lt (k : ℕ) (hk : 3 ≤ k) : primeBound k < thesisBound k := by
+  have hd : 1 < k-1 := by omega
+  exact sub_lt_self _ ((gainSummable hd).tsum_pos (fun i => (gain_pos hd i).le) 0 (gain_pos hd 0))
+
+theorem improvedBound_lt (k : ℕ) (hk : 3 ≤ k) : improvedBound k < primeBound k := by
+  refine sub_lt_self _ (mul_pos (by norm_num : (0:ℝ) < 12/35) (sub_pos.mpr ?_))
+  exact one_div_lt_one_div_of_lt (by positivity)
+    (pow_lt_pow_left₀ (by norm_num) (by norm_num) (by omega))
+
+theorem theorem_1_4_improved (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ improvedBound k := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   have hx := (dyadicSum d).tendsto_sum_nat
   have hy := (rowsSum (show 1 < d by omega)).tendsto_sum_nat
-  have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add hy)
+  have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add (hy.add_const (extra d)))
   have hlim := ge_of_tendsto' h (fun m => finiteBound hf (by omega) m m)
+  unfold improvedBound primeBound thesisBound
   simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
   linarith only [hlim]
 \end{lstlisting}

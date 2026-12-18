@@ -90,23 +90,38 @@ lemma stops (m : ℕ) : p (m+1) < stop m ∧ stop m ≤ 2*p m ∧ stop m ≤ p (
 
 def seeds (r l u : ℕ) := (Ioc l u).filter (Nat.Coprime r)
 def X (n d l : ℕ) := seeds 2 0 (n / 2^(l*(d+1)+d))
-def S (n d m : ℕ) := seeds (modulus m) (n / stop m ^ d) (n / p (m+1) ^ d)
+-- The lower part of the interval is empty for S₃ and S₄. Otherwise
+-- discard only seeds coprime to the shared prime as well.
+def excluded (n d m : ℕ) := seeds (modulus m * p (m+1)) (n / (2*p m)^d) (n / stop m ^ d)
+def S (n d m : ℕ) :=
+  seeds (modulus m) (n / (2*p m)^d) (n / p (m+1)^d) \ excluded n d m
 def x (d l a i : ℕ) := 2^(l*(d+1)+i)*a
 def y (d m a i : ℕ) := p m^(d-i)*p (m+1)^i*a
 
 variable {n d m l a b i j : ℕ}
 
 lemma smem (ha : a ∈ S n d m) :
-    n < stop m ^ d * a ∧ p (m+1)^d * a ≤ n ∧ (modulus m).Coprime a := by
-  obtain ⟨h,c⟩ := mem_filter.mp ha
+    n < (2*p m)^d * a ∧ p (m+1)^d * a ≤ n ∧ (modulus m).Coprime a := by
+  obtain ⟨h,c⟩ := mem_filter.mp (mem_sdiff.mp ha).1
   obtain ⟨lo,hi⟩ := mem_Ioc.mp h
   have hp := (prime (m+1)).pos
-  have hs := hp.trans (stops m).1
+  have hs := hp.trans ((stops m).1.trans_le (stops m).2.1)
   exact ⟨by rw [mul_comm]; exact (Nat.div_lt_iff_lt_mul (pow_pos hs d)).mp lo,
     by rw [mul_comm]; exact (Nat.le_div_iff_mul_le (pow_pos hp d)).mp hi,c⟩
 
 lemma spos (ha : a ∈ S n d m) : 0 < a :=
-  Nat.zero_lt_of_lt (mem_Ioc.mp (mem_filter.mp ha).1).1
+  Nat.zero_lt_of_lt (mem_Ioc.mp (mem_filter.mp (mem_sdiff.mp ha).1).1).1
+
+lemma adjacent (ha : a ∈ S n d m) (hb : a ∈ S n d (m+1)) : False := by
+  obtain ⟨h,c⟩ := mem_filter.mp (mem_sdiff.mp ha).1
+  have free : (p (m+1)).Coprime a := by
+    apply Nat.Coprime.of_dvd_left _ (smem hb).2.2
+    simp [modulus, (prime (m+1)).dvd_primorial_iff]
+  apply (mem_sdiff.mp ha).2
+  refine mem_filter.mpr ⟨mem_Ioc.mpr ⟨(mem_Ioc.mp h).1, ?_⟩, Nat.coprime_mul_iff_left.mpr ⟨c,free⟩⟩
+  have hs := (prime (m+1)).pos.trans (stops m).1
+  rw [Nat.le_div_iff_mul_le (pow_pos hs d), mul_comm]
+  exact (Nat.mul_le_mul_right a (Nat.pow_le_pow_left (stops m).2.2 d)).trans (smem hb).2.1
 
 lemma val (ha : a ∈ S n d m) (i r : ℕ) :
     (y d m a i).factorization r =
@@ -144,7 +159,7 @@ lemma same (ha : a ∈ S n d m) (hb : b ∈ S n d m) (hi : i ≤ d) (hj : j ≤ 
   exact Nat.eq_of_mul_eq_mul_left (by positivity : 0 < p m^(d-i)*p (m+1)^i) e
 
 -- S₃ versus S₄ and all other pairs. A collision forces adjacent rows,
--- their shared endpoint, and equal seeds. The trimmed intervals exclude this.
+-- their shared endpoint, and equal seeds. The exclusion rule prevents this.
 lemma different (hd : 0 < d) (h : m < l) (ha : a ∈ S n d m) (hb : b ∈ S n d l)
     (hi : i ≤ d) (hj : j ≤ d) (e : y d m a i = y d l b j) : False := by
   have free (r : ℕ) (hr : r ≤ l) : b.factorization (p r) = 0 := by
@@ -164,24 +179,22 @@ lemma different (hd : 0 < d) (h : m < l) (ha : a ∈ S n d m) (hb : b ∈ S n d 
   simp only [y, Nat.sub_self, pow_zero, one_mul, Nat.sub_zero, mul_one] at e
   have ab := Nat.eq_of_mul_eq_mul_left (pow_pos (prime (m+1)).pos d) e
   subst b
-  exact (smem ha).1.not_ge ((Nat.mul_le_mul_right a
-    (Nat.pow_le_pow_left (stops m).2.2 d)).trans (smem hb).2.1)
+  exact adjacent ha hb
+
+lemma termBounds {q r : ℕ} (h : q ≤ r) (hi : i ≤ d) (a : ℕ) :
+    q^d * a ≤ q^(d-i)*r^i*a ∧ q^(d-i)*r^i*a ≤ r^d*a := by
+  constructor
+  · apply Nat.mul_le_mul_right
+    apply le_trans _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h i))
+    rw [← pow_add, Nat.sub_add_cancel hi]
+  · apply Nat.mul_le_mul_right
+    apply le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left h (d-i)))
+    rw [← pow_add, Nat.sub_add_cancel hi]
 
 lemma bounds (ha : a ∈ S n d m) (hi : i ≤ d) :
     n < 2^d * y d m a i ∧ y d m a i ≤ n := by
-  have h := inc (Nat.lt_succ_self m)
-  have lo : p m ^ d * a ≤ y d m a i := by
-    unfold y
-    apply Nat.mul_le_mul_right
-    apply le_trans _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h.le i))
-    rw [← pow_add, Nat.sub_add_cancel hi]
-  have up : y d m a i ≤ p (m+1)^d * a := by
-    unfold y
-    apply Nat.mul_le_mul_right
-    apply le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left h.le (d-i)))
-    rw [← pow_add, Nat.sub_add_cancel hi]
+  obtain ⟨lo,up⟩ := termBounds (inc (Nat.lt_succ_self m)).le hi a
   refine ⟨(smem ha).1.trans_le ?_, up.trans (smem ha).2.1⟩
-  apply le_trans (Nat.mul_le_mul_right a (Nat.pow_le_pow_left (stops m).2.1 d))
   rw [mul_pow, mul_assoc]
   exact Nat.mul_le_mul_left _ lo
 
@@ -192,6 +205,18 @@ lemma xmem (ha : a ∈ X n d l) :
   have := Nat.prime_two.coprime_iff_not_dvd.mp c
   exact ⟨lo, by rw [mul_comm]; exact (Nat.le_div_iff_mul_le (by positivity)).mp hi, by omega⟩
 
+lemma separateOdd {t : ℕ} (ha : a ∈ X n d l) (ht : t.factorization 2 = 0)
+    (hlow : n < 2^d * t) (e : x d l a i = t) : False := by
+  rw [← e] at ht
+  have h := (xmem ha).1
+  unfold x at ht e
+  rw [Nat.factorization_mul (by positivity) h.ne', Finsupp.add_apply,
+      Nat.factorization_pow_self Nat.prime_two] at ht
+  rw [show l*(d+1)+i = 0 by omega, pow_zero, one_mul] at e
+  rw [← e] at hlow
+  exact hlow.not_ge ((Nat.mul_le_mul_right a
+    (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : d ≤ l*(d+1)+d))).trans (xmem ha).2.1)
+
 lemma separate (ha : a ∈ X n d l) (hb : b ∈ S n d m) (hj : j ≤ d)
     (e : x d l a i = y d m b j) : False := by
   have hd : 2 ∣ modulus m := by
@@ -201,31 +226,129 @@ lemma separate (ha : a ∈ X n d l) (hb : b ∈ S n d m) (hj : j ≤ d)
     · exact Nat.prime_two.dvd_primorial_iff.mpr (by have := pmin m; omega)
   have u := val hb j 2
   rw [absent hb Nat.prime_two hd, ite_eq_right (by have := pmin m; omega : p m ≠ 2),
-    ite_eq_right (by have := pmin (m+1); omega : p (m+1) ≠ 2), ← e] at u
-  have h := (xmem ha).1
-  unfold x at u e
-  rw [Nat.factorization_mul (by positivity) h.ne', Finsupp.add_apply,
-      Nat.factorization_pow_self Nat.prime_two] at u
-  rw [show l*(d+1)+i = 0 by omega, pow_zero, one_mul] at e
-  have hlow := (bounds hb hj).1
-  rw [← e] at hlow
-  exact hlow.not_ge ((Nat.mul_le_mul_right a
-    (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : d ≤ l*(d+1)+d))).trans (xmem ha).2.1)
+    ite_eq_right (by have := pmin (m+1); omega : p (m+1) ≠ 2)] at u
+  exact separateOdd ha (by simpa using u) (bounds hb hj).1 e
 
-lemma missingY {A : Set ℕ} (hf : GPFree A (d+1)) (ha : a ∈ S n d m) :
-    ∃ i ≤ d, y d m a i ∉ A := by
-  have u := (prime m).pos
-  have v := (prime (m+1)).pos
-  have w := spos ha
+lemma missingRatio {A : Set ℕ} {q r : ℕ} (hf : GPFree A (d+1)) (ha : 0 < a)
+    (hq : 0 < q) (hqr : q < r) : ∃ i ≤ d, q^(d-i)*r^i*a ∉ A := by
   simp only [← Nat.lt_succ_iff]
-  apply hf (y d m a) ((p (m+1) : ℝ) / p m)
-  · exact (one_lt_div (by positivity)).mpr (by exact_mod_cast inc (Nat.lt_succ_self m))
-  · unfold y; positivity
+  apply hf (fun i => q^(d-i)*r^i*a) ((r : ℝ) / q)
+  · exact (one_lt_div (by positivity)).mpr (by exact_mod_cast hqr)
+  · simp only [pow_zero, mul_one]; positivity
   · intro i hi
-    unfold y
     push_cast
     rw [show d - i = d - (i+1) + 1 by omega, pow_succ, pow_succ]
     field_simp
+
+-- The gap between the S₄ and S₅ parameter intervals admits the ratio 9/7.
+-- The seed may contain 3. Its factors 2, 5 and 7 are the only ones we restrict.
+def Z (n d : ℕ) := seeds 70 (n / 11^d) (n / 10^d)
+def z (d a i : ℕ) := 7^(d-i)*9^i*a
+
+lemma zmem (ha : a ∈ Z n d) : 0 < a ∧ n < 11^d*a ∧ 10^d*a ≤ n := by
+  obtain ⟨lo,up⟩ := mem_Ioc.mp (mem_filter.mp ha).1
+  exact ⟨Nat.zero_lt_of_lt lo, by rw [mul_comm]; exact (Nat.div_lt_iff_lt_mul (by positivity)).mp lo,
+    by rw [mul_comm]; exact (Nat.le_div_iff_mul_le (by positivity)).mp up⟩
+
+lemma zBounds (ha : a ∈ Z n d) (hi : i ≤ d) :
+    n < 2^d * z d a i ∧ z d a i ≤ n := by
+  obtain ⟨lo,up⟩ := termBounds (by decide : 7 ≤ 9) hi a
+  refine ⟨(zmem ha).2.1.trans_le ?_, up.trans ((Nat.mul_le_mul_right a
+    (Nat.pow_le_pow_left (by decide : 9 ≤ 10) d)).trans (zmem ha).2.2)⟩
+  apply le_trans (Nat.mul_le_mul_right a (Nat.pow_le_pow_left (by decide : 11 ≤ 2*7) d))
+  rw [mul_pow, mul_assoc]
+  exact Nat.mul_le_mul_left _ lo
+
+lemma zVal (ha : a ∈ Z n d) (i r : ℕ) :
+    (z d a i).factorization r =
+      (if 7 = r then d-i else 0) + (if 3 = r then 2*i else 0) + a.factorization r := by
+  unfold z
+  rw [show 9 = (3:ℕ)^2 by decide, ← pow_mul,
+    Nat.factorization_mul (by positivity) (zmem ha).1.ne',
+    Nat.factorization_mul (by positivity) (by positivity),
+    Nat.prime_seven.factorization_pow, Nat.prime_three.factorization_pow]
+  simp [Finsupp.single_apply]
+  split <;> simp_all
+
+lemma zAbsent (ha : a ∈ Z n d) {r : ℕ} (hr : r.Prime) (h : r ∣ 70) :
+    a.factorization r = 0 :=
+  Nat.factorization_eq_zero_of_not_dvd (hr.coprime_iff_not_dvd.mp
+    (Nat.Coprime.of_dvd_left h (mem_filter.mp ha).2))
+
+lemma zSame (ha : a ∈ Z n d) (hb : b ∈ Z n d) (hi : i ≤ d) (hj : j ≤ d)
+    (e : z d a i = z d b j) : a = b := by
+  have t := congrArg (fun w : ℕ => w.factorization 7) e
+  simp [zVal ha, zVal hb, zAbsent ha Nat.prime_seven (by decide),
+    zAbsent hb Nat.prime_seven (by decide)] at t
+  have : i = j := by omega
+  subst j
+  exact Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 7^(d-i)*9^i) e
+
+lemma zSeparate (ha : a ∈ X n d l) (hb : b ∈ Z n d) (hj : j ≤ d)
+    (e : x d l a i = z d b j) : False := by
+  apply separateOdd ha _ (zBounds hb hj).1 e
+  simp [zVal hb, zAbsent hb Nat.prime_two (by decide)]
+
+lemma zDifferent (hd : 0 < d) (ha : a ∈ Z n d) (hb : b ∈ S n d m)
+    (hi : i ≤ d) (hj : j ≤ d) (e : z d a i = y d m b j) : False := by
+  have hv (r : ℕ) := congrArg (fun w : ℕ => w.factorization r) e
+  have h5 : (y d m b j).factorization 5 = 0 := by
+    rw [← e]
+    simp [zVal ha, zAbsent ha Nat.prime_five (by decide)]
+  by_cases hm : m = 0
+  · -- Only the first term of S₃ avoids 5, and it is too small.
+    subst m
+    simp [val hb, p0, p1] at h5
+    have : j = 0 := by omega
+    subst j
+    simp [y, p0] at e
+    have up := (smem hb).2.1
+    rw [p1] at up
+    have lo : 7^d*a ≤ 3^d*b := e ▸ (termBounds (by decide : 7 ≤ 9) hi a).1
+    have h : 3^d*n < 3^d*n := calc
+      _ < 3^d*(11^d*a) := Nat.mul_lt_mul_of_pos_left (zmem ha).2.1 (by positivity)
+      _ ≤ 5^d*(7^d*a) := by
+        rw [← mul_assoc, ← mul_assoc, ← mul_pow, ← mul_pow]
+        exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by decide) d)
+      _ ≤ 5^d*(3^d*b) := Nat.mul_le_mul_left _ lo
+      _ = 3^d*(5^d*b) := mul_left_comm _ _ _
+      _ ≤ _ := Nat.mul_le_mul_left _ up
+    exact h.false
+  have free (r : ℕ) (hr : r ≤ m) : b.factorization (p r) = 0 := by
+    apply absent hb (prime r)
+    rw [modulus, ite_eq_right hm, (prime r).dvd_primorial_iff]
+    exact inc.monotone hr
+  -- All remaining rows avoid 3, so only the first term of Z can occur.
+  have h3 := hv (p 0)
+  rw [zVal ha, val hb, free 0 (Nat.zero_le _)] at h3
+  simp [inc.injective.eq_iff, hm, ← p0, ← p2] at h3
+  have : i = 0 := by omega
+  subst i
+  simp [z] at e
+  by_cases h1 : m = 1
+  · subst m
+    simp [val hb, p1, p2] at h5
+    have : j = d := by omega
+    subst j
+    simp [y, p2] at e
+    subst b
+    have lo := (smem hb).1
+    rw [p1] at lo
+    exact lo.not_ge (zmem ha).2.2
+  have h7 := hv (p 2)
+  rw [zVal ha, val hb, free 2 (by omega), p2, zAbsent ha Nat.prime_seven (by decide)] at h7
+  have hn := (inc (show 2 < m+1 by omega)).ne'
+  rw [p2] at hn
+  simp [hn] at h7
+  split_ifs at h7 <;> try omega
+  have hm2 : m = 2 := inc.injective (by rwa [p2])
+  have : j = 0 := by omega
+  subst m j
+  simp [y, p2] at e
+  subst b
+  have up := (smem hb).2.1
+  rw [p3] at up
+  exact (zmem ha).2.1.not_ge up
 
 def holes (A : Set ℕ) (n : ℕ) : Finset ℕ := by
   classical
@@ -233,14 +356,14 @@ def holes (A : Set ℕ) (n : ℕ) : Finset ℕ := by
 
 -- Choose one omitted term from each progression. Disjointness makes the choice injective.
 lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (n L M : ℕ) :
-    (∑ l ∈ range L, #(X n d l)) + (∑ m ∈ range M, #(S n d m)) ≤ #(holes A n) := by
+    (∑ l ∈ range L, #(X n d l)) + ((∑ m ∈ range M, #(S n d m)) + #(Z n d)) ≤ #(holes A n) := by
   classical
-  let B : Finset ((Σ _ : ℕ, ℕ) ⊕ (Σ _ : ℕ, ℕ)) :=
-    ((range L).sigma (X n d)).disjSum ((range M).sigma (S n d))
-  let seq : ((Σ _ : ℕ, ℕ) ⊕ (Σ _ : ℕ, ℕ)) → ℕ → ℕ :=
-    Sum.elim (fun z => x d z.1 z.2) (fun z => y d z.1 z.2)
+  let B : Finset ((Σ _ : ℕ, ℕ) ⊕ (Σ _ : ℕ, ℕ) ⊕ ℕ) :=
+    ((range L).sigma (X n d)).disjSum (((range M).sigma (S n d)).disjSum (Z n d))
+  let seq : ((Σ _ : ℕ, ℕ) ⊕ (Σ _ : ℕ, ℕ) ⊕ ℕ) → ℕ → ℕ :=
+    Sum.elim (fun w => x d w.1 w.2) (Sum.elim (fun w => y d w.1 w.2) (z d))
   have choose (z : ↥B) : ∃ i ≤ d, seq z.val i ∈ holes A n := by
-    rcases z with ⟨⟨l,a⟩ | ⟨m,a⟩,hz⟩
+    rcases z with ⟨⟨l,a⟩ | (⟨m,a⟩ | a),hz⟩
     · have ha := (mem_sigma.mp (inl_mem_disjSum.mp hz)).2
       have h := xmem ha
       have hu : 0 < x d l a 0 := mul_pos (by positivity) h.1
@@ -253,8 +376,8 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (n L M : ℕ) :
       refine ⟨i,by omega,mem_filter.mpr ⟨mem_Ioc.mpr ⟨mul_pos (by positivity) h.1,?_⟩,miss⟩⟩
       exact (Nat.mul_le_mul_right a (Nat.pow_le_pow_right (by decide : 0 < 2)
         (show l*(d+1)+i ≤ l*(d+1)+d by omega))).trans h.2.1
-    · have ha := (mem_sigma.mp (inr_mem_disjSum.mp hz)).2
-      obtain ⟨i,hi,miss⟩ := missingY hf ha
+    · have ha := (mem_sigma.mp (inl_mem_disjSum.mp (inr_mem_disjSum.mp hz))).2
+      obtain ⟨i,hi,miss⟩ := missingRatio hf (spos ha) (prime m).pos (inc (Nat.lt_succ_self m))
       have h := bounds ha hi
       have hy : 0 < y d m a i := Nat.pos_of_ne_zero (by
         intro e
@@ -262,6 +385,10 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (n L M : ℕ) :
         rw [e, mul_zero] at this
         omega)
       exact ⟨i, hi, mem_filter.mpr ⟨mem_Ioc.mpr ⟨hy,h.2⟩,miss⟩⟩
+    · have ha := inr_mem_disjSum.mp (inr_mem_disjSum.mp hz)
+      obtain ⟨i,hi,miss⟩ := missingRatio hf (zmem ha).1 (by decide : 0 < 7) (by decide : 7 < 9)
+      have hz : 0 < z d a i := mul_pos (by positivity) (zmem ha).1
+      exact ⟨i, hi, mem_filter.mpr ⟨mem_Ioc.mpr ⟨hz,(zBounds ha hi).2⟩,miss⟩⟩
   choose i hi hm using choose
   let f : ↥B → ↥(holes A n) := fun z => ⟨seq z.val (i z),hm z⟩
   suffices Function.Injective f by
@@ -272,18 +399,23 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 0 < d) (n L M : ℕ) :
   have hv := hi v
   apply Subtype.ext
   clear huv
-  rcases u with ⟨⟨l,a⟩ | ⟨l,a⟩,ha⟩ <;> rcases v with ⟨⟨m,b⟩ | ⟨m,b⟩,hb⟩ <;>
+  rcases u with ⟨⟨l,a⟩ | (⟨l,a⟩ | a),ha⟩ <;> rcases v with ⟨⟨m,b⟩ | (⟨m,b⟩ | b),hb⟩ <;>
     simp only [B, inl_mem_disjSum, inr_mem_disjSum, mem_sigma] at ha hb
   · have h := blockTermUnique (l := l+1) (m := m+1) (k := d+1) (by omega) (by omega)
       (xmem ha.2).2.2 (xmem hb.2).2.2 (Nat.lt_succ_of_le hu) (Nat.lt_succ_of_le hv) he
     simp [h.2.1, Nat.succ.inj h.1]
   · exact (separate ha.2 hb.2 hv he).elim
+  · exact (zSeparate ha.2 hb hv he).elim
   · exact (separate hb.2 ha.2 hu he.symm).elim
   · rcases lt_trichotomy l m with h|h|h
     · exact (different hd h ha.2 hb.2 hu hv he).elim
     · subst m
       simp [same ha.2 hb.2 hu hv he]
     · exact (different hd h hb.2 ha.2 hv hu he.symm).elim
+  · exact (zDifferent hd hb ha.2 hv hu he.symm).elim
+  · exact (zSeparate hb.2 ha hu he.symm).elim
+  · exact (zDifferent hd ha hb.2 hu hv he).elim
+  · simp [zSame ha hb hu hv he]
 
 end Density
 end
