@@ -1,0 +1,496 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor,listings}
+\usepackage[colorlinks,allcolors=teal!55!black,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\raggedbottom
+
+% A compact listings language for the proof appendix, following
+% https://lean-lang.org/documentation/latex-syntax-highlighting/
+\definecolor{declaration}{HTML}{872645}
+\definecolor{tactic}{HTML}{164F96}
+\definecolor{sort}{HTML}{11634E}
+\lstdefinelanguage{Lean}{
+  alsoletter={_},
+  morekeywords={theorem,by,let,have,obtain,show,at,using,fun,only},
+  morekeywords=[2]{apply,change,constructor,convert,exact,field_simp,
+    intro,linarith,nlinarith,norm_num,omega,positivity,push_cast,refine,
+    rw,rwa,simp,simpa,unfold},
+  morekeywords=[3]{Type,Prop,true,false},
+  keywordstyle=\color{declaration},
+  keywordstyle=[2]\color{tactic},
+  keywordstyle=[3]\color{sort},
+  literate=
+    {ℕ}{{\(\mathbb N\)}}1 {ℝ}{{\(\mathbb R\)}}1
+    {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
+    {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
+    {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
+    {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
+    {⌈}{{\(\lceil\)}}1 {⌉}{{\(\rceil\)}}1
+    {⌊}{{\(\lfloor\)}}1 {⌋}{{\(\rfloor\)}}1
+    {₀}{{\({}_0\)}}1 {₁}{{\({}_1\)}}1 {₂}{{\({}_2\)}}1 {₊}{{\({}_+\)}}1
+    {α}{{\(\alpha\)}}1 {δ}{{\(\delta\)}}1 {ε}{{\(\varepsilon\)}}1
+    {η}{{\(\eta\)}}1 {κ}{{\(\kappa\)}}1
+}
+\lstset{language=Lean,basicstyle=\ttfamily\small,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
+  frame=lines,rulecolor=\color{black!25},framesep=5pt}
+
+\title{Upper Density Bounds for Sets Avoiding\\ Geometric Progressions of Length \texorpdfstring{$k$}{k}}
+\author{Hayao Suzuki}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For every integer $k\geq3$, we refine the upper bound of Nathanson and
+O'Bryant on the upper asymptotic density of sets of positive integers
+containing no geometric progression of length $k$. We extend their
+construction by using successive primes $p_{m-1},p_m$ to form progressions
+of ratio $p_m/p_{m-1}$. A restriction on the initial terms keeps all
+the progressions disjoint. Each additional ratio gives a strictly
+positive improvement, so every finite truncation yields an explicit
+bound. We give a Lean 4 formalization of the density estimate.
+\end{abstract}
+
+\section{Introduction}
+How dense can a set of positive integers be if it contains no $k$ terms
+in geometric progression? A useful way to bound its density is to pack
+disjoint progressions into $\{1,\ldots,n\}$. Each progression accounts
+for a different missing integer. We extend the packing of Nathanson and
+O'Bryant~\cite{nathanson2013sequences} to infinitely many rational ratios.
+
+Fix an integer $k\geq3$ and write $d=k-1$. We call a set $A$ of positive
+integers \emph{$k$-geometric progression free} if it contains no sequence
+$a,ar,\ldots,ar^d$ with $a>0$ and $r>1$. Reversing a decreasing
+progression shows that it suffices to consider increasing ones.
+Write $A(n)=|A\cap\{1,\ldots,n\}|$ and let
+\[
+ d_U(A)=\limsup_{n\to\infty}\frac{A(n)}{n}
+\]
+be its upper asymptotic density. Let $p_j$ be the $j$th prime, starting
+with $p_1=2$, and let $p$ in a product range over primes.
+
+\subsection{Earlier bounds}
+For such a set $A$, Riddell~\cite{riddell1969sets} and
+Beiglb\"ock, Bergelson, Hindman and Strauss~\cite{beiglbock2006multiplicative}
+proved that $d_U(A)\leq 1-1/(2^k-1)$.
+The Brown--Gordon bound~\cite{brown1996sequences}, with the correction
+noted in \cite{nathanson2013sequences}, is
+\[
+ d_U(A)\leq 1-\frac{1}{2^k}-\frac25(5^{-d}-6^{-d}).
+\]
+Nathanson and O'Bryant~\cite{nathanson2013sequences} combined progressions
+of ratios $2$, $5/3$ and $7/5$ to obtain $d_U(A)\leq U_k$, where
+\[
+ U_k=1-\frac{1}{2^k-1}-\frac25(5^{-d}-6^{-d})
+                    -\frac4{15}(7^{-d}-10^{-d}).
+\]
+For $k=3$, McNew~\cite{mcnew} obtained the stronger upper bound $0.772059$.
+Here we seek an explicit refinement of $U_k$ valid for every $k\geq3$.
+
+\subsection{Main result}
+For $m\geq4$, put $D_{m-1}=\prod_{p\leq p_{m-1}}(1-1/p)$.
+\begin{theorem}\label{mainresult}
+If $A$ is $k$-geometric progression free, then
+\[
+ d_U(A)\leq U_k-\sum_{m=5}^{\infty}
+ D_{m-1}\bigl(p_m^{-d}-p_{m+1}^{-d}\bigr).
+\]
+\end{theorem}
+Each summand is positive. For example, taking only $m=5$ reduces
+$U_k$ by $\frac{8}{35}(11^{-d}-13^{-d})$ using ratio $11/7$.
+The main difficulty is that two consecutive ratios share a prime.
+We separate the ranges of the corresponding parameters before counting
+the progressions. Appendix~\ref{app:lean} gives the Lean proof.
+
+\section{Two auxiliary estimates}
+\subsection{Two primes in a dyadic interval}
+\begin{lemma}\label{MyAltResult}
+For the primes in increasing order,
+\[
+p_{n+2} < 2p_{n}\;(n\geq4).
+\]
+\end{lemma}
+We adapt the argument of Erd\H{o}s~\cite{erdos1932Beweis}.
+See also \cite{DeKoninck2012Analytic,Aigner2009Proof}.
+\begin{lemma}\label{ErdosLemma1}
+For every integer $n\geq1$,
+\[
+\prod_{p\leq n}p < 4^{n}.
+\]
+\end{lemma}
+\begin{proof}[Proof of Lemma \ref{ErdosLemma1}]
+We use strong induction on $n$. The cases $n=1,2$ are immediate.
+If $n>2$ is even, $n$ is composite and the product is unchanged from $n-1$.
+Otherwise write $n=2m+1$ with $m\geq1$.
+Every prime $m+1<p\leq 2m+1$ divides $(2m+1)!$ but neither $m!$ nor $(m+1)!$.
+The product of these distinct primes therefore divides $\binom{2m+1}{m}$.
+The two middle terms of the binomial expansion are equal, and the term
+at index zero is also positive. Hence
+\[
+ 2\binom{2m+1}{m}<\sum_{j=0}^{2m+1}\binom{2m+1}{j}=2^{2m+1}.
+\]
+Using the induction hypothesis at $m+1$ gives
+\[
+ \prod_{p\leq 2m+1}p
+ =\prod_{p\leq m+1}p\prod_{m+1<p\leq 2m+1}p
+ <4^{m+1}\binom{2m+1}{m}<4^{2m+1}.
+\]
+\end{proof}
+
+\begin{lemma}\label{ErdosLemma2}
+If $n\geq 3$ and $p$ is a prime number with $2n/3 < p \leq n$, then $p$ does not divide $\binom{2n}{n}$.
+\end{lemma}
+\begin{proof}[Proof of Lemma \ref{ErdosLemma2}]
+Since $p>2n/3\geq2$, we have $p^2\geq3p>2n$.
+The only multiples of $p$ up to $2n$ are $p$ and $2p$, and only $p$
+is at most $n$. Each contributes exactly one factor of $p$.
+Thus the exponent of $p$ in $(2n)!/(n!)^2$ is $2-2\cdot1=0$.
+\end{proof}
+
+\begin{lemma}[Legendre \cite{Legendre1886zahlentheorie}]\label{LegendreTheorem}
+For each prime $p$ and integer $n\geq1$, the exponent of $p$ in $n!$ is
+\[
+ \sum_{j\geq1}\left\lfloor\frac{n}{p^j}\right\rfloor .
+\]
+\end{lemma}
+\begin{proof}[Proof of Lemma~\ref{LegendreTheorem} \cite{DeKoninck2012Analytic}]
+For $n=1$ both sides vanish. Assume the formula holds for $n$.
+Write $n+1=p^u m$ with $p\nmid m$. Passing from $n!$ to $(n+1)!$
+increases the exponent by $u$. For each $j\geq1$, the quotient increases
+by one precisely when $p^j$ divides $n+1$, so
+\[
+ \left\lfloor\frac{n+1}{p^j}\right\rfloor-
+ \left\lfloor\frac{n}{p^j}\right\rfloor=
+ \begin{cases}1&1\leq j\leq u,\\0&j>u.\end{cases}
+\]
+The sum therefore increases by $u$ as well. All terms with $p^j>n+1$ vanish.
+\end{proof}
+\begin{lemma}[Chandrasekharan \cite{Chandrasekharan1968Analytic}]\label{SimpleEstimateOfBinomial}
+For every integer $n\geq1$,
+\[
+\frac{4^{n}}{2\sqrt{n}} \leq \binom{2n}{n}.
+\]
+\end{lemma}
+
+\begin{proof}[Proof of Lemma \ref{SimpleEstimateOfBinomial}]
+Multiplying numerator and denominator by the product of the even integers gives
+\[
+ P=\prod_{j=1}^n\frac{2j-1}{2j}
+ =\frac{(2n)!}{2^{2n}(n!)^2}
+ =4^{-n}\binom{2n}{n}.
+\]
+Pairing consecutive even factors gives
+\[
+ \prod_{j=1}^{n-1}\left(1-\frac{1}{(2j+1)^2}\right)
+ =\prod_{j=1}^{n-1}\frac{2j(2j+2)}{(2j+1)^2}
+ =\frac{1}{4nP^2}.
+\]
+For $n=1$ the empty product equals $1$. For $n\geq2$ each factor
+lies strictly between $0$ and $1$. Hence $1/(4nP^2)\leq1$ and
+$P\geq1/(2\sqrt n)$, which gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Lemma \ref{MyAltResult}]
+We show that $(n,2n)$ contains at least two primes for every integer
+$n\geq 7$. Taking $n=p_j$ then gives the result for $j\geq4$, since $p_4=7$.
+
+Write $B=\binom{2n}{n}$ and let $e_p$ be the exponent of $p$ in $B$.
+By Lemma~\ref{LegendreTheorem},
+\[
+ e_p=\sum_{j\geq1}\left(\left\lfloor\frac{2n}{p^j}\right\rfloor
+                 -2\left\lfloor\frac{n}{p^j}\right\rfloor\right).
+\]
+Each summand is either $0$ or $1$, and vanishes if $p^j>2n$.
+Consequently $p^{e_p}\leq 2n$ and $e_p\leq1$ for $p>\sqrt{2n}$.
+Also $e_p=0$ for $2n/3<p\leq n$ by Lemma~\ref{ErdosLemma2},
+and $e_p=1$ for $n<p\leq2n$.
+
+Since $\sqrt{2n}\leq 2n/3$, we can use $p^{e_p}\leq 2n\leq np$
+for each small prime and include its factor $p$ in the product up to $2n/3$.
+Lemma~\ref{ErdosLemma1} applied at $\lfloor 2n/3\rfloor$ gives
+\begin{align*}
+ B&=\prod_{p\leq\sqrt{2n}}p^{e_p}
+     \prod_{\sqrt{2n}<p\leq 2n/3}p^{e_p}
+     \prod_{n<p\leq 2n}p\\
+  &\leq n^{\lfloor\sqrt{2n}\rfloor}
+       \prod_{p\leq 2n/3}p\prod_{n<p\leq 2n}p
+   < n^{\sqrt{2n}}4^{2n/3}\prod_{n<p\leq 2n}p .
+\end{align*}
+Combining this with Lemma~\ref{SimpleEstimateOfBinomial} gives
+\[
+ \frac{4^{n/3}}{2\sqrt n}<n^{\sqrt{2n}}\prod_{n<p\leq2n}p .
+\]
+Let $\pi(x)$ count the primes $p\leq x$. Taking natural logarithms, we obtain
+\[
+ \frac{2n}{3}\log 2-\log(2\sqrt n)
+ <\sqrt{2n}\log n+\sum_{n<p\leq2n}\log p
+ \leq\sqrt{2n}\log n+(\pi(2n)-\pi(n))\log(2n).
+\]
+Thus $f(n)<\pi(2n)-\pi(n)$, where
+\[
+ f(x)=\frac{2x\log 2-3\log(2\sqrt x)-3\sqrt{2x}\log x}{3\log(2x)}.
+\]
+
+We claim that $f(x)>1$ for $x\geq371$. For $x>1$, this is equivalent to
+\[
+ (9+6\sqrt{2x})\log x < (4x-12)\log 2.
+\]
+At $x=371$ this follows from $371^{28}<2^{239}$,
+$\sqrt{742}<681/25$ and
+\[
+ \left(9+6\cdot\frac{681}{25}\right)\frac{239}{28}<4\cdot371-12 .
+\]
+For monotonicity, put $g(t)=(\log t)/t$. Dividing by $x$ gives
+\[
+ f(x)=\frac{2\log2-6g(4x)-6\sqrt2\,g(\sqrt x)}{6g(2x)}.
+\]
+Since $g'(t)=(1-\log t)/t^2<0$ for $t>e$, the numerator increases
+on $[371,\infty)$ and the positive denominator decreases.
+The numerator is positive at $371$, so $f$ is strictly increasing on $[371,\infty)$.
+It follows that $\pi(2n)-\pi(n)\geq2$ for $n\geq371$.
+The endpoint $2n$ is composite.
+
+For $7\leq n\leq370$, use the following pairs of primes.
+Each column gives $a<p<q<2a$, so $n<p<q<2n$ whenever $a\leq n<p$.
+\[
+\begin{array}{c|rrrrrrrr}
+ a&7&11&17&29&47&83&157&311\\
+ p&11&17&29&47&83&157&311&617\\
+ q&13&19&31&53&89&163&313&619
+\end{array}
+\]
+These intervals cover the remaining cases.
+\end{proof}
+
+\begin{corollary}[Bertrand's postulate]
+For every $n\geq1$, we have $p_{n+1}<2p_n$.
+\end{corollary}
+\begin{proof}
+For $n\geq4$ use $p_{n+1}<p_{n+2}$ and Lemma~\ref{MyAltResult}.
+For $n=1,2,3$ the claim follows from $3<4$, $5<6$ and $7<10$.
+\end{proof}
+\subsection{Counting nonmultiples}
+\begin{lemma}\label{countresidue}%Due to Y.Ishigami
+For a positive real number $t$ and a positive integer $r$, let
+\[
+ q=\#\{m\in\mathbb N:1\leq m\leq t,\ r\nmid m\}.
+\]
+Then $q>(1-1/r)t-1$.
+\end{lemma}
+\begin{proof}
+Write $\lfloor t\rfloor=rs+c$ with $0\leq c<r$.
+Exactly $s=\lfloor t/r\rfloor$ of the positive integers up to $t$
+are multiples of $r$. Hence $q=(r-1)s+c$ and
+$t<rs+c+1=q+s+1$. It follows that
+\[
+ q>t-s-1\geq t-\frac{t}{r}-1=\left(1-\frac1r\right)t-1.
+\]
+\end{proof}
+
+\section{Packing disjoint progressions}
+\begin{proof}[Proof of Theorem \ref{mainresult}]
+Fix integers $L\geq1$ and $M\geq5$ independently of $n$.
+We construct disjoint geometric progressions in $\{1,\ldots,n\}$.
+Each progression forces at least one distinct integer to be absent from $A$.
+
+\medskip
+\noindent\textbf{Progressions of ratio two.}
+For $1\leq l\leq L$, take every positive odd integer $a$ satisfying
+\begin{equation}\label{RangeOfA}
+ a\leq n/2^{lk-1}.
+\end{equation}
+Define
+\[
+ X_l(a)=\{2^{(l-1)k+i}a:0\leq i\leq d\}.
+\]
+The last term is at most $n$ by \eqref{RangeOfA}.
+If two terms agree, their odd parts agree, and so do their exponents of $2$.
+The exponent determines $l$ and $i$ by division by $k$. Thus all the
+$X_l(a)$ are pairwise disjoint, even when the odd parts coincide.
+By the count in the proof of Lemma~\ref{countresidue} with $r=2$,
+their total number is
+\[
+ \sum_{l=1}^{L}\left(\frac{n}{2^{lk}}+O(1)\right)
+ = n\frac{1-2^{-Lk}}{2^k-1}+O(L).
+\]
+
+\medskip
+\noindent\textbf{Progressions of consecutive prime ratios.}
+For $3\leq m\leq M$ put
+\[
+ S_m(a_m)=\{p_{m-1}^{d-i}p_m^i a_m:0\leq i\leq d\}.
+\]
+For $m=3$ take the positive integers $a_3$ satisfying
+\begin{equation}\label{RangeOfA3}
+ \frac{n}{6^d}<a_3\leq\frac{n}{5^d},\qquad \gcd(a_3,10)=1.
+\end{equation}
+For $m\geq4$ put $P_{m-1}=\prod_{p\leq p_{m-1}}p$.
+Start with the conditions
+\begin{equation}\label{RangeOfApm}
+ \frac{n}{(2p_{m-1})^d}<a_m\leq\frac{n}{p_m^d},
+ \qquad \gcd(a_m,P_{m-1})=1 .
+\end{equation}
+For $m\geq5$ impose the additional restriction
+\begin{equation}\label{trim}
+ a_m>\frac{n}{p_{m+1}^d}.
+\end{equation}
+Lemma~\ref{MyAltResult} gives $p_{m+1}<2p_{m-1}$ for $m\geq5$.
+Thus \eqref{trim} raises the lower endpoint in \eqref{RangeOfApm}.
+This removes possible intersections between consecutive families before
+we count them. For $m=3,4$ the original intervals already separate
+consecutive parameters, since $6<7$ and $10<11$.
+In particular, if both parameters are selected then $a_m>a_{m+1}$.
+
+All the terms of $S_m(a_m)$ are odd. By \eqref{RangeOfA3} and
+\eqref{RangeOfApm} they lie in the interval
+\[
+ \frac{n}{2^d}<p_{m-1}^d a_m<\cdots<p_m^d a_m\leq n.
+\]
+The only possible odd term of an $X_l(a)$ is the first term for $l=1$,
+and this is at most $n/2^d$. Hence the two types of progressions are disjoint.
+
+\medskip
+\noindent\textbf{Disjointness within the prime-ratio families.}
+For fixed $m=3$, the exponent of $5$ in a term determines $i$ by
+\eqref{RangeOfA3}. For fixed $m\geq4$, the exponent of $p_{m-1}$ is
+$d-i$ by \eqref{RangeOfApm}. In either case the term determines $i$
+and then $a_m$.
+
+Now suppose that $3\leq m<m'\leq M$ and that two terms agree, so
+\[
+ p_{m-1}^{d-i}p_m^i a_m
+ = p_{m'-1}^{d-j}p_{m'}^j a_{m'} .
+\]
+The right side is coprime to $p_{m-1}$, since $m'\geq4$ and
+$p_{m-1}<p_{m'-1}$. Hence $i=d$.
+If $m'>m+1$, the right side is also coprime to $p_m$, a contradiction.
+If $m'=m+1$, the exponent of $p_m$ on the right is $d-j$,
+whereas on the left it is at least $d$. Thus $j=0$ and cancellation
+gives $a_m=a_{m+1}$, contrary to our choice of intervals.
+This includes the pair $S_3,S_4$.
+
+\medskip
+\noindent\textbf{Counting the progressions.}
+For every fixed positive integer $Q$, each block of $Q$ consecutive
+integers contains exactly $\varphi(Q)$ integers coprime to $Q$.
+Here $\varphi$ is Euler's totient function. Splitting the interval into
+complete blocks and at most two partial blocks gives, for $0\leq u<v$,
+\[
+ \#\{a\in\mathbb N:u<a\leq v,\ \gcd(a,Q)=1\}
+ =\frac{\varphi(Q)}{Q}(v-u)+O(Q).
+\]
+For $Q=10$ the proportion is $2/5$. For $Q=P_{m-1}$,
+inclusion-exclusion over its prime divisors gives
+\[
+ D_{m-1}:=\frac{\varphi(P_{m-1})}{P_{m-1}}
+ =\prod_{p\leq p_{m-1}}\left(1-\frac1p\right).
+\]
+Define
+\[
+ B_m=D_{m-1}\left(\frac1{p_m^d}-\frac1{(2p_{m-1})^d}\right)
+ \quad(m\geq4)
+\]
+and
+\[
+ C_m=D_{m-1}\left(\frac1{p_{m+1}^d}-\frac1{(2p_{m-1})^d}\right)
+ \quad(m\geq5).
+\]
+The contribution for $m=4$ is $nB_4+O(1)$. For $m\geq5$,
+the shortened interval contributes
+\[
+ nD_{m-1}\left(\frac1{p_m^d}-\frac1{p_{m+1}^d}\right)
+ +O(P_{m-1})=n(B_m-C_m)+O(P_{m-1}).
+\]
+Thus the correction $C_m$ accounts for the entire discarded interval.
+We need no assumption that every discarded parameter causes an intersection.
+
+Since these progressions are pairwise disjoint, we have
+\begin{align*}
+ n-A(n)\ \geq\ n\bigg(&\frac{1-2^{-Lk}}{2^k-1}
+  +\frac25\left(\frac1{5^d}-\frac1{6^d}\right)\\
+  &+\sum_{m=4}^M B_m-\sum_{m=5}^M C_m\bigg)-O_{L,M}(1).
+\end{align*}
+Divide by $n$ and take the upper limit of $A(n)/n$ with $L,M$ fixed.
+The error divided by $n$ tends to zero, giving
+\[
+ d_U(A)\leq 1-\frac{1-2^{-Lk}}{2^k-1}
+ -\frac25\left(\frac1{5^d}-\frac1{6^d}\right)
+ -\sum_{m=4}^M B_m+\sum_{m=5}^M C_m .
+\]
+By Bertrand's postulate and Lemma~\ref{MyAltResult},
+$0<B_m\leq p_m^{-d}$ for $m\geq4$ and
+$0<C_m\leq p_{m+1}^{-d}$ for $m\geq5$.
+Both series converge by comparison with $\sum_{j\geq1}j^{-d}$, since $d\geq2$.
+Since $B_4=\frac4{15}(7^{-d}-10^{-d})$ and
+$B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})$ for $m\geq5$,
+letting $L$ and $M$ tend to infinity gives the stated bound.
+\end{proof}
+
+\section{Numerical bounds}
+Table~\ref{uppertable} compares four explicit bounds valid for all $k\geq3$.
+The last row uses $M=1000$ after taking $L\to\infty$.
+The terms through $m=4$ give the bound of Nathanson and O'Bryant.
+For each $m\geq5$, we subtract the positive difference
+$B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})$, where $d=k-1$.
+Truncating the sum therefore preserves the upper bound. All entries are rounded upward to five decimal places.
+\begin{table}[htbp]
+\centering
+\caption{Upper bounds for $d_U(A)$}\label{uppertable}
+\begin{tabular}{lccc}\hline
+ & $k=3$ & $k=4$ & $k=5$ \\\hline
+Riddell (1969) & 0.85715 & 0.93334 & 0.96775 \\
+Brown and Gordon (1996) & 0.87012 & 0.93616 & 0.96842 \\
+Nathanson and O'Bryant (2013) & 0.84948 & 0.93148 & 0.96733 \\
+Theorem~\ref{mainresult} ($M=1000$) & 0.84785 & 0.93132 & 0.96732 \\\hline
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgments}
+This paper is based on Chapter~1 of the revised version of the author's
+master's thesis~\cite{thesis}. The author thanks Yoshiyasu Ishigami for
+helpful comments and the Kawamoto--Mori Scholarship Foundation for its support.
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\appendix
+\section{Lean proof}\label{app:lean}
+The following listing reproduces the main declaration with
+its proof from the
+\href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/README.md}{Lean project} (Lean and Mathlib v4.36.0).
+The \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterOne.lean}{chapter module} lists the
+supporting lemmas in reading order. The identifiers retain the thesis
+numbering. The command \texttt{\#print axioms} reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+for this declaration.
+
+Theorem~\ref{mainresult} is \texttt{MasterThesis.theorem\_1\_4}
+in \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}}. The predicate \texttt{GPFree}
+uses ratios greater than one. For $d=k-1$, \texttt{mainTerm d i} is
+$B_{i+4}$ and \texttt{overlapTerm d i} is $C_{i+5}$. Thus the formal
+statement keeps the two convergent series separate. The proof applies
+\texttt{finiteBound} and passes to the limit with both cutoffs increasing
+together.
+\begin{lstlisting}
+theorem theorem_1_4 (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ 1 - 1 / ((2:ℝ)^k - 1)
+      - 2/5 * (1/(5:ℝ)^(k-1) - 1/(6:ℝ)^(k-1))
+      - (∑' i, mainTerm (k-1) i) + ∑' i, overlapTerm (k-1) i := by
+  obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+  have hx := (dyadicSum d).tendsto_sum_nat
+  have hy := (rowsSum (show 1 < d by omega)).tendsto_sum_nat
+  have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add hy)
+  have hlim := ge_of_tendsto' h (fun m => finiteBound hf (by omega) m m)
+  simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+  linarith only [hlim]
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,562 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor,listings}
+\usepackage[colorlinks,allcolors=teal!55!black,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\raggedbottom
+
+% A compact listings language for the proof appendix, following
+% https://lean-lang.org/documentation/latex-syntax-highlighting/
+\definecolor{declaration}{HTML}{872645}
+\definecolor{tactic}{HTML}{164F96}
+\definecolor{sort}{HTML}{11634E}
+\lstdefinelanguage{Lean}{
+  alsoletter={_},
+  morekeywords={theorem,def,if,then,else,by,let,have,obtain,show,at,using,fun,only},
+  morekeywords=[2]{apply,change,constructor,convert,exact,field_simp,
+    intro,linarith,nlinarith,norm_num,omega,positivity,push_cast,refine,
+    rw,rwa,simp,simpa,unfold},
+  morekeywords=[3]{Type,Prop,true,false},
+  keywordstyle=\color{declaration},
+  keywordstyle=[2]\color{tactic},
+  keywordstyle=[3]\color{sort},
+  literate=
+    {×}{{\(\times\)}}1 {∈}{{\(\in\)}}1 {∨}{{\(\lor\)}}1
+    {ℕ}{{\(\mathbb N\)}}1 {ℝ}{{\(\mathbb R\)}}1
+    {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
+    {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
+    {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
+    {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
+    {⌈}{{\(\lceil\)}}1 {⌉}{{\(\rceil\)}}1
+    {⌊}{{\(\lfloor\)}}1 {⌋}{{\(\rfloor\)}}1
+    {₀}{{\({}_0\)}}1 {₁}{{\({}_1\)}}1 {₂}{{\({}_2\)}}1 {₊}{{\({}_+\)}}1
+    {α}{{\(\alpha\)}}1 {δ}{{\(\delta\)}}1 {ε}{{\(\varepsilon\)}}1
+    {η}{{\(\eta\)}}1 {κ}{{\(\kappa\)}}1
+}
+\lstset{language=Lean,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
+  frame=lines,rulecolor=\color{black!25},framesep=5pt}
+
+\title{Making Graphs without Short Odd Cycles Bipartite}
+\author{Hayao Suzuki}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $0<\varepsilon\leq1$ and let $G$ be a graph on $n$ vertices with no
+odd cycle shorter than $\varepsilon n$. For each $\delta>0$ there is a
+constant $K>1$ depending only on $\delta$ such that deleting at most
+$(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ vertices suffices to
+make $G$ bipartite. Alternatively, one can delete at most
+$36/\varepsilon^2$ edges. We obtain the two bounds by choosing different
+distance layers for the two deletion problems. For sufficiently small
+$\varepsilon$ and every $n\geq221\varepsilon^{-1}\log(1/\varepsilon)$,
+we construct graphs of girth at least $\varepsilon n$ that require at least
+$0.022\varepsilon^{-1}\log(1/\varepsilon)$ vertex deletions.
+The main bounds are formalized in Lean 4.
+\end{abstract}
+
+\section{Introduction}
+How many vertices or edges must one delete to make a graph bipartite?
+For a finite simple graph $G$, let $X_v(G)$ and $X_e(G)$ be the respective
+minimum numbers of deletions. The two minima are taken separately. For
+example, a maximum cut in $G$ leaves precisely $X_e(G)$ edges outside
+the cut. A uniformly random two-coloring gives $X_e(G)\leq |E(G)|/2$,
+since each edge has probability $1/2$ of being monochromatic.
+For bounds under restrictions on short cycles, see
+\cite{erdos1988make,alon2003maximum}.
+
+Suppose now that the length of every odd cycle is at least a fixed
+fraction of the number of vertices. Can both deletion costs be bounded
+independently of the order of the graph? For $0<\varepsilon\leq1$, let
+$\mathcal G_{n,\varepsilon}$ denote the family of graphs on $n$ vertices
+with no odd cycle of length less than $\varepsilon n$.
+Gy\H{o}ri, Kostochka and {\L}uczak~\cite{gyori1997graphs} answered this
+question affirmatively. Writing
+\[
+ f_i(\varepsilon)=\max\{X_i(G): n>1/\varepsilon,\;
+               G\in\mathcal G_{n,\varepsilon}\}\qquad(i=v,e),
+\]
+they obtained, for sufficiently small $\varepsilon>0$,
+\[
+\begin{aligned}
+ \frac{1}{600\varepsilon}\log\frac{10}{\varepsilon}
+ &\leq f_v(\varepsilon)\leq
+ \frac{15}{\varepsilon}\log\frac{10}{\varepsilon},\\
+ \left\lfloor\frac{1}{\varepsilon}\right\rfloor^2
+ &\leq f_e(\varepsilon)\leq
+ \frac{200}{\varepsilon^2}\left(\log\frac{10}{\varepsilon}\right)^2.
+\end{aligned}
+\]
+All logarithms are natural.
+
+\subsection{Main results}
+By choosing different radii for vertex and edge deletions, we reduce
+the leading constant in the vertex upper bound and remove the logarithmic
+factor in the edge upper bound. Both estimates hold for every order $n$.
+
+\begin{theorem}\label{GwSOD-improved}
+For each $\delta>0$ there is a constant $K>1$ depending only on $\delta$
+such that every $G\in\mathcal G_{n,\varepsilon}$ satisfies
+\[
+ X_v(G)\leq\frac{2+\delta}{\varepsilon}\log\frac K\varepsilon,
+ \qquad X_e(G)\leq\frac{36}{\varepsilon^2}.
+\]
+\end{theorem}
+
+The next construction gives a vertex lower bound for every order above
+an explicit threshold. It excludes short even cycles as well.
+
+\begin{theorem}\label{GwSOD-improved-lower}
+Fix $\kappa>0$. For all sufficiently small $\varepsilon>0$ and each
+integer $n\geq 221\varepsilon^{-1}\log(\kappa/\varepsilon)$, there is
+an $n$-vertex graph $G$ of girth at least $\varepsilon n$ such that
+\[
+ X_v(G)\geq\frac{0.022}{\varepsilon}\log\frac{\kappa}{\varepsilon}.
+\]
+Here the girth is the length of a shortest cycle, with value $\infty$ for a forest.
+\end{theorem}
+
+Corollary~\ref{cor:bounds} combines these estimates with an odd cycle
+construction for edge deletions. Appendix~\ref{app:lean} gives Lean proofs of the
+\hyperref[app:upper]{upper bounds}, the \hyperref[app:lower]{vertex lower bound}
+and the \hyperref[app:both]{corollary}.
+
+\section{Upper bounds by distance layers}
+\subsection{Local estimates}
+\begin{lemma}\label{triviallemma}
+A graph is bipartite if and only if it contains no odd cycle.
+\end{lemma}
+\begin{proof}[Proof of Lemma~\ref{triviallemma} \cite{bollobas1979graph}]
+In a bipartite graph, the two colors alternate along every cycle.
+Conversely, every odd closed walk contains an odd cycle of at most its
+length. Indeed, a repeated vertex other than the required return to the
+starting vertex splits the walk into two shorter closed walks, one of
+which has odd length. Repeating the argument proves the claim.
+
+Now assume that there is no odd cycle. Choose a root in each component
+and color the vertices by the parity of their distance from the root.
+If adjacent vertices had the same color, two shortest paths from the
+root together with their joining edge would give an odd closed walk.
+Thus the two color classes are independent.
+\end{proof}
+
+We use distance layers as in \cite{gyori1997graphs}. The cost of
+deleting one layer depends on its size, whereas the cost of cutting
+between two layers depends on the product of their sizes. We choose the
+radius separately for these two operations.
+
+\begin{lemma}\label{GwSOD-mainlemma}
+Let $t\geq1$ be an integer and let $H$ be a nonempty graph on at most
+$n$ vertices with no odd cycle of length less than $2t+1$.
+Fix a vertex $v$ of $H$. Let $N_i$ be the set of vertices at distance
+$i$ from $v$, put $a_i=|N_i|$, and put
+\[
+ b_0=0,\qquad b_i=\sum_{h=0}^{i-1}a_h\quad (i\geq1).
+\]
+For $0\leq i<t$, the ball $B_i=\bigcup_{h=0}^i N_h$ induces a bipartite
+graph, and each edge leaving $B_i$ joins $N_i$ to $N_{i+1}$.
+Moreover, the following bounds hold, possibly at different indices.
+\begin{enumerate}
+\item For every integer $1\leq j<t$ with $j\leq n$, some $0\leq i<t$ satisfies
+\[
+ a_i\leq \frac{\log(n/j)}{t-j}\,b_{i+1}.
+\]
+\item Some $0\leq i<t$ satisfies
+\[
+ a_i a_{i+1}\leq \frac{4n}{t^2}\,b_{i+1}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Distances from $v$ differ by at most one along an edge in its component.
+An edge within a layer $N_h$ for $h\leq i$ gives an odd closed walk of
+length $2h+1\leq2i+1<2t+1$, which is impossible by the argument in
+Lemma~\ref{triviallemma}. Coloring by parity proves the assertion about
+$B_i$, and the distance bound proves the assertion about leaving edges.
+
+For the first estimate, an empty layer with $i<t$ suffices.
+Otherwise $b_j\geq j$. Using $1-x\leq-\log x$ for $x>0$ gives
+\[
+ \sum_{i=j}^{t-1}\frac{a_i}{b_{i+1}}
+ =\sum_{i=j}^{t-1}\left(1-\frac{b_i}{b_{i+1}}\right)
+ \leq\log\frac{b_t}{b_j}\leq\log\frac{n}{j}.
+\]
+At least one summand is at most the average.
+
+For the second estimate we use the identity
+\[
+ b(\sqrt c-\sqrt a)^2-(b-a)(c-b)=(b-\sqrt{ac})^2
+ \qquad (0\leq a\leq b\leq c).
+\]
+With $a=b_i$, $b=b_{i+1}$ and $c=b_{i+2}$ it gives
+\[
+ a_i a_{i+1}\leq b_{i+1}(\sqrt{b_{i+2}}-\sqrt{b_i})^2.
+\]
+The differences are nonnegative and their sum telescopes.
+\[
+ \sum_{i=0}^{t-1}(\sqrt{b_{i+2}}-\sqrt{b_i})
+ =\sqrt{b_{t+1}}+\sqrt{b_t}-\sqrt{b_1}-\sqrt{b_0}\leq2\sqrt n .
+\]
+Choosing a difference at most $2\sqrt n/t$ proves the second estimate.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{GwSOD-improved}}
+\begin{proof}
+We may assume $n\geq1$. Let
+\[
+ t=\max\left\{1,\left\lceil\frac{\varepsilon n-1}{2}\right\rceil\right\}.
+\]
+Every odd cycle has length at least $2t+1$, and this remains true in
+every induced subgraph. In each of the two procedures below, we apply
+Lemma~\ref{GwSOD-mainlemma} to the remaining graph, keeping the original
+$n$ and $t$ fixed. At every step we set aside all $b_{i+1}$ vertices
+of $B_i$ and continue on the induced graph outside $B_i$.
+The balls are disjoint, each contains its root, and their sizes sum to $n$.
+
+\medskip
+\noindent\textbf{Vertex deletions.}
+Fix an integer $1\leq j<t$ with $j\leq n$.
+At each step use the first estimate and delete $N_i$.
+This separates the surviving part of the bipartite ball from the remaining
+graph. Summing over all steps gives
+\[
+ X_v(G)\leq\frac{n}{t-j}\log\frac{n}{j}.
+\]
+To choose $j$, set
+\[
+ \eta=\frac{\delta}{2(2+\delta)},\qquad
+ K=\max\{2/\eta,\exp(3/\eta)\}.
+\]
+If $\varepsilon n\leq3/\eta$, deleting all vertices already gives the
+claimed bound. Otherwise take $j=\lceil\eta\varepsilon n/2\rceil$.
+Then $1\leq j\leq n$ and
+\[
+ t-j\geq\frac{\varepsilon n-1}{2}-\frac{\eta\varepsilon n}{2}-1
+ \geq(1/2-\eta)\varepsilon n=\frac{\varepsilon n}{2+\delta}.
+\]
+Since $n/j\leq 2/(\eta\varepsilon)\leq K/\varepsilon$, this proves
+the vertex bound.
+
+\medskip
+\noindent\textbf{Edge deletions.}
+Use the second estimate and delete all edges leaving $B_i$.
+There are at most $a_i a_{i+1}$ such edges. Each ball retains its
+bipartite coloring. Summing the costs and using $\varepsilon n\leq2t+1\leq3t$
+gives
+\[
+ X_e(G)\leq\frac{4n}{t^2}\sum_{\text{steps}}|B_i|
+          =\frac{4n^2}{t^2}\leq\frac{36}{\varepsilon^2}.
+\]
+\end{proof}
+
+
+\section{A lower bound by odd subdivisions}
+\subsection{A random graph lemma}
+\begin{lemma}\label{keylamma-lower}
+For all sufficiently large integers $m$ and every integer $k\geq3$,
+there is a graph $H$ of girth at least $k$ with
+\[
+ 3m-100\cdot12^k\leq |V(H)|\leq3m,\qquad |E(H)|\leq18.05m,
+ \qquad X_v(H)\geq m-100\cdot12^k.
+\]
+\end{lemma}
+\begin{proof}
+On $3m$ vertices include each edge independently with probability
+$p=4/m$, where $m>4$. Let $A$, $D$ and $C$ count independent sets
+of size $m$, edges and cycles of length less than $k$, respectively.
+The term $\binom{3m}{m}2^{2m}$ in $(1+2)^{3m}$ gives
+$\binom{3m}{m}\leq(27/4)^m$. Hence
+\[
+ \mathbb E A=\binom{3m}{m}(1-4/m)^{\binom m2}
+ \leq e^2\left(\frac{27}{4e^2}\right)^m\longrightarrow0.
+\]
+Also $\mathbb E D=\binom{3m}{2}p<18m$. Each cycle of length $i$
+has $2i$ representations by ordered lists of distinct vertices.
+Consequently
+\[
+ \mathbb E C\leq\sum_{i=3}^{\min(k-1,3m)}\frac{(3m)^i p^i}{2i}
+ \leq\frac16\sum_{i=0}^{k-1}12^i<\frac{12^k}{66}.
+\]
+Take $m$ large enough that $\mathbb E A<1/1000$, independently of $k$.
+By Markov's inequality and the union bound, the probability that
+$A\geq1$, $D>18.05m$ or $C>100\cdot12^k$ is at most
+\[
+ \frac1{1000}+\frac{360}{361}+\frac1{6600}<1.
+\]
+Choose a graph avoiding all three events and remove one vertex from
+each short cycle, counting repeated choices only once. The remaining
+induced graph $H$ has the required girth and size. Each color class of
+any induced bipartite subgraph of $H$ has at most $m-1$ vertices.
+Thus $X_v(H)\geq |V(H)|-2(m-1)\geq m-100\cdot12^k$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{GwSOD-improved-lower}}
+\begin{proof}
+Fix $\kappa>0$ and put
+\[
+ L=\log(\kappa/\varepsilon),\qquad T=L/\varepsilon,\qquad
+ m=\lfloor0.0221T\rfloor,\qquad k=\lceil0.4L\rceil.
+\]
+As $\varepsilon$ decreases to zero, $m$ and $k$ tend to infinity.
+Apply Lemma~\ref{keylamma-lower}. Since $0.4\log12<1$, for $L>0$ we have
+\[
+ 12^k\leq12\exp(0.4L\log12)\leq12\kappa/\varepsilon.
+\]
+For sufficiently small $\varepsilon$, we have
+$\varepsilon+1200\kappa\leq0.0001L$. This absorbs both the rounding
+error and the cost of destroying short cycles, giving
+\[
+ X_v(H)\geq0.0221T-1-100\cdot12^k\geq0.022T.
+\]
+
+Let $n\geq221T$, so $n\geq10000m$. Take the least positive odd integer
+$s\geq\varepsilon n/k$. Replace each edge of $H$ by a path of $s$
+edges, using distinct new internal vertices for all paths.
+Since $s<\varepsilon n/k+2$, the resulting order is at most
+\[
+ \begin{aligned}
+ 3m+18.05m(s-1)
+ &\leq21.05m+18.05m\varepsilon n/k\\
+ &\leq\left(\frac{21.05}{10000}
+            +\frac{18.05\cdot0.0221}{0.4}\right)n
+ =0.9993675n<n .
+ \end{aligned}
+\]
+Add isolated vertices to obtain a graph $G$ on exactly $n$ vertices.
+Every cycle traverses whole replacement paths and contracts to a cycle
+in $H$. Its length is therefore at least $ks\geq\varepsilon n$.
+
+Suppose that deleting a set $S$ makes $G$ bipartite. In $H$ delete the
+original vertices in $S$ and one endpoint of each edge whose replacement
+path has an internal vertex in $S$. At most $|S|$ vertices are deleted,
+since the path interiors are disjoint. Each surviving edge corresponds
+to an intact odd path in $G-S$, so its endpoints have opposite colors.
+This gives a bipartite coloring of the remaining graph in $H$.
+Thus $X_v(G)\geq X_v(H)\geq0.022T$.
+\end{proof}
+
+\section{Extremal bounds at a prescribed order}
+\begin{corollary}\label{cor:bounds}
+Fix $\delta,\kappa>0$ and take $K$ from Theorem~\ref{GwSOD-improved}.
+For sufficiently small $\varepsilon>0$ and every integer
+$n\geq221\varepsilon^{-1}\log(\kappa/\varepsilon)$ we have
+\[
+ \begin{aligned}
+ \frac{0.022}{\varepsilon}\log\frac{\kappa}{\varepsilon}
+ &\leq\max_{G\in\mathcal G_{n,\varepsilon}}X_v(G)
+ \leq\frac{2+\delta}{\varepsilon}\log\frac K\varepsilon,\\
+ \frac{1}{16\varepsilon^2}
+ &\leq\max_{G\in\mathcal G_{n,\varepsilon}}X_e(G)
+ \leq\frac{36}{\varepsilon^2}.
+ \end{aligned}
+\]
+\end{corollary}
+\begin{proof}
+Theorems~\ref{GwSOD-improved} and~\ref{GwSOD-improved-lower} give all
+but the edge lower bound, since a girth bound also bounds the odd girth.
+For that bound we adapt the construction of \cite{gyori1997graphs}.
+Assume $\varepsilon n\geq2$ and $\varepsilon\leq1/4$.
+Let $g$ be the least odd integer at least $\varepsilon n$ and put
+$b=\lfloor n/g\rfloor$. Since $g\leq2\varepsilon n$, we have
+$b\geq1/(2\varepsilon)-1\geq1/(4\varepsilon)$.
+Replace each vertex of a $g$-cycle by an independent set of size $b$
+and join consecutive sets by all possible edges. Add isolated vertices
+to reach order $n$. Any odd cycle projects to an odd closed walk on
+the original cycle, so its length is at least $g$.
+Choosing one vertex from each set gives $b^g$ odd cycles, and each
+edge occurs in $b^{g-2}$ of them. At least $b^2$ edges must therefore
+be deleted.
+\end{proof}
+In this range of orders the two maxima grow as
+$\Theta(\varepsilon^{-1}\log(1/\varepsilon))$ and
+$\Theta(\varepsilon^{-2})$, respectively.
+
+\section*{Acknowledgments}
+This paper is based on Chapter~2 of the revised version of the author's
+master's thesis~\cite{thesis}. The author thanks Yoshiyasu Ishigami for
+helpful comments and the Kawamoto--Mori Scholarship Foundation for its support.
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\appendix
+\section{Lean proofs}\label{app:lean}
+The following listings reproduce the main declarations with
+their proofs from the
+\href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/README.md}{Lean project} (Lean and Mathlib v4.36.0).
+The \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterTwo.lean}{chapter module} lists the
+supporting lemmas in reading order. The identifiers retain the thesis
+numbering. The command \texttt{\#print axioms} reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+for these declarations.
+
+The proofs use three predicates. The first records a two-coloring
+and a set $F$ of ordered pairs that covers every monochromatic edge.
+For vertex deletions, a pair $(a,a)$ marks vertex $a$ for deletion.
+For edge deletions, either orientation of an edge suffices.
+\begin{lstlisting}
+def Covered (G : SimpleGraph V) (edge : Bool) (cost : ℝ) : Prop :=
+  ∃ (c : V → Fin 2) (F : Finset (V × V)), (#F : ℝ) ≤ cost ∧
+    ∀ a b, G.Adj a b → c a = c b →
+      (a, if edge then b else a) ∈ F ∨ (b, if edge then a else b) ∈ F
+\end{lstlisting}
+
+The second predicate packages the graph for the lower bound.
+Here \texttt{LongCycles} applies to every cycle, while \texttt{Hard}
+requires every set of vertices whose deletion permits a two-coloring
+to have size at least $r$.
+\begin{lstlisting}
+def Witness (n : ℕ) (g r : ℝ) : Prop :=
+  ∃ (V : Type) (_inst : Fintype V) (G : SimpleGraph V),
+    Fintype.card V = n ∧ LongCycles G g ∧ Hard G r
+\end{lstlisting}
+
+Finally, \texttt{values} collects the minimum deletion costs of graphs
+in $\mathcal G_{n,\varepsilon}$. The use of \texttt{IsGreatest} includes
+attainment of each maximum. The maximizing graphs may differ.
+\begin{lstlisting}
+def Bounds (n : ℕ) (ε : ℝ) (edge : Bool) (l u : ℝ) : Prop :=
+  ∃ m : ℕ, IsGreatest (values n ε edge) m ∧ l ≤ m ∧ (m:ℝ) ≤ u
+\end{lstlisting}
+
+\clearpage
+\subsection{Upper bounds}\label{app:upper}
+In \texttt{MasterThesis.Layers}, the predicate \texttt{Covered} records
+a coloring and a deletion budget. The flag \texttt{false} selects vertices
+and \texttt{true} selects edges. Theorem~\ref{GwSOD-improved} is proved in
+\href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterTwo/Section2_2/2_4.lean}{\texttt{2\_4.lean}}.
+\begin{lstlisting}
+theorem theorem_2_4 (δ : ℝ) (hd : 0 < δ) :
+    ∃ K : ℝ, 1 < K ∧ ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) (ε : ℝ),
+    0 < ε → ε ≤ 1 →
+    (∀ v : V, ∀ w : G.Walk v v, w.IsCycle → Odd w.length →
+      ε * Fintype.card V ≤ (w.length : ℝ)) →
+    Covered G false ((2+δ)/ε * log (K/ε)) ∧ Covered G true (36/ε^2) := by
+  let η := δ/(2*(2+δ))
+  have ha : 0 < η := by unfold η; positivity
+  have hb : η < 1/2 := (div_lt_iff₀ (by positivity : 0 < 2*(2+δ))).mpr (by linarith)
+  let K := max (2/η) (exp (3/η))
+  have hk : 2/η ≤ K := le_max_left _ _
+  have hk' : 3/η ≤ log K := by
+    simpa using log_le_log (exp_pos (3/η)) (le_max_right (2/η) _)
+  refine ⟨K,lt_of_lt_of_le ((one_lt_div ha).mpr (by linarith)) hk,?_⟩
+  intro W inst H ε hp hu hc
+  let t := max 1 ⌈(ε * Fintype.card W - 1)/2⌉₊
+  have ht : 0 < t := by unfold t; omega
+  have he : ε * Fintype.card W ≤ 2*(t:ℝ)+1 := by
+    have hl : (ε * Fintype.card W - 1)/2 ≤ t :=
+      (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right _ _))
+    linarith
+  have hg : OddGirthAtLeast H (2*t+1) := by
+    intro v w hw ho
+    have h := hc v w hw ho
+    obtain ⟨k,hk⟩ := ho
+    have h3 := hw.three_le_length
+    rw [hk] at h
+    push_cast at h
+    have hki : t ≤ k := max_le (by omega) (Nat.ceil_le.mpr (by linarith))
+    omega
+  refine ⟨?_,edge_epsilon hg ht hp he⟩
+  have hh : 1/2-η = 1/(2+δ) := by unfold η; field_simp; ring
+  convert vertex_epsilon hg hp hu he ha hb hk hk' using 1
+  rw [hh]
+  field_simp
+\end{lstlisting}
+
+\clearpage
+\subsection{Lower bound for vertex deletions}\label{app:lower}
+In \texttt{MasterThesis.LowerBound}, \texttt{Witness n g r} asserts that
+some graph on $n$ vertices has girth at least $g$ and requires at least
+$r$ vertex deletions. The proof of Theorem~\ref{GwSOD-improved-lower}
+in \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterTwo/Section2_3/2_5.lean}{\texttt{2\_5.lean}} uses \texttt{assemble} for the
+construction and \texttt{after\_cycle\_deletions} for the final estimate.
+\begin{lstlisting}
+theorem theorem_2_5 (κ : ℝ) (hκ : 0 < κ) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
+        Witness n (ε*n) (0.022 * (log (κ/ε) / ε)) := by
+  obtain ⟨M,hM⟩ := eventually_atTop.mp
+    (firstMoment_limit.eventually (ge_mem_nhds (by norm_num : (0:ℝ) < 1/1000)))
+  let B : ℝ := 10000*(1+1200*κ) + 100*(M+4)
+  refine ⟨min 1 (κ/exp B),by positivity,?_⟩
+  intro ε hp hu n hn
+  let L := log (κ/ε)
+  have h₁ := (le_min_iff.mp hu).1
+  have hb : B ≤ L := by
+    apply exp_le_exp.mp
+    unfold L
+    rw [exp_log (by positivity)]
+    exact (le_div_iff₀ hp).mpr (by linarith [(le_div_iff₀ (exp_pos B)).mp (le_min_iff.mp hu).2])
+  unfold B at hb
+  have hl : 0 < L := by linarith [Nat.cast_nonneg (α:=ℝ) M]
+  let m := ⌊0.0221*(L/ε)⌋₊
+  let k := ⌈0.4*L⌉₊
+  have hm : M + 4 ≤ m := by
+    apply Nat.le_floor
+    push_cast
+    have h : L ≤ L/ε := (le_div_iff₀ hp).mpr (by nlinarith)
+    linarith [Nat.cast_nonneg (α:=ℝ) M]
+  have hm' : (m:ℝ) ≤ 0.0221*(L/ε) := Nat.floor_le (by positivity)
+  have hk : 0.4*L ≤ (k:ℝ) := Nat.le_ceil _
+  change 221*(L/ε) ≤ (n:ℝ) at hn
+  have hmul : (m:ℝ)*ε ≤ 0.0221*L := by
+    apply (le_div_iff₀ hp).mp
+    rwa [mul_div_assoc]
+  obtain ⟨V,inst,G,hv,hg,hard⟩ := assemble m k n ε L hp (by omega) (hM m (by omega))
+    (by linarith) (by linarith) hk (by linarith)
+  refine ⟨V,inst,G,hv,hg,?_⟩
+  intro S c hc
+  exact (after_cycle_deletions ε κ L k m hp hκ hl rfl
+    (by linarith [Nat.cast_nonneg (α:=ℝ) M])
+    (Nat.ceil_lt_add_one (by positivity : 0 ≤ 0.4*L)).le
+    (Nat.lt_floor_add_one _).le).trans (hard S c hc)
+\end{lstlisting}
+
+\clearpage
+\subsection{Both extrema}\label{app:both}
+The predicate \texttt{Bounds} in \texttt{MasterThesis.LowerBound}
+places the maximum deletion cost between the last two arguments.
+Corollary~\ref{cor:bounds} is proved in \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/ChapterTwo/Section2_4/2_9.lean}{\texttt{2\_9.lean}}.
+\begin{lstlisting}
+theorem corollary_2_9 (δ : ℝ) (hd : 0 < δ) :
+    ∃ K : ℝ, 1 < K ∧ ∀ κ : ℝ, 0 < κ →
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+    ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
+    Bounds n ε false (0.022 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
+    Bounds n ε true (1/(16*ε^2)) (36/ε^2) := by
+  obtain ⟨K,hK,hup⟩ := theorem_2_4.{0} δ hd
+  refine ⟨K,hK,?_⟩
+  intro κ hκ
+  obtain ⟨ε₀,h₀,hlo⟩ := theorem_2_5 κ hκ
+  refine ⟨min ε₀ (min (1/4) (κ/exp 1)),by positivity,?_⟩
+  intro ε hp hu n hn
+  obtain ⟨he,h⟩ := le_min_iff.mp hu
+  obtain ⟨h₁,h₂⟩ := le_min_iff.mp h
+  have hlog : 1 ≤ log (κ/ε) := by
+    rw [← exp_le_exp,exp_log (by positivity)]
+    exact (le_div_iff₀ hp).mpr (by linarith [(le_div_iff₀ (exp_pos 1)).mp h₂])
+  have hn' : 2 ≤ ε*n := by
+    rw [← mul_div_assoc] at hn
+    linarith [(div_le_iff₀ hp).mp hn]
+  have htop (V : Type) [Fintype V] (G : SimpleGraph V) (hv : Fintype.card V = n)
+      (hg : OddLong G (ε*n)) :=
+    hup V G ε hp (by linarith) (by rw [hv]; exact hg)
+  constructor
+  · apply extrema (fun V _ G hv hg => (htop V G hv hg).1)
+    obtain ⟨W,i,H,hw,hg,hh⟩ := hlo ε hp he n hn
+    exact ⟨W,i,H,hw,fun v p h _ => hg v p h,fun h => lower_v h hh⟩
+  · apply extrema (fun V _ G hv hg => (htop V G hv hg).2)
+    obtain ⟨W,i,H,hw,hg,hh⟩ := edge_lower n ε hp h₁ hn'
+    exact ⟨W,i,H,hw,hg,fun h => lower_e h hh⟩
+\end{lstlisting}
+
+\end{document}

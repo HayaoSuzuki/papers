@@ -1,5 +1,54 @@
 # Papers
 
+## Article drafts
+
+| Article | Manuscript | Bibliography | Lean 4 |
+| --- | --- | --- | --- |
+| Upper Density Bounds for Sets Avoiding Geometric Progressions of Length *k* | [PDF](GeometricProgressions/main.pdf) · [LaTeX](GeometricProgressions/main.tex) | [BibTeX](GeometricProgressions/references.bib) | [ChapterOne](GeometricProgressions/anc/ChapterOne.lean) |
+| Making Graphs without Short Odd Cycles Bipartite | [PDF](NearlyBipartiteGraphs/main.pdf) · [LaTeX](NearlyBipartiteGraphs/main.tex) | [BibTeX](NearlyBipartiteGraphs/references.bib) | [ChapterTwo](NearlyBipartiteGraphs/anc/ChapterTwo.lean) |
+
+Each directory is self-contained. The appendix prints the principal Lean proofs using
+[Lean's listings approach](https://lean-lang.org/documentation/latex-syntax-highlighting/).
+The full project in `anc/` includes the supporting lemmas. Declaration names retain
+the thesis numbering. If a proof changes, update the corresponding listing in
+`main.tex` and its source link.
+
+### Building either article
+
+Run the following commands inside the article directory. The included `main.bbl`
+also allows pdfLaTeX to run without BibTeX when the bibliography is unchanged.
+
+```sh
+pdflatex -no-shell-escape -halt-on-error main.tex
+bibtex main
+pdflatex -no-shell-escape -halt-on-error main.tex
+pdflatex -no-shell-escape -halt-on-error main.tex
+```
+
+To check the proofs with Git and elan installed, run these commands from the same directory.
+
+```sh
+cd anc
+lake exe cache get
+lake build
+```
+
+### Local source archives
+
+From the repository root, rebuild the two local ZIP files with the following command.
+Each contains the [TeX sources and bibliography](https://info.arxiv.org/help/submit_tex.html)
+and the [ancillary Lean project](https://info.arxiv.org/help/ancillary_files.html).
+This step works locally and does not submit either draft.
+
+```sh
+for paper in GeometricProgressions NearlyBipartiteGraphs; do
+  (
+    cd "$paper" || exit 1
+    zip -FS -X -r "$paper.zip" main.tex main.bbl references.bib anc -x 'anc/.lake/*' '*/.*'
+  ) || exit 1
+done
+```
+
 ## Master's thesis
 
 [Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics](MasterThesis/papers/Master-Thesis.pdf)  

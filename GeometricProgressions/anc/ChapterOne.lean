@@ -1,0 +1,21 @@
+module
+
+-- §1.2 Two Lemmas
+-- pp. 5–6  補題1.5  素数の積の評価と対数による証明
+public import ChapterOne.Section1_2.«1_5»
+-- p. 3  補題1.6  n 以下の素数の積の上界
+public import ChapterOne.Section1_2.«1_6»
+-- p. 3  補題1.7  中央二項係数を割り切らない素数の範囲
+public import ChapterOne.Section1_2.«1_7»
+-- pp. 3–4  補題1.8  ルジャンドルの公式
+public import ChapterOne.Section1_2.«1_8»
+-- p. 4  補題1.9  中央二項係数の下界
+public import ChapterOne.Section1_2.«1_9»
+
+-- §1.2.2 A Second Lemma
+-- p. 6  補題1.11  r で割り切れない正の整数の個数
+public import ChapterOne.Section1_2.«1_11»
+
+-- §1.3 Proof of the Theorem
+-- pp. 6–10  定理1.4  長さ k の等比数列を含まない集合の上密度
+public import ChapterOne.Section1_3.«1_4»
