@@ -2,15 +2,23 @@
 
 [原稿](main.tex) · [PDF](main.pdf) · [修論の Lean 証明](../MasterThesis/ChapterTwo.lean)
 
-$X_v$ と $X_e$ を、二部グラフにするために必要な頂点と辺の最小削除数とする。以下では $\kappa>0$ を固定し、$L=\log(\kappa/\varepsilon)$、$T=L/\varepsilon$ とおく。対数は自然対数。第 1〜4 節の改善案は未形式化。第 5 節には改訂時に採用した工夫をまとめた。
+$X_v$ と $X_e$ を、二部グラフにするために必要な頂点と辺の最小削除数とする。以下では $\kappa>0$ を固定し、$L=\log(\kappa/\varepsilon)$、$T=L/\varepsilon$ とおく。対数は自然対数。以下の表と第 1〜4 節は改訂前の結果と当初の計画を記録している。第 5 節は前稿で採用した工夫をまとめた。
 
-| 対象 | 現行の結果 | 次の目標 |
+## 論文版での検証結果
+
+- [頂点下界](anc/ChapterTwo/Construction.lean) は第 1 節の $0.0425T$ を `degree_five` で証明した。さらに第 4 節の平均次数を $50/11$ に変え、$N=33m$、$M=75m$、削除数 $5m$、$m=\lfloor0.008762T\rfloor$、$k=\lceil0.6601L\rceil$ として、`vertex_lower` で **$0.0438T$** を得た。最適性は主張しない。
+- [辺削除数](anc/ChapterTwo/Extremal.lean) は `edge_bounds` で第 2 節の有限サイズ評価を、`extremal_bounds` で $n\ge221T$ に一様な $1-\delta$ と $16+\delta$ の評価を証明した。
+- [頂点上界](anc/ChapterTwo/Components.lean) は `component_bound` で残った連結成分ごとに費用を評価し、有限サイズの上界を改善した。連結グラフについて、この式で $j$ を最適化しても一様な主要係数 2 を下げられないことは `rate_floor` と原稿第 2 節を参照。
+
+## 当初の目標
+
+| 対象 | 改訂前の結果 | 当初の目標 |
 |---|---|---|
 | 頂点削除数の下界 | $0.022T$ | $0.0425T$ |
 | 頂点削除数の上界 | $(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ | 主要係数 2 を下げるには別の評価が必要 |
 | 辺削除数の最大値 | $1/(16\varepsilon^2)$ 以上、$36/\varepsilon^2$ 以下 | $\varepsilon^2$ 倍した最大値を漸近的に 1 と 16 で挟む |
 
-改善案の範囲は、十分小さい $\varepsilon>0$ と全ての整数 $n\ge221T$。現行の二つの上界は $0<\varepsilon\le1$ の全ての $n$ で使えるため、原稿には残す。
+改善案の範囲は、十分小さい $\varepsilon>0$ と全ての整数 $n\ge221T$。改訂前の二つの上界は $0<\varepsilon\le1$ の全ての $n$ で使えるため、原稿には残す。
 
 ## 1. 二部誘導部分グラフを直接数える
 

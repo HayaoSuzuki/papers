@@ -162,9 +162,9 @@ theorem edgeLayer (b : ℕ → ℝ) (t : ℕ) (ht : 0 < t)
   exact mul_le_mul_of_nonneg_left (by norm_num at h2; exact h2) (pos _)
 
 -- The first j layers either end early or give a starting ball of size ≥ j.
-theorem vertexLayer (b : ℕ → ℝ) (j t : ℕ) (hj : 0 < j) (ht : j < t)
+theorem sharpVertexLayer (b : ℕ → ℝ) (j t : ℕ) (hj : 0 < j) (ht : j < t)
     (h : ∀ i < t, b i + 1 ≤ b (i+1)) (h0 : b 0 = 0) :
-    ∃ i < t, b (i+1)-b i ≤ (log (b t / j) / (t-j:ℝ)) * b (i+1) := by
+    ∃ i < t, b (i+1)-b i ≤ (1 - exp (-(log (b t / j) / (t-j:ℝ)))) * b (i+1) := by
   have lower (i : ℕ) (hi : i ≤ t) : (i:ℝ) ≤ b i := by
     induction i with
     | zero => simp [h0]
@@ -178,12 +178,12 @@ theorem vertexLayer (b : ℕ → ℝ) (j t : ℕ) (hj : 0 < j) (ht : j < t)
     obtain ⟨lo,up⟩ := mem_Ico.mp hi
     have bp : 0 < b i := lt_of_lt_of_le (by exact_mod_cast (hj.trans_le lo)) (lower i up.le)
     have bp' : 0 < b (i+1) := by linarith [h i up]
-    have hl := log_le_sub_one_of_pos (div_pos bp bp')
-    rw [log_div bp.ne' bp'.ne'] at hl
-    have hh : b i / b (i+1) < 1 - C := by
+    have hh : b i / b (i+1) < exp (-C) := by
       rw [div_lt_iff₀ bp']
       unfold C
       linarith [bad i up]
+    have hl := (log_lt_iff_lt_exp (div_pos bp bp')).mpr hh
+    rw [log_div bp.ne' bp'.ne'] at hl
     linarith
   have hs := sum_lt_sum_of_nonempty (show (Ico j t).Nonempty from ⟨j,mem_Ico.mpr ⟨le_rfl,ht⟩⟩) step
   rw [sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub ht.le,
@@ -191,6 +191,17 @@ theorem vertexLayer (b : ℕ → ℝ) (j t : ℕ) (hj : 0 < j) (ht : j < t)
   unfold C at hs
   rw [mul_div_cancel₀ _ (sub_ne_zero.mpr jt.ne'),log_div bt.ne' (by positivity)] at hs
   linarith [log_le_log (by positivity) (lower j ht.le)]
+
+theorem vertexLayer (b : ℕ → ℝ) (j t : ℕ) (hj : 0 < j) (ht : j < t)
+    (h : ∀ i < t, b i + 1 ≤ b (i+1)) (h0 : b 0 = 0) :
+    ∃ i < t, b (i+1)-b i ≤ (log (b t / j) / (t-j:ℝ)) * b (i+1) := by
+  obtain ⟨i,hi,hh⟩ := sharpVertexLayer b j t hj ht h h0
+  have hn (k : ℕ) (hk : k ≤ t) : 0 ≤ b k := by
+    induction k with
+    | zero => exact h0.ge
+    | succ k ih => linarith [ih (by omega),h k (by omega)]
+  refine ⟨i,hi,hh.trans (mul_le_mul_of_nonneg_right ?_ (hn _ hi))⟩
+  linarith [add_one_le_exp (-(log (b t / j) / (t-j:ℝ)))]
 
 universe u
 variable {V : Type u} [Fintype V] {G : SimpleGraph V}

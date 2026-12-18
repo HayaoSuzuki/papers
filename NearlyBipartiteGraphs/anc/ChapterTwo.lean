@@ -21,3 +21,13 @@ public import ChapterTwo.Section2_3.«2_5»
 -- §2.4  系2.9  奇閉路の各頂点を独立集合に置き換えた例と削除数の最大値
 public import ChapterTwo.Section2_4.Blowup
 public import ChapterTwo.Section2_4.«2_9»
+
+-- Article refinements. Current component sizes, fixed edge counts,
+-- two-colour assignments and the two prescribed-order extrema.
+public import ChapterTwo.Components
+public import ChapterTwo.Sampling
+public import ChapterTwo.Colourings
+public import ChapterTwo.FixedGraph
+public import ChapterTwo.Block
+public import ChapterTwo.Construction
+public import ChapterTwo.Extremal

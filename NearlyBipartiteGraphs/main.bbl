@@ -3,13 +3,16 @@
 \bibitem{alon2003maximum}
 N.~Alon, B.~Bollob{\'a}s, M.~Krivelevich, and B.~Sudakov.
 \newblock Maximum cuts and judicious partitions in graphs without short cycles.
-\newblock {\em Journal of Combinatorial Theory, Series B}, 88(2):329--346,
-  2003.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 88(2):329--346, 2003.
+
+\bibitem{alon2002testing}
+N.~Alon and M.~Krivelevich.
+\newblock Testing {$k$}-colorability.
+\newblock {\em SIAM Journal on Discrete Mathematics}, 15(2):211--227, 2002.
 
 \bibitem{bollobas1979graph}
 B.~Bollob{\'a}s.
-\newblock {\em Graph Theory: An Introductory Course}, volume~63 of {\em
-  Graduate Texts in Mathematics}.
+\newblock {\em Graph Theory: An Introductory Course}, volume~63 of {\em Graduate Texts in Mathematics}.
 \newblock Springer, 1979.
 
 \bibitem{erdos1988make}
@@ -22,13 +25,15 @@ E.~Gy{\H{o}}ri, A.~V. Kostochka, and T.~{\L}uczak.
 \newblock Graphs without short odd cycles are nearly bipartite.
 \newblock {\em Discrete Mathematics}, 163(1):279--284, 1997.
 
+\bibitem{komlos1997covering}
+J.~Koml{\'o}s.
+\newblock Covering odd cycles.
+\newblock {\em Combinatorica}, 17(3):393--400, 1997.
+
 \bibitem{thesis}
 H.~Suzuki.
-\newblock {Geometric Progressions and Nearly Bipartite Graphs in Discrete
-  Mathematics}.
+\newblock {Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics}.
 \newblock Master's thesis, The University of Electro-Communications, 2014.
-\newblock
-  \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/papers/Master-Thesis.pdf}{Revised
-  edition, 2026}.
+\newblock \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/papers/Master-Thesis.pdf}{Revised edition, 2026}.
 
 \end{thebibliography}

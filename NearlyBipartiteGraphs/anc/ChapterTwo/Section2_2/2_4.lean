@@ -40,12 +40,24 @@ lemma costCut (edge : Bool) (v : V) (i : ℕ) :
     exact mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _,ha.1,u⟩,
       mem_filter.mpr ⟨mem_univ _,ha.1.trans e.reachable,w⟩⟩
 
-theorem peeling (edge : Bool) (t : ℕ) (N : ℕ) (C : ℝ)
+lemma ball_card (v : V) (i : ℕ) :
+    size G v (i+1) = (Fintype.card ↥(distanceBall G v i) : ℝ) := by
+  have he : innerSet G v (i+1) = univ.filter (fun a => a ∈ distanceBall G v i) := by
+    ext a
+    simp only [innerSet,mem_filter,mem_univ,true_and,Nat.lt_succ_iff]
+    rfl
+  rw [size,he,← Fintype.card_subtype]
+
+theorem peelingSum (edge : Bool) (t N : ℕ)
+    (C : ∀ {W : Type u} [Fintype W], SimpleGraph W → W → ℝ)
+    (mono : ∀ {W : Type u} [Fintype W] (H : SimpleGraph W) (S : Set W) [Fintype S] (v : S),
+      C (H.induce S) v ≤ C H v.val)
     (cut : ∀ {W : Type u} [Fintype W] (H : SimpleGraph W), Fintype.card W ≤ N →
       ∀ v : W, ∃ i < t, (#(layer H v i) : ℝ) *
-        (if edge then (#(layer H v (i+1)) : ℝ) else 1) ≤ C * size H v (i+1))
+        (if edge then (#(layer H v (i+1)) : ℝ) else 1) ≤
+          ∑ x : ↥(distanceBall H v i), C H x.val)
     (hg : OddGirthAtLeast G (2*t+1)) (hV : Fintype.card V ≤ N) :
-    Covered G edge (C * Fintype.card V) := by
+    Covered G edge (∑ x, C G x) := by
   generalize hn : Fintype.card V = n at *
   induction n using Nat.strong_induction_on generalizing V with
   | ind n ih =>
@@ -72,21 +84,14 @@ theorem peeling (edge : Bool) (t : ℕ) (N : ℕ) (C : ℝ)
       let f (a : V) := if ha : a ∈ S then s ⟨a,ha⟩ else c ⟨a,ha⟩
       let lift : (↥(Sᶜ : Set V) × ↥(Sᶜ : Set V)) → V × V := fun p => (p.1.val,p.2.val)
       refine ⟨f,F ∪ D.image lift,?_,?_⟩
-      · have cards : Fintype.card ↥(Sᶜ : Set V) + #(innerSet G v (i+1)) = Fintype.card V := by
-          have he : innerSet G v (i+1) = univ.filter (fun a => a ∈ S) := by
-            ext; simp [innerSet,S,distanceBall]
-          rw [he,← Fintype.card_subtype]
-          have hco : Fintype.card ↥(Sᶜ : Set V) = Fintype.card V - Fintype.card {a // a ∈ S} :=
-            Fintype.card_subtype_compl (fun a => a ∈ S)
-          rw [hco]
-          exact Nat.sub_add_cancel (Fintype.card_subtype_le _)
-        have h1 := (card_union_le F (D.image lift)).trans (Nat.add_le_add_left card_image_le _)
+      · have h1 := (card_union_le F (D.image lift)).trans (Nat.add_le_add_left card_image_le _)
         apply le_trans (Nat.cast_le.mpr h1)
         rw [Nat.cast_add]
         have h2 := hF.trans hcost
-        unfold size at h2
-        conv_rhs => rw [← cards,Nat.cast_add,mul_add,add_comm]
-        exact add_le_add h2 hD
+        have h3 : (#D : ℝ) ≤ ∑ x : ↥(Sᶜ : Set V), C G x.val :=
+          hD.trans (sum_le_sum fun x _ => mono G Sᶜ x)
+        exact (add_le_add h2 h3).trans_eq
+          (Fintype.sum_subtype_add_sum_subtype (fun x => x ∈ S) (C G))
       intro a b e he
       by_cases ha : a ∈ S <;> by_cases hb : b ∈ S
       · simp only [f,dite_eq_left ha,dite_eq_left hb] at he
@@ -99,6 +104,19 @@ theorem peeling (edge : Bool) (t : ℕ) (N : ℕ) (C : ℝ)
           exact ⟨_,h,by cases edge <;> rfl⟩
         · right; apply mem_union_right; apply mem_image.mpr
           exact ⟨_,h,by cases edge <;> rfl⟩
+
+theorem peeling (edge : Bool) (t : ℕ) (N : ℕ) (C : ℝ)
+    (cut : ∀ {W : Type u} [Fintype W] (H : SimpleGraph W), Fintype.card W ≤ N →
+      ∀ v : W, ∃ i < t, (#(layer H v i) : ℝ) *
+        (if edge then (#(layer H v (i+1)) : ℝ) else 1) ≤ C * size H v (i+1))
+    (hg : OddGirthAtLeast G (2*t+1)) (hV : Fintype.card V ≤ N) :
+    Covered G edge (C * Fintype.card V) := by
+  rw [show C * (Fintype.card V:ℝ) = ∑ _ : V, C by simp [mul_comm]]
+  refine peelingSum edge t N (fun _ _ => C) (fun _ _ _ _ => le_rfl) ?_ hg hV
+  intro W inst H hW v
+  obtain ⟨i,hi,hh⟩ := cut H hW v
+  refine ⟨i,hi,hh.trans_eq ?_⟩
+  rw [ball_card,sum_const,card_univ,nsmul_eq_mul,mul_comm]
 
 /-- Finite form of Theorem 2.4. The two choices of radius are independent. -/
 theorem vertex_bound {t j : ℕ} (hg : OddGirthAtLeast G (2*t+1))
