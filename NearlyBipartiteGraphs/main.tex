@@ -45,7 +45,7 @@
     {₀}{{\({}_0\)}}1 {₁}{{\({}_1\)}}1 {₂}{{\({}_2\)}}1 {₊}{{\({}_+\)}}1
     {α}{{\(\alpha\)}}1 {δ}{{\(\delta\)}}1 {ε}{{\(\varepsilon\)}}1
     {β}{{\(\beta\)}}1 {≥}{{\(\geq\)}}1 {₃}{{\({}_3\)}}1
-    {μ}{{\(\mu\)}}1 {⊆}{{\(\subseteq\)}}1
+    {∉}{{\(\notin\)}}1 {μ}{{\(\mu\)}}1 {⊆}{{\(\subseteq\)}}1
     {η}{{\(\eta\)}}1 {κ}{{\(\kappa\)}}1
 }
 \lstset{language=Lean,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
@@ -71,11 +71,10 @@ By a theorem of Lu and Wang this bound applies to graphs of odd girth
 at least $2k+1$ and minimum degree greater than $4n/(6k-1)$.
 For odd $g\geq41$ and odd girth at least $g$, we prove
 $X_e(G)\leq n^2/g^2$ if at most $(7g-250)/100$ vertices have degree
-greater than $n/(4g)$. Counting disjoint subgraphs of large minimum
-degree gives two further criteria for $g\geq221$. The same bound
-holds if $n\geq1000g$ and each pair of distinct vertices has at most
-$n/(1000g)$ common neighbors, or if $n\geq4000g$ and there are at
-most $n^4/(3\,200\,000g^3)$ four-cycles.
+greater than $n/(4g)$. We also obtain the bound
+if the graph contains at most $(n-108g)/3600$ vertex-disjoint
+four-cycles. For $g\geq221$ and $n\geq4000g$, it suffices to have
+at most $n^4/(52\,000g^3)$ four-cycles in total.
 For vertex deletions, we give an upper bound of
 $(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ for each $\delta>0$,
 where $K$ depends only on $\delta$. For all sufficiently small
@@ -179,22 +178,23 @@ choice of starting vertex or direction.
 
 \begin{theorem}\label{thm:four}
 Let $G$ have $n$ vertices and odd girth at least an odd integer
-$g\geq41$. Then $X_e(G)\leq n^2/g^2$ under either of the following
+$g\geq41$. Then $X_e(G)\leq n^2/g^2$ under any of the following
 conditions.
 \begin{enumerate}
 \item Every pair of distinct vertices has at most $\mu$ common
-neighbors, for some integer $\mu\geq1$, and either $n\geq2352g\mu$
-or both $g\geq221$ and $n\geq1000g\mu$.
+neighbors, for some integer $\mu\geq0$, and $n\geq54g(\mu+1)$.
+\item The graph has at most $(n-108g)/3600$ vertex-disjoint
+four-cycles.
 \item We have $g\geq221$, $n\geq4000g$ and
-$c_4(G)\leq n^4/(3\,200\,000g^3)$.
+$c_4(G)\leq n^4/(52\,000g^3)$.
 \end{enumerate}
 \end{theorem}
 
-In particular, a graph with no four-cycle satisfies the first
-codegree condition with $\mu=1$. The proof finds many disjoint
-induced subgraphs of large minimum degree whenever all cuts
-around a vertex are too expensive. Counting paths of length two
-inside these subgraphs then forces common neighbors and four-cycles.
+In particular, a graph with no four-cycle satisfies the bound for
+$g\geq41$ and $n\geq108g$. We count paths of length two between
+successive distance layers. A bound on common neighbors forces
+cubic growth of the balls if all cuts are expensive. A bound on
+four-cycles controls how often this growth can slow down.
 
 Section~\ref{sec:upper} proves the upper bounds by cutting along
 distance layers. Section~\ref{sec:vertex} combines a counting argument
@@ -1137,90 +1137,259 @@ the proof of Lemma~\ref{lem:linear} or Lemma~\ref{lem:packing} gives
 a ball with $g^2e_i\leq2nb_{i+1}$. The same induction applies.
 \end{proof}
 
-\subsection{Common neighbors and four-cycles}\label{sec:four}
-For distinct vertices $x,y$ let $c(x,y)$ be their number of common
-neighbors. Define
-\[
- F_G(x)=\sum_{y\ne x}c(x,y)(c(x,y)-1),\qquad
- F(G)=\sum_{x\in V(G)}F_G(x).
-\]
-Each term counts a choice of opposite vertex $y$ and two distinct
-common neighbors in order. Thus $F(G)=8c_4(G)$, where $c_4(G)$ counts
-four-cycles up to rotation and reversal.
+\subsection{Common neighbors in two successive layers}\label{sec:four}
+For distinct vertices $x,y$ of a graph $J$, let $c_J(x,y)$ be their
+number of common neighbors in $J$. Let $P_\mu(J)$ be the graph on
+$V(J)$ joining $x$ and $y$ when $c_J(x,y)>\mu$. This graph records
+which pairs violate the codegree bound $\mu$. We will allow it to
+be $d$-degenerate. A few pairs may then have arbitrarily many common
+neighbors. Both the codegree bound and the degeneracy condition on
+$P_\mu$ pass to induced subgraphs, since taking an induced subgraph
+can only remove common neighbors.
 
-\begin{lemma}\label{lem:four}
-Let $G$ have odd girth at least seven. Suppose $U\subseteq V(G)$
-contains $p$ pairwise disjoint nonempty sets $S$ with
-$\delta(G[S])>d$. Put $D=d(d+1)$. Then
-\begin{equation}\label{eq:four}
- pD^2\leq\sum_{x\in U}F_G(x)+|U|D.
+We use the number of paths of length two between
+successive layers to obtain cubic growth of the balls. We give the
+count for two disjoint vertex sets $A,B$ of sizes $x,y$ in $J$.
+Write $e$ for the number of edges between them and $d_B(w)$ for
+the number of neighbors of $w$ in $B$. By Cauchy's inequality,
+\begin{equation}\label{eq:paths}
+ e^2\leq x\sum_{w\in A}d_B(w)^2
+ =x\sum_{v,z\in B}|N_J(v)\cap N_J(z)\cap A|,
 \end{equation}
-If $c(x,y)\leq\mu$ for every pair of distinct vertices, then also
-\begin{equation}\label{eq:codegree}
- 2p(D+\mu)\leq |U|\mu.
+where $N_J(v)$ denotes the neighborhood of $v$.
+If $P_\mu(J)$ is $d$-degenerate, at most $dy$ unordered pairs in
+$B$ are edges of $P_\mu(J)$. Including the $y$ diagonal terms, we get
+$e^2\leq xy((2d+1)x+\mu y)$. Interchanging $A,B$ and adding gives
+\begin{equation}\label{eq:rect}
+ 2e^2\leq(\mu+2d+1)xy(x+y).
+\end{equation}
+
+The estimate tolerates exceptional vertices. If $P_\mu(J-X)$ is
+$d$-degenerate and $w=|X\cap(A\cup B)|$, removing $X$ reduces $e$
+to some $e'$ with $e-e'\leq w(x+y)$. Since $e+e'\leq2xy$,
+\begin{equation}\label{eq:robust}
+ 2e^2\leq(\mu+2d+1+4w)xy(x+y).
+\end{equation}
+
+\begin{lemma}\label{lem:cubic}
+Suppose~\eqref{eq:fast} holds and put $c=2n/g^2$.
+For $i<k$ with $b_i>0$, write $b=b_i$, $z=b_{i+1}$,
+$B=b_{i+2}$, $x=z-b$, $y=B-z$. If
+$2e_i^2\leq Mxy(x+y)$, with $M>0$, then
+\[
+ 8c^2 bB<M(B-b)^3.
+\]
+Let $f(t)=t^3+t$. For $t\geq1$, $0\leq q\leq1$ and $a>0$,
+\[
+ b\geq af(t),\quad 27q^3aM\leq8c^2
+ \quad\Longrightarrow\quad B>af(t+q).
+\]
+\end{lemma}
+\begin{proof}
+The identity
+\[
+ z^2(B-b)^2-4bBxy=(z(B+b)-2bB)^2
+\]
+and $e_i>cz$ give the first inequality. For the second, we use
+\begin{equation}\label{eq:profile}
+ (f(t+q)-f(t))^3\leq27q^3 f(t)f(t+q).
+\end{equation}
+In fact, put $T=t(t+q)\geq1$ and $v=1+q^2\in[1,2]$.
+The difference between the two sides, right minus left, is
+\[
+ q^3\bigl(27(2-v)T^2+9v(3-v)T-v^3\bigr)\geq0.
+\]
+Now $(B-b)^3/(bB)$ increases with $B$ and decreases with $b$
+for $0<b\leq B$. If $B\leq af(t+q)$, substitution at the two
+endpoints and~\eqref{eq:profile} give
+$(B-b)^3/(bB)\leq27aq^3$, a contradiction.
+\end{proof}
+
+\subsection{Cuts in the presence of complete bipartite subgraphs}\label{sec:bicliques}
+Even one complete bipartite subgraph may contain many four-cycles.
+For the growth argument we need only omit the boundaries it meets.
+The next result permits overlap among the complete bipartite subgraphs.
+
+\begin{theorem}\label{thm:bicliques}
+Let $G$ have order $n$ and odd girth at least $g=2k+1\geq41$.
+Put $u=\lfloor(k-1)/2\rfloor$. Let $J$ be obtained by removing edges
+of $G$ covered by $p$ complete bipartite subgraphs of $G$.
+Suppose $P_\mu(J-X)$ is $d$-degenerate for a set $X$ of vertices
+and nonnegative integers $\mu,d$. If
+\begin{equation}\label{eq:fits}
+ 54g(\mu+2d+1)u+216g|X|+4np\leq n(u+11/12),
+\end{equation}
+then $X_e(G)\leq n^2/g^2$.
+\end{theorem}
+\begin{proof}
+Let $H$ be a nonempty induced subgraph of $G$. Restrict $J$, the
+complete bipartite subgraphs and $X$ to $V(H)$. Suppose every
+vertex of $H$ satisfies~\eqref{eq:fast}. By the proof of
+Lemma~\ref{lem:linear}, $100q_H(v)+250>7g$ at every vertex $v$.
+Since $g\geq41$, at least one layer contains a vertex $w$ of
+degree greater than $n/(4g)$ in $H$. Measure distances anew from $w$.
+This choice gives a larger initial ball for the growth argument.
+
+Consider the $u$ boundaries with indices $i=2,4,\ldots,2u$.
+Skip a boundary if it contains an edge removed in forming $J$.
+There are at most $p$ skipped boundaries. Indeed, suppose that one
+complete bipartite subgraph meets boundaries $i$ and $j$ with
+$j\geq i+2$. Its endpoint in $N_i$ is adjacent to at least one
+endpoint of the edge between $N_j$ and $N_{j+1}$, which is impossible.
+
+Put $a=4096n/(27g^3)$ and start with $t=7/6$. We have
+\[
+ b_2=1+\deg_H(w)>n/(4g)\geq af(7/6),
+\]
+since $f(7/6)=595/216$ and $27g^2\geq 4\cdot4096 f(7/6)$.
+At a skipped boundary leave $t$ unchanged. For each other boundary put
+\[
+ w_i=|X\cap(N_i\cup N_{i+1})|,\quad
+ M_i=\mu+2d+1+4w_i,\quad
+ q_i=\max\{0,1-27gM_i/(2n)\}.
+\]
+Increase $t$ by $q_i$. To justify this update, observe that
+$128gM_i q_i^3\leq n$. For $q_i>0$ this follows from
+$256(1-q_i)q_i^3\leq27$, by maximizing on $[0,1]$.
+Thus $27q_i^3aM_i\leq8c^2$, where $c=2n/g^2$.
+By~\eqref{eq:robust} applied in the restricted graph $J$ and
+Lemma~\ref{lem:cubic}, $b_i\geq af(t)$ implies
+$b_{i+2}\geq af(t+q_i)$. Monotonicity suffices at a skipped boundary.
+
+Since the pairs of layers are disjoint, $\sum_i w_i\leq |X|$.
+The final value of $t$ therefore satisfies
+\[
+ t\geq \frac76+u-p-\frac{27g}{2n}\bigl((\mu+2d+1)u+4|X|\bigr)
+ \geq \frac{15}{16}+\frac{3u}{4}\geq\frac{3g}{16},
+\]
+by~\eqref{eq:fits} and $g\leq4u+5$. This gives
+$b_{2u+2}\geq af(t)>a(3g/16)^3=n$, a contradiction.
+Thus some ball can be removed at cost at most $nb_{i+1}/g^2$.
+Induction on $|V(H)|$ proves the theorem.
+\end{proof}
+
+Since $u\geq9$ and $g\leq4u+5$, we have $216g\leq900(u+11/12)$.
+For $p=0$ it therefore suffices to assume
+\begin{equation}\label{eq:simple}
+ 54g(\mu+2d+1)+900|X|\leq n.
+\end{equation}
+In particular, taking $X=\varnothing$ and $d=0$ proves the
+codegree assertion of Theorem~\ref{thm:four}.
+
+\begin{corollary}\label{cor:disjoint}
+Let $G$ have order $n$ and odd girth at least $g=2k+1\geq41$.
+Either of the following conditions implies $X_e(G)\leq n^2/g^2$.
+\begin{enumerate}
+\item $G$ contains at most $a$ vertex-disjoint four-cycles and
+$n\geq108g+3600a$.
+\item $n\geq216g$, and removing the edges of at most
+$\lfloor u/8\rfloor$ complete bipartite subgraphs leaves a graph
+with no four-cycle, where $u=\lfloor(k-1)/2\rfloor$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+In the first case take the vertices of a maximal family of
+vertex-disjoint four-cycles as $X$. Then $|X|\leq4a$ and $G-X$
+has codegrees at most one. Apply~\eqref{eq:simple} with $\mu=1$
+and $d=0$. In the second case use~\eqref{eq:fits} with
+$X=\varnothing$, $\mu=1$ and $d=0$.
+\end{proof}
+
+More generally, keep $g,u$ as above and let $H$ have at most $n$
+vertices. Suppose~\eqref{eq:fast} holds at a vertex $w$ with
+$\deg_H(w)>n/(4g)$ or at any one vertex if $g\geq209$.
+In the latter case Lemma~\ref{lem:seed} gives
+$b_2\geq2n/g^2\geq4096nf(7/6)/(27g^3)$ directly.
+Let $J$ be obtained from $H$ by removing edges covered by $p$ complete
+bipartite subgraphs of $H$. For any integers $\mu,a\geq0$ such that
+\begin{equation}\label{eq:disjoint}
+ 54g(\mu+1)u+216ga(\mu+3)+4np\leq n(u+11/12),
+\end{equation}
+$J$ contains at least $a+1$ vertex-disjoint copies of $K_{2,\mu+1}$.
+Indeed, otherwise the vertices of a maximal packing give a set $X$
+of size at most $a(\mu+3)$ with all codegrees in $J-X$ at most
+$\mu$. The growth argument in Theorem~\ref{thm:bicliques} then
+contradicts~\eqref{eq:fast}.
+
+\subsection{Counting four-cycles across distance layers}\label{sec:cycles}
+For a graph $H$ define
+\[
+ F_H(v)=\sum_{z\ne v}c_H(v,z)(c_H(v,z)-1),\qquad
+ F_H(B)=\sum_{v\in B}F_H(v),\qquad F(H)=F_H(V(H)).
+\]
+Each summand chooses an opposite vertex and two distinct common
+neighbors in order. Thus $F(H)=8c_4(H)$. In $F_H(B)$ only the
+starting vertex is required to lie in $B$.
+
+\begin{lemma}\label{lem:energy}
+For disjoint sets $A,B$ of sizes $x,y$ in $H$, the number $e$ of
+edges between them satisfies, for every $R>0$,
+\begin{equation}\label{eq:energy}
+ e^2\leq xy\left(x+y+\frac R2+\frac{F_H(B)}{2R}\right).
 \end{equation}
 \end{lemma}
 \begin{proof}
-Fix a set $S$ in the packing and $x\in S$. There are at least $D$
-paths of length two in $G[S]$ starting at $x$, since each of at least
-$d+1$ neighbors offers at least $d$ choices for the last vertex.
-With $s=|S|$ and $A=\sum_{y\in S\setminus\{x\}}c(x,y)$ we have
-$A\geq D$. Cauchy's inequality gives
+Assume $y>0$. The diagonal terms in the double sum
+in~\eqref{eq:paths} contribute at most $xy$.
+For a nondiagonal pair $v,z\in B$ use
 \[
- A^2\leq s\sum_{y\in S\setminus\{x\}}c(x,y)^2
-       \leq s(F_G(x)+A).
+ c_H(v,z)\leq1+\frac{R}{2y}+\frac{y}{2R}c_H(v,z)(c_H(v,z)-1).
 \]
-If $D\geq s$, then $(A-D)(A+D-s)\geq0$ gives
-$D^2\leq s(F_G(x)+D)$. The latter bound also holds for $D<s$.
-Summing over $x\in S$ and dividing by $s$ gives
-$D^2\leq\sum_{x\in S}F_G(x)+sD$. Now sum over the packing.
-
-For~\eqref{eq:codegree}, let $T_x$ consist of the vertices reached
-from $x$ by a walk of length two in $G[S]$, including $x$ itself.
-Each endpoint other than $x$ accounts for at most $\mu$ of the
-paths counted above. Thus $\mu|T_x|\geq D+\mu$.
-For an edge $xx'$ of $G[S]$, the sets $T_x,T_{x'}$ are disjoint.
-A common vertex would give a closed walk of length five, contrary
-to the odd girth assumption. Consequently $s\mu\geq2(D+\mu)$,
-and summation proves the claim.
+For a positive codegree this follows from the arithmetic--geometric
+mean inequality applied to the last two terms. Summing over at most
+$y^2$ pairs and multiplying by $x$ gives~\eqref{eq:energy}.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:four}]
-For $g\geq41$ and $n\geq2352g$, take
+\begin{lemma}\label{lem:far}
+Let $H$ have at most $n$ vertices, $g=2k+1\geq221$ and
+$n\geq4000g$. If~\eqref{eq:fast} holds at $v$, then
 \[
- d=\lfloor n/(14g)\rfloor+1,\qquad h=\lfloor g/24\rfloor.
+ F_H(U_H(v))>\frac{n^4}{6500g^3}.
 \]
-For $g\geq221$ and $n\geq1000g$, we can instead take
-\begin{equation}\label{eq:largepar}
- d=\lfloor n/(10g)\rfloor+1,\qquad h=\lfloor g/20\rfloor.
-\end{equation}
-Both choices satisfy~\eqref{eq:allowance}. For the first,
-$5g^2d/n\leq(5/14+5/2352)g<0.36g$ and
-$6+4\lceil g/16\rceil+4\lfloor g/24\rfloor\leq0.64g$.
-The latter follows from $6+4\lceil g/16\rceil+
-4\lfloor g/24\rfloor\leq 9.75+5g/12$ for $g\geq45$ and direct
-substitution for $g=41,43$. For the second choice,
-$5g^2d/n\leq0.505g$ and $6+4\lceil g/16\rceil+
-4\lfloor g/20\rfloor\leq9.75+0.45g\leq0.495g$.
-
-If the edge bound fails, Theorem~\ref{thm:degenerate} gives a
-packing with $p=h+1$. Under the codegree hypothesis, the first
-choice gives
+\end{lemma}
+\begin{proof}
+Put $r=2\lceil g/16\rceil$, $a=(n/g)^2$ and $c=2n/g^2$.
+For $r\leq i<k$, set $b=b_i$, $z=b_{i+1}$, $B=b_{i+2}$,
+$s_i=B-b$, $L_i=\log(B/b)$ and $F_i=F_H(N_i)$.
+These logarithms are positive by~\eqref{eq:fast} and
+$b_r\geq n/128$. Applying~\eqref{eq:energy} with the second set
+equal to $N_i$ and $R=a/50$ gives
 \[
- n\mu\geq2p(D+\mu)>2\frac{g}{24}\left(\frac{n}{14g}\right)^2
- =\frac{n^2}{2352g}
+ c^2z^2<e_i^2\leq(z-b)(B-z)
+       \left(s_i+0.01a+\frac{25F_i}{a}\right).
 \]
-by~\eqref{eq:codegree}, a contradiction when $n\geq2352g\mu$.
-With~\eqref{eq:largepar} the same calculation gives
-$n\mu>n^2/(1000g)$.
-
-Finally suppose $g\geq221$ and $n\geq4000g$.
-With~\eqref{eq:largepar} we have $D>n^2/(100g^2)$ and $gD>40n$.
-By~\eqref{eq:four},
-\begin{equation}\label{eq:manyfour}
- F(G)\geq pD^2-nD>\frac{gD^2}{40}>\frac{n^4}{400\,000g^3}.
+Use $4bB(z-b)(B-z)\leq z^2(B-b)^2$ as in Lemma~\ref{lem:cubic}
+and $L_i\geq2(B-b)/(B+b)$. We obtain
+\[
+ a\left(\frac{16}{(gL_i)^2}-\frac{4}{g^2}\right)
+ = c^2(4/L_i^2-1)
+ \leq\frac{4c^2 bB}{(B-b)^2}
+ \leq s_i+0.01a+\frac{25F_i}{a}.
+\]
+The tangent to $16/t^2$ at $t=27$ gives
+$16/t^2\geq48/729-(32/19683)t$ for $t>0$. Substituting
+$t=gL_i$ and using $g\geq221$ yields
+\begin{equation}\label{eq:price}
+ 0.05575a\leq s_i+\frac{25F_i}{a}+0.001626agL_i.
 \end{equation}
-Dividing by eight proves the last assertion.
+There are $k-r\geq(3g-20)/8\geq0.363g$ terms.
+The two sums $\sum s_i$ and $\sum L_i$ telescope to at most
+$2n$ and $2\log128<9.76$, respectively. The sets $N_i$ are disjoint,
+so $\sum F_i\leq F_H(U_H(v))$. Since $2n\leq0.0005ag$,
+summing~\eqref{eq:price} gives
+\[
+ \frac{25F_H(U_H(v))}{a}
+ \geq(0.05575\cdot0.363-0.0005-0.001626\cdot9.76)ag
+ >\frac{25}{6500}ag.
+\]
+This proves the assertion.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:four}]
+It remains to prove the assertion on $c_4(G)$. In every induced
+subgraph $H$ we have $F(H)\leq F(G)\leq n^4/(6500g^3)$.
+Lemma~\ref{lem:far} rules out~\eqref{eq:fast} at any vertex of $H$.
+Induct with the bound $n|V(H)|/g^2$ as in Lemma~\ref{lem:linear}.
 \end{proof}
 
 \begin{corollary}\label{cor:residual}
@@ -1235,11 +1404,16 @@ satisfies
 For every $v\in V(H)$,
 \eqref{eq:fast} holds with the original $n$, $100q_H(v)+250>7g$, and
 \[
- \sum_{x\in U_H(v)} F_H(x)>\frac{n^4}{400\,000g^3}.
+ \sum_{x\in U_H(v)} F_H(x)>\frac{n^4}{6500g^3}.
 \]
 Moreover, for every $d,h$ satisfying~\eqref{eq:allowance},
 $U_H(v)$ contains $h+1$ disjoint nonempty sets $S$ with
-$\delta(H[S])>d$.
+$\delta(H[S])>d$. After removing edges covered by $p$ complete
+bipartite subgraphs of $H$, there are still $a+1$ vertex-disjoint
+copies of $K_{2,\mu+1}$ whenever~\eqref{eq:disjoint} holds
+with $u=\lfloor(k-1)/2\rfloor$. In particular, if $8p\leq u$, the
+remaining graph contains more than $g/18$ vertex-disjoint copies
+of $K_{2,\lfloor n/(216g)\rfloor}$.
 \end{corollary}
 \begin{proof}
 Take an induced subgraph $H$ of least order $N$ for which
@@ -1248,12 +1422,19 @@ By minimality $X_e(H-S)\leq n(N-|S|)/g^2$ for nonempty $S$.
 Substitution in~\eqref{eq:join} gives~\eqref{eq:expand}. Taking
 $S=B_i$ for $i<k$ gives~\eqref{eq:fast}, so the proof of
 Lemma~\ref{lem:linear} gives the bound on $q_H(v)$. Lemma~\ref{lem:packing} now gives the packing
-inside $U_H(v)$. Apply~\eqref{eq:four} in $H$ with $U=U_H(v)$,
-using $|U|\leq n$ in the calculation~\eqref{eq:manyfour}.
+inside $U_H(v)$. The remaining assertions follow from
+Lemma~\ref{lem:far} and the argument following
+Corollary~\ref{cor:disjoint}, both with the original $n$.
+For the last claim take $t=\lfloor n/(216g)\rfloor$,
+$\mu=t-1$ and $a=\lfloor g/18\rfloor$. Since $n\geq4000g$,
+we have $t\geq1$ and $216g(t+2)\leq9n/8$. Thus the left side
+of~\eqref{eq:disjoint} is at most
+\[
+ nu/4+9na/8+nu/2\leq n(u+5/16),
+\]
+where $18a\leq g\leq4u+5$.
 \end{proof}
 
-The last count restricts the starting vertex of an ordered four-cycle
-to $U_H(v)$. The other three vertices may lie outside this set.
 Corollary~\ref{cor:dense} gives $\delta(H)\leq4N/(3g-4)$ for this
 same $H$. More generally, if $S$ has size $s$ and
 $\delta(H[S])>4s/(3g-4)$, then~\eqref{eq:expand} and
@@ -1266,22 +1447,25 @@ by $1,\ldots,n$ and the empty graph belongs to the family.
 
 \subsection{Bounds at a prescribed order}
 \begin{corollary}\label{cor:unit}
-Let $G\in\mathcal G_{n,\varepsilon}$ with $\varepsilon n\geq221$.
-Then $\varepsilon^2 X_e(G)\leq1$ if either
+Let $G\in\mathcal G_{n,\varepsilon}$ with $\varepsilon n\geq108$.
+Then $\varepsilon^2 X_e(G)\leq1$ under either of the following conditions.
 \begin{enumerate}
-\item every two distinct vertices have at most $\mu$ common neighbors,
-where $\mu\geq1$ is an integer and $1010\varepsilon\mu\leq1$, or
-\item $4040\varepsilon\leq1$ and $3\,300\,000\varepsilon^3c_4(G)\leq n$.
+\item For some set $X$ and nonnegative integers $\mu,d$, the graph
+$P_\mu(G-X)$ is $d$-degenerate and
+$55\varepsilon n(\mu+2d+1)+900|X|\leq n$.
+\item $\varepsilon n\geq221$, $4040\varepsilon\leq1$ and
+$53\,600\varepsilon^3c_4(G)\leq n$.
 \end{enumerate}
 \end{corollary}
 \begin{proof}
 Let $g$ be the least odd integer at least $x=\varepsilon n$.
-Then $221\leq x\leq g<x+2\leq1.01x$. In the first case
-$1000g\mu\leq n$. In the second case $4000g\leq n$ and
+In the first case $54g<54(x+2)\leq55x$, so~\eqref{eq:simple}
+applies. In the second case $g<x+2\leq1.01x$, so $4000g\leq n$ and
 \[
- 3\,200\,000g^3c_4(G)\leq3\,300\,000\varepsilon^3 n^3 c_4(G)\leq n^4.
+ 52\,000g^3c_4(G)\leq53\,600\varepsilon^3 n^3 c_4(G)\leq n^4.
 \]
-Theorem~\ref{thm:four} now gives $X_e(G)\leq n^2/g^2\leq1/\varepsilon^2$.
+Apply Theorem~\ref{thm:four}. In both cases $X_e(G)\leq n^2/g^2
+\leq1/\varepsilon^2$.
 \end{proof}
 
 \begin{theorem}\label{thm:finite-edge}
@@ -1369,9 +1553,11 @@ to the bound $N^2/g^2$ for $g\geq41$ would have to satisfy
 \]
 and have more than $3g/20-4$ heavy layers around every vertex.
 For $g\geq221$ and $n\geq4000g$, Corollary~\ref{cor:residual}
-gives an induced subgraph in which many four-cycles start far
-from each root. Can the overlapping neighborhoods on these cycles
-be used to find a set satisfying~\eqref{eq:split}? More generally,
+gives an induced subgraph in which many four-cycles start far from
+each root. Even after removing the edges of $\lfloor u/8\rfloor$
+complete bipartite subgraphs, more than $g/18$ disjoint copies
+of $K_{2,\lfloor n/(216g)\rfloor}$ remain. Can one use their
+common neighbors to find a set satisfying~\eqref{eq:split}? More generally,
 can one combine the disjoint sets in Lemma~\ref{lem:packing} to
 violate~\eqref{eq:expand}?
 For the fixed case $g=5$, Balogh, Clemen and Lidick\'y~\cite{balogh2021max}
@@ -2294,34 +2480,23 @@ theorem eighth (hk : 81 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
 \clearpage
 \subsection{Codegrees and the minimum degree test}
 In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Codegree.lean}{\texttt{Codegree.lean}},
-\texttt{core\_order} counts endpoints and
-\texttt{pack\_order} proves~\eqref{eq:codegree}. The last listing
+the definition of \texttt{CodegreeBound} uses the intersection
+of two neighborhoods. The last listing
 gives Corollary~\ref{cor:mixed} from \texttt{Annulus.lean}.
 Only its dense case requires the external hypothesis \texttt{DenseInput}.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 def CodegreeBound (G : SimpleGraph V) (μ : ℕ) :=
   ∀ x y : V, x ≠ y → #(G.neighborFinset x ∩ G.neighborFinset y) ≤ μ
-
-theorem codegree_bound (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
-    (hc : CodegreeBound G μ) (cost : allowance k (Fintype.card V) d h)
-    (lim : Fintype.card V*μ < (h+1)*(2*((d+1)*d + μ))) : Sharp G k := by
-  apply packing_bound hk hg cost
-  intro hp
-  exact lim.not_ge (by simpa only [card_univ] using pack_order (by omega) hg hc hp)
-
-theorem bounded_codegree (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
-    (hm : 0 < μ) (hc : CodegreeBound G μ)
-    (low : 2352*(2*k+1)*μ ≤ Fintype.card V ∨
-      221 ≤ 2*k+1 ∧ 1000*(2*k+1)*μ ≤ Fintype.card V) : Sharp G k := by
-  rcases low with hs|⟨hl,hs⟩
-  · have hn := (Nat.le_mul_of_pos_right _ hm).trans hs
-    apply codegree_bound hk hg hc (small_allowance hk hn)
-    apply scale_order (by decide) (by decide) (by omega)
-    linarith only [hs]
-  · have hn := (Nat.le_mul_of_pos_right _ hm).trans hs
-    apply codegree_bound hk hg hc (large_allowance hl hn)
-    apply scale_order (by decide) (by decide) (by omega)
-    linarith only [hs]
+\end{lstlisting}
+The following lemma applies the count of radii to choose the
+center in Theorem~\ref{thm:bicliques}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+lemma high_root (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
+    {v : V} (hb : Fast G v k n) : ∃ w, n < 4*(2*k+1)*G.degree w := by
+  have le := many_radii hk hb hn
+  obtain ⟨i,hi⟩ := card_pos.mp (show 0 < #(radii G v k n) by omega)
+  obtain ⟨w,hw,_⟩ := mem_image.mp (mem_inter.mp hi).2
+  exact ⟨w,(mem_filter.mp hw).2⟩
 \end{lstlisting}
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 theorem mixed (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
@@ -2349,14 +2524,195 @@ theorem mixed (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseIn
 \end{lstlisting}
 
 \clearpage
+\subsection{Cubic growth from a codegree bound}
+The module \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/LayerGrowth.lean}{\texttt{LayerGrowth.lean}}
+contains the path count~\eqref{eq:paths}. Its lemma
+\texttt{robust\_square} proves~\eqref{eq:robust}. The lemmas
+\texttt{cubic\_step} and
+\texttt{barrier} prove Lemma~\ref{lem:cubic}.
+The graph \texttt{avoid G X} retains the vertices of $X$ as
+isolated vertices. For $\mu\geq0$ these are isolated in $P_\mu$ as well.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def partners (G : SimpleGraph V) (μ : ℕ) (B : Finset V) (x : V) :=
+  (B.erase x).filter fun y => μ < common G x y
+
+def SparsePairs (G : SimpleGraph V) (μ r : ℕ) :=
+  ∀ B : Finset V, B.Nonempty → ∃ x ∈ B, #(partners G μ B x) ≤ r
+
+omit [Fintype V] in
+def avoid (G : SimpleGraph V) (X : Finset V) : SimpleGraph V where
+  Adj x y := G.Adj x y ∧ x ∉ X ∧ y ∉ X
+  symm := by constructor; rintro _ _ ⟨h,hx,hy⟩; exact ⟨h.symm,hy,hx⟩
+  loopless := by exact ⟨fun x h => h.1.ne rfl⟩
+
+def profile (j : ℝ) := j^3+j
+
+lemma profile_step {j q : ℝ} (hj : 1 ≤ j) (hq : 0 ≤ q) (hl : q ≤ 1) :
+    (profile (j+q)-profile j)^3 ≤ 27*q^3*profile j*profile (j+q) := by
+  have aux (t v : ℝ) (ht : 1 ≤ t) (hv : 1 ≤ v) (hb : v ≤ 2) :
+      (3*t+v)^3 ≤ 27*t*(t^2+2*t+v) := by
+    have hp : 0 ≤ t := by linarith
+    have hm : 0 ≤ v := by linarith
+    have le : v^2 ≤ 4 := by nlinarith
+    linarith only [mul_nonneg (sub_nonneg.mpr hb) (sq_nonneg t),
+      mul_nonneg (sub_nonneg.mpr hb) (mul_nonneg hp hm),
+      mul_le_mul_of_nonneg_right ht hm,mul_le_mul_of_nonneg_right le hm,hm]
+  have h := aux (j*(j+q)) (1+q^2) (by nlinarith) (by nlinarith) (by nlinarith)
+  unfold profile
+  linarith only [mul_le_mul_of_nonneg_left h (show 0 ≤ q^3 by positivity)]
+
+def factor (n g : ℝ) := 4096*n/(27*g^3)
+
+lemma credit {n g m : ℝ} (hn : 0 < n) (hg : 0 < g) (hm : 0 < m) :
+    ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 ∧ 2*n ≤ 2*n*q + 27*g*m ∧
+      27*q^3*factor n g*m ≤ 8*(2*n/g^2)^2 := by
+  by_cases high : 2*n ≤ 27*g*m
+  · refine ⟨0,le_rfl,zero_le_one,by linarith,?_⟩
+    simp only [zero_pow (by decide : 3 ≠ 0),mul_zero,zero_mul]
+    positivity
+  let q := 1-27*g*m/(2*n)
+  have hq : 0 ≤ q := by
+    unfold q
+    rw [sub_nonneg,div_le_iff₀ (by positivity)]
+    linarith
+  have eq : 2*n*q = 2*n-27*g*m := by unfold q; field_simp
+  refine ⟨q,hq,sub_le_self _ (by positivity),by linarith,?_⟩
+  have aux : 256*(1-q)*q^3 ≤ 27 := by
+    linarith only [mul_nonneg (sq_nonneg (4*q-3)) (show 0 ≤ 16*q^2+8*q+3 by positivity)]
+  have rate : 128*g*m*q^3 ≤ n := by
+    linarith only [mul_le_mul_of_nonneg_left aux hn.le,congrArg (fun z => z*q^3) eq]
+  unfold factor
+  field_simp
+  linarith only [rate]
+\end{lstlisting}
+
+\clearpage
+\subsection{Complete bipartite subgraphs and recursive cuts}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/BicliqueCuts.lean}{\texttt{BicliqueCuts.lean}},
+\texttt{skipped\_le} bounds the number of omitted steps.
+The predicate \texttt{fits} expresses~\eqref{eq:fits}.
+The proof of Theorem~\ref{thm:bicliques} allows extra edges in $J$,
+since only edges missing from $J$ can cause an omitted step.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+omit [Fintype V] in
+/-- Every edge of G absent from J lies in one of p complete bipartite subgraphs of G. -/
+def Bicliques (G J : SimpleGraph V) (p : ℕ) :=
+  ∃ A B : Fin p → Set V,
+    (∀ i, ∀ x ∈ A i, ∀ y ∈ B i, G.Adj x y) ∧
+    ∀ x y, G.Adj x y → ¬J.Adj x y →
+      ∃ i, (x ∈ A i ∧ y ∈ B i) ∨ (x ∈ B i ∧ y ∈ A i)
+
+def skipped (G J : SimpleGraph V) (v : V) (u : ℕ) :=
+  (range u).filter fun j => ∃ z ∈ crossing G v (2*j+2), ¬J.Adj z.1 z.2
+
+def fits (k n μ r x p : ℕ) :=
+  let u := (k-1)/2
+  12*(54*(2*k+1)*(μ+2*r+1)*u + 216*(2*k+1)*x + 4*n*p) ≤ n*(12*u+11)
+
+theorem biclique_bound (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (h : Bicliques G J p) (X : Finset V) (hc : SparsePairs (avoid J X) μ r)
+    (lim : fits k (Fintype.card V) μ r #X p) : Sharp G k := by
+  unfold Sharp budget
+  rw [div_pow,sq (Fintype.card V:ℝ)]
+  apply peel_by hg le_rfl
+  intro W i ne H e hn
+  let f : J.comap e ↪g J := ⟨e.toEmbedding,Iff.rfl⟩
+  obtain ⟨Y,le,hY⟩ := avoid_map f X hc
+  obtain ⟨v⟩ := ne
+  by_cases fast : Fast H v k (Fintype.card V)
+  case neg => exact Or.inl ⟨v,fast⟩
+  obtain ⟨w,hw⟩ := high_root hk hn fast
+  refine Or.inl ⟨w,slow_root hk hn (restrict_cover e h) Y hY ?_ w (.inr hw)⟩
+  apply le_trans _ lim
+  apply Nat.mul_le_mul_left
+  exact Nat.add_le_add (Nat.add_le_add le_rfl (Nat.mul_le_mul_left _ le)) le_rfl
+
+theorem robust_pairs (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (X : Finset V) (hc : SparsePairs (avoid G X) μ r)
+    (lim : 54*(2*k+1)*(μ+2*r+1) + 900*#X ≤ Fintype.card V) : Sharp G k := by
+  have h : Bicliques G G 0 :=
+    ⟨fun _ => ∅,fun _ => ∅,fun i => Fin.elim0 i,fun _ _ e ne => (ne e).elim⟩
+  apply biclique_bound hk hg h X hc
+  unfold fits
+  dsimp
+  let u := (k-1)/2
+  have wide : 12*(216*(2*k+1)) ≤ 900*(12*u+11) := by unfold u; omega
+  unfold u at wide
+  linarith only [Nat.mul_le_mul_right #X wide,Nat.mul_le_mul_right (12*((k-1)/2)+11) lim,
+    Nat.zero_le (54*(2*k+1)*(μ+2*r+1))]
+
+theorem robust_codegree (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (X : Finset V) (hc : CodegreeBound (avoid G X) μ)
+    (lim : 54*(2*k+1)*(μ+1) + 900*#X ≤ Fintype.card V) : Sharp G k := by
+  apply robust_pairs hk hg X (no_partners hc)
+  simpa using lim
+\end{lstlisting}
+
+\clearpage
+\subsection{Disjoint copies of complete bipartite graphs}
+The predicate \texttt{TwoPacking G t a U} records $a$ vertex-disjoint
+copies of $K_{2,t}$ in $U$. The lemma \texttt{greedy\_two} constructs
+the copies whenever removing a bounded number of vertices still
+leaves two vertices with at least $t$ common neighbors.
+The last two theorems give Corollary~\ref{cor:disjoint}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+omit [Fintype V] in
+def CompleteTwo (G : SimpleGraph V) (t : ℕ) (S : Finset V) :=
+  ∃ (x y : V) (T : Finset V), x ≠ y ∧ x ∉ T ∧ y ∉ T ∧ #T = t ∧
+    (∀ z ∈ T, G.Adj x z ∧ G.Adj y z) ∧ S = insert x (insert y T)
+
+omit [Fintype V] in
+def TwoPacking (G : SimpleGraph V) (t : ℕ) : ℕ → Finset V → Prop
+  | 0, _ => True
+  | a+1, U => ∃ S ⊆ U, CompleteTwo G t S ∧ TwoPacking G t a (U \ S)
+
+theorem disjoint_two (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
+    {v : V} (hb : Fast G v k n) (h : Bicliques G J p) {a : ℕ}
+    (start : 209 ≤ 2*k+1 ∨ n < 4*(2*k+1)*G.degree v)
+    (lim : fits k n μ 0 (a*(μ+3)) p) : TwoPacking J (μ+1) (a+1) univ := by
+  rw [← sdiff_empty (s:=univ)]
+  apply greedy_two
+  intro X hx hc
+  rw [card_empty,zero_add] at hx
+  apply slow_root hk hn h X (no_partners hc) _ v start hb
+  apply le_trans _ lim
+  apply Nat.mul_le_mul_left
+  exact Nat.add_le_add (Nat.add_le_add le_rfl (Nat.mul_le_mul_left _ hx)) le_rfl
+
+theorem cycle_packing (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    {a : ℕ} (small : 108*(2*k+1) + 3600*a ≤ Fintype.card V)
+    (few : ¬TwoPacking G 2 (a+1) univ) : Sharp G k := by
+  by_contra bad
+  apply few
+  rw [← sdiff_empty (s:=univ)]
+  apply greedy_two (μ:=1)
+  intro X hx hc
+  exact bad (robust_codegree hk hg X hc (by simp at hx; omega))
+
+theorem covered_cycles (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hn : 216*(2*k+1) ≤ Fintype.card V) (h : Bicliques G J p)
+    (few : 8*p ≤ (k-1)/2) (hc : CodegreeBound J 1) : Sharp G k := by
+  have eq : avoid J ∅ = J := by ext; simp [avoid]
+  apply biclique_bound hk hg h ∅ (μ:=1) (r:=0)
+  · rw [eq]
+    exact no_partners hc
+  unfold fits
+  rw [card_empty]
+  dsimp only
+  linarith only [Nat.mul_le_mul_right ((k-1)/2) hn,Nat.mul_le_mul_left (Fintype.card V) few,
+    Nat.zero_le (Fintype.card V)]
+\end{lstlisting}
+
+\clearpage
 \subsection{Counting ordered four-cycles}
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/FourCycles.lean}{\texttt{FourCycles.lean}},
-\texttt{packed\_fours} proves~\eqref{eq:four}. The theorem
-\texttt{few\_fours} uses $F(G)=8c_4(G)$. The theorem
-\texttt{unit\_bound} proves Corollary~\ref{cor:unit} by rounding
-$\varepsilon n$ up to an odd integer.
-Corollary~\ref{cor:residual} keeps the original order in every
-inequality concerning the distance layers.
+The counts in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/FourCycles.lean}{\texttt{FourCycles.lean}}
+distinguish both the starting vertex and the direction of traversal.
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/CycleGrowth.lean}{\texttt{CycleGrowth.lean}},
+\texttt{rectangle\_energy} proves~\eqref{eq:energy} and
+\texttt{layer\_price} proves~\eqref{eq:price}. The bound in
+\texttt{cycle\_bound} uses $F(G)=8c_4(G)$.
+The theorems \texttt{unit\_pairs} and \texttt{unit\_fours}
+give the two cases of Corollary~\ref{cor:unit}.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 def common (G : SimpleGraph V) (x y : V) := #(G.neighborFinset x ∩ G.neighborFinset y)
 
@@ -2365,35 +2721,94 @@ def fourAt (G : SimpleGraph V) (x : V) :=
 
 def orderedFours (G : SimpleGraph V) := ∑ x, fourAt G x
 
-theorem few_fours (hk : 221 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
-    (hn : 4000*(2*k+1) ≤ Fintype.card V)
-    (lim : 400000*(2*k+1)^3*orderedFours G ≤ (Fintype.card V)^4) : Sharp G k :=
-  four_bound (by omega) hg (large_allowance hk (by omega)) (four_scale (by omega) hn lim)
-
 def outer (G : SimpleGraph V) (v : V) (k : ℕ) :=
   innerSet G v (k+1) \ innerSet G v (2*((2*k+1+15)/16))
 
 def outerFours (G : SimpleGraph V) (v : V) (k : ℕ) :=
   ∑ x ∈ outer G v k, fourAt G x
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+lemma tangent {t : ℝ} (ht : 0 < t) : 48/729 - (32/19683)*t ≤ 16/t^2 := by
+  field_simp
+  linarith only [mul_nonneg (sq_nonneg (t-27)) (show 0 ≤ 2*t+27 by positivity)]
 
-theorem residual (hk : 221 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+theorem far_fours (hk : 221 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
+    (hs : 4000*(2*k+1) ≤ n) {v : V} (hb : Fast G v k n) :
+    n^4 < 6500*(2*k+1)^3*outerFours G v k := by
+  have bound : 4000*((2*k+1:ℕ):ℝ) ≤ n := by exact_mod_cast hs
+  have h := price_limit (by positivity) bound (price_sum hk hn hb)
+  exact_mod_cast h
+
+theorem cycle_bound (hk : 221 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hn : 4000*(2*k+1) ≤ Fintype.card V)
+    (lim : 6500*(2*k+1)^3*orderedFours G ≤ (Fintype.card V)^4) : Sharp G k := by
+  unfold Sharp budget
+  rw [div_pow,sq (Fintype.card V:ℝ)]
+  apply peel_by hg le_rfl
+  intro W i ne H e le
+  obtain ⟨v⟩ := ne
+  refine Or.inl ⟨v,fun fast => ?_⟩
+  have sub : outerFours H v k ≤ orderedFours H := sum_le_sum_of_subset (subset_univ _)
+  exact (far_fours hk le hn fast).not_ge
+    ((Nat.mul_le_mul_left _ (sub.trans (fours_map e))).trans lim)
+\end{lstlisting}
+
+\clearpage
+\subsection{Simultaneous conditions on a counterexample}
+The theorem \texttt{distributed} in \texttt{CycleGrowth.lean} proves
+Corollary~\ref{cor:residual}. The intermediate theorem
+\texttt{residual} supplies the induced subgraph and the inequalities
+on all its cuts. The final estimate follows from
+\texttt{wide\_packing} in \texttt{BicliqueCuts.lean}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem distributed (hk : 221 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
     (hs : 4000*(2*k+1) ≤ Fintype.card V) (bad : ¬Sharp G k) :
     ∃ (W : Type) (_ : Fintype W) (H : SimpleGraph W), Nonempty W ∧ Nonempty (H ↪g G) ∧
       OddGirthAtLeast H (2*k+1) ∧ ¬Sharp H k ∧ Expands H k (Fintype.card V) ∧
       (¬∃ f : W → Fin (2*(2*k)), Ladder.Valid H f) ∧
-      ∀ v, Fast H v k (Fintype.card V) ∧
+      (∀ v, Fast H v k (Fintype.card V) ∧
         7*(2*k+1) < 100*#(radii H v k (Fintype.card V)) + 250 ∧
         (∀ d h, allowance k (Fintype.card V) d h → Packs H d (h+1) (outer H v k)) ∧
-        (Fintype.card V)^4 < 400000*(2*k+1)^3*outerFours H v k := by
-  unfold Sharp budget at bad
-  rw [div_pow,sq (Fintype.card V:ℝ)] at bad
-  obtain ⟨X,i,J,ne,⟨e⟩,hh,done,he⟩ := linear_witness hg le_rfl bad
-  have fast := expand_fast he hh
+        (Fintype.card V)^4 < 6500*(2*k+1)^3*outerFours H v k) ∧
+      ∀ (J : SimpleGraph W) p μ a, Bicliques H J p →
+        fits k (Fintype.card V) μ 0 (a*(μ+3)) p → TwoPacking J (μ+1) (a+1) univ := by
+  obtain ⟨W,i,H,ne,⟨e⟩,odd,fail,exp,no,all⟩ := residual hk hg hs bad
   have le := Fintype.card_le_of_injective e e.injective
-  refine ⟨X,i,J,ne,⟨e⟩,hh,done,he,?_,fun v => ⟨fast v,many_radii (by omega) (fast v) le,
-    fun d h cost => packed_shells (by omega) le cost (fast v),many_outer hk le hs (fast v)⟩⟩
-  rintro ⟨f,hf⟩
-  exact done (mapped (by omega) hf)
+  refine ⟨W,i,H,ne,⟨e⟩,odd,fail,exp,no,?_,?_⟩
+  · intro v
+    obtain ⟨fast,many,pack,_⟩ := all v
+    exact ⟨fast,many,pack,far_fours hk le hs fast⟩
+  · obtain ⟨v⟩ := ne
+    exact fun _ _ _ _ cover lim =>
+      disjoint_two (by omega) le (all v).1 cover (.inl (by omega)) lim
+\end{lstlisting}
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem wide_packing (hk : 209 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
+    (hs : 4000*(2*k+1) ≤ n) {v : V} (hb : Fast G v k n)
+    (h : Bicliques G J p) (few : 8*p ≤ (k-1)/2) :
+    TwoPacking J (n/(216*(2*k+1))) ((2*k+1)/18+1) univ := by
+  let g := 2*k+1
+  let u := (k-1)/2
+  let t := n/(216*g)
+  let a := g/18
+  have ht : 1 ≤ t := (Nat.le_div_iff_mul_le (by unfold g; omega)).mpr (by unfold g; omega)
+  have scale : t*(216*g) ≤ n := (Nat.le_div_iff_mul_le (by unfold g; omega)).mp (le_refl t)
+  have wide : 8*(216*g*(t+2)) ≤ 9*n := by
+    unfold g at *
+    linarith only [scale,hs]
+  have span : 18*a ≤ 4*u+5 := by unfold a g u; omega
+  have eq : t = t-1+1 := by omega
+  change TwoPacking J t (a+1) univ
+  rw [eq]
+  apply disjoint_two (by omega) hn hb h (.inl hk)
+  unfold fits
+  dsimp only
+  change 12*(54*g*(t-1+2*0+1)*u + 216*g*(a*(t-1+3)) + 4*n*p) ≤ n*(12*u+11)
+  rw [show t-1+2*0+1 = t by omega,show t-1+3 = t+2 by omega]
+  change 8*p ≤ u at few
+  linarith only [Nat.mul_le_mul_right u scale,Nat.mul_le_mul_right a wide,
+    Nat.mul_le_mul_left n span,Nat.mul_le_mul_left n few,Nat.zero_le n]
 \end{lstlisting}
 
 \clearpage
