@@ -1,5 +1,7 @@
 module
 public import ChapterTwo.Construction
+public import ChapterTwo.AngleCut
+public import ChapterTwo.CubicBounds
 public import ChapterTwo.Section2_4.«2_9»
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -15,7 +17,7 @@ open scoped Classical
 open MasterThesis.Layers
 
 def lo (ε x : ℝ) := (max 0 (x/(x+2)-ε))^2
-def hi (x : ℝ) := 16 * (x/(x-1))^2
+def hi (x : ℝ) := π^2/2 * (x/(x-1))^2
 
 lemma edge_upper {V : Type} [Fintype V] {G : SimpleGraph V} {n : ℕ} {ε : ℝ}
     (hp : 0 < ε) (hx : 1 < ε*n) (hv : Fintype.card V = n) (hc : OddLong G (ε*n)) :
@@ -31,7 +33,7 @@ lemma edge_upper {V : Type} [Fintype V] {G : SimpleGraph V} {n : ℕ} {ε : ℝ}
     push_cast at h
     have hki : t ≤ k := Nat.ceil_le.mpr (by linarith)
     omega
-  apply (edge_bound hg ht).weaken
+  apply (quadratic_cut hg ht).weaken
   rw [hv]
   have hpos := sub_pos.mpr hx
   have h : (n:ℝ)/t ≤ 2*(ε*n/(ε*n-1))/ε := by
@@ -39,7 +41,7 @@ lemma edge_upper {V : Type} [Fintype V] {G : SimpleGraph V} {n : ℕ} {ε : ℝ}
     linarith [mul_le_mul_of_nonneg_left he (show 0 ≤ ε*n by positivity)]
   unfold hi
   convert mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h 2)
-    (by norm_num : (0:ℝ) ≤ 4) using 1 <;> ring
+    (by positivity : (0:ℝ) ≤ π^2/8) using 1 <;> ring
 
 lemma edge_example (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1 < ε*n) :
     ∃ (V : Type) (_inst : Fintype V) (G : SimpleGraph V),
@@ -88,7 +90,7 @@ theorem edge_bounds (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1 < ε*n) :
 
 lemma uniform_estimates {ε x δ : ℝ} (hd : 0 < δ) (he : ε ≤ δ/4)
     (hx : 2 + 48/δ ≤ x) :
-    1-δ ≤ lo ε x ∧ hi x ≤ 16+δ := by
+    1-δ ≤ lo ε x ∧ hi x ≤ π^2/2+δ := by
   have hx' : 2 ≤ x := by linarith [show 0 < 48/δ by positivity]
   have hb := (div_le_iff₀ hd).mp (by linarith : 48/δ ≤ x-2)
   constructor
@@ -103,19 +105,23 @@ lemma uniform_estimates {ε x δ : ℝ} (hd : 0 < δ) (he : ε ≤ δ/4)
     have h1 : 1 ≤ x/(x-1) := (le_div_iff₀ hp).mpr (by linarith)
     have h2 : x/(x-1) ≤ 1+δ/48 := (div_le_iff₀ hp).mpr (by linarith)
     unfold hi
-    nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr h1)]
+    have hsq : (x/(x-1))^2 ≤ 1+δ/16 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr h1)]
+    have hπ : π^2/2 ≤ 16 := by nlinarith [pi_le_four,pi_pos]
+    linarith [mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ π^2/2),
+      mul_le_mul_of_nonneg_right hπ hd.le]
 
 /-- The same threshold works for every prescribed order in the range. -/
 theorem extremal_bounds (δ : ℝ) (hd : 0 < δ) :
     ∃ K : ℝ, 1 < K ∧ ∀ κ : ℝ, 0 < κ →
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
     ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
-    Bounds n ε false (0.0438 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
-    Bounds n ε true ((1-δ)/ε^2) ((16+δ)/ε^2) := by
+    Bounds n ε false (0.0877 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
+    Bounds n ε true ((1-δ)/ε^2) ((π^2/2+δ)/ε^2) := by
   obtain ⟨K,hK,hup⟩ := theorem_2_4.{0} δ hd
   refine ⟨K,hK,?_⟩
   intro κ hκ
-  obtain ⟨ε₀,h₀,hlo⟩ := vertex_lower κ hκ
+  obtain ⟨ε₀,h₀,hlo⟩ := Cubic.vertex_lower κ hκ
   let B := 2 + 48/δ
   refine ⟨min ε₀ (min 1 (min (δ/4) (κ/exp B))),by positivity,?_⟩
   intro ε hp hu n hn

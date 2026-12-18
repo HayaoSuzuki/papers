@@ -81,8 +81,8 @@ lemma assemble (m k n : ℕ) (ε L : ℝ) (hp : 0 < ε) (hm : 1000 ≤ m)
   rw [hv] at hh
   push_cast at hh
   rw [show (P.r+P.s:ℝ)*m-P.r*m-P.D^k = P.s*m-P.D^k by ring] at hh
-  refine ⟨Chain.Space E d z,inferInstance,Chain.net E d z,?_,?_,Chain.hard hprop hh ho z⟩
-  · simp [Chain.Space,z,Fintype.card_sum,Fintype.card_prod,hv]
+  refine ⟨Chain.Space E (fun _ => d) z,inferInstance,Chain.net E (fun _ => d) z,?_,?_,Chain.hard hprop hh ho z⟩
+  · simp [Chain.Space,z,Fintype.card_sum,Fintype.card_sigma,hv]
     omega
   · intro v p h
     exact le_trans (by linarith [(div_le_iff₀ hk).mp hl] :

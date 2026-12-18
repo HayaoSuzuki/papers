@@ -49,8 +49,8 @@ lemma assemble (m k n : ℕ) (ε L : ℝ) (hp : 0 < ε) (hm : 4 ≤ m)
       linarith [hc.1,hc.2,mul_le_mul_of_nonneg_right hsize (Nat.cast_nonneg d : (0:ℝ) ≤ d)]
     exact_mod_cast h
   let z := n - (3*m + #E*d)
-  refine ⟨Chain.Space E d z,inferInstance,Chain.net E d z,?_,?_,Chain.hard hprop hh ho z⟩
-  · simp [Chain.Space,z,Fintype.card_sum,Fintype.card_prod]
+  refine ⟨Chain.Space E (fun _ => d) z,inferInstance,Chain.net E (fun _ => d) z,?_,?_,Chain.hard hprop hh ho z⟩
+  · simp [Chain.Space,z,Fintype.card_sum,Fintype.card_sigma]
     omega
   · intro v p h
     exact le_trans (by linarith [(div_le_iff₀ hk).mp hl] :

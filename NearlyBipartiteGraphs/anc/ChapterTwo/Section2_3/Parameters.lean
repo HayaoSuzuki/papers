@@ -83,7 +83,7 @@ theorem subdivision_order (ε L n m k s : ℝ) (hn : 0 < n) (hm : 0 ≤ m)
 open SimpleGraph
 variable {V W : Type*} {G : SimpleGraph W}
 
-private lemma pathParity (S : Finset W) (c : W → Fin 2)
+lemma pathParity (S : Finset W) (c : W → Fin 2)
     (hc : ∀ a b, G.Adj a b → a ∉ S → b ∉ S → c a ≠ c b)
     {u v : W} (p : G.Walk u v) (hp : ∀ x ∈ p.support, x ∉ S) :
     (c u = c v ↔ p.length % 2 = 0) := by

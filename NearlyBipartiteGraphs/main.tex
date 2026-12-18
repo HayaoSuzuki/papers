@@ -27,6 +27,7 @@
   keywordstyle=[2]\color{tactic},
   keywordstyle=[3]\color{sort},
   literate=
+    {π}{{\(\pi\)}}1 {σ}{{\(\sigma\)}}1 {ᶠ}{{\({}^{\mathrm{f}}\)}}1
     {×}{{\(\times\)}}1 {∈}{{\(\in\)}}1 {∨}{{\(\lor\)}}1
     {ℕ}{{\(\mathbb N\)}}1 {ℝ}{{\(\mathbb R\)}}1
     {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
@@ -55,15 +56,19 @@ Let $0<\varepsilon\leq1$ and let $G$ be a graph on $n$ vertices with no
 odd cycle shorter than $\varepsilon n$. For each $\delta>0$ there is a
 constant $K>1$ depending only on $\delta$ such that deleting at most
 $(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ vertices suffices to
-make $G$ bipartite. Alternatively, one can delete at most
-$36/\varepsilon^2$ edges. We obtain the two bounds by choosing different
-distance layers for the two deletion problems. For sufficiently small
-$\varepsilon$ and every $n\geq221\varepsilon^{-1}\log(1/\varepsilon)$,
-we construct graphs of girth at least $\varepsilon n$ that require at least
-$0.0438\varepsilon^{-1}\log(1/\varepsilon)$ vertex deletions.
-In the same range of orders the maximum edge deletion cost, multiplied
-by $\varepsilon^2$, lies between $1-o(1)$ and $16+o(1)$ uniformly in $n$.
-The main bounds are formalized in Lean 4.
+make $G$ bipartite. For edge deletions, a choice of distance
+layers based on the square of the remaining order gives a bound of
+$9\pi^2/(8\varepsilon^2)$. For sufficiently small $\varepsilon$ and
+every $n\geq221\varepsilon^{-1}\log(1/\varepsilon)$, the maximum edge
+deletion cost multiplied by $\varepsilon^2$ lies between $1-o(1)$ and
+$\pi^2/2+o(1)$ uniformly in $n$. In this range, assigning parities to
+paths in a subdivision gives graphs of girth at least $\varepsilon n$
+requiring at least $0.0877\varepsilon^{-1}\log(1/\varepsilon)$ vertex
+deletions. Lean 4 verifies these bounds. Two further arguments
+give coefficients of $0.1085$ using Harangi's maximum cut estimate
+for random cubic graphs and $0.1165$ using small cubic graphs of
+large girth. Lean verifies the deductions from the respective graph
+existence hypotheses.
 \end{abstract}
 
 \section{Introduction}
@@ -116,7 +121,7 @@ For each $\delta>0$ there is a constant $K>1$ depending only on $\delta$
 such that every $G\in\mathcal G_{n,\varepsilon}$ satisfies
 \[
  X_v(G)\leq\frac{2+\delta}{\varepsilon}\log\frac K\varepsilon,
- \qquad X_e(G)\leq\frac{36}{\varepsilon^2}.
+ \qquad X_e(G)\leq\frac{9\pi^2}{8\varepsilon^2}.
 \]
 \end{theorem}
 
@@ -128,12 +133,16 @@ Fix $\kappa>0$. For all sufficiently small $\varepsilon>0$ and each
 integer $n\geq 221\varepsilon^{-1}\log(\kappa/\varepsilon)$, there is
 an $n$-vertex graph $G$ of girth at least $\varepsilon n$ such that
 \[
- X_v(G)\geq\frac{0.0438}{\varepsilon}\log\frac{\kappa}{\varepsilon}.
+ X_v(G)\geq\frac{0.0877}{\varepsilon}\log\frac{\kappa}{\varepsilon}.
 \]
 Here the girth is the length of a shortest cycle, with value $\infty$ for a forest.
 \end{theorem}
 
-Corollary~\ref{cor:bounds} combines these estimates with an odd cycle
+Theorem~\ref{thm:harangi} strengthens the coefficient to $0.1085$ using
+a probabilistic input described in Section~\ref{sec:external}.
+Theorem~\ref{thm:cage} raises it to $0.1165$ using the construction
+in Section~\ref{sec:cages}.
+Corollary~\ref{cor:bounds} combines the elementary estimates with an odd cycle
 construction for edge deletions. Appendix~\ref{app:lean} gives Lean proofs of the
 \hyperref[app:upper]{upper bounds}, the \hyperref[app:lower]{vertex lower bound}
 and the \hyperref[app:both]{corollary}.
@@ -163,8 +172,8 @@ between two layers depends on the product of their sizes. We choose the
 radius separately for these two operations.
 
 \begin{lemma}\label{GwSOD-mainlemma}
-Let $t\geq1$ be an integer and let $H$ be a nonempty graph on at most
-$n$ vertices with no odd cycle of length less than $2t+1$.
+Let $t\geq1$ be an integer and let $H$ be a nonempty graph on
+$N$ vertices with no odd cycle of length less than $2t+1$.
 Fix a vertex $v$ of $H$. Let $N_i$ be the set of vertices at distance
 $i$ from $v$, put $a_i=|N_i|$, and put
 \[
@@ -182,7 +191,8 @@ If the component of $v$ has $m$ vertices, some $0\leq i<t$ satisfies
 $a_i\leq p(m)b_{i+1}$.
 \item Some $0\leq i<t$ satisfies
 \[
- a_i a_{i+1}\leq \frac{4n}{t^2}\,b_{i+1}.
+ a_i a_{i+1}\leq \left(N^2-(N-b_{i+1})^2\right)
+ \left(\frac{\pi}{2t}\right)^2.
 \]
 \end{enumerate}
 \end{lemma}
@@ -203,21 +213,23 @@ Otherwise $b_j\geq j$ and $b_t\leq m$. The product
 has a factor at least $(j/m)^{1/(t-j)}$. Subtracting that factor
 from one proves the claim.
 
-For the second estimate we use the identity
+For the second estimate, set
 \[
- b(\sqrt c-\sqrt a)^2-(b-a)(c-b)=(b-\sqrt{ac})^2
- \qquad (0\leq a\leq b\leq c).
+ \theta_i=\arccos((N-b_i)/N).
 \]
-With $a=b_i$, $b=b_{i+1}$ and $c=b_{i+2}$ it gives
+These angles increase weakly from zero and are at most $\pi/2$. Since
 \[
- a_i a_{i+1}\leq b_{i+1}(\sqrt{b_{i+2}}-\sqrt{b_i})^2.
+ \sum_{i=0}^{t-1}(\theta_{i+2}-\theta_i)
+ =\theta_t+\theta_{t+1}-\theta_0-\theta_1\leq\pi,
 \]
-The differences are nonnegative and their sum telescopes.
+there is an $i<t$ with $\theta_{i+2}-\theta_i\leq\pi/t$.
+Write $u=(\theta_{i+2}+\theta_i)/2$, $v'=(\theta_{i+2}-\theta_i)/2$
+and $y=N-b_{i+1}$. The two layer sizes are
+$N\cos(u-v')-y$ and $y-N\cos(u+v')$. Expanding their product gives
 \[
- \sum_{i=0}^{t-1}(\sqrt{b_{i+2}}-\sqrt{b_i})
- =\sqrt{b_{t+1}}+\sqrt{b_t}-\sqrt{b_1}-\sqrt{b_0}\leq2\sqrt n .
+ (N^2-y^2)\sin^2 v'-a_i a_{i+1}=(N\cos u-y\cos v')^2.
 \]
-Choosing a difference at most $2\sqrt n/t$ proves the second estimate.
+Now $0\leq\sin v'\leq v'\leq\pi/(2t)$, proving the claim.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{GwSOD-improved}}
@@ -264,14 +276,23 @@ the vertex bound.
 
 \medskip
 \noindent\textbf{Edge deletions.}
-Use the second estimate and delete all edges leaving $B_i$.
-There are at most $a_i a_{i+1}$ such edges. Each ball retains its
-bipartite coloring. Summing the costs and using $\varepsilon n\leq2t+1\leq3t$
-gives
+At a step with $N$ vertices choose the ball given by the second
+estimate. Recursively color the $y=N-b_{i+1}$ vertices outside the ball,
+starting with the empty coloring when $y=0$. Color the ball by distance
+parity. Interchanging the two colors outside the ball reverses the
+status of every crossing edge and preserves all internal decisions.
+Choose the orientation leaving at most half the crossing edges
+monochromatic. The number of new monochromatic edges is at most
 \[
- X_e(G)\leq\frac{4n}{t^2}\sum_{\text{steps}}|B_i|
-          =\frac{4n^2}{t^2}\leq\frac{36}{\varepsilon^2}.
+ \tfrac12 a_i a_{i+1}\leq\frac{\pi^2}{8t^2}(N^2-y^2).
 \]
+The next step has order $y$, so the differences of squares telescope.
+Deleting all monochromatic edges and using $\varepsilon n\leq2t+1\leq3t$
+gives
+\begin{equation}\label{eq:edge}
+ X_e(G)\leq\frac{\pi^2n^2}{8t^2}
+ \leq\frac{9\pi^2}{8\varepsilon^2}<\frac{36}{\varepsilon^2}.
+\end{equation}
 \end{proof}
 
 The refinement in~\eqref{eq:components} can save the entire charge
@@ -286,121 +307,309 @@ For fixed $\varepsilon$, multiplying the last expression by $n$ and
 letting $n\to\infty$ gives $(2/\varepsilon)\log(2/\varepsilon)$.
 The restriction concerns the formula for $np(n)$ alone.
 
-\section{A lower bound by odd subdivisions}
-\subsection{Counting partial two-colorings}
-To rule out a small deletion set, we count both surviving color classes
-together. Fixing the number of edges gives a useful bound on the
-probability that all edges avoid their monochromatic pairs.
+\subsection{Comparison with random partitions}
+Har-Peled and Rahul~\cite[Theorem~1.4]{harpeled2018two} obtain
+$(n/d)\log(n/d)$ vertex deletions for odd girth greater than $2k+1$,
+where $d=\lfloor k/2\rfloor$ and $k\geq2$. Taking $k=t-1$ gives a
+leading coefficient of $4$ as $\varepsilon\to0$ and $\varepsilon n\to\infty$.
+Their partition argument also yields the first inequality
+of~\eqref{eq:components} with a different range of radii.
 
-\begin{lemma}\label{keylamma-lower}
-Let $D=4.547$. For every sufficiently large integer $m$ and every
-integer $k\geq3$ there is a graph $H$ on $33m$ vertices with
+Indeed, choose $R$ uniformly from $\{j,\ldots,t-1\}$ and independently
+order the vertices uniformly at random. Assign each vertex to the first
+center within distance $R$ and delete it if that distance equals $R$.
+Each cluster lies in a bipartite ball. For an edge between clusters,
+the endpoint assigned to the earlier center must be at distance $R$
+from it, since otherwise that center would also reach the other endpoint.
+Thus all such edges disappear.
+
+For a fixed vertex in a component of order $m$, take the counts $b_i$
+about that vertex. Conditional on $R=i$, its center is uniform among
+$b_{i+1}$ choices. If $b_j=m$, it survives. Otherwise $b_j\geq j$,
+and the arithmetic--geometric mean inequality bounds its deletion
+probability by
 \[
- |E(H)|\leq75m,\qquad \operatorname{girth}(H)\geq k,\qquad
- X_v(H)\geq5m-D^k.
+ 1-\frac1{t-j}\sum_{i=j}^{t-1}\frac{b_i}{b_{i+1}}
+ \leq 1-(b_j/b_t)^{1/(t-j)}\leq p(m).
 \]
+Summing over vertices proves the comparison. The Lean proof uses the
+deterministic choice of layers above.
+
+\section{A vertex lower bound from signed graphs}
+Give each edge $e$ of a graph $H$ a sign $\sigma(e)\in\{0,1\}$.
+An assignment of two colors to the vertices satisfies $e$ if the colors
+agree for sign $0$ and differ for sign $1$. Let $r(c,\sigma)$ count the
+edges that an assignment $c$ fails to satisfy. We first explain why
+a lower bound on this number can force many vertex deletions.
+
+\begin{lemma}\label{lem:transfer}
+Let $H$ have $N$ vertices, $M$ edges, maximum degree at most three and
+girth at least $k$. Suppose $r(c,\sigma)\geq r$ for every $c$.
+For every positive integer $\ell$ and integer $n\geq N+M\ell$ there is
+an $n$-vertex graph $G$ of girth at least $k\ell$ with $X_v(G)\geq r$.
 \end{lemma}
 \begin{proof}
-Put $N=33m$, $M=75m$, $R=28m$ and $Q=\binom N2$.
-Choose a uniform $M$-subset of the $Q$ possible edges. A candidate
-consists of a set of $R$ surviving vertices and a two-coloring of
-that set. If at most $5m$ deletions suffice, we can delete further
-vertices to leave exactly $R$ and hence obtain a successful candidate.
+Replace each edge $e$ by a path of length $\ell$ or $\ell+1$, choosing
+the length congruent to $\sigma(e)$ modulo two. Use distinct internal
+vertices for all paths. There are at most $\ell$ new vertices per edge,
+so we can reach order $n$ by adding isolated vertices. The internal
+vertices have degree two. Any cycle therefore traverses whole paths
+and contracts to a cycle of $H$, proving the girth bound.
 
-For a fixed candidate with color classes of sizes $a$ and $b$,
-the number $B$ of forbidden pairs satisfies
-\[
- B=\binom a2+\binom b2
-   =\frac{R^2}{4}-\frac R2+\frac{(a-b)^2}{4}.
-\]
-Write $q=0.6401$. For $m\geq1000$ we have
-\[
- Q-\frac{R^2}4+\frac R2\leq qQ,\qquad
- NM\leq DQ.
-\]
-Both follow by substituting $Q=33m(33m-1)/2$. These inequalities
-retain the linear terms in $m$. Sampling without replacement gives
-\[
- \Pr(\text{success})=\frac{\binom{Q-B}{M}}{\binom QM}
- \leq \left(\frac{Q-B}{Q}\right)^M\leq q^M,
-\]
-since after each allowed choice the fraction of allowed pairs can
-only decrease. If fewer than $M$ pairs are allowed, the probability is zero.
-
-Let $A$ count successful candidates. Bounding the term of index $28m$
-in $(28+5)^{33m}$ by the whole sum gives
-\[
- \mathbb E A\leq\binom{33m}{28m}2^{28m}q^{75m}
- \leq\left(\frac{33^{33}2^{28}q^{75}}{28^{28}5^5}\right)^m.
-\]
-The base is less than one by the integer comparison
-$33^{33}2^{28}6401^{75}<28^{28}5^5\,10000^{75}$.
-
-Conversely, any $i$ specified distinct edges occur together with
-probability at most $(M/Q)^i$. For $i\leq M$ this follows by bounding
-each factor $(M-h)/(Q-h)$ by $M/Q$ for $0\leq h<i$. For $i>M$
-the probability is zero. There are at most $N^i$ ordered vertex lists
-of length $i$. Thus the number $C$ of cycles shorter than $k$ satisfies
-\[
- \mathbb E C\leq \sum_{i=3}^{k-1}(NM/Q)^i
- \leq\sum_{i=0}^{k-1}D^i\leq D^k/3.
-\]
-Choose $m$ large enough that $\mathbb E A\leq1/2$. This choice is
-independent of $k$. Since $\mathbb E(A+C/D^k)<1$, some graph has
-$A=0$ and $C<D^k$. Isolate one vertex of each short cycle by removing
-all its incident edges. Any deletion set making the resulting graph $H$
-bipartite, together with the isolated vertices chosen in this step,
-also makes the original graph bipartite. This costs at most $C$ extra
-vertices and proves the lemma.
+Let $S$ be a set whose deletion permits a proper two-coloring.
+Put $D=S\cap V(H)$ and let $F$ consist of the edges whose paths have
+an internal vertex in $S$. Thus $|D|+|F|\leq |S|$. The colors on
+$V(H)\setminus D$ satisfy every edge outside $F$ with both ends present,
+by alternation along its path. Restore the vertices of $D$ one at a time.
+Each already colored neighbor prescribes one of the two colors.
+Following a majority of at most three prescriptions violates at most
+one of them. Every edge incident with $D$ is decided once, when the
+last of its ends is colored. The resulting assignment has at most
+$|F|+|D|$ failures, so $|S|\geq r$.
 \end{proof}
 
-\subsection{Proof of Theorem~\ref{GwSOD-improved-lower}}
+\subsection{Counting signs}
+For $a>0$ write $\mathcal S(a)$ for the following property. There is a
+constant $C>0$ such that for every sufficiently large integer $m$ and
+every integer $k\geq2$ there is a signed graph on $N=5000m$ vertices
+of maximum degree at most three and girth at least $k$ with
+\[
+ \min_c r(c,\sigma)\geq aN-C2^k.
+\]
+Both $C$ and the threshold for $m$ must be independent of $k$.
+
+\begin{lemma}\label{lem:elementary}
+The property $\mathcal S(0.0922)$ holds with $C=5$.
+\end{lemma}
 \begin{proof}
-Fix $\kappa>0$ and put
+On $N=5000m$ vertices, $m\geq1$, choose a graph maximal under edge
+addition subject to the degree and girth constraints. Let $M$ denote
+its size. We claim
 \[
- L=\log(\kappa/\varepsilon),\qquad T=L/\varepsilon,\qquad
- u=0.008762,\qquad \beta=0.6601.
+ 3N-9\cdot2^k\leq 2M\leq 3N.
 \]
-With $D=4.547$ as above, take $m=\lfloor uT\rfloor$ and $k=\lceil\beta L\rceil$.
-Both tend to infinity as $\varepsilon$ decreases to zero.
-The inequality $D^{27}<2^{59}$ and $\log 2<0.693148$ give
-$\beta\log D<1$. Hence $D^k\leq D\exp(L)=D\kappa/\varepsilon$
-for $L>0$. By Lemma~\ref{keylamma-lower},
-\[
- X_v(H)\geq 5uT-5-D\kappa/\varepsilon\geq0.0438T
-\]
-as soon as $5\varepsilon+D\kappa\leq0.00001L$, since $5u=0.04381$.
+If some vertex has degree less than three, root the distance layers
+there. Every other vertex of degree less than three lies at distance
+less than $k$. Otherwise we could add an edge to the root, even if
+the vertices were in different components. The first layer has at
+most three vertices, and each vertex beyond the root has a neighbor
+in the preceding layer and at most two in the next. Thus fewer than
+$3\cdot2^k$ vertices can have deficient degree. Summing their deficits
+proves the claim, which also holds for a cubic graph.
 
-For any integer $n\geq221T$, take the least positive odd integer
-$s\geq\varepsilon n/k$. Replace each edge of $H$ by a path of $s$
-edges with new, pairwise disjoint interiors. Since $s<\varepsilon n/k+2$,
-the order of the subdivision satisfies
+For a fixed assignment $c$, summing $15^{M-r(c,\sigma)}$ over all signs
+gives $16^M$, since each edge contributes weights $15$ and $1$.
+Consequently the average over signings of
+$\sum_c15^{M-r(c,\sigma)}$ is
 \[
- 33m+75m(s-1)
- \leq108m+75m\varepsilon n/k
- \leq u\left(\frac{108}{221}+\frac{75}{\beta}\right)n
- <0.99982n.
+ 2^{5000m}8^M\leq(2^{5000}8^{7500})^m<15^{7039m}.
 \]
-Add isolated vertices to obtain a graph $G$ on exactly $n$ vertices.
-Every cycle traverses whole replacement paths and contracts to a cycle
-in $H$. Its length is therefore at least $ks\geq\varepsilon n$.
-
-Suppose that deleting a set $S$ makes $G$ bipartite. In $H$ delete the
-original vertices in $S$ and one endpoint of each edge whose replacement
-path has an internal vertex in $S$. At most $|S|$ vertices are deleted,
-since the path interiors are disjoint. Each surviving edge corresponds
-to an intact odd path in $G-S$, so its endpoints have opposite colors.
-This gives a bipartite coloring of the remaining graph in $H$.
-Thus $X_v(G)\geq X_v(H)\geq0.0438T$.
+The last inequality is an integer comparison. For a signing with
+sum below this threshold every summand is below it. Hence every $c$
+satisfies
+\[
+ r(c,\sigma)\geq M-7039m
+ \geq461m-\tfrac92\,2^k\geq0.0922N-5\cdot2^k.
+\]
 \end{proof}
 
-The choice of average degree affects both estimates. For comparison,
-taking $(N,M,R)=(40m,100m,33m)$ gives average degree $5$. The same
-proof works with $(q,D)=(0.66,5.01)$, $u=0.006125$ and $\beta=0.62$.
-Indeed the first-moment base is $40^{40}2^{33}q^{100}/(33^{33}7^7)<1$,
-$D^{40}<2^{93}$, and $u(140/221+100/\beta)<0.992$.
-This gives $0.0425T$ after losses. The choice $50/11$ in the lemma
-improves the coefficient without changing the threshold for $n$.
+\subsection{Choosing the order and path lengths}
+\begin{lemma}\label{lem:amplify}
+If $\mathcal S(a)$ holds, then Theorem~\ref{GwSOD-improved-lower}
+holds with any coefficient $b<0.9513a$ in place of $0.0877$.
+\end{lemma}
+\begin{proof}
+Fix $\kappa>0$ and write $L=\log(\kappa/\varepsilon)$ and
+$T=L/\varepsilon$. For $n\geq221T$ put
+\[
+ m=\left\lfloor\frac{0.9513T}{5000}\right\rfloor,\qquad
+ k=\lceil1.4426L\rceil,\qquad
+ \ell=\lceil\varepsilon n/k\rceil.
+\]
+For sufficiently small $\varepsilon>0$, we have $k\geq2$ and $m$ is
+large enough to apply $\mathcal S(a)$. With $N=5000m$ and $M\leq3N/2$,
+\[
+ N+M\ell\leq N\left(\frac52+\frac{3\varepsilon n}{2k}\right)
+ \leq 0.9513\left(\frac{2.5}{221}+\frac{1.5}{1.4426}\right)n<n.
+\]
+Lemma~\ref{lem:transfer} gives the required order and girth since
+$k\ell\geq\varepsilon n$. Also $1.4426\log 2<1$, so
+$2^k\leq2\kappa/\varepsilon$. We obtain
+\[
+ X_v(G)\geq aN-C2^k
+ \geq 0.9513aT-5000a-2C\kappa/\varepsilon.
+\]
+The last two terms together are $o(T)$ uniformly in $n$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{GwSOD-improved-lower}]
+Apply Lemmas~\ref{lem:elementary} and~\ref{lem:amplify}, using
+$0.9513\cdot0.0922=0.08770986>0.0877$.
+\end{proof}
+
+\subsection{A stronger bound using random cubic graphs}\label{sec:external}
+\begin{theorem}\label{thm:harangi}
+The coefficient $0.0877$ in Theorem~\ref{GwSOD-improved-lower} can be
+replaced by $0.1085$.
+\end{theorem}
+\begin{proof}
+We prove $\mathcal S(0.11415)$ using two estimates for random graphs.
+This part of the proof is outside the Lean formalization.
+
+Choose $H$ uniformly among simple cubic graphs on $N=5000m$ labeled
+vertices. By Harangi~\cite[Lemma~1.1, Theorem~1.2 and Table~2]{harangi2025rsb},
+with probability tending to one the maximum cut of $H$ contains at most
+$0.9239$ of its edges. We give a numerical check below. Thus every
+two-coloring leaves at least
+$(1-0.9239)3N/2=0.11415N$ monochromatic edges.
+
+We need a short-cycle estimate that allows $k$ to grow with $N$.
+Pair the $3N$ half-edges uniformly, three at each vertex. Conditional
+on simplicity this gives the law of $H$, and the probability of
+simplicity is bounded below by a constant $p>0$ for all large $N$
+\cite[Lemma~2.1 and Theorem~2.2]{wormald1999models}.
+Before conditioning, the expected number of cycles of length $i$ on
+distinct vertices, for $3\leq i\leq N$, is
+\[
+ \frac{(N)_i6^i}{2i\prod_{j=0}^{i-1}(3N-2j-1)}
+ =\frac{2^i}{2i}\prod_{j=0}^{i-1}\frac{3(N-j)}{3N-2j-1}.
+\]
+Here $(N)_i$ counts ordered lists of distinct vertices. Each vertex
+offers six ordered pairs of half-edges, and the denominator accounts
+for the $2i$ representations of each cycle and the probabilities of
+the prescribed pairs. The factor for $j=0$ is at most two, and each
+other factor is at most one. Summing over $i<k$ and conditioning gives
+an expectation at most $2^k/p$ for $H$.
+
+By Markov's inequality, for each $k$ the number of such cycles is
+at most $2^{k+1}/p$ with probability at least $1/2$. For all large
+$m$ the cut estimate holds with probability greater than $1/2$,
+independently of the choice of $k$. Hence for each $k$ we can choose
+a graph satisfying both estimates. Delete one edge from each short
+cycle and give all remaining edges sign $1$. Every assignment loses
+at most $2^{k+1}/p$ failures. This proves $\mathcal S(0.11415)$
+with $C=2/p$. Lemma~\ref{lem:amplify} applies since
+$0.9513\cdot0.11415=0.108590895$.
+\end{proof}
+
+\paragraph{Checking the numerical input.}
+Use the cubic row of Harangi's Table~2 with the exponent replaced by
+$h=5/18$. In the notation of his Theorem~1.2 take $z=0.20304$ and
+\[
+\begin{aligned}
+ (p_i)&=(0.20662,0.20662,0.29338,0.29338),\\
+ (q_i^-)&=(0.48970,0.14372,0.93831,0.02348).
+\end{aligned}
+\]
+Interchange entries within each consecutive pair to obtain $(q_i^+)$
+and set $q_i^0=1-q_i^--q_i^+$. Write $A$ and $B$ for the star and
+edge sums inside the logarithms, respectively. Each is a sum over
+ordered index tuples $I$ of length three or two, with summand
+$(\prod_{i\in I}p_i)F_I^h$ counting multiplicities. The factors are
+\[
+\begin{aligned}
+ F_{ijk}&=1+(z-1)\left(1-\prod_{s\in(i,j,k)}(1-q_s^-)
+ -\prod_{s\in(i,j,k)}(1-q_s^+)+\prod_{s\in(i,j,k)}q_s^0\right),\\
+ F_{ij}&=1+(z-1)(q_i^-q_j^-+q_i^+q_j^+).
+\end{aligned}
+\]
+For each tuple, find the largest integer $u$ with
+$u^{18}\leq 10^{126}F_I^5$. Using $(u+1)/10^7$ for triples and
+$u/10^7$ for pairs gives $A<0.816709$ and $B>0.9036939$.
+Since
+$(0.816709^2/0.9036939^3)^{12000}<z^{761}$, Harangi's bound
+$1+\log(A^2/B^3)/(3h\log(1/z))$ is strictly below $0.9239$,
+as required to absorb the vanishing error in his Lemma~1.1.
+
+\subsection{A stronger bound from small cubic graphs}\label{sec:cages}
+One can also improve the bound by increasing the girth of the graph
+before signing its edges. The relevant scale is that of the sextet
+graphs of Biggs and Hoare~\cite{biggs1983sextet} and the girth bound
+of Weiss~\cite{weiss1984girths}. We give a quaternion construction
+to obtain the required order bound for every integer parameter.
+The construction and the packing argument below are outside the Lean
+formalization.
+
+\begin{lemma}\label{lem:cage}
+For every integer $j\geq1$ there is a nonempty simple cubic graph of
+girth at least $4j$ on at most $256\cdot2^{3j}$ vertices.
+\end{lemma}
+\begin{proof}
+Identify the imaginary quaternions with oriented Euclidean three-space,
+so that $xy=-x\cdot y+x\times y$ for imaginary $x,y$.
+Choose vectors $a,b,c$ with squared lengths $2$ and pairwise inner
+products $-1/2$, in positive orientation. Their Gram matrix has
+eigenvalues $1,5/2,5/2$, so they exist and their scalar triple product
+is $5/2$. Taking inner products with the three vectors gives
+$a\times b=(a+b+3c)/2$. Consequently
+\[
+ a^2=b^2=c^2=-2,\qquad ab+ba=bc+cb=ca+ac=1,\qquad
+ c=(2ab-1-a-b)/3.
+\]
+Let $R$ be the span of $1,a,b,ab$ over $\mathbb Z[1/3]$.
+These four elements are linearly independent, and the relations
+$a^2=b^2=-2$ and $ba=1-ab$ show that $R$ is a ring. It contains $c$
+and is stable under quaternion conjugation.
+
+We need two facts about a word $w$ in $a,b,c$. First, its trace
+$\operatorname{tr}(w)=w+\bar w$ is integral. The relations reduce any
+word to an integral combination of $1,a,b,c,ab,bc,ca,abc$, whose
+traces are respectively $2,0,0,0,1,1,1,-5$.
+Second, a nonempty word with no equal consecutive letters is nonzero
+modulo $2R$. Indeed, in $R/2R$ send $a,b$ to the matrix units
+$E_{12},E_{21}$ over $\mathbb F_2$. These matrices satisfy the defining
+relations, so the assignment extends multiplicatively on the four
+basis elements. The image of $c$ is $I+E_{12}+E_{21}$.
+Each matrix has rank one with image equal to kernel, and these three
+lines are distinct. Thus multiplying consecutive distinct letters
+preserves rank one.
+
+By Bertrand's postulate choose a prime $2^{j+1}<p<2^{j+2}$.
+Let $U$ be the group of units of $R/pR$ modulo nonzero scalars.
+The images of $a,b,c$ are distinct nonidentity involutions, as is
+seen from their coordinates and squares. Join $(x,0)$ to $(xs,1)$
+for each $x\in U$ and each of these three involutions $s$.
+This simple cubic graph has order
+\[
+ 2|U|\leq 2(p^4-1)/(p-1)\leq4p^3<256\cdot2^{3j}.
+\]
+
+A cycle of length $2r$ gives a word $w$ with no equal consecutive
+letters whose reduction modulo $pR$ is scalar. Since its quaternion
+norm $w\bar w$ is $2^{2r}$, that scalar is represented by
+$s=\pm2^r$ for a suitable choice of sign. Thus $w-s\in pR$, while
+$w\ne s$ by reduction modulo $2R$. Its norm satisfies
+\[
+ 0<(w-s)\overline{(w-s)}
+ =2^r(2^{r+1}\mp\operatorname{tr}(w))\leq 4\cdot2^{2r}.
+\]
+The upper bound follows from $|w|=|s|=2^r$.
+This integer lies in $p^2\mathbb Z[1/3]$, hence is divisible by $p^2$
+since $p\geq5$. Cancelling $2^r$ shows $2^{2j+2}<p^2\leq4\cdot2^r$.
+It follows that $2r>4j$.
+\end{proof}
+
+\begin{theorem}\label{thm:cage}
+Theorem~\ref{GwSOD-improved-lower} holds with coefficient $0.1165$.
+\end{theorem}
+\begin{proof}
+For $k\geq2$, take $j=\lceil k/3\rceil$ and $g=4j$.
+The graph of Lemma~\ref{lem:cage} has order at most $1024\cdot2^k$.
+Pack as many disjoint copies as possible into $N=5000m$ vertices
+and leave unused vertices isolated. The resulting graph has girth
+at least $g$ and at least $7500m-1536\cdot2^k$ edges. This proves the
+hypothesis \texttt{CageInput} in the appendix. The signing argument of
+Lemma~\ref{lem:elementary} gives at least $0.0922N-1536\cdot2^k$
+failures for every assignment.
+
+Now choose $L,T,k$ as in Lemma~\ref{lem:amplify}, but use
+$m=\lfloor1.2636T/5000\rfloor$ and $\ell=\lceil\varepsilon n/g\rceil$.
+Since $g\geq4k/3\geq1.9234L$, the size bound becomes
+\[
+ N+M\ell\leq1.2636\left(\frac{2.5}{221}+\frac{1.5}{1.9234}\right)n<n.
+\]
+The girth is at least $g\ell\geq\varepsilon n$, and the same error
+estimate gives the claim since $1.2636\cdot0.0922=0.11650392$.
+\end{proof}
 
 \section{Extremal bounds at a prescribed order}
 Write $M_i(n,\varepsilon)=\max_{G\in\mathcal G_{n,\varepsilon}} X_i(G)$
@@ -412,12 +621,11 @@ For $x=\varepsilon n>1$,
 \[
  \left(\max\left\{0,\frac{x}{x+2}-\varepsilon\right\}\right)^2
  \leq\varepsilon^2 M_e(n,\varepsilon)
- \leq16\left(\frac{x}{x-1}\right)^2.
+ \leq\frac{\pi^2}{2}\left(\frac{x}{x-1}\right)^2.
 \]
 \end{theorem}
 \begin{proof}
-For the upper bound, use $X_e(G)\leq4n^2/t^2$ from the proof of
-Theorem~\ref{GwSOD-improved} and retain $t\geq(x-1)/2$.
+For the upper bound, use~\eqref{eq:edge} and retain $t\geq(x-1)/2$.
 
 For the lower bound we adapt the construction of \cite{gyori1997graphs}.
 Let $g$ be the least odd integer at least $x$ and put $b=\lfloor n/g\rfloor$.
@@ -440,10 +648,10 @@ For sufficiently small $\varepsilon>0$ and every integer
 $n\geq221\varepsilon^{-1}\log(\kappa/\varepsilon)$,
 \[
  \begin{aligned}
- 0.0438\log\frac{\kappa}{\varepsilon}
+ 0.0877\log\frac{\kappa}{\varepsilon}
  &\leq\varepsilon M_v(n,\varepsilon)
  \leq(2+\delta)\log\frac K\varepsilon,\\
- 1-\delta &\leq\varepsilon^2 M_e(n,\varepsilon)\leq16+\delta.
+ 1-\delta &\leq\varepsilon^2 M_e(n,\varepsilon)\leq\pi^2/2+\delta.
  \end{aligned}
 \]
 \end{corollary}
@@ -455,16 +663,31 @@ $x\geq221\log(\kappa/\varepsilon)\geq2+48/\delta$ for all the indicated
 orders. In Theorem~\ref{thm:finite-edge} the lower bound is $y^2$ with
 $y\geq1-2/(x+2)-\varepsilon\geq1-\delta/2$, so $y^2\geq2y-1\geq1-\delta$.
 For the upper bound, $1\leq z=x/(x-1)\leq2$ gives
-$16(z^2-1)\leq48/(x-1)\leq\delta$.
+$(\pi^2/2)(z^2-1)\leq16(z^2-1)\leq48/(x-1)\leq\delta$.
 \end{proof}
+
+Theorem~\ref{thm:cage} also gives the vertex inequality in
+Corollary~\ref{cor:bounds} with $0.1165$ in place of $0.0877$.
+
+\paragraph{The gap for edge deletions.}
+A conjecture of Erd\H{o}s~\cite[Conjecture~14.12]{furedi2013history}
+would give $X_e(G)\leq b^2$ for graphs of order $gb$ and odd girth at
+least $g$, for odd $g\geq3$. With $g$ as in Theorem~\ref{thm:finite-edge},
+padding by isolated vertices to order $g\lceil n/g\rceil$ would then give
+$\varepsilon^2 M_e(n,\varepsilon)\leq(1+\varepsilon)^2$.
+For the fixed case $g=5$, Balogh, Clemen and Lidick\'y~\cite{balogh2021max}
+prove $X_e(G)\leq n^2/23.5$ for sufficiently large triangle-free graphs.
+The estimate~\eqref{eq:edge} applies also when $g$ grows with $n$.
 
 \section*{Acknowledgments}
 This paper is based on Chapter~2 of the revised version of the author's
 master's thesis~\cite{thesis}. The author thanks Yoshiyasu Ishigami for
 helpful comments and the Kawamoto--Mori Scholarship Foundation for its support.
 
+{\small
 \bibliographystyle{abbrv}
 \bibliography{references}
+}
 
 \clearpage
 \appendix
@@ -510,7 +733,8 @@ def Bounds (n : ℕ) (ε : ℝ) (edge : Bool) (l u : ℝ) : Prop :=
 \subsection{Upper bounds}\label{app:upper}
 In \texttt{MasterThesis.Layers}, the predicate \texttt{Covered} records
 a coloring and a deletion budget. The flag \texttt{false} selects vertices
-and \texttt{true} selects edges. Theorem~\ref{GwSOD-improved} is proved in
+and \texttt{true} selects edges. The vertex bound of Theorem~\ref{GwSOD-improved}
+and the weaker edge bound $36/\varepsilon^2$ follow from
 \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Section2_2/2_4.lean}{\texttt{2\_4.lean}}.
 \begin{lstlisting}
 theorem theorem_2_4 (δ : ℝ) (hd : 0 < δ) :
@@ -551,6 +775,49 @@ theorem theorem_2_4 (δ : ℝ) (hd : 0 < δ) :
 \end{lstlisting}
 
 \clearpage
+\subsection{Edge deletions by reversing colors}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/AngleCut.lean}{\texttt{AngleCut.lean}}, \texttt{angular\_product} proves
+the identity behind Lemma~\ref{GwSOD-mainlemma} as an inequality.
+The lemma \texttt{angle\_layer} uses it to choose a radius.
+The proof of \texttt{quadratic\_cut} uses \texttt{flip} to choose
+between the two orientations of the coloring. The following theorem
+then gives the edge bound of Theorem~\ref{GwSOD-improved}.
+\begin{lstlisting}
+lemma angular_product (n y u v : ℝ) :
+    (n*cos (u-v) - y)*(y - n*cos (u+v)) ≤ (n^2-y^2)*sin v^2 := by
+  have h : (n^2-y^2)*sin v^2 - (n*cos (u-v) - y)*(y - n*cos (u+v)) =
+      (n*cos u - y*cos v)^2 := by
+    rw [cos_sub,cos_add]
+    linear_combination (-(n^2 * sin v^2)) * sin_sq_add_cos_sq u -
+      (y^2 - n^2 * cos u^2) * sin_sq_add_cos_sq v
+  linarith only [h,sq_nonneg (n*cos u - y*cos v)]
+
+theorem all_orders {ε : ℝ} (hp : 0 < ε)
+    (hc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → Odd w.length →
+      ε * Fintype.card V ≤ (w.length : ℝ)) :
+    Covered G true (9*π^2/(8*ε^2)) := by
+  let t := max 1 ⌈(ε * Fintype.card V - 1)/2⌉₊
+  have ht : 0 < t := by unfold t; omega
+  have hg : OddGirthAtLeast G (2*t+1) := by
+    intro v w hw ho
+    have h := hc v w hw ho
+    obtain ⟨k,hk⟩ := ho
+    have h3 := hw.three_le_length
+    rw [hk] at h
+    push_cast at h
+    have hki : t ≤ k := max_le (by omega) (Nat.ceil_le.mpr (by linarith))
+    omega
+  apply (quadratic_cut hg ht).weaken
+  have hl : (ε * Fintype.card V - 1)/2 ≤ t :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right _ _))
+  have h : (Fintype.card V:ℝ)/t ≤ 3/ε := by
+    rw [div_le_div_iff₀ (by positivity) hp]
+    linarith [show (1:ℝ) ≤ t by exact_mod_cast ht]
+  convert mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h 2)
+    (by positivity : (0:ℝ) ≤ π^2/8) using 1 <;> ring
+\end{lstlisting}
+
+\clearpage
 \subsection{Component sizes and finite edge bounds}
 In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Components.lean}{\texttt{Components.lean}}, \texttt{componentOrder} counts the vertices
 reachable from $v$. Each cut uses the current component size.
@@ -587,7 +854,7 @@ $(i,j)$ alternate $i,j$ in the first $g-1$ classes and use $i+j$ in
 the last. Every consecutive pair of labels determines $(i,j)$.
 \begin{lstlisting}
 def lo (ε x : ℝ) := (max 0 (x/(x+2)-ε))^2
-def hi (x : ℝ) := 16 * (x/(x-1))^2
+def hi (x : ℝ) := π^2/2 * (x/(x-1))^2
 
 theorem edge_bounds (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1 < ε*n) :
     Bounds n ε true (lo ε (ε*n) / ε^2) (hi (ε*n) / ε^2) := by
@@ -598,115 +865,140 @@ theorem edge_bounds (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1 < ε*n) :
 
 \clearpage
 \subsection{Lower bound for vertex deletions}\label{app:lower}
-\begingroup\raggedright
-The bounds for sampling without replacement are proved in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Sampling.lean}{\texttt{Sampling.lean}}. We use
-\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Colourings.lean}{\texttt{Colourings.lean}} and \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/FixedGraph.lean}{\texttt{FixedGraph.lean}} to bound both counts and isolate vertices on short cycles.
-The structure \texttt{Plan} in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Block.lean}{\texttt{Block.lean}} records the numerical
-hypotheses for the construction. Here $r$ and $s$ are the numbers
-of retained and deleted vertices per block, and $b$ counts edges
-per block. The following declarations from \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Construction.lean}{\texttt{Construction.lean}}
-specialize \texttt{Plan.witness} to Theorem~\ref{GwSOD-improved-lower}.\par
-\endgroup
+In \texttt{MasterThesis.LowerBound.Cubic},
+\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Cubic.lean}{\texttt{Cubic.lean}} constructs the graph of maximum degree three.
+The averaging argument in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Signing.lean}{\texttt{Signing.lean}} counts signings for
+all assignments of two colors. The lemma \texttt{weight} evaluates
+the sum for a fixed assignment by factoring it over the edges.
 \begin{lstlisting}
-def improved : Plan where
-  r := 28
-  s := 5
-  b := 75
-  q := 0.6401
-  D := 4.547
-  β := 0.6601
-  u := 0.008762
-  c := 0.0438
-  hr := by norm_num
-  hs := by norm_num
-  hq := by norm_num
-  hd := by norm_num
-  ht := by norm_num
-  hu := by norm_num
-  decay := by norm_num [ratio]
-  growth := by
-    have h := log_lt_log (by positivity : (0:ℝ) < (4.547:ℝ)^27)
-      (by norm_num : (4.547:ℝ)^27 < 2^59)
-    rw [log_pow, log_pow] at h
-    norm_num at h
-    linarith [log_two_lt_d9]
-  fit := by norm_num
-  gain := by norm_num
-  finiteSize := by
-    intro m hm
-    have h : (1000:ℝ) ≤ m := by exact_mod_cast hm
-    have hh := mul_le_mul_of_nonneg_right h (Nat.cast_nonneg m : (0:ℝ) ≤ m)
-    constructor
-    · apply Nat.cast_le (α:=ℝ) |>.mp
-      rw [Nat.cast_choose_two]
-      push_cast
-      linarith
-    · rw [Nat.cast_choose_two]
-      push_cast
-      constructor <;> linarith
+def label (c : V → Fin 2) (e : Sym2 V) : Fin 2 :=
+  if c e.out.1 = c e.out.2 then 0 else 1
 
-theorem vertex_lower (κ : ℝ) (hκ : 0 < κ) :
-    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
-      ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
-        Witness n (ε*n) (0.0438 * (log (κ/ε) / ε)) :=
-  improved.witness κ hκ
+def faults (E : Finset (Sym2 V)) (σ : E → Fin 2) (c : V → Fin 2) :=
+  univ.filter fun e : E => label c e.val ≠ σ e
+
+def Resistant (E : Finset (Sym2 V)) (σ : E → Fin 2) (r : ℝ) :=
+  ∀ c : V → Fin 2, r ≤ (#(faults E σ c) : ℝ)
+
+set_option exponentiation.threshold 7500 in
+theorem signing (E : Finset (Sym2 V)) (m : ℕ) (hm : 0 < m)
+    (hv : Fintype.card V = 5000*m) (he : #E ≤ 7500*m) :
+    ∃ σ : E → Fin 2, ∀ c : V → Fin 2, #E ≤ #(faults E σ c) + 7039*m := by
+  have bound : (2:ℕ)^(5000*m)*8^#E < 15^(7039*m) := by
+    refine lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide : 0 < 8) he)) ?_
+    rw [pow_mul,pow_mul,pow_mul,← mul_pow]
+    exact Nat.pow_lt_pow_left (by decide) hm.ne'
+  let Z (σ : E → Fin 2) := ∑ c : V → Fin 2, (15:ℕ)^(#E - #(faults E σ c))
+  have sumZ : ∑ σ, Z σ = 2^(5000*m)*16^#E := by
+    unfold Z
+    rw [sum_comm]
+    simp [weight,hv]
+  by_contra! bad
+  have h : ∑ _ : E → Fin 2, (15:ℕ)^(7039*m) ≤ ∑ σ, Z σ := by
+    refine sum_le_sum fun σ _ => ?_
+    obtain ⟨c,hc⟩ := bad σ
+    refine le_trans ?_ (single_le_sum (s:=univ)
+      (f:=fun c => (15:ℕ)^(#E - #(faults E σ c))) (fun _ _ => Nat.zero_le _) (mem_univ c))
+    exact Nat.pow_le_pow_right (by decide) (by omega)
+  rw [sumZ,sum_const,card_univ,Fintype.card_fun,Fintype.card_fin,Fintype.card_coe,
+    smul_eq_mul,show 16 = 8*2 by decide,mul_pow,← mul_assoc,mul_comm (2^#E)] at h
+  exact (Nat.mul_lt_mul_of_pos_right bound (by positivity : 0 < 2^#E)).not_ge h
 \end{lstlisting}
 
 \clearpage
-For a fixed \texttt{P : Plan}, the argument below chooses a threshold
-independent of $n$. The lemma \texttt{assemble} performs the odd
-subdivision, and \texttt{losses} accounts for rounding and short cycles.
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-theorem witness (κ : ℝ) (hκ : 0 < κ) :
-    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
-      ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
-        Witness n (ε*n) (P.c * (log (κ/ε) / ε)) := by
-  obtain ⟨M,hM⟩ := eventually_atTop.mp P.eventually_small
-  have hu := P.hu
-  have ht := P.ht
-  have hg := sub_pos.mpr P.gain
-  have hd : 0 < P.D := by linarith [P.hd]
-  let B := 1 + M/P.u + ((P.s:ℝ)+P.D*κ)/(P.s*P.u-P.c)
-  refine ⟨min 1 (κ/exp B),by positivity,?_⟩
-  intro ε hp he n hn
-  let L := log (κ/ε)
-  obtain ⟨he₁,he₂⟩ := le_min_iff.mp he
-  have hb : B ≤ L := by
-    apply exp_le_exp.mp
-    unfold L
-    rw [exp_log (by positivity)]
-    exact (le_div_iff₀ hp).mpr (by linarith [(le_div_iff₀ (exp_pos B)).mp he₂])
-  have hl : 0 < L := lt_of_lt_of_le (by unfold B; positivity) hb
-  have hsmall : P.s*ε + P.D*κ ≤ (P.s*P.u-P.c)*L := by
-    have h : ((P.s:ℝ)+P.D*κ)/(P.s*P.u-P.c) ≤ L := by
-      unfold B at hb
-      linarith [show 0 ≤ (M:ℝ)/P.u by positivity]
-    linarith [(div_le_iff₀ hg).mp h,mul_le_mul_of_nonneg_left he₁
-      (Nat.cast_nonneg P.s : (0:ℝ) ≤ P.s)]
-  let m := ⌊P.u*(L/ε)⌋₊
-  let k := ⌈P.β*L⌉₊
-  have hm : M ≤ m := by
-    apply Nat.le_floor
-    have h : (M:ℝ)/P.u ≤ L := by
-      unfold B at hb
-      linarith [show 0 ≤ ((P.s:ℝ)+P.D*κ)/(P.s*P.u-P.c) by positivity]
-    rw [mul_comm]
-    exact (div_le_iff₀ hu).mp (h.trans (le_div_self hl.le hp he₁))
-  have hm' : (m:ℝ) ≤ P.u*(L/ε) := Nat.floor_le (by positivity)
-  have hk : P.β*L ≤ (k:ℝ) := Nat.le_ceil _
-  change 221*(L/ε) ≤ (n:ℝ) at hn
-  have hmul : (m:ℝ)*ε ≤ P.u*L := by
-    apply (le_div_iff₀ hp).mp
-    rwa [mul_div_assoc]
-  obtain ⟨h₀,ha⟩ := hM m hm
-  obtain ⟨V,inst,G,hv,hc,hh⟩ := P.assemble m k n ε L hp h₀ ha
-    (lt_of_lt_of_le (mul_pos ht hl) hk) hmul hk
-    (by linarith [mul_le_mul_of_nonneg_left hn hu.le])
-  refine ⟨V,inst,G,hv,hc,?_⟩
-  intro S c h
-  exact (P.losses ε κ L k m hp hκ hl rfl hsmall
-    (Nat.ceil_lt_add_one (by positivity : 0 ≤ P.β*L)).le
-    (Nat.lt_floor_add_one _).le).trans (hh S c h)
+\subsection{From signs to a prescribed order}
+The lemma \texttt{restore} in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Signing.lean}{\texttt{Signing.lean}} controls the number
+of failures when deleted vertices return. The proof in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/SignedPaths.lean}{\texttt{SignedPaths.lean}}
+uses this bound in \texttt{realize} (Lemma~\ref{lem:transfer}).
+The path lengths can vary from edge to edge in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Section2_3/Subdivision.lean}{\texttt{Subdivision.lean}}.
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/CubicBounds.lean}{\texttt{CubicBounds.lean}}, \texttt{Source} expresses $\mathcal S(a)$
+and \texttt{amplify} proves Lemma~\ref{lem:amplify}.
+Only \texttt{from\_maxcut} requires the extra hypothesis established
+in Section~\ref{sec:external}. The theorem \texttt{vertex\_lower}
+supplies the unconditional bound used in the formalized corollary.
+\begin{lstlisting}
+def SourceWith (g : ℕ → ℕ) (a : ℝ) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ᶠ m : ℕ in atTop, ∀ k : ℕ, 2 ≤ k →
+    ∃ G : SimpleGraph (Fin (5000*m)), Subcubic G ∧ Thin G (g k) ∧
+      ∃ σ : G.edgeFinset → Fin 2, Resistant G.edgeFinset σ (a*(5000*m)-C*2^k)
+
+abbrev Source := SourceWith id
+
+theorem elementary : Source 0.0922 := by
+  refine ⟨5,by norm_num,?_⟩
+  filter_upwards [eventually_ge_atTop 1] with m hm
+  intro k hk
+  obtain ⟨G,hg,ht,lo,hi⟩ := base (Fin (5000*m)) k hk
+  rw [Fintype.card_fin] at lo hi
+  obtain ⟨σ,hσ⟩ := signing G.edgeFinset m hm (Fintype.card_fin _) (by omega)
+  refine ⟨G,hg,ht,σ,?_⟩
+  intro c
+  have h := hσ c
+  have h' : 461*m ≤ #(faults G.edgeFinset σ c) + 5*2^k := by omega
+  have hh : 461*(m:ℝ) ≤ (#(faults G.edgeFinset σ c):ℝ) + 5*2^k := by exact_mod_cast h'
+  linarith
+
+def Lower (b : ℝ) : Prop :=
+  ∀ κ : ℝ, 0 < κ → ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+    ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
+      Witness n (ε*n) (b * (log (κ/ε) / ε))
+
+theorem amplify {a b : ℝ} (hs : Source a) (ha : 0 < a) (hb : b < 0.9513*a) :
+    Lower b := by
+  apply amplifyWith (β:=1.4426) (d:=0.65944) hs ha hb <;> norm_num
+
+theorem vertex_lower : Lower 0.0877 :=
+  amplify elementary (by norm_num) (by norm_num)
+
+theorem from_maxcut (h : Source 0.11415) : Lower 0.1085 :=
+  amplify h (by norm_num) (by norm_num)
+\end{lstlisting}
+
+\clearpage
+\subsection{The cubic graph hypothesis}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/CubicBounds.lean}{\texttt{CubicBounds.lean}}, the argument for
+Theorem~\ref{thm:cage} starts after packing disjoint copies.
+The definition of \texttt{target} uses integer division.
+The lemma \texttt{amplifyWith} allows a general girth function
+and checks the vertex budget and rounding errors.
+\begin{lstlisting}
+def target (k : ℕ) := 4*((k+2)/3)
+
+def CageInput : Prop :=
+  ∃ D : ℕ, ∀ m k : ℕ, 2 ≤ k →
+    ∃ G : SimpleGraph (Fin (5000*m)), Subcubic G ∧ Thin G (target k) ∧
+      7500*m ≤ #G.edgeFinset + D*2^k
+
+theorem cage_signing (h : CageInput) : SourceWith target 0.0922 := by
+  obtain ⟨D,h⟩ := h
+  refine ⟨D+1,by positivity,?_⟩
+  filter_upwards [eventually_ge_atTop 1] with m hm
+  intro k hk
+  obtain ⟨G,hg,ht,lo⟩ := h m k hk
+  have hi := sum_le_sum (s:=univ) (fun v _ => hg v)
+  rw [G.sum_degrees_eq_twice_card_edges,sum_const,card_univ,Fintype.card_fin,smul_eq_mul] at hi
+  obtain ⟨σ,hσ⟩ := signing G.edgeFinset m hm (Fintype.card_fin _) (by omega)
+  refine ⟨G,hg,ht,σ,?_⟩
+  intro c
+  have hc := hσ c
+  have h' : 461*m ≤ #(faults G.edgeFinset σ c) + D*2^k := by omega
+  have hh : 461*(m:ℝ) ≤ (#(faults G.edgeFinset σ c):ℝ) + D*(2:ℝ)^k := by exact_mod_cast h'
+  linarith [show (0:ℝ) ≤ 2^k by positivity]
+
+theorem from_cages (h : CageInput) : Lower 0.1165 := by
+  apply amplifyWith (α:=1.2636) (β:=1.9234) (d:=0.657) (cage_signing h)
+  · norm_num
+  · norm_num
+  · norm_num
+  · norm_num
+  · norm_num
+  · norm_num
+  · intro k
+    have H : 4*(k:ℝ) ≤ 3*target k := by
+      exact_mod_cast (show 4*k ≤ 3*target k by unfold target; omega)
+    linarith [Nat.cast_nonneg (α:=ℝ) k]
 \end{lstlisting}
 
 \clearpage
@@ -719,12 +1011,12 @@ theorem extremal_bounds (δ : ℝ) (hd : 0 < δ) :
     ∃ K : ℝ, 1 < K ∧ ∀ κ : ℝ, 0 < κ →
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
     ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
-    Bounds n ε false (0.0438 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
-    Bounds n ε true ((1-δ)/ε^2) ((16+δ)/ε^2) := by
+    Bounds n ε false (0.0877 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
+    Bounds n ε true ((1-δ)/ε^2) ((π^2/2+δ)/ε^2) := by
   obtain ⟨K,hK,hup⟩ := theorem_2_4.{0} δ hd
   refine ⟨K,hK,?_⟩
   intro κ hκ
-  obtain ⟨ε₀,h₀,hlo⟩ := vertex_lower κ hκ
+  obtain ⟨ε₀,h₀,hlo⟩ := Cubic.vertex_lower κ hκ
   let B := 2 + 48/δ
   refine ⟨min ε₀ (min 1 (min (δ/4) (κ/exp B))),by positivity,?_⟩
   intro ε hp hu n hn

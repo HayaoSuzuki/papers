@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{alon2003maximum}
 N.~Alon, B.~Bollob{\'a}s, M.~Krivelevich, and B.~Sudakov.
@@ -10,6 +10,16 @@ N.~Alon and M.~Krivelevich.
 \newblock Testing {$k$}-colorability.
 \newblock {\em SIAM Journal on Discrete Mathematics}, 15(2):211--227, 2002.
 
+\bibitem{balogh2021max}
+J.~Balogh, F.~C. Clemen, and B.~Lidick{\'y}.
+\newblock Max cuts in triangle-free graphs.
+\newblock \href{https://arxiv.org/abs/2103.14179}{arXiv:2103.14179}, 2021.
+
+\bibitem{biggs1983sextet}
+N.~L. Biggs and M.~J. Hoare.
+\newblock The sextet construction for cubic graphs.
+\newblock {\em Combinatorica}, 3:153--165, 1983.
+
 \bibitem{bollobas1979graph}
 B.~Bollob{\'a}s.
 \newblock {\em Graph Theory: An Introductory Course}, volume~63 of {\em Graduate Texts in Mathematics}.
@@ -20,10 +30,25 @@ P.~Erd{\H{o}}s, R.~Faudree, J.~Pach, and J.~Spencer.
 \newblock How to make a graph bipartite.
 \newblock {\em Journal of Combinatorial Theory, Series B}, 45(1):86--98, 1988.
 
+\bibitem{furedi2013history}
+Z.~F{\"u}redi and M.~Simonovits.
+\newblock The history of degenerate (bipartite) extremal graph problems.
+\newblock \href{https://arxiv.org/abs/1306.5167}{arXiv:1306.5167}, 2013.
+
 \bibitem{gyori1997graphs}
 E.~Gy{\H{o}}ri, A.~V. Kostochka, and T.~{\L}uczak.
 \newblock Graphs without short odd cycles are nearly bipartite.
 \newblock {\em Discrete Mathematics}, 163(1):279--284, 1997.
+
+\bibitem{harpeled2018two}
+S.~Har-Peled and S.~Rahul.
+\newblock Two (known) results about graphs with no short odd cycles.
+\newblock \href{https://arxiv.org/abs/1810.01832}{arXiv:1810.01832}, 2018.
+
+\bibitem{harangi2025rsb}
+V.~Harangi.
+\newblock {RSB} bounds on the maximum cut.
+\newblock \href{https://arxiv.org/abs/2506.21296v1}{arXiv:2506.21296v1}, 2025.
 
 \bibitem{komlos1997covering}
 J.~Koml{\'o}s.
@@ -35,5 +60,15 @@ H.~Suzuki.
 \newblock {Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics}.
 \newblock Master's thesis, The University of Electro-Communications, 2014.
 \newblock \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/papers/Master-Thesis.pdf}{Revised edition, 2026}.
+
+\bibitem{weiss1984girths}
+A.~Weiss.
+\newblock Girths of bipartite sextet graphs.
+\newblock {\em Combinatorica}, 4:241--245, 1984.
+
+\bibitem{wormald1999models}
+N.~C. Wormald.
+\newblock Models of random regular graphs.
+\newblock In {\em Surveys in Combinatorics, 1999}, volume 267 of {\em London Mathematical Society Lecture Note Series}, pages 239--298. Cambridge University Press, 1999.
 
 \end{thebibliography}

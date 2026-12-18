@@ -6,9 +6,19 @@ $X_v$ と $X_e$ を、二部グラフにするために必要な頂点と辺の�
 
 ## 論文版での検証結果
 
-- [頂点下界](anc/ChapterTwo/Construction.lean) は第 1 節の $0.0425T$ を `degree_five` で証明した。さらに第 4 節の平均次数を $50/11$ に変え、$N=33m$、$M=75m$、削除数 $5m$、$m=\lfloor0.008762T\rfloor$、$k=\lceil0.6601L\rceil$ として、`vertex_lower` で **$0.0438T$** を得た。最適性は主張しない。
-- [辺削除数](anc/ChapterTwo/Extremal.lean) は `edge_bounds` で第 2 節の有限サイズ評価を、`extremal_bounds` で $n\ge221T$ に一様な $1-\delta$ と $16+\delta$ の評価を証明した。
-- [頂点上界](anc/ChapterTwo/Components.lean) は `component_bound` で残った連結成分ごとに費用を評価し、有限サイズの上界を改善した。連結グラフについて、この式で $j$ を最適化しても一様な主要係数 2 を下げられないことは `rate_floor` と原稿第 2 節を参照。
+今回の下界と漸近評価は、十分小さい $\varepsilon>0$ と全ての整数 $n\ge221T$ で成り立つ。定数の最適性は主張しない。
+
+| 対象 | 前稿 | 今回の結果 | Lean での検証範囲 |
+|---|---|---|---|
+| 頂点下界 | $0.0438T$ | $0.0877T$ | [`Cubic.vertex_lower`](anc/ChapterTwo/CubicBounds.lean) で全体を証明 |
+| 頂点下界（ランダムな 3 正則グラフ） | — | $0.1085T$ | `from_maxcut` は `Source 0.11415` を仮定。仮定の証明は原稿第 3.3 節 |
+| 頂点下界（周長の大きい 3 正則グラフ） | — | $0.1165T$ | `from_cages` は `CageInput` を仮定。四元数による構成と必要な個数のコピーを並べる議論は原稿第 3.4 節 |
+| $\varepsilon^2$ 倍した辺削除数の最大値 | $1-\delta$ 以上、$16+\delta$ 以下 | $1-\delta$ 以上、$\pi^2/2+\delta$ 以下 | [`Fixed.extremal_bounds`](anc/ChapterTwo/Extremal.lean) で全体を証明 |
+
+- 頂点下界では、[前稿の構成](anc/ChapterTwo/Construction.lean)に加え、最大次数 3 のグラフの各辺に 2 色の一致・不一致を指定する。[符号の数え上げ](anc/ChapterTwo/Signing.lean)で全ての彩色が違反する辺数を下から押さえ、[各辺の細分](anc/ChapterTwo/SignedPaths.lean)でその指定を道の長さの偶奇として実現した。削除した頂点を一つ戻すごとに増える違反は高々一つである。
+- [Harangi (2025)](https://arxiv.org/abs/2506.21296v1) の定理 1.2 と表 2 から最大カットの割合を $0.9239$ 以下と評価した。第 3.3 節には数値の有理数による検算と、短い閉路の個数を周長のパラメータに一様に評価する議論を記した。
+- [辺上界](anc/ChapterTwo/AngleCut.lean) は残り頂点数の二乗の差を使って層を選び、片側の色を反転するかどうかを選んで費用を半減する。全ての $n$ で $X_e\le9\pi^2/(8\varepsilon^2)$。前稿の $36/\varepsilon^2$ も従う。
+- [頂点上界](anc/ChapterTwo/Components.lean) の主要係数は 2 のまま。`component_bound` の評価は [Har-Peled・Rahul (2018)](https://arxiv.org/abs/1810.01832) のランダム分割で半径の範囲を変えても導ける。比較は原稿第 2.3 節に記した。連結グラフで $j$ の最適化だけでは一様な主要係数 2 を下げられないことは `rate_floor` と原稿第 2.2 節を参照。
 
 ## 当初の目標
 

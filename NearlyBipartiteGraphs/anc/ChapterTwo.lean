@@ -30,4 +30,9 @@ public import ChapterTwo.Colourings
 public import ChapterTwo.FixedGraph
 public import ChapterTwo.Block
 public import ChapterTwo.Construction
+public import ChapterTwo.AngleCut
+public import ChapterTwo.Cubic
+public import ChapterTwo.Signing
+public import ChapterTwo.SignedPaths
+public import ChapterTwo.CubicBounds
 public import ChapterTwo.Extremal
