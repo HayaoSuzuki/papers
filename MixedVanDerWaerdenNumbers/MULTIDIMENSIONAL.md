@@ -226,11 +226,11 @@ $$
 | 5 | 1024 | 7 | $40003/41472$ | 0.964578511 | 0.967299655 |
 | 6 | 4096 | 9 | $20383/20736$ | 0.982976467 | 0.983786408 |
 
-$k=3$ には[等比数列の原稿の三項専用の評価](../GeometricProgressions/IDEAS.md) $<0.769986$ がある。ここでの改善は $k=4,5,6$ について、[一般の長さを扱った旧稿](../GeometricProgressions/IDEAS.md#一般の長さに対する上界)（コミット `224e3d6`）の数値表と比較したものである。
+$k=3$ には[第6節の60族を使う評価](../GeometricProgressions/anc/ChapterOne/Smooth/Density.lean) $<0.769882651$ がある。ここでの改善は $k=4,5,6$ について、[一般の長さを扱った旧稿](../GeometricProgressions/IDEAS.md#旧稿の記録)（コミット `224e3d6`）の数値表と比較したものである。
 
 ## 6. ブロックをまたぐ等比数列と孤立点
 
-[等比数列の原稿](../GeometricProgressions/main.tex)の定理1を、複数の倍率を同時に使える形に拡張する。$M=\prod_{r\in P}r$ とし、公比を $P$ に制限したときの $[1,n]$ での最大要素数を $F_P(n)$、$\limsup_n F_P(n)/n$ を $\beta_P$ とする。$p,q\notin P$ は $p<q<2p$ を満たす素数とする。
+[等比数列の原稿](../GeometricProgressions/main.tex)の素数対を加える評価を、複数の倍率を同時に使える形に拡張する。$M=\prod_{r\in P}r$ とし、公比を $P$ に制限したときの $[1,n]$ での最大要素数を $F_P(n)$、$\limsup_n F_P(n)/n$ を $\beta_P$ とする。$p,q\notin P$ は $p<q<2p$ を満たす素数とする。
 
 $P$ の素数だけからなる正整数 $v$ を選ぶ。正整数 $h$ が次を満たすとする。
 
@@ -249,7 +249,7 @@ $$
 \tag{5}
 $$
 
-$V=\{(1,2^d)\}$ で原稿の定理1を得る。
+$V=\{(1,2^d)\}$ で原稿の単一倍率の評価を得る。
 
 **証明。** $\gcd(b,M)=1$ を満たす $b$ でブロックを区別する。$n<hb$ なら、点 $bv\le n$ を戻してもブロック内に禁止等比数列は生じない。実際、公比が $P$ に支えられている限り、全項は同じブロックに属する。$b$ で割ると、$v$ を含み末項が $h$ 未満の等比数列になってしまう。
 
@@ -270,16 +270,16 @@ $$
 | 5 | $(1,16),(2,16),(3,48),(4,16),(6,48),(9,81),(12,48),(18,144)$ |
 | 6 | $(1,32),(2,32),(3,96),(4,32),(6,96),(9,243),(12,96),(18,288),(27,243),(36,288),(54,486)$ |
 
-**三項では原稿の35族を残す。** $P=\{2,3,5,7\}$、$(p,q)=(11,13)$ とし、$(6,9),(15,25),(21,49),(35,49),(70,98),(105,147)$ を追加する。例えば $n/1089<a\le n/1014$、$\gcd(a,2310)=1$ なら $6a(121,143,169)$ が使える。既存の35族の倍率は $1,2,3,5,7,10,14$ なので新しい6族と交わらない。追加の改善量は $886136/17359667325$ である。計算には原稿の丸め前の保証値 $1-(99451298971\cdot 8/35+269678362)/10^{11}$ を使った。
+**三項では60族を同時に使う。** $P=\{2,3,5,7\}$ とする。倍率 $v$ が $r^2$（$r>1$）の倍数なら $v/r^2,v/r,v$ があるので、孤立点の候補は $210$ の約数16個に限られる。各 $v$ を含む三項等比数列の末項の最小値は $h=\min(\{4v\}\cup\{v^2/x:x\mid v^2,\ 1\le x<v\})$ である。$(11,13),(17,19),(23,29),(31,37),(41,43)$ の各対 $(p,q)$ に対し $q^2v<p^2h$ を満たす組をすべて使う。$a$ は $p$ 以下のすべての素数と互いに素に取る。こうすると異なる素数対で同じ項を数えることもない。旧稿（コミット `e33388e`）の41族をすべて含み、さらに19族が使える。
 
 | $k$ | 比較した上界 | 追加した族の数 | 組み合わせた上界（未満） |
 |---:|---:|---:|---:|
-| 3 | 原稿の三項専用の評価 0.769986 | 6 | **0.769934916** |
+| 3 | 旧稿の41族による 0.769934916 | 19 | **0.769882651** |
 | 4 | 第5節の 0.918711777 | 5 | **0.917860609** |
 | 5 | 第5節の 0.964578511 | 8 | **0.964415746** |
 | 6 | 第5節の 0.982976467 | 11 | **0.982947616** |
 
-表は公比を制限しない集合の上密度に対する上界である。原稿の修論改良式で使う奇数の族や公比 $9/7$ の族は、今回数えた欠落と重なる可能性があるため、改善量をそのまま加算していない。素数対や倍率の選択の最適性は主張しない。
+表は公比を制限しない集合の上密度に対する上界である。原稿の定理1で使う奇数の族や公比 $9/7$ の族は、今回数えた欠落と重なる可能性があるため、改善量をそのまま加算していない。素数対や倍率の選択の最適性は主張しない。
 
 ## 7. 公比を固定したときの最大本数と最小被覆数
 
@@ -348,12 +348,12 @@ $P$ の外の素数を昇順に並べ、199までを隣の素数同士で重な�
 
 | $k$ | 素数対 | 倍率数 | 第6節の上界 | 今回の $\alpha_k$ の上界（未満） |
 |---:|---|---:|---:|---:|
-| 3 | $(11,13)$ から $(197,199)$ まで21対 | 16 | 0.769934916 | **0.769488898** |
+| 3 | $(11,13)$ から $(197,199)$ まで21対 | 16 | 0.769882651 | **0.769488898** |
 | 4 | $(5,7)$ から22対 | 9 | 0.917860609 | **0.917529194** |
 | 5 | 同上 | 16 | 0.964415746 | **0.964379605** |
 | 6 | 同上 | 25 | 0.982947616 | **0.982943151** |
 
-数値の安全な丸めのために、$10^{15}B_{kt}$ は床を取り、$10^{15}B_{kt+1}$ は床に1を足してから引いた。
+この表は先行する素数対の両素数と互いに素な係数だけを使う。[等比数列の原稿](../GeometricProgressions/main.pdf)の定理2では係数の条件を緩め、素数対の順序も変えた。上表の数値の安全な丸めのために、$10^{15}B_{kt}$ は床を取り、$10^{15}B_{kt+1}$ は床に1を足してから引いた。
 
 (6) の最適性は公比・倍率・係数区間・互いに素という条件を固定したときに成立する。過去の各対の指数和が $d$ 未満になるまで係数を広げ、さらに対の順序を最適化すると、三項で $\alpha_3<0.768932912$ を得る。四〜六項の改善と証明は[補足ノート](LIFT.md)にまとめた。
 
@@ -380,7 +380,7 @@ $P$ の外の素数を昇順に並べ、199までを隣の素数同士で重な�
 | 有理数での密度上界 | [`upperDensity_three` から `upperDensity_six`、`rounding`](../GeometricProgressions/anc/ChapterOne/Simplex/Numeric.lean) |
 | 孤立点を使った不等式 (5) | [`Across.finite_extension`、`Across.extension`、`Across.unit_case`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossExtension.lean) |
 | ブロック内外の欠落を加算する補題 | [`Across.boost`](../GeometricProgressions/anc/ChapterOne/Simplex/Across.lean)、[`Across.quiet_of_test`、`Across.table_boost`](../GeometricProgressions/anc/ChapterOne/Simplex/Quiet.lean) |
-| 第6節の上界 | [`Across.extra_gain`、`Across.bound_three`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossTriples.lean)、[`Across.bound_four` から `Across.bound_six`、`Across.decimals`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossNumeric.lean) |
+| 第6節の上界 | [`SmoothProof.label_count`](../GeometricProgressions/anc/ChapterOne/Smooth/Bonus.lean)、[`Across.bound_three`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossTriples.lean)、[`Across.bound_four` から `Across.bound_six`、`Across.decimals`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossNumeric.lean) |
 | 鎖の充填と被覆、(6) | [`Chains.packing`、`Chains.transversal`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Packing.lean)、[`Chains.minmax`、`Chains.stop_exists`、`Chains.limit`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/MinMax.lean) |
 | 倍率の候補と閾値の検査 | [`Chains.candidate`、`Chains.sharp`、`Chains.complete_of_tests`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Threshold.lean) |
 | 複数の公比の併用、丸め | [`Chains.separate`、`Chains.boost`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Schedule.lean)、[`Chains.rounded`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Rounding.lean) |

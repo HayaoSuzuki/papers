@@ -1,45 +1,85 @@
 # 長さ $k$ の等比数列を含まない集合の上密度
 
-[原稿](main.tex) · [PDF](main.pdf) · [先行研究と新規性の調査](PRIOR_WORK.md) · [修論の定理 1.4 の Lean 証明](../MasterThesis/ChapterOne/Section1_3/1_4.lean)
+[原稿](main.tex) · [PDF](main.pdf) · [先行研究と新規性の調査](PRIOR_WORK.md)
 
 ## 上密度をどこまで下げられるか
 
 長さ $k$ の等比数列を含まない自然数の部分集合 $A$ に対し、$A(n)=|A\cap\{1,\ldots,n\}|$、$d_U(A)=\limsup_{n\to\infty}A(n)/n$ とおく。公比は $1$ より大きい有理数をすべて許す。この条件の下での $d_U(A)$ の上限を $\alpha_k$ とする。
 
-[定理1と定理2の Lean 証明](anc/ChapterOne/Smooth/UpperDensity.lean) では、任意の $k\ge3$ に対する上界と、$k=3,4,5,6$ に対するより強い上界を証明した。三項では [McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の $0.772059$ を $0.769934916$ に改善した。
+[定理1](anc/ChapterOne/Smooth/GeneralBound.lean) と [定理2](anc/ChapterOne/Smooth/UpperDensity.lean) では、任意の $k\ge3$ で Nathanson と O'Bryant の上界を厳密に改善し、$k=3,4,5,6$ に対するより強い上界を証明した。三項では [McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の $0.772059$ を $0.768932912$ に改善した。
 
-| $k$ | 定理1の有限和による上界 | 定理2の上界（未満） |
-|---:|---:|---:|
-| 3 | 0.837087798 | 0.769934916 |
-| 4 | 0.926832027 | 0.917860609 |
-| 5 | 0.967299655 | 0.964415746 |
-| 6 | 0.983786408 | 0.982947616 |
+| $k$ | 定理1の第1式 | 定理1の第2式 | 定理2の上界（未満） |
+|---:|---:|---:|---:|
+| 3 | 0.830738591 | 0.838105497 | 0.768932912 |
+| 4 | 0.925641551 | 0.929883265 | 0.917404225 |
+| 5 | 0.966506004 | 0.965178415 | 0.964369817 |
+| 6 | 0.983639435 | 0.983353051 | 0.982942381 |
+
+定理1の数値は素数対を $m=1000$ まで、混合数による追加補正を $r=16$ まで使った。各行で小さい方の上界を取れる。
 
 ## 任意の長さに対する改善
 
-$d=k-1$、$p_j$ を第 $j$ 素数、$P_j=\prod_{i=1}^j p_i$、$D_j=\varphi(P_j)/P_j$ とする。Nathanson と O'Bryant の上界を $U_k$ とすると、修論の定理1.4の上界は
+$d=k-1$、$p_j$ を第 $j$ 素数、$P_j=\prod_{i=1}^j p_i$、$D_j=\varphi(P_j)/P_j$ とする。Nathanson と O'Bryant の上界を $U_k$ とする。定理1は、これまでの一般上界 $R_k$ と [指数格子の研究ノート第4節](../MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md) の上界 $1-\mathcal D_d$ の両方を厳密に改善する。
+
 $$
- V_k=U_k-\sum_{m\ge5}D_{m-1}(p_m^{-d}-p_{m+1}^{-d}).
+\begin{aligned}
+R_k&=U_k-\sum_{m\ge5}H_m-E_k-\Delta_k,\\
+\alpha_k&\le\min\left\{R_k-I_d,\ 1-\mathcal D_d-\sum_{m\ge4}H_m\right\}
+<\min\{R_k,1-\mathcal D_d\}.
+\end{aligned}
 $$
-第2節の定理3に元の証明を収録した。定理1はさらに
+
+ここで $H_4=\frac4{15}(7^{-d}-10^{-d})$ とし、以下の $H_m$ は $m\ge5$ に対する式である。奇数部分を固定した列で、$r$ 個の欠落が必要になる最初の長さを $w_r=w_2(k;r)$ とおく。三つの改善量は次の通りである。
+
 $$
- \alpha_k\le V_k-\sum_{m\ge5}C_m/p_m-E_k-\Delta_k<V_k<U_k
+\begin{aligned}
+ H_m &=D_{m-1}\left(p_m^{-d}-p_{m+1}^{-d}+
+          \frac{p_{m+1}^{-d}-(2p_{m-1})^{-d}}{p_m}\right),\\
+ E_k &=\frac{12}{35}(10^{-d}-11^{-d}),\\
+ \Delta_k &=\sum_{r\ge1}2^{-w_r}-\frac1{2^k-1}.
+\end{aligned}
 $$
-を与える。$C_m/p_m$ は隣り合う素数の比を使うときに残せる倍数、$E_k$ は公比 $9/7$ の族、$\Delta_k$ は奇数部分を固定した列の指数に対する混合ファン・デル・ヴェルデン数から得る。[修論との比較](anc/ChapterOne/Section1_3/1_4.lean) と [混合数の論文](../MixedVanDerWaerdenNumbers/main.pdf) を参照。$k=6t+10$ では $w_2(k;5)=5k-9$ を使い、[第5項の寄与](anc/ChapterOne/Smooth/FiveColours.lean) から $\Delta_k\ge G_k+510/2^{5k}$ となる。これは $\Delta_k$ の下界であり、$\Delta_k$ と重ねて差し引くことはできない。
+
+[有限区間での数え上げ](anc/ChapterOne/Section1_3/1_4/Progressions.lean) では、奇数部分を固定した列、公比が隣り合う素数の比である列、公比 $9/7$ の列を使う。隣り合う素数の比については、次の族と重ならない $p_m$ の倍数も残す。各族で数える欠落は重ならないので、非負の寄与の部分和は有界である。[両方の和の極限](anc/ChapterOne/Section1_3/1_4/Direct.lean) を取ると $R_k$ が得られる。$w_r\le rk$ より $\Delta_k\ge0$ であり、$E_k>0$ だけで厳密な改善が分かる。
+
+[混合数の論文](../MixedVanDerWaerdenNumbers/main.pdf) によれば、$k=6t+10$ では $w_2(k;5)=5k-9$ となる。[第5項の寄与](anc/ChapterOne/Smooth/FiveColours.lean) から $\Delta_k\ge G_k+510/2^{5k}$ となる。これは $\Delta_k$ の下界であり、$\Delta_k$ と重ねて差し引くことはできない。
+
+## 二次元格子から得る二つの改善
+
+$2^d3^B\le3^d<2^d3^{B+1}$ とし、$T=\max(3^d,2^{d+1}3^B)$、$W=\min(4^d,2^d3^{B+1})$ とおく。任意の $d\ge2$ で $T<W$ が成り立つ。
+
+[第1式の証明](anc/ChapterOne/Section1_3/1_4/Vertical.lean) では、$n/W<u\le n/T$、$\gcd(u,210)=1$ を満たす $u$ ごとに $u,3u,\ldots,3^du$ を加える。この列の項 $a$ から始まる公比2の列では、数えるべき欠落は高々1個である。1個必要な場合は $2a,4a,\ldots,2^{d+1}a$ の中から選べる。奇数の族とも重ならないので、$I_d=\frac8{35}(1/T-1/W)$ をさらに引ける。
+
+[第2式の証明](anc/ChapterOne/Smooth/AxesBound.lean) では、公比2と3の列を格子全体に配置する。これで $\mathcal D_d=\frac13(\sum_{j=0}^B(2^d3^j)^{-1}+2/T)$ が得られる。$m\ge4$ の素数対の列は全項が $6$ と互いに素で $n/2^d$ を超えるため、格子での欠落と重ならない。二つの評価の間では欠落が重なるため、改善量は合算しない。
 
 ## ブロックをまたぐ等比数列
 
-第3節の定理4は、公比の素因数を有限集合 $\mathcal S$ に限った上界 $\beta_{\mathcal S}$ を、外の素数 $p<q<2p$ を加えて下げる。$Q=\prod_{p\in\mathcal S}p$ とすると
+第3節の系4は、公比の素因数を有限集合 $\mathcal S$ に限った上界 $\beta_{\mathcal S}$ を、外の素数 $p<q<2p$ を加えて下げる。$Q=\prod_{p\in\mathcal S}p$ とすると
 $$
  \beta_{\mathcal S\cup\{p,q\}}
  \le\beta_{\mathcal S}-\frac{\varphi(Qp)}{Qp}
  \left(\frac{1}{q^d}-\frac{1}{(2p)^d}\right).
 $$
-[補題6](anc/ChapterOne/Simplex/AcrossExtension.lean) では同じ素数対に複数の倍率を使う。[三項の証明](anc/ChapterOne/Simplex/AcrossTriples.lean) は、$\mathcal S=\{2,3,5,7\}$ でブロック内の等比数列に現れない点を使い、35族に公比 $13/11$ の6族を加えた。追加の改善量は $886136/17359667325$ である。[四項から六項の証明](anc/ChapterOne/Simplex/AcrossNumeric.lean) は $\mathcal S=\{2,3\}$ と公比 $7/5$ を使う。詳しい表は[指数格子の研究ノート](../MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md) にある。
+
+[補題3](anc/ChapterOne/Simplex/Chains/MinMax.lean) は公比 $q/p$ と倍率 $v$ を固定したときに使える等比数列の本数を求める。係数 $a$ に対して、$a$ と $aq/p$ がともに使えるときに両者を結ぶ。こうしてできる鎖の大きい端から $k$ 本おきに選ぶと、各列の指数区間が重ならない。最後まで選べば、選んだ各列の初項だけで全候補を打てるため、この選び方は最適である。系4は倍率 $1$ と鎖の端にある列だけを使う。
+
+三項では $\mathcal S=\{2,3,5,7\}$ とする。平方因子 $r^2$（$r>1$）を持つ倍率 $v$ は $v/r^2,v/r,v$ の末項になるため、候補は $210$ の約数16個に絞られる。各 $v$ を含む三項等比数列の末項の最小値は
+$$
+ h(v)=\min\left(\{4v\}\cup\{v^2/x:x\mid v^2,\ 1\le x<v\}\right).
+$$
+
+定理2では、$\mathcal S$ の外にある199以下の素数を小さい順に2個ずつ組にする。三項は21組、四〜六項は22組を使い、各鎖の端から距離 $0,k$ の列を選ぶ。[指数格子の研究ノート](../MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md) の第7節から、この構成を次のように強める。
+
+1. 先に使った各素数対 $(r,s)$ について、係数 $a$ の素因数の指数和が $\nu_r(a)+\nu_s(a)<d$ なら利用する。現在の素数対では各項の指数和が $d$ 以上なので、最初に $d$ に達する対がその列を一意に特定する。[重複を除く証明](anc/ChapterOne/Simplex/Chains/LiftCount.lean) を参照。
+2. 対 $P$ が単独で与える寄与を $g(P)$、後の対で使える係数の割合を $c(P)$ とおく。隣の対と交換したときの差を比較すると、$g(P)/(1-c(P))$ の降順が最適になる。[交換の証明](anc/ChapterOne/Simplex/Chains/Priority.lean) は素数対と倍率、鎖の距離を固定した場合を扱う。
+
+[三項の計算](anc/ChapterOne/Simplex/Chains/LiftBounds.lean) では、従来の条件で $0.769488898$、指数和の条件に緩めて $0.768942991$、素数対の順序を変えて $0.768932912$ を得る。
+
+より少ない素数での比較として、三項で最初の5組だけを使い、係数を $p$ と互いに素に限ると、[60族](anc/ChapterOne/Smooth/Bonus.lean) から [上界 $0.769882651$](anc/ChapterOne/Smooth/Density.lean) が得られる。この改善量を鎖の寄与に加えると、同じ欠落を重ねて数えることになる。
 
 ## 最適上密度との距離
 
-第5節の補題10は $1-\beta_{\mathcal S}$ を指数格子の混合数の逆数和で表す。[第6節の定理11](anc/ChapterOne/Smooth/MixedLimit.lean) では任意の素数集合について有限区間の最大割合の極限を示した。$\mathcal P_y$ を $y$ 以下の素数全体とすると
+第5節の補題7は $1-\beta_{\mathcal S}$ を指数格子の混合数の逆数和で表す。[第6節の定理8](anc/ChapterOne/Smooth/MixedLimit.lean) では任意の素数集合について有限区間の最大割合の極限を示した。$\mathcal P_y$ を $y$ 以下の素数全体とすると
 $$
  0<\beta_{\mathcal P_y}-\alpha_k\le\sum_{p>y,\ p\text{ prime}}p^{-(k-1)}.
 $$

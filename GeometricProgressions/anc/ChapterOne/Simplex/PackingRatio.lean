@@ -60,16 +60,6 @@ theorem free_of_ratio {d : ℕ} (hd : 2 ≤ d) {A : Set ℕ}
   obtain ⟨t,ht,hm⟩ := h a q r ha hq hr
   exact ⟨t, Nat.lt_succ_of_le ht, by rwa [he t ht]⟩
 
-theorem exists_B (d : ℕ) : ∃ B : ℕ, 2^d * 3^B ≤ 3^d ∧ 3^d < 2^d * 3^(B+1) := by
-  have h : 0 < 2^d := Nat.pow_pos (by decide)
-  have hpos : 0 < 3^d / 2^d :=
-    Nat.div_pos (Nat.pow_le_pow_left (by decide) _) h
-  refine ⟨Nat.log 3 (3^d / 2^d), ?_, ?_⟩
-  · rw [Nat.mul_comm, ← Nat.le_div_iff_mul_le h]
-    exact Nat.pow_log_le_self _ hpos.ne'
-  · rw [Nat.mul_comm, ← Nat.div_lt_iff_lt_mul h]
-    exact Nat.lt_pow_succ_log_self (by decide) _
-
 theorem B_floor {d B : ℕ} (lo : 2^d * 3^B ≤ 3^d) (hi : 3^d < 2^d * 3^(B+1)) :
     B = ⌊(d : ℝ) * Real.log (3/2) / Real.log 3⌋₊ := by
   have h3 := Real.log_pos (by norm_num : (1 : ℝ) < 3)

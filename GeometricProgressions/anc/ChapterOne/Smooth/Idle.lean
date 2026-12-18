@@ -1,8 +1,10 @@
 module
 public import ChapterOne.Smooth.Fibres
 import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Data.Nat.Squarefree
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
@@ -10,14 +12,14 @@ namespace MasterThesis.SmoothProof
 open Finset Density
 
 abbrev PairId := Fin 5
-abbrev PointId := Fin 7
+abbrev PointId := Fin 16
 
 def left (i : PairId) : ℕ := [11,17,23,31,41].get i
 def right (i : PairId) : ℕ := [13,19,29,37,43].get i
 def modulus (i : PairId) : ℕ := [2310,510510,223092870,200560490130,304250263527210].get i
 
-def point (j : PointId) : ℕ := [1,2,3,5,7,10,14].get j
-def first (j : PointId) : ℕ := [4,4,9,20,28,20,28].get j
+def point (j : PointId) : ℕ := [1,2,3,5,6,7,10,14,15,21,30,35,42,70,105,210].get j
+def first (j : PointId) : ℕ := [4,4,9,20,9,28,20,28,25,49,36,49,49,98,147,225].get j
 
 def lower (i : PairId) (j : PointId) := (right i)^2 * point j
 def upper (i : PairId) (j : PointId) := (left i)^2 * first j
@@ -31,38 +33,48 @@ theorem ordered : ∀ i j : PairId, i < j →
     (left i * right i).Coprime (left j) ∧ (left i * right i).Coprime (right j) := by
   decide +kernel
 
-theorem pointFacts : ∀ j : PointId, 0 < point j ∧ point j ∣ 210^16 := by decide +kernel
+theorem pointFacts : ∀ j : PointId, 0 < point j ∧ point j ∣ 210 := by decide +kernel
+
+theorem point_divides (j : PointId) : point j ∣ 210^16 :=
+  (pointFacts j).2.trans (dvd_pow_self _ (by decide))
 
 theorem point_unique : ∀ i j : PointId, point i = point j → i = j := by decide +kernel
 
-theorem intervalFacts : ∀ i j, 0 < lower i j ∧ lower i j < upper i j := by decide +kernel
+theorem intervalFacts : ∀ i j, 0 < lower i j ∧ 0 < upper i j := by decide +kernel
 
-def safe (v h : ℕ) : Prop :=
-  ∀ a b : Fin h, 0 < a.val → a.val < b.val →
-    (v < a.val → v*b.val ≠ a.val*a.val) ∧
-    (a.val < v → v < b.val → a.val*b.val ≠ v*v) ∧
-    (b.val < v → a.val*v ≠ b.val*b.val)
-
-instance (v h : ℕ) : Decidable (safe v h) := by
-  unfold safe
-  apply Nat.decidableForallFin
-
-set_option maxHeartbeats 1000000 in
-theorem point_safe : ∀ j, safe (point j) (first j) := by decide +kernel
+/-- For the middle term v we only need to check divisors of v² below v. -/
+theorem point_test : ∀ j : PointId, first j ≤ 4 * point j ∧
+    ∀ x : Fin (point j), 0 < x.val → x.val ∣ point j * point j →
+      x.val * first j ≤ point j * point j := by decide +kernel
 
 lemma point_quiet (j : PointId) : Quiet (point j) (first j) := by
+  have sf := (show Squarefree (210 : ℕ) by decide +kernel).squarefree_of_dvd (pointFacts j).2
   intro x y z hx xy yz he hz
-  have h := point_safe j
-  refine ⟨?_,?_,?_⟩
+  have sq : x*z = y^2 := by rwa [sq]
+  refine ⟨?_, ?_, ?_⟩
   · intro e
     subst x
-    exact (h ⟨y,by omega⟩ ⟨z,hz⟩ (by change 0 < y; omega) yz).1 xy he
+    have div := (sf.dvd_pow_iff_dvd two_ne_zero).mp (sq ▸ dvd_mul_right (point j) z : (point j) ∣ y^2)
+    obtain ⟨b, rfl⟩ := div
+    have hb : 2 ≤ b := by
+      by_contra! h
+      exact xy.not_ge (by simpa using Nat.mul_le_mul_left (point j) (show b ≤ 1 by omega))
+    have h₂ : 2*(point j) ≤ (point j)*b := by rw [mul_comm 2]; exact Nat.mul_le_mul_left _ hb
+    apply hz.not_ge
+    refine (point_test j).1.trans ?_
+    apply Nat.le_of_mul_le_mul_left _ hx
+    rw [he, show (point j)*(4*(point j)) = 2*(point j)*(2*(point j)) by ring]
+    exact Nat.mul_le_mul h₂ h₂
   · intro e
     subst y
-    exact (h ⟨x,by omega⟩ ⟨z,hz⟩ hx (by change x < z; omega)).2.1 xy yz he
+    have div : x ∣ point j * point j := ⟨z, he.symm⟩
+    have hh := (point_test j).2 ⟨x,xy⟩ hx div
+    exact hz.not_ge (Nat.le_of_mul_le_mul_left (hh.trans_eq he.symm) hx)
   · intro e
     subst z
-    exact (h ⟨x,by omega⟩ ⟨y,by omega⟩ hx xy).2.2 yz he
+    have div := (sf.dvd_pow_iff_dvd two_ne_zero).mp
+      (sq ▸ dvd_mul_left (point j) x : point j ∣ y^2)
+    exact yz.not_ge (Nat.le_of_dvd (hx.trans xy) div)
 
 def base (i : PairId) (a t : ℕ) := left i ^ (2-t) * right i ^ t * a
 

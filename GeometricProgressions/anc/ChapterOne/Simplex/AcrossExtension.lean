@@ -1,5 +1,5 @@
 module
-public import ChapterOne.Simplex.Quiet
+public import ChapterOne.Simplex.Across
 import Mathlib.Tactic.Positivity
 
 /-! The decrease in the extremal density when a pair of primes is added.
@@ -84,21 +84,24 @@ theorem extension (hm : 0 < M) (hv : Valid w d V) (hq : ∀ l ∈ V, Quiet d l.1
     ceiling (M*w.p*w.q) d + ∑ l ∈ V, gain w d l ≤ ceiling M d :=
   comparison_of_limit (maximum (M*w.p*w.q) d) _ (gain_limit hm hv) (finite_extension hv hq)
 
+lemma unit_valid (w : Outside M) (d : ℕ) : Valid w d {(1,2^d)} := by
+  refine valid_of_pow (e := 0) ?_ ?_
+  · intro l hl
+    obtain rfl := mem_singleton.mp hl
+    have le := Nat.pow_le_pow_left w.gap.le d
+    simpa [mul_pow,mul_comm] using le
+  · simp
+
+lemma unit_quiet (d : ℕ) : ∀ l ∈ ({(1,2^d)} : Labels), Quiet d l.1 l.2 := by
+  intro l hl
+  obtain rfl := mem_singleton.mp hl
+  intro a q r i ha hq hr _ _
+  exact (Nat.pow_le_pow_left (by omega : 2 ≤ r) d).trans (Nat.le_mul_of_pos_left _ ha)
+
 /-- With just the unit multiplier this recovers the original decrease. -/
 theorem unit_case (hm : 0 < M) (w : Outside M) (d : ℕ) :
     ceiling (M*w.p*w.q) d + saving w d ≤ ceiling M d := by
-  have hv : Valid w d {(1,2^d)} := by
-    refine valid_of_pow (e := 0) ?_ ?_
-    · intro l hl
-      obtain rfl := mem_singleton.mp hl
-      have le := Nat.pow_le_pow_left w.gap.le d
-      simpa [mul_pow,mul_comm] using le
-    · simp
-  have hq : ∀ l ∈ ({(1,2^d)} : Labels), Quiet d l.1 l.2 := by
-    intro l hl
-    obtain rfl := mem_singleton.mp hl
-    intro a q r i ha hq hr _ _
-    exact (Nat.pow_le_pow_left (by omega : 2 ≤ r) d).trans (Nat.le_mul_of_pos_left _ ha)
-  simpa [saving,gain,Density.mass,mul_pow,mul_comm] using extension hm hv hq
+  simpa [saving,gain,Density.mass,mul_pow,mul_comm] using
+    extension hm (unit_valid w d) (unit_quiet d)
 
 end MasterThesis.Simplex.Across

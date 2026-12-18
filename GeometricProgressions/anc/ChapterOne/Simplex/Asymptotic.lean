@@ -60,11 +60,6 @@ lemma int_bound (hd : 2 ≤ d) (lo : 2^d*3^B ≤ 3^d) (hi : 3^d < 2^d*3^(B+1)) :
     rintro _ ⟨A,hA,rfl⟩
     exact up hA
 
-def index (d : ℕ) := (exists_B d).choose
-
-theorem index_spec (d : ℕ) :
-    2^d*3^(index d) ≤ 3^d ∧ 3^d < 2^d*3^(index d+1) := (exists_B d).choose_spec
-
 theorem density_upper {A} (hd : 2 ≤ d) (hf : GPFree A (d+1)) :
     upperDensity A ≤ 1 - defect d (index d) :=
   le_sub_comm.mp (defect_le (packing_holes hd (index_spec d).1 (index_spec d).2 hf))

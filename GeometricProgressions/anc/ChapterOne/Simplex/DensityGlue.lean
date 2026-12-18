@@ -31,15 +31,22 @@ theorem upperDensity_le_alpha {k : ℕ} {A : Set ℕ} (h : GPFree A k) :
   exact limsup_le_of_le (isCoboundedUnder_le_of_eventually_le (x := (0 : ℝ))
     _ (Eventually.of_forall fun n => by positivity)) (proportion_le_one S)
 
+/-- A uniform upper bound passes to the supremum before any strict rounding. -/
+theorem alpha_le_of_forall {k : ℕ} (hk : 0 < k) {b : ℝ}
+    (h : ∀ {A : Set ℕ}, GPFree A k → Density.upperDensity A ≤ b) : alpha k ≤ b := by
+  refine csSup_le ?_ ?_
+  · refine ⟨Density.upperDensity ∅, ∅, ?_, rfl⟩
+    intro _ _ _ _ _
+    exact ⟨0, hk, by simp⟩
+  · rintro _ ⟨A, ha, rfl⟩
+    exact h ha
+
 theorem alpha_le {k d B : ℕ} (hk : 0 < k)
     (h : ∀ A, GPFree A k → ∀ N, ∑ u ∈ seeds 6 0 N, F d B (N/u) ≤ #(holes A N)) :
     alpha k ≤ 1 - defect d B := by
-  refine csSup_le ?_ ?_
-  · refine ⟨upperDensity ∅, ∅, ?_, rfl⟩
-    intro _ _ _ _ _
-    exact ⟨0, by omega, by simp⟩
-  · rintro _ ⟨A, ha, rfl⟩
-    exact le_sub_comm.mp (defect_le (h A ha))
+  apply alpha_le_of_forall hk
+  intro A ha
+  exact le_sub_comm.mp (defect_le (h A ha))
 
 /-- For a restriction on ratios, the same gluing proof works unchanged. -/
 def FreeFor (P : ℝ → Prop) (A : Set ℕ) (k : ℕ) : Prop :=

@@ -1,8 +1,8 @@
-"""Check the triples bound or the table for general lengths against main.tex."""
+"""Check the short-length bounds and optionally the general table against main.tex."""
 
 from argparse import ArgumentParser
 from fractions import Fraction
-from math import floor, isqrt, prod
+from math import floor, isqrt
 from pathlib import Path
 import re
 
@@ -36,24 +36,35 @@ def column(k, primes):
     def inv(n):
         return Fraction(1, n**d)
 
-    riddell = 1 - Fraction(1, 2**k - 1)
-    third = Fraction(2, 5) * (inv(5) - inv(6))
-    brown = 1 - Fraction(1, 2**k) - third
     density = Fraction(4, 15)
-    nathanson = riddell - third - density * (inv(7) - inv(10))
-    thesis = retained = nathanson
+    nathanson = (1 - Fraction(1, 2**k - 1) - Fraction(2, 5) * (inv(5) - inv(6))
+                 - density * (inv(7) - inv(10)))
+    improved = nathanson
     # Consecutive triples starting with p_4, p_5, p_6 and ending at p_1001.
     for a, p, b in zip(primes[3:], primes[4:], primes[5:]):
         density *= Fraction(a - 1, a)
-        term = density * (inv(p) - inv(b))
-        thesis -= term
-        retained -= term + density / p * (inv(b) - inv(2 * a))
-    extra = retained - Fraction(12, 35) * (inv(10) - inv(11))
+        improved -= density * (inv(p) - inv(b) + (inv(b) - inv(2*a)) / p)
+    extra = improved - Fraction(12, 35) * (inv(10) - inv(11))
     cover = extra - Fraction(2**(q - 1) - 1, 2**((q - 1) * k) * (2**k - 1))
     mixed = cover - sum(Fraction(1, 2**t) - Fraction(1, 2**s)
                         for t, s in zip(best, old))
     assert mixed < cover
-    return riddell, brown, nathanson, thesis, retained, extra, cover, mixed
+    b = 0
+    while 2**d * 3**(b+1) <= 3**d:
+        b += 1
+    t = max(3**d, 2**(d+1)*3**b)
+    u = min(4**d, 2**d * 3**(b+1))
+    assert t < u
+    column_gain = Fraction(8, 35) * (Fraction(1, t) - Fraction(1, u))
+    # Evaluate the two-axis density both by threshold sums and in closed form.
+    axes = (sum(Fraction(1, 2**d * 3**j) for j in range(b+1)) + Fraction(2, t)) / 3
+    rho = Fraction(3**d, 2**d * 3**b)
+    assert axes == Fraction(1, 2**(d+1)) + min(rho, 4-rho) / (6 * 3**d)
+    tail = 1 - Fraction(1, 2**k-1) - Fraction(2, 5) * (inv(5) - inv(6)) - improved
+    first = mixed - column_gain
+    second = 1 - axes - tail
+    assert first < mixed and second < 1 - axes
+    return nathanson, extra, cover, mixed, first, second
 
 
 def ceiling(x):
@@ -66,37 +77,79 @@ def pairs(tex, name):
     return [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", line)]
 
 
-def multiplier_gain(labels, k, p, q, modulus):
-    """Check admissibility by enumerating ratios with last term below h."""
+def first_endpoint(d, v):
+    """Minimize the last term over every possible position of v."""
+    best = 2**d * v
+    r = 2
+    while r**d < best:
+        for u in range(1, r):
+            for i in range(d + 1):
+                factor = u**(d-i) * r**i
+                if v % factor == 0:
+                    best = min(best, v // factor * r**d)
+        r += 1
+    return best
+
+
+def check_chains(tex, primes, k, within):
+    """Recompute the ordered gain using the two selected distances."""
     d = k - 1
-    assert len({v for v, h in labels}) == len(labels)
-    gain = Fraction()
-    for v, h in labels:
-        assert v > 0 and modulus**16 % v == 0 and q**d * v <= p**d * h
-        r = 2
-        while r**d < h:
-            for u in range(1, r):
-                for i in range(d + 1):
-                    t = u**(d-i) * r**i
-                    assert v % t or v // t * r**d >= h, (k, v, h, u, r, i)
-            r += 1
-        gain += Fraction(1, q**d * v) - Fraction(1, p**d * h)
-    return gain
+    base = 210 if k == 3 else 6
+    values = [v for v in range(1, base**(d-1)+1) if base**(d-1) % v == 0]
+    labels = [(v, first_endpoint(d, v)) for v in values]
+    if k == 3:
+        assert labels == pairs(tex, "V_3")
+        for v, h in labels:
+            assert h == min([4*v] + [v*v//x for x in range(1, v) if v*v % x == 0])
+
+    outside = [p for p in primes if base % p and p <= 199]
+    assert len(outside) == (42 if k == 3 else 44)
+    exact = Fraction()
+    pairs_in_use = list(zip(outside[::2], outside[1::2]))
+
+    def volume(pair, label, j):
+        p, q = pair
+        v, h = label
+        return max(0, Fraction(1, q**(d+j)*v) - Fraction(1, p**(d+j)*h))
+
+    # Exclude a coefficient when its total exponent at a prior pair reaches d.
+    # Partition that event by the exponent at the first prime.
+    def excluded(pair):
+        p, q = pair
+        return Fraction(1, p**d) + sum(
+            Fraction(p-1, p**(i+1) * q**(d-i)) for i in range(d))
+
+    def pair_gain(pair):
+        return sum(volume(pair, label, j) - volume(pair, label, j+1)
+                   for label in labels for j in (0, k))
+
+    order = sorted(pairs_in_use, key=lambda pair: pair_gain(pair) / excluded(pair), reverse=True)
+    printed = pairs(tex, "O")
+    assert len(printed) == 22 and order == printed[:len(order)]
+    weight = Fraction(8, 35) if k == 3 else Fraction(1, 3)
+    for pair in order:
+        exact += weight * pair_gain(pair)
+        weight *= 1 - excluded(pair)
+    units = floor(exact * 10**14)
+    if k == 3:
+        assert rf"\lfloor10^{{14}}J_3\rfloor={units}" in tex
+        assert rf"\frac{{{units}}}{{10^{{14}}}}" in tex
+    else:
+        assert f"{k} & {len(labels)} & {units}" in " ".join(tex.split())
+    bound = 1 - within - Fraction(units, 10**14)
+    assert 1 - within - exact <= bound
+    assert rf"\alpha_{k}&<{ceiling(bound)}" in tex
+    assert bound < Fraction(ceiling(bound))
+    print(f"k={k}  floor(10^14 J)={units}  {bound} < {ceiling(bound)}")
 
 
-def check_short(tex):
-    """The Lean certificates prove the lists. Recompute their printed bounds."""
-    for k, size, count in ((4, 13, 5), (5, 7, 8), (6, 9, 11)):
+def check_short(tex, primes):
+    """Recompute the contributions from the certified lists for k=4,5,6."""
+    for k, size in ((4, 13), (5, 7), (6, 9)):
         row = tex.split(f"T_{k}&=(", 1)[1].split(")", 1)[0]
         thresholds = list(map(int, row.split(",")))
-        labels = pairs(tex, f"V_{k}")
-        assert len(thresholds) == size and len(labels) == count
-        within = sum(Fraction(1, 3*t) for t in thresholds)
-        extra = Fraction(4, 15) * multiplier_gain(labels, k, 5, 7, 6)
-        bound = 1 - within - extra
-        assert rf"\frac{{{bound.numerator}}}{{{bound.denominator}}}" in tex
-        assert rf"\alpha_{k}&<{ceiling(bound)}" in tex
-        print(f"k={k}  {bound} < {ceiling(bound)}")
+        assert len(thresholds) == size
+        check_chains(tex, primes, k, sum(Fraction(1, 3*t) for t in thresholds))
 
 
 def check_triples(tex, primes):
@@ -115,41 +168,25 @@ def check_triples(tex, primes):
         thresholds = lists[p] + tail
     assert len(thresholds) == 1260
 
-    scale = 10**11
+    scale = 10**14
     within = sum(scale // t for t in thresholds)
-    across = []
-    labels = pairs(tex, "V")
-    for p, q in pairs(tex, "P"):
-        multiplier_gain(labels, 3, p, q, 210)
-        weight = prod(Fraction(r - 1, r) for r in primes if r <= p)
-        for v, h in labels:
-            term = weight * (Fraction(1, q*q*v) - Fraction(1, p*p*h))
-            assert term > 0
-            across.append(floor(scale * term))
-    assert len(across) == 35
-    assert (within, sum(across)) == (99451298971, 269678362)
-    text = tex.split(r"\mathcal E=\{", 1)[1].split(r"\}", 1)[0]
-    extra = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", text)]
-    assert len(extra) == 6
-    assert {v for v, _ in labels}.isdisjoint(v for v, _ in extra)
-    saving = Fraction(480, 2310) * multiplier_gain(extra, 3, 11, 13, 210)
-    assert saving == Fraction(886136, 17359667325)
-    assert rf"\frac{{{saving.numerator}}}{{{saving.denominator}}}" in tex
-    bound = 1 - (Fraction(8, 35) * within + sum(across)) / scale - saving
-    assert bound < Fraction("0.769934916")
-    assert str(within) in tex and str(sum(across)) in tex
-    assert rf"\alpha_3&<{ceiling(bound)}" in tex
-    print(f"k=3  {bound} < {ceiling(bound)}")
+    assert within == 99451299586354
+    assert rf"\frac{{8\cdot{within}}}{{35\cdot10^{{14}}}}" in tex
+    check_chains(tex, primes, 3, Fraction(8*within, 35*scale))
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("This check requires assertions")
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--general", action="store_true",
                         help="check the table for general lengths and print all comparison rows")
     args = parser.parse_args()
-    primes = [p for p in range(2, 8000 if args.general else 42)
+    primes = [p for p in range(2, 8000 if args.general else 200)
               if all(p % d for d in range(2, isqrt(p) + 1))][:1001]
     tex = Path(__file__).with_name("main.tex").read_text()
+    check_triples(tex, primes)
+    check_short(tex, primes)
     if args.general:
         assert primes[-2:] == [7919, 7927]
         rows = list(zip(*(column(k, primes) for k in range(3, 7))))
@@ -158,9 +195,6 @@ if __name__ == "__main__":
         printed = re.findall(r"0\.\d{9}", table)
         estimates = re.findall(r"\\alpha_[3-6]&<(0\.\d{9})", tex)
         assert len(estimates) == 4
-        assert printed == [ceiling(x) for row in rows[2:] for x in row] + estimates
+        assert printed == [ceiling(x) for row in rows for x in row] + estimates
         for row in rows:
             print(" & ".join(map(ceiling, row)))
-    else:
-        check_triples(tex, primes)
-        check_short(tex)

@@ -144,9 +144,12 @@ def countA (A : Set ℕ) (n : ℕ) : ℕ := by
 
 def upperDensity (A : Set ℕ) : ℝ := limsup (fun n : ℕ => (countA A n : ℝ) / n) atTop
 
-lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (L M : ℕ) :
+lemma finiteBoundWith {A : Set ℕ} {d : ℕ} (L M : ℕ) {f : ℕ → ℕ} {b : ℝ}
+    (lim : Tendsto (fun n : ℕ => (f n : ℝ) / n) atTop (𝓝 b))
+    (pack : ∀ n, (∑ l ∈ range L, #(X n d l)) + ((∑ m ∈ range M, #(S n d m)) +
+      #(Z n d)) + f n ≤ #(holes A n)) :
     upperDensity A ≤ 1 - ((∑ l ∈ range L, mixedDyadic (d+1) l) +
-      ((∑ m ∈ range M, row d m) + extra d)) := by
+      ((∑ m ∈ range M, row d m) + extra d) + b) := by
   classical
   have hx : Tendsto (fun n : ℕ => ∑ l ∈ range L, (#(X n d l) : ℝ) / n)
       atTop (𝓝 (∑ l ∈ range L, mixedDyadic (d+1) l)) :=
@@ -154,7 +157,7 @@ lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (
   have hy : Tendsto (fun n : ℕ => ∑ m ∈ range M, (#(S n d m) : ℝ) / n)
       atTop (𝓝 (∑ m ∈ range M, row d m)) :=
     tendsto_finsetSum _ (fun m _ => rowLimit d m)
-  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub (hx.add (hy.add (extraLimit d)))
+  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub ((hx.add (hy.add (extraLimit d))).add lim)
   rw [← h.limsup_eq]
   apply limsup_le_limsup _ (isCoboundedUnder_le_of_eventually_le (x := (0 : ℝ))
     _ (Eventually.of_forall fun n => by positivity)) h.isBoundedUnder_le
@@ -162,12 +165,18 @@ lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (
   have hc : countA A n + #(holes A n) = n := by
     unfold countA holes
     rw [card_filter_add_card_filter_not, Nat.card_Ioc, Nat.sub_zero]
-  have hpack := Nat.add_le_add_left (packing hf hd n L M) (countA A n)
+  have hpack := Nat.add_le_add_left (pack n) (countA A n)
   rw [hc] at hpack
   simp only [div_eq_mul_inv, ← Finset.sum_mul]
   simp only [← div_eq_mul_inv]
-  rw [le_sub_iff_add_le, ← add_div, ← add_div, ← add_div,
+  rw [le_sub_iff_add_le, ← add_div, ← add_div, ← add_div, ← add_div,
     div_le_iff₀ (by positivity), one_mul]
   exact_mod_cast hpack
+
+lemma finiteBound {A : Set ℕ} {d : ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (L M : ℕ) :
+    upperDensity A ≤ 1 - ((∑ l ∈ range L, mixedDyadic (d+1) l) +
+      ((∑ m ∈ range M, row d m) + extra d)) := by
+  simpa using finiteBoundWith (A := A) (d := d) L M (f := fun _ => 0) (b := 0)
+    (by simp) (fun n => by simpa using packing hf hd n L M)
 
 end MasterThesis.Density

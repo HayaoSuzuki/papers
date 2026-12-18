@@ -385,26 +385,28 @@ def missingIndex (A : Set ℕ) (n a l : ℕ) :=
     (omissions A n a).orderEmbOfFin rfl ⟨l,h⟩
   else 0
 
-lemma missingIndex_mem (hf : GPFree A (d+1)) (hd : 2 ≤ d) (ha : a ∈ X n d l) :
+lemma missingIndex_mem (ha : a ∈ X n d l) (h : l < #(omissions A n a)) :
     2^(missingIndex A n a l)*a ∈ holes A n := by
   classical
-  have h := enoughOmissions hf hd ha
   rw [missingIndex, dite_eq_left h]
   obtain ⟨_,up,miss⟩ := mem_filter.mp
     ((omissions A n a).orderEmbOfFin_mem rfl ⟨l,h⟩)
   exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨mul_pos (by positivity) (xmem ha).1,up⟩,miss⟩
 
-lemma missingIndex_unique (hf : GPFree A (d+1)) (hd : 2 ≤ d)
-    (ha : a ∈ X n d l) (hb : b ∈ X n d m)
+lemma missingIndex_unique (ha : a ∈ X n d l) (hb : b ∈ X n d m)
+    (hl : l < #(omissions A n a)) (hm : m < #(omissions A n b))
     (he : 2^(missingIndex A n a l)*a = 2^(missingIndex A n b m)*b) :
     l = m ∧ a = b := by
   obtain ⟨hi,rfl⟩ := oddPartUnique (xmem ha).2.2 (xmem hb).2.2 he
-  rw [missingIndex, dite_eq_left (enoughOmissions hf hd ha),
-      missingIndex, dite_eq_left (enoughOmissions hf hd hb)] at hi
+  rw [missingIndex, dite_eq_left hl,
+      missingIndex, dite_eq_left hm] at hi
   exact ⟨congrArg Fin.val (((omissions A n a).orderEmbOfFin rfl).injective hi),rfl⟩
 
 -- Each dyadic label uses its own omitted exponent. Each S or Z uses a missing term.
-lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (n L M : ℕ) :
+lemma packingCore (hd : 2 ≤ d) (L M : ℕ)
+    (hx : ∀ {l a}, a ∈ X n d l → l < #(omissions A n a))
+    (hy : ∀ {m a}, a ∈ S n d m → ∃ i ≤ d, y d m a i ∉ A)
+    (hzmiss : ∀ {a}, a ∈ Z n d → ∃ i ≤ d, z d a i ∉ A) :
     (∑ l ∈ range L, #(X n d l)) + ((∑ m ∈ range M, #(S n d m)) + #(Z n d)) ≤ #(holes A n) := by
   classical
   let B : Finset ((Σ _ : ℕ, ℕ) ⊕ (Σ _ : ℕ, ℕ) ⊕ ℕ) :=
@@ -414,9 +416,9 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (n L M : ℕ) :
   have choose (z : ↥B) : ∃ i ≤ d, seq z.val i ∈ holes A n := by
     rcases z with ⟨⟨l,a⟩ | (⟨m,a⟩ | a),hz⟩
     · have ha := (mem_sigma.mp (inl_mem_disjSum.mp hz)).2
-      exact ⟨0,Nat.zero_le _,missingIndex_mem hf hd ha⟩
+      exact ⟨0,Nat.zero_le _,missingIndex_mem ha (hx ha)⟩
     · have ha := (mem_sigma.mp (inl_mem_disjSum.mp (inr_mem_disjSum.mp hz))).2
-      obtain ⟨i,hi,miss⟩ := missingRatio hf (spos ha) (prime m).pos (inc (Nat.lt_succ_self m))
+      obtain ⟨i,hi,miss⟩ := hy ha
       have h := bounds ha hi
       have hy : 0 < y d m a i := Nat.pos_of_ne_zero (by
         intro e
@@ -425,7 +427,7 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (n L M : ℕ) :
         omega)
       exact ⟨i, hi, mem_filter.mpr ⟨mem_Ioc.mpr ⟨hy,h.2⟩,miss⟩⟩
     · have ha := inr_mem_disjSum.mp (inr_mem_disjSum.mp hz)
-      obtain ⟨i,hi,miss⟩ := missingRatio hf (zmem ha).1 (by decide : 0 < 7) (by decide : 7 < 9)
+      obtain ⟨i,hi,miss⟩ := hzmiss ha
       have hz : 0 < z d a i := mul_pos (by positivity) (zmem ha).1
       exact ⟨i, hi, mem_filter.mpr ⟨mem_Ioc.mpr ⟨hz,(zBounds ha hi).2⟩,miss⟩⟩
   choose i hi hm using choose
@@ -440,7 +442,7 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (n L M : ℕ) :
   clear huv
   rcases u with ⟨⟨l,a⟩ | (⟨l,a⟩ | a),ha⟩ <;> rcases v with ⟨⟨m,b⟩ | (⟨m,b⟩ | b),hb⟩ <;>
     simp only [B, inl_mem_disjSum, inr_mem_disjSum, mem_sigma] at ha hb
-  · obtain ⟨rfl,rfl⟩ := missingIndex_unique hf hd ha.2 hb.2 he
+  · obtain ⟨rfl,rfl⟩ := missingIndex_unique ha.2 hb.2 (hx ha.2) (hx hb.2) he
     rfl
   · exact (separate ha.2 hb.2 hv he).elim
   · exact (zSeparate ha.2 hb hv he).elim
@@ -454,6 +456,12 @@ lemma packing {A : Set ℕ} (hf : GPFree A (d+1)) (hd : 2 ≤ d) (n L M : ℕ) :
   · exact (zSeparate hb.2 ha hu he.symm).elim
   · exact (zDifferent (by omega) ha hb.2 hu hv he).elim
   · simp [zSame ha hb hu hv he]
+
+lemma packing (hf : GPFree A (d+1)) (hd : 2 ≤ d) (n L M : ℕ) :
+    (∑ l ∈ range L, #(X n d l)) + ((∑ m ∈ range M, #(S n d m)) + #(Z n d)) ≤ #(holes A n) :=
+  packingCore hd L M (fun ha => enoughOmissions hf hd ha)
+    (fun {m _} ha => missingRatio hf (spos ha) (prime m).pos (inc (Nat.lt_succ_self m)))
+    (fun ha => missingRatio hf (zmem ha).1 (by decide : 0 < 7) (by decide : 7 < 9))
 
 end Density
 end

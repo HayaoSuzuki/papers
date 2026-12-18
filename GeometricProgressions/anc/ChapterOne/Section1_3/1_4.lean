@@ -1,5 +1,5 @@
 module
-public import ChapterOne.Section1_3.«1_4».Counting
+public import ChapterOne.Section1_3.«1_4».Direct
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -9,25 +9,6 @@ import Mathlib.Tactic.Positivity
 noncomputable section
 namespace MasterThesis.Density
 open Finset Filter Topology
-
-lemma dyadicSum (d : ℕ) : HasSum (dyadic d) (1 / ((2:ℝ)^(d+1)-1)) := by
-  let r := (2:ℝ)^(d+1)
-  have hr : 1 < r := one_lt_pow₀ (by norm_num) (by omega)
-  have hp : 0 < r := by linarith
-  have h := (hasSum_geometric_of_lt_one (by positivity : 0 ≤ r⁻¹)
-    (inv_lt_one_of_one_lt₀ hr)).mul_left (r⁻¹)
-  have eq : dyadic d = fun l => r⁻¹ * (r⁻¹)^l := by
-    funext l
-    unfold dyadic weight r
-    rw [Nat.totient_two, Nat.mul_comm l, pow_add, pow_mul]
-    push_cast
-    rw [inv_pow, pow_succ]
-    field_simp
-  rw [eq, show (1:ℝ) / (2^(d+1)-1) = r⁻¹ * (1 - r⁻¹)⁻¹ by
-    change 1 / (r-1) = _
-    rw [← one_div, ← div_eq_mul_inv, one_sub_div hp.ne']
-    field_simp]
-  exact h
 
 /-- Increase in the guaranteed density of omissions on dyadic chains. -/
 def coverGain (k : ℕ) : ℝ :=
@@ -140,34 +121,17 @@ lemma series {d : ℕ} (hd : 1 < d) (b q : ℕ → ℕ) (hq : StrictMono q)
     exact (mul_le_mul_of_nonneg_left (sub_le_self _ (by positivity))
       (by unfold weight; positivity)).trans (mul_le_of_le_one_left (by positivity) hw)
 
-lemma row0 (d : ℕ) : row d 0 = 2/5 * (1/(5:ℝ)^d - 1/(6:ℝ)^d) := by
-  have h : Nat.totient 10 = 4 := by decide
-  norm_num [row, mass, modulus, stop, weight, h, p0, p1]
-
 lemma row1 (d : ℕ) : row d 1 = mainTerm d 0 := by
-  unfold mainTerm term
-  rw [← euler]
-  norm_num [row, mass, modulus, stop, p1, p2]
-
-lemma extendWeight (m : ℕ) :
-    weight (primorial (p m) * p (m+1)) =
-      weight (primorial (p m)) * (1 - 1 / (p (m+1) : ℝ)) := by
-  have hp := prime (m+1)
-  have hn : ¬ p (m+1) ∣ primorial (p m) :=
-    fun h => (inc (Nat.lt_succ_self m)).not_ge (hp.dvd_primorial_iff.mp h)
-  unfold weight
-  rw [mul_comm (primorial _), Nat.totient_mul_of_prime_of_not_dvd hp hn,
-    Nat.cast_mul, Nat.cast_sub hp.one_le, Nat.cast_one, Nat.cast_mul]
-  have := hp.pos
-  have := primorial_pos (p m)
-  field_simp
+  rw [second_row]
+  simp only [mainTerm, term, Nat.zero_add, p1, p2]
+  norm_num [show Nat.primesLE 5 = {2,3,5} by decide, Finset.prod_insert]
 
 -- Only the excluded part uses the extended modulus. The main term is unchanged.
 lemma rowNext (d i : ℕ) :
     row d (i+2) = mainTerm d (i+1) - overlapTerm d i + gain d i := by
+  rw [row_formula]
   unfold gain mainTerm overlapTerm term
   rw [← euler]
-  simp [row, mass, modulus, stop, extendWeight]
   ring
 
 lemma sums {d : ℕ} (hd : 1 < d) :
@@ -212,10 +176,8 @@ theorem primeBound_lt (k : ℕ) (hk : 3 ≤ k) : primeBound k < thesisBound k :=
   have hd : 1 < k-1 := by omega
   exact sub_lt_self _ ((gainSummable hd).tsum_pos (fun i => (gain_pos hd i).le) 0 (gain_pos hd 0))
 
-theorem improvedBound_lt (k : ℕ) (hk : 3 ≤ k) : improvedBound k < primeBound k := by
-  refine sub_lt_self _ (mul_pos (by norm_num : (0:ℝ) < 12/35) (sub_pos.mpr ?_))
-  exact one_div_lt_one_div_of_lt (by positivity)
-    (pow_lt_pow_left₀ (by norm_num) (by norm_num) (by omega))
+theorem improvedBound_lt (k : ℕ) (hk : 3 ≤ k) : improvedBound k < primeBound k :=
+  sub_lt_self _ (extra_pos (by omega))
 
 def coverBound (k : ℕ) := improvedBound k - coverGain k
 
@@ -226,23 +188,6 @@ theorem coverBound_lt (k : ℕ) (hk : 3 ≤ k) : coverBound k < improvedBound k 
 def saving (k l : ℕ) := mixedDyadic k l - shiftedDyadic (k-1) l
 
 def mixedBound (k : ℕ) := coverBound k - ∑' l, saving k l
-
-lemma mixedValue (k l : ℕ) : mixedDyadic k l = 1 / (2:ℝ)^(Exponents.mixed k l + 1) := by
-  unfold mixedDyadic weight
-  rw [Nat.totient_two, pow_succ]
-  push_cast
-  field_simp
-
-lemma mixedSummable {k : ℕ} (hk : 3 ≤ k) : Summable (mixedDyadic k) := by
-  refine Summable.of_nonneg_of_le ?_ ?_
-    (summable_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 2⁻¹) (by norm_num))
-  · intro l
-    rw [mixedValue]
-    positivity
-  · intro l
-    rw [mixedValue, inv_pow, ← one_div]
-    exact one_div_le_one_div_of_le (by positivity)
-      (pow_le_pow_right₀ (by norm_num) (Nat.le_succ_of_le (Exponents.index_le_mixed hk l)))
 
 lemma savingSummable {k : ℕ} (hk : 3 ≤ k) : Summable (saving k) :=
   (mixedSummable hk).sub (shiftedSum (k-1) (by omega)).summable
@@ -273,14 +218,12 @@ end MasterThesis.Density
 namespace MasterThesis
 open Density Filter Topology Finset
 
-/-- All mixed van der Waerden thresholds can be used simultaneously. -/
+/-- Recover the formulation in terms of the earlier bounds. -/
 theorem density_mixed (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
     upperDensity A ≤ mixedBound k := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  have hx := (mixedSummable hk).hasSum.tendsto_sum_nat
-  have hy := (rowsSum (show 1 < d by omega)).tendsto_sum_nat
-  have h := (tendsto_const_nhds (x := (1:ℝ))).sub (hx.add (hy.add_const (extra d)))
-  have hlim := ge_of_tendsto' h (fun m => finiteBound hf (by omega) m m)
+  have hlim := density_direct (by omega : 2 ≤ d) hf
+  rw [(rowsSum (show 1 < d by omega)).tsum_eq] at hlim
   have he := shiftedSum d (by omega)
   unfold mixedBound saving coverBound improvedBound primeBound thesisBound
   rw [Nat.succ_sub_one, (mixedSummable hk).tsum_sub he.summable, he.tsum_eq]

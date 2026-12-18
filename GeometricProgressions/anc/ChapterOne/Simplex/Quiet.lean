@@ -12,10 +12,6 @@ noncomputable section
 namespace MasterThesis.Simplex.Across
 open Finset Density Numeric
 
-def Quiet (d v h : ℕ) : Prop :=
-  ∀ a q r i : ℕ, 0 < a → 0 < q → q < r → i ≤ d →
-    a*(q^(d-i)*r^i) = v → h ≤ a*r^d
-
 def test (d v h B : ℕ) : Bool :=
   decide (h ≤ B^d) && (List.range B).all fun r =>
     (List.range r).all fun q => q == 0 || (List.range (d+1)).all fun i =>

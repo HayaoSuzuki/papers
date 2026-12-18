@@ -1,5 +1,5 @@
 module
-public import ChapterOne.Smooth.Support
+public import ChapterOne.Smooth.Restricted
 import Mathlib.Tactic.Positivity
 
 /-! Add disjoint progressions across blocks to any count of omissions which
@@ -13,6 +13,10 @@ open Finset Filter Topology Density PrimeSupport
 
 abbrev Labels := Finset (ℕ × ℕ)
 variable {M d n a b i j x y : ℕ} {w : Outside M} {V : Labels} {A : Set ℕ}
+
+def Quiet (d v h : ℕ) : Prop :=
+  ∀ a q r i : ℕ, 0 < a → 0 < q → q < r → i ≤ d →
+    a*(q^(d-i)*r^i) = v → h ≤ a*r^d
 
 def Reserved (M : ℕ) (V : Labels) (n z : ℕ) :=
   ∃ b l, l ∈ V ∧ 0 < b ∧ M.Coprime b ∧ n < l.2 * b ∧ b * l.1 = z

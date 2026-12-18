@@ -32,13 +32,14 @@ theorem positive_steps : ∀ t ∈ seven, 0 < t := by
   simpa using List.all_eq_true.mp h
 
 theorem density_bound {A : Set ℕ} (hf : GPFree A 3) :
-    Density.upperDensity A ≤ 1 - (loss seven + ∑ z : Label, price z) := by
+    Density.upperDensity A ≤ 1 - (loss seven + ∑ z ∈ labels, price z) := by
   have hx := total_limit seven positive_steps
-  have hy : Tendsto (fun n : ℕ => ∑ z : Label, (#(starts n z) : ℝ) / n)
-      atTop (𝓝 (∑ z : Label, price z)) := by
+  have hy : Tendsto (fun n : ℕ => ∑ z ∈ labels, (#(starts n z) : ℝ) / n)
+      atTop (𝓝 (∑ z ∈ labels, price z)) := by
     apply tendsto_finsetSum
-    intro z _
-    obtain ⟨h₁,h₂⟩ := intervalFacts z.1 z.2
+    intro z hz
+    have h₁ := (intervalFacts z.1 z.2).1
+    have h₂ := (mem_filter.mp hz).2
     have hm := (pairFacts z.1).2.2.2.2.2.2.2
     simpa only [starts, price, pow_one] using
       Density.massLimit (modulus z.1) 1 _ _ hm h₁ h₂.le
@@ -52,7 +53,7 @@ theorem density_bound {A : Set ℕ} (hf : GPFree A 3) :
   rw [le_sub_iff_add_le, ← add_div, ← add_div, div_le_iff₀ (by positivity), one_mul]
   exact_mod_cast finite hf n positive_steps
 
-def scale : ℕ := 10^11
+def scale : ℕ := 10^14
 
 lemma scale_pos : (0 : ℝ) < scale := by norm_num [scale]
 
@@ -60,7 +61,7 @@ def units (l : List ℕ) := (l.map fun t => scale / t).sum
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
-theorem units_seven : units seven = 99451298971 := by decide +kernel
+theorem units_seven : units seven = 99451299586354 := by decide +kernel
 
 lemma phi210 : Nat.totient 210 = 48 := by
   rw [show 210 = 70*3 by decide, Nat.totient_mul (by decide : Nat.Coprime 70 3)]
@@ -122,11 +123,11 @@ def tick (z : Label) : ℕ :=
   phi z.1 * (u-l) * scale / (modulus z.1 * l * u)
 
 set_option maxHeartbeats 2000000 in
-theorem ticks : (∑ z : Label, tick z) = 269678362 := by decide +kernel
+theorem ticks : (∑ z ∈ labels, tick z) = 280009363170 := by decide +kernel
 
-lemma tick_le (z : Label) : (tick z : ℝ) / scale ≤ price z := by
-  obtain ⟨hl,hlu⟩ := intervalFacts z.1 z.2
-  have hu := hl.trans hlu
+lemma tick_le (z : Label) (hz : z ∈ labels) : (tick z : ℝ) / scale ≤ price z := by
+  obtain ⟨hl,hu⟩ := intervalFacts z.1 z.2
+  have hlu := (mem_filter.mp hz).2
   have hm := (pairFacts z.1).2.2.2.2.2.2.2
   have hs := scale_pos
   have h : (tick z : ℝ) * (modulus z.1 * (lower z.1 z.2 : ℝ) * upper z.1 z.2) ≤
@@ -139,9 +140,9 @@ lemma tick_le (z : Label) : (tick z : ℝ) / scale ≤ price z := by
   linarith
 
 theorem certified_bound {A : Set ℕ} (hf : GPFree A 3) :
-    Density.upperDensity A ≤ 1 - (99451298971 / 10^11 * (8/35) + 269678362 / 10^11) := by
+    Density.upperDensity A ≤ 1 - (99451299586354 / 10^14 * (8/35) + 280009363170 / 10^14) := by
   have hb := rounded_loss seven positive_steps
-  have he := Finset.sum_le_sum (s := (univ : Finset Label)) (fun z _ => tick_le z)
+  have he := Finset.sum_le_sum (s := labels) tick_le
   simp only [div_eq_mul_inv, ← Finset.sum_mul, ← Nat.cast_sum, ticks] at he
   rw [← div_eq_mul_inv] at he
   rw [units_seven] at hb
@@ -150,7 +151,7 @@ theorem certified_bound {A : Set ℕ} (hf : GPFree A 3) :
   simpa only [scale, Nat.cast_pow, Nat.cast_ofNat] using add_le_add hb he
 
 theorem triples {A : Set ℕ} (hf : GPFree A 3) :
-    Density.upperDensity A < 0.769986 := by
+    Density.upperDensity A < 0.769882651 := by
   apply (certified_bound hf).trans_lt
   norm_num
 
