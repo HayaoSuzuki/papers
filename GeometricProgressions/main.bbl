@@ -1,51 +1,4 @@
-\begin{thebibliography}{10}
-
-\bibitem{Aigner2009Proof}
-M.~Aigner and G.~Ziegler.
-\newblock {\em Proofs from {THE} {BOOK}}.
-\newblock Springer, 2009.
-
-\bibitem{beiglbock2006multiplicative}
-M.~Beiglb{\"o}ck, V.~Bergelson, N.~Hindman, and D.~Strauss.
-\newblock Multiplicative structures in additively large sets.
-\newblock {\em Journal of Combinatorial Theory, Series A}, 113(7):1219--1242, 2006.
-
-\bibitem{brown1996sequences}
-B.~Brown and D.~Gordon.
-\newblock On sequences without geometric progressions.
-\newblock {\em Mathematics of Computation}, 65(216):1749--1754, 1996.
-
-\bibitem{Chandrasekharan1968Analytic}
-K.~Chandrasekharan.
-\newblock {\em Introduction to Analytic Number Theory}, volume 148 of {\em Grundlehren der mathematischen Wissenschaften}.
-\newblock Springer, 1968.
-
-\bibitem{DeKoninck2012Analytic}
-J.-M. {D}e {K}oninck and F.~Luca.
-\newblock {\em Analytic Number Theory: Exploring the Anatomy of Integers}, volume 134 of {\em Graduate Studies in Mathematics}.
-\newblock American Mathematical Society, 2012.
-
-\bibitem{erdos1932Beweis}
-P.~Erd\H{o}s.
-\newblock Beweis eines {S}atzes von {T}schebyschef.
-\newblock {\em Acta Litterarum ac Scientiarum Szegediensis}, 5:194--198, 1932.
-
-\bibitem{landman2005}
-B.~Landman, A.~Robertson, and C.~Culver.
-\newblock Some new exact {van der Waerden} numbers.
-\newblock {\em Integers}, 5(2), 2005.
-\newblock \href{https://math.colgate.edu/~integers/a10int2003/a10int2003.pdf}{Article A10}.
-
-\bibitem{Legendre1886zahlentheorie}
-A.~M. Legendre.
-\newblock {\em Zahlentheorie}.
-\newblock Teubner, 1886.
-
-\bibitem{maran2018}
-K.~Maran, S.~P. Reddy, D.~Sharma, and A.~Tripathi.
-\newblock Some results on a class of mixed {van der Waerden} numbers.
-\newblock {\em Rocky Mountain Journal of Mathematics}, 48(3):885--904, 2018.
-\newblock \href{https://doi.org/10.1216/RMJ-2018-48-3-885}{doi:10.1216/RMJ-2018-48-3-885}.
+\begin{thebibliography}{1}
 
 \bibitem{mcnew}
 N.~{McNew}.
@@ -58,34 +11,5 @@ M.~B. Nathanson and K.~O'Bryant.
 \newblock On sequences without geometric progressions.
 \newblock {\em Integers}, 13, 2013.
 \newblock \href{https://math.colgate.edu/~integers/n73/n73.pdf}{Article A73}.
-
-\bibitem{nathansonPowers}
-M.~B. Nathanson and K.~O'Bryant.
-\newblock Irrational numbers associated to sequences without geometric progressions.
-\newblock {\em Integers}, 14, 2014.
-\newblock \href{https://www.theoryofnumbers.com/melnathanson/pdfs/nath2014-154.pdf}{Article A40}.
-
-\bibitem{obryant2015}
-K.~O'Bryant.
-\newblock Sets of natural numbers with proscribed subsets.
-\newblock {\em Journal of Integer Sequences}, 18, 2015.
-\newblock \href{https://cs.uwaterloo.ca/journals/JIS/VOL18/OBryant/obr3.pdf}{Article 15.7.7}.
-
-\bibitem{riddell1969sets}
-J.~Riddell.
-\newblock Sets of integers containing no $n$ terms in geometric progression.
-\newblock {\em Glasgow Mathematical Journal}, 10(2):137--146, 1969.
-
-\bibitem{sim2021}
-K.~A. Sim, T.~S. Tan, and K.~B. Wong.
-\newblock A note on the mixed {van der Waerden} number.
-\newblock {\em Bulletin of the Korean Mathematical Society}, 58(6):1341--1354, 2021.
-\newblock \href{https://doi.org/10.4134/BKMS.b200718}{doi:10.4134/BKMS.b200718}.
-
-\bibitem{thesis}
-H.~Suzuki.
-\newblock {Geometric Progressions and Nearly Bipartite Graphs in Discrete Mathematics}.
-\newblock Master's thesis, The University of Electro-Communications, 2014.
-\newblock \href{https://github.com/HayaoSuzuki/papers/blob/860cd5d83db8a22b551fe6e404398c61e56b611f0c8d75d7109598afbde587e7/MasterThesis/papers/Master-Thesis.pdf}{Revised edition, 2026}.
 
 \end{thebibliography}

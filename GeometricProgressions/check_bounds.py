@@ -1,5 +1,6 @@
-"""Reproduce the density table using integer and rational arithmetic."""
+"""Check the triples bound, or reproduce the earlier general-length table."""
 
+from argparse import ArgumentParser
 from fractions import Fraction
 from math import floor, isqrt, prod
 from pathlib import Path
@@ -93,17 +94,22 @@ def check_triples(tex, primes):
     assert (within, sum(across)) == (99451298971, 269678362)
     bound = 1 - (Fraction(8, 35) * within + sum(across)) / scale
     assert bound < Fraction("0.769986")
+    assert str(within) in tex and str(sum(across)) in tex
+    assert "<0.769986" in tex
     print(f"Certified triples bound with downward-rounded savings: {bound}")
 
 
 if __name__ == "__main__":
-    primes = [p for p in range(2, 8000)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--general", action="store_true",
+                        help="print the general-length table from revision 224e3d6")
+    args = parser.parse_args()
+    primes = [p for p in range(2, 8000 if args.general else 42)
               if all(p % d for d in range(2, isqrt(p) + 1))][:1001]
-    assert primes[-2:] == [7919, 7927]
-    rows = list(zip(*(column(k, primes) for k in range(3, 7))))
-    for row in rows:
-        print(" & ".join(map(ceiling, row)))
-    tex = Path(__file__).with_name("main.tex").read_text()
-    check_triples(tex, primes)
-    table = tex.split(r"\begin{tabular}")[1]
-    assert re.findall(r"0\.\d{9}", table) == [ceiling(x) for row in rows for x in row]
+    if args.general:
+        assert primes[-2:] == [7919, 7927]
+        rows = zip(*(column(k, primes) for k in range(3, 7)))
+        for row in rows:
+            print(" & ".join(map(ceiling, row)))
+    else:
+        check_triples(Path(__file__).with_name("main.tex").read_text(), primes)
