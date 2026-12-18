@@ -27,6 +27,8 @@
   keywordstyle=[2]\color{tactic},
   keywordstyle=[3]\color{sort},
   literate=
+    {∅}{{\(\emptyset\)}}1 {▸}{{\(\triangleright\)}}1
+    {↪}{{\(\hookrightarrow\)}}2 {¬}{{\(\neg\)}}1 {∩}{{\(\cap\)}}1
     {ρ}{{\(\rho\)}}1 {τ}{{\(\tau\)}}1 {↔}{{\(\leftrightarrow\)}}2
     {↥}{{\(\uparrow\)}}1 {ᶜ}{{\({}^{\mathrm c}\)}}1
     {‹}{{\(\langle\)}}1 {›}{{\(\rangle\)}}1
@@ -66,6 +68,10 @@ If $G$ maps homomorphically to the M\"obius ladder on $4k$ vertices,
 $k\geq2$, we prove the sharp bound $n^2/(2k+1)^2$.
 By a theorem of Lu and Wang this bound applies to graphs of odd girth
 at least $2k+1$ and minimum degree greater than $4n/(6k-1)$.
+For odd $g\geq41$ we also prove an edge bound of $n^2/g^2$ when the odd
+girth is at least $g$ and at most $(7g-250)/100$ vertices have degree
+greater than $n/(4g)$. The bound also holds for $d$-degenerate graphs
+of odd girth at least $g$ when $40g^2d\leq3(g-20)n$.
 For vertex deletions, we give an upper bound of
 $(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ for each $\delta>0$,
 where $K$ depends only on $\delta$. For all sufficiently small
@@ -153,12 +159,23 @@ an $n$-vertex graph $G$ of girth at least $\varepsilon n$ such that
 Here the girth is the length of a shortest cycle, with value $\infty$ for a forest.
 \end{theorem}
 
+Our next result gives the conjectured edge bound for graphs with
+few vertices of large degree. Write $g$ for a lower bound on the odd
+girth, independently of $\varepsilon$.
+
+\begin{theorem}\label{thm:sparse}
+Let $g\geq41$ be odd and let $G$ be an $n$-vertex graph of odd girth
+at least $g$. Put $q=|\{v:d_G(v)>n/(4g)\}|$. If $100q+250\leq7g$,
+then $X_e(G)\leq n^2/g^2$.
+\end{theorem}
+
 Section~\ref{sec:upper} proves the upper bounds by cutting along
 distance layers. Section~\ref{sec:vertex} combines a counting argument
 for signed graphs with a construction of cubic graphs of large girth.
-Section~\ref{sec:ladder} proves a sharp edge bound under a homomorphism
-assumption and derives a minimum degree criterion using Lu and
-Wang~\cite{lu2026dense}.
+Section~\ref{sec:ladder} connects a sharp edge bound for graphs
+mapping to a ladder with recursive cuts at low minimum degree.
+It proves Theorem~\ref{thm:sparse} and a bound for graphs
+of small degeneracy (Theorem~\ref{thm:degenerate}).
 Section~\ref{sec:extrema} compares the bounds at each prescribed order
 and discusses the remaining gaps. Appendix~\ref{app:alternatives} gives
 two other constructions for vertex deletions. Appendix~\ref{app:lean}
@@ -674,7 +691,8 @@ The error is $o(T)$ uniformly in $n$, and
 $0.0972\cdot1.271=0.1235412>0.1235$.
 \end{proof}
 
-\section{A sharp edge bound for M\"obius ladders}\label{sec:ladder}
+\section{Sharp edge bounds from structure and cuts}\label{sec:ladder}
+\subsection{Graphs mapping to a M\"obius ladder}
 For even $m\geq4$, let $M_{2m}$ be the M\"obius ladder consisting of a
 cycle on $0,\ldots,2m-1$ and all edges joining opposite vertices.
 Write the vertices $i,i+m$ in column $i$, for $0\leq i<m$.
@@ -772,6 +790,240 @@ balanced blow-up of this cycle has minimum degree $2n/(2k+1)$ and
 attains both bounds by the counting argument in the proof of
 Theorem~\ref{thm:finite-edge}.
 
+\subsection{Recursive cuts below the minimum degree threshold}\label{sec:bridge}
+Let $g=2k+1\geq41$. We seek the bound $X_e(G)\leq n^2/g^2$
+for graphs of odd girth at least $g$. This is the bound in
+Erd\H{o}s's conjecture~\cite[Conjecture~14.12]{furedi2013history}
+when $g$ divides $n$. We use the real-valued bound at all orders
+because taking an induced subgraph need not preserve divisibility.
+
+For an induced subgraph $H$ of order $N$, we can stop the recursion
+if $\delta(H)>4N/(3g-4)$, by Corollary~\ref{cor:dense}.
+At or below that threshold we look for a bipartite set with a small edge
+boundary. We first use the average degrees of distance layers in $H$.
+We then derive criteria in terms of degrees and degeneracy in $G$.
+
+Fix a vertex $v$ of $H$ and use the notation $N_i,a_i,b_i,B_i$ of
+Lemma~\ref{GwSOD-mainlemma}, with distances measured in $H$.
+Write $e_i=|\partial B_i|$ and $D_i=\sum_{u\in N_i}d_H(u)$.
+Then
+\begin{equation}\label{eq:incident}
+ e_i\leq a_i a_{i+1},\qquad e_{i-1}+e_i\leq D_i\quad(i\geq1).
+\end{equation}
+Indeed, the two boundaries use disjoint sets of edges incident with
+$N_i$. We first record a growth estimate common to both criteria.
+
+\begin{lemma}\label{lem:seed}
+If $e_i>c b_{i+1}$ for $0\leq i<k$ and some $c>0$, then
+$b_{2j}\geq cj^2$ whenever $2j\leq k$.
+\end{lemma}
+\begin{proof}
+For $i<k$ we have $a_i>0$. By~\eqref{eq:incident},
+\[
+ b_{i+2}> b_i+a_i+c+\frac{cb_i}{a_i}
+ \geq(\sqrt{b_i}+\sqrt c)^2.
+\]
+Starting at $b_0=0$ gives the result by induction.
+\end{proof}
+
+Call a layer $N_i$ heavy if $3gD_i>Na_i$. Let $p_H(v)$ count the
+heavy layers with
+\[
+ 2\lceil g/20\rceil\leq i<k.
+\]
+
+\begin{theorem}\label{thm:hybrid}
+Let $G$ have odd girth at least $g=2k+1\geq41$.
+Suppose that every nonempty induced subgraph $H$ of order $N$
+with $\delta(H)\leq4N/(3g-4)$ has a vertex $v$ satisfying
+\[
+ g^2d_H(v)+2\leq4N
+ \qquad\text{or}\qquad 20p_H(v)+80\leq3g.
+\]
+Then $X_e(G)\leq n^2/g^2$.
+\end{theorem}
+\begin{proof}
+Suppose the bound fails and take an induced subgraph $H$ of minimum
+order $N$ with $X_e(H)>N^2/g^2$. By Corollary~\ref{cor:dense},
+$\delta(H)\leq4N/(3g-4)$. For any nonempty $S$ inducing a bipartite
+graph, a proper coloring of $S$ and an optimal coloring of $H-S$
+can be combined with at most half the boundary edges monochromatic.
+In fact, writing $r$ for the total order of the nonbipartite components
+of $H-S$, we have
+\begin{equation}\label{eq:critical}
+ \frac{N^2}{g^2}<X_e(H)\leq\frac{|\partial S|}{2}+\frac{r^2}{g^2}.
+\end{equation}
+To see this, color the bipartite components for free and apply
+minimality to the union of the other components. For $S=\{v\}$
+we get $g^2d_H(v)+2>4N$ for every $v$.
+
+Fix any $v$. Put $F(x)=x(2N-x)$. Taking $S=B_i$ in~\eqref{eq:critical}
+and using $r\leq N-b_{i+1}$ gives
+\[
+ g^2 e_i>2F(b_{i+1})\geq2Nb_{i+1}\qquad(0\leq i<k).
+\]
+With $j=\lceil g/20\rceil$, Lemma~\ref{lem:seed} gives
+$b_{2j}\geq2Nj^2/g^2\geq N/200$. Consider the increasing function
+\[
+ P(x)=\log\frac{x}{2N-x}\qquad(0<x\leq N).
+\]
+For $2j\leq i<k$ put $x=b_i$, $y=b_{i+1}$ and $a=y-x>0$.
+If layer $i$ is not heavy, then~\eqref{eq:incident} gives
+\[
+ 2(F(x)+F(y))<g^2D_i\leq gNa/3.
+\]
+For $z\geq0$, the inequality $\log(1+z)\geq2z/(2+z)$ follows by
+differentiation. Applying it with $z=2Na/(x(2N-y))$ gives
+\[
+ P(y)-P(x)\geq\frac{4Na}{F(x)+F(y)+a^2}
+ \geq\frac{24}{g+6},
+\]
+where we used $a^2\leq Na$. The total increase from $b_{2j}$ to
+$b_k$ is at most $P(N)-P(N/200)=\log399<6$.
+Consequently fewer than $(g+6)/4$ layers in the interval can fail
+to be heavy. Thus
+\[
+ p_H(v)>k-2\lceil g/20\rceil-(g+6)/4
+ \geq 3g/20-4.
+\]
+This contradicts the hypothesis.
+\end{proof}
+
+In particular, for $g\geq81$ a minimum counterexample to the real-valued bound must have
+more than $g/10$ heavy layers around \emph{every} vertex, including
+a vertex of minimum degree. The counting argument is independent of
+the homomorphism theorem. That theorem locates the minimum degree
+of a possible counterexample.
+
+\subsection{A degree test on the original graph}\label{sec:sparse}
+We now keep $n=|V(G)|$ fixed and allow a cost of $nN/g^2$ for a
+remaining graph of order $N$. This gives a degree threshold independent
+of the stage of the recursion. For an induced subgraph $H$ and
+$v\in V(H)$ let $q_H(v)$ count the indices
+\[
+ 2\lceil g/16\rceil\leq i<k
+ \quad\text{such that some }u\in N_i\text{ has }d_H(u)>n/(4g).
+\]
+
+\begin{lemma}\label{lem:linear}
+Suppose $G$ has odd girth at least $g=2k+1\geq41$. Assume that
+each nonempty induced subgraph $H$ of order $N$ either satisfies
+$X_e(H)\leq N^2/g^2$ or has a vertex $v$ with
+$100q_H(v)+250\leq7g$. Then $X_e(G)\leq n^2/g^2$.
+\end{lemma}
+\begin{proof}
+We prove $X_e(H)\leq nN/g^2$ by induction on $N$. The empty graph
+and the first alternative are immediate. In the second case take
+the indicated $v$. If $g^2e_i\leq2nb_{i+1}$ for some $i<k$, color
+$B_i$ properly and apply induction to its complement. The cost is at
+most
+\[
+ \frac{e_i}{2}+\frac{n(N-b_{i+1})}{g^2}\leq\frac{nN}{g^2}.
+\]
+
+Otherwise Lemma~\ref{lem:seed} with $c=2n/g^2$ and
+$j=\lceil g/16\rceil$ gives $b_{2j}\geq n/128$.
+For an index $2j\leq i<k$ not counted by $q_H(v)$, put
+$x=b_i$, $y=b_{i+1}$. By~\eqref{eq:incident},
+\[
+ 2n(x+y)<g^2D_i\leq gn(y-x)/4.
+\]
+It follows that
+\[
+ \log y-\log x\geq\frac{2(y-x)}{x+y}\geq\frac{16}{g}.
+\]
+Since $\log b_k-\log b_{2j}\leq\log128<4.88$, fewer than
+$61g/200$ indices are omitted. Hence
+\[
+ q_H(v)> k-2\lceil g/16\rceil-61g/200\geq7g/100-5/2,
+\]
+a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+An induced subgraph cannot increase the degree of any vertex.
+Each index counted by $q_H(v)$ requires a distinct vertex of $G$
+of degree greater than $n/(4g)$. Thus $q_H(v)\leq q$ at every step,
+and Lemma~\ref{lem:linear} applies.
+\end{proof}
+
+Corollary~\ref{cor:dense} gives another application of
+Lemma~\ref{lem:linear}. It suffices to check the condition on $q_H(v)$
+only for induced subgraphs with $\delta(H)\leq4N/(3g-4)$.
+Theorem~\ref{thm:sparse} itself uses no minimum degree theorem.
+
+\subsection{A degeneracy condition}\label{sec:degen}
+A graph is $d$-degenerate if every nonempty induced subgraph
+has a vertex of degree at most $d$. This allows many vertices of
+large degree. The following criterion uses the same cost $nN/g^2$
+as in Lemma~\ref{lem:linear}.
+
+\begin{theorem}\label{thm:degenerate}
+Let $g=2k+1\geq41$ and let $G$ be a $d$-degenerate graph on $n$
+vertices of odd girth at least $g$. If
+\[
+ d\leq D(n,g):=\frac{3(g-20)n}{40g^2},
+\]
+then $X_e(G)\leq n^2/g^2$. In particular, $d\leq n/(16g)$ suffices
+for $g\geq121$.
+\end{theorem}
+\begin{proof}
+We prove $X_e(H)\leq nN/g^2$ by induction on the order $N$ of an
+induced subgraph $H$. For $N>0$ choose any root $v$ in $H$.
+The edges between two successive layers satisfy
+\begin{equation}\label{eq:thin}
+ e_i\leq d(a_i+a_{i+1})\leq D(n,g)(b_{i+2}-b_i).
+\end{equation}
+Indeed, repeatedly remove a vertex of degree at most $d$ in the
+subgraph induced by the remaining vertices of the two layers.
+Each edge is counted once, at the removal of its first endpoint.
+
+As in Lemma~\ref{lem:linear}, a cut with $g^2e_i\leq2nb_{i+1}$
+at any $i<k$ suffices. Otherwise set $j=\lceil g/16\rceil$.
+Again $b_{2j}\geq n/128$. For $2j\leq i<k$, put $x=b_i$ and
+$y=b_{i+2}$. Since $2nx\leq2nb_{i+1}<g^2e_i$,
+inequality~\eqref{eq:thin} gives $80x<3(g-20)(y-x)$. Hence
+\[
+ \log y-\log x\geq\frac{2(y-x)}{x+y}>\frac{80}{3g-20}.
+\]
+Summing over all indices in this interval gives
+\[
+ 2\log128\geq\log\frac{b_k b_{k+1}}{b_{2j}b_{2j+1}}
+ > (k-2j)\frac{80}{3g-20}\geq10,
+\]
+a contradiction. Here $k-2j\geq(3g-20)/8$ and $2\log128<10$.
+\end{proof}
+
+This proof identifies a necessary local structure in any minimal
+counterexample $H$ of order $N$ to $X_e(H)\leq N^2/g^2$.
+Around every vertex, some $2\lceil g/16\rceil\leq i<k$ satisfies
+\[
+ e_i>D(N,g)(a_i+a_{i+1}).
+\]
+Indeed,~\eqref{eq:critical} rules out the small cut used in the proof,
+so the second inequality in~\eqref{eq:thin} cannot hold throughout
+the interval with $n=N$.
+
+\begin{corollary}\label{cor:mixed}
+Let $G$ have odd girth at least $g=2k+1\geq41$. Suppose that each
+nonempty induced subgraph $H$ of order $N$ with
+$\delta(H)\leq4N/(3g-4)$ satisfies at least one of the following
+conditions.
+\begin{enumerate}
+\item Some vertex $v$ satisfies $100q_H(v)+250\leq7g$.
+\item $H$ is $d$-degenerate for some $d\leq D(n,g)$.
+\end{enumerate}
+Then $X_e(G)\leq n^2/g^2$.
+\end{corollary}
+\begin{proof}
+Induct on $N$ with the bound $nN/g^2$ and fixed $n=|V(G)|$.
+Above the minimum degree threshold, Corollary~\ref{cor:dense}
+gives $N^2/g^2\leq nN/g^2$. Otherwise the arguments of
+Lemma~\ref{lem:linear} and Theorem~\ref{thm:degenerate}, respectively,
+give a ball with $g^2e_i\leq2nb_{i+1}$. Removing it and applying
+induction proves the bound.
+\end{proof}
+
 \section{Extremal bounds and open problems}\label{sec:extrema}
 Write $M_i(n,\varepsilon)=\max_{G\in\mathcal G_{n,\varepsilon}} X_i(G)$
 for $i=v,e$. The maxima exist because we can label the vertices
@@ -854,11 +1106,20 @@ would give $X_e(G)\leq b^2$ for graphs of order $gb$ and odd girth at
 least $g$, for odd $g\geq3$. With $g$ as in Theorem~\ref{thm:finite-edge},
 padding by isolated vertices to order $g\lceil n/g\rceil$ would then give
 $\varepsilon^2 M_e(n,\varepsilon)\leq(1+\varepsilon)^2$.
-Corollary~\ref{cor:dense} proves the conjectured bound for $g=2k+1\geq5$
-under the stated minimum degree hypothesis.
+Corollary~\ref{cor:dense} and Theorem~\ref{thm:sparse} give the
+conjectured bound at opposite ends of the degree range. By the proof of
+Theorem~\ref{thm:hybrid}, a minimum counterexample $H$ of order $N$
+to the bound $N^2/g^2$ for $g\geq41$ would have to satisfy
+\[
+ (4N-2)/g^2<\delta(H)\leq 4N/(3g-4)
+\]
+and have more than $3g/20-4$ heavy layers around every vertex.
+Can one exploit the edges between those layers to find a bipartite
+set satisfying $|\partial S|\leq2(N^2-r^2)/g^2$, with $r$ as
+in~\eqref{eq:critical}?
 For the fixed case $g=5$, Balogh, Clemen and Lidick\'y~\cite{balogh2021max}
 prove $X_e(G)\leq n^2/23.5$ for sufficiently large triangle-free graphs.
-The question above concerns growing odd girth and imposes no
+The asymptotic question concerns growing odd girth and imposes no
 minimum degree condition.
 
 \section*{Acknowledgments}
@@ -1029,8 +1290,11 @@ for the main theorems.
 
 The formalization covers the upper bounds, the quaternion construction,
 the ladder bound and the extremal estimates. Two arguments use external
-results. Corollary~\ref{cor:dense} uses the homomorphism theorem of
-Lu and Wang. For Appendix~\ref{sec:external}, the Lean theorem
+results. The homomorphism theorem of Lu and Wang supplies
+the dense case in Corollaries~\ref{cor:dense} and~\ref{cor:mixed}
+and Theorem~\ref{thm:hybrid}. Theorems~\ref{thm:sparse}
+and~\ref{thm:degenerate} are formalized in full.
+For Appendix~\ref{sec:external}, the Lean theorem
 \texttt{from\_maxcut} assumes the estimate $\mathcal S(0.11415)$
 proved there. The proof for Appendix~\ref{sec:elementary} combines
 the maximal graph in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Cubic.lean}{\texttt{Cubic.lean}} with the signing lemma.
@@ -1555,6 +1819,156 @@ theorem sharp (hm : 4 ≤ m) (he : Even m) {f : V → Fin (2*m)} (hf : Valid G f
     (fun _ => Nat.cast_nonneg _) ?_ hl hr hi hw
   rw [total]
   rw [mul_div_cancel₀ _ (by positivity)]
+\end{lstlisting}
+
+\clearpage
+\subsection{Minimum degree and recursive cuts}
+In \texttt{MasterThesis.Layers.Bridge}, \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Bridge.lean}{\texttt{Bridge.lean}} proves
+Lemma~\ref{lem:seed} and counts heavy layers. In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Core.lean}{\texttt{Core.lean}},
+\texttt{minimal} selects an induced subgraph of minimum order
+violating the bound. The lemma \texttt{discounted} removes the
+bipartite components in~\eqref{eq:critical} for free.
+Theorem~\ref{thm:hybrid} uses the external hypothesis
+\texttt{DenseInput}. Here $H\hookrightarrow G$ denotes an induced embedding.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def budget (k n : ℕ) : ℝ := ((n:ℝ)/((2*k+1:ℕ):ℝ))^2
+
+def Sharp (G : SimpleGraph V) (k : ℕ) := Covered G true (budget k (Fintype.card V))
+
+
+/-- The only external input, used to produce a map in the dense case. -/
+def DenseInput (k : ℕ) : Prop :=
+  ∀ {W : Type} [Fintype W] (H : SimpleGraph W), OddGirthAtLeast H (2*k+1) →
+    (∀ v, 4*Fintype.card W < (6*k-1)*H.degree v) →
+    ∃ f : W → Fin (2*(2*k)), Ladder.Valid H f
+
+theorem obstruction (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (bad : ¬Sharp G k) :
+    ∃ (W : Type) (_ : Fintype W) (H : SimpleGraph W), Nonempty (H ↪g G) ∧
+      OddGirthAtLeast H (2*k+1) ∧ Critical H k ∧
+      (¬∃ f : W → Fin (2*(2*k)), Ladder.Valid H f) ∧
+      ∀ w, 4*Fintype.card W < (2*k+1)^2*H.degree w + 2 ∧
+        3*(2*k+1) < 20*#(peaks H w k) + 80 := by
+  obtain ⟨W,i,H,e,hh,hc⟩ := minimal hg bad
+  refine ⟨W,i,H,e,hh,hc,?_,fun w => ⟨minimum hc w,many_peaks hk (hard_balls hc hh w)⟩⟩
+  rintro ⟨f,hf⟩
+  exact hc.1 (mapped (by omega) hf)
+
+theorem hybrid (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
+    (low : ∀ {W : Type} [Fintype W] (H : SimpleGraph W), (H ↪g G) →
+      (∃ v, (6*k-1)*H.degree v ≤ 4*Fintype.card W) →
+      ∃ w, (2*k+1)^2*H.degree w + 2 ≤ 4*Fintype.card W ∨
+        20*#(peaks H w k) + 80 ≤ 3*(2*k+1)) :
+    Sharp G k := by
+  by_contra bad
+  obtain ⟨W,i,H,⟨e⟩,hh,_,no,large⟩ := obstruction hk hg bad
+  have small : ∃ v, (6*k-1)*H.degree v ≤ 4*Fintype.card W := by
+    by_contra! h
+    exact no (hd H hh h)
+  obtain ⟨w,hw⟩ := low H e small
+  exact hw.elim (not_le.mpr (large w).1) (not_le.mpr (large w).2)
+\end{lstlisting}
+
+\clearpage
+\subsection{The degree test at fixed order}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Sparse.lean}{\texttt{Sparse.lean}},
+\texttt{many\_radii} proves the count in Lemma~\ref{lem:linear}.
+The lemma \texttt{peel\_by} implements induction with $n$ fixed.
+The hypothesis \texttt{Fast} says that every ball of radius below $k$
+exceeds its cut budget. The lemma \texttt{linear\_peel} rules this out
+when few layers contain vertices of high degree. Theorem~\ref{thm:sparse} uses the monotonicity of degrees.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def exceptional (G : SimpleGraph V) (k n : ℕ) :=
+  univ.filter fun v => n < 4*(2*k+1)*G.degree v
+
+def radii (G : SimpleGraph V) (v : V) (k n : ℕ) :=
+  (Ico (2*((2*k+1+15)/16)) k) ∩ (exceptional G k n).image (G.dist v)
+
+def linearCost (k n m : ℕ) := (n:ℝ)*m/((2*k+1:ℕ):ℝ)^2
+
+lemma linear_peel (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hn : Fintype.card V ≤ n)
+    (test : ∀ {X : Type} [Fintype X] (J : SimpleGraph X), (J ↪g G) →
+      (∃ v, 100*#(radii J v k n) + 250 ≤ 7*(2*k+1)) ∨ Sharp J k) :
+    Covered G true (linearCost k n (Fintype.card V)) := by
+  apply peel_by hg hn
+  intro X i h J e le
+  rcases test J e with ⟨v,few⟩|done
+  · exact Or.inl ⟨v,fun hb => (many_radii hk hb le).not_ge few⟩
+  · exact Or.inr done
+
+theorem sparse (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hs : 100*#(exceptional G k (Fintype.card V)) + 250 ≤ 7*(2*k+1)) :
+    Sharp G k := by
+  have h := linear_peel hk hg le_rfl (by
+    intro X i H e
+    cases isEmpty_or_nonempty X with
+    | inl h => exact Or.inr ⟨fun _ => 0,∅,by simp [budget],fun a => isEmptyElim a⟩
+    | inr h =>
+      obtain ⟨v⟩ := h
+      have lr : #(radii H v k (Fintype.card V)) ≤ #(exceptional G k (Fintype.card V)) :=
+        (card_le_card inter_subset_right).trans (card_image_le.trans (inherited e k _))
+      exact Or.inl ⟨v,by omega⟩)
+  unfold Sharp budget
+  rw [div_pow,sq (Fintype.card V:ℝ)]
+  exact h
+\end{lstlisting}
+
+\clearpage
+\subsection{Degeneracy and the combined criterion}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Degenerate.lean}{\texttt{Degenerate.lean}},
+\texttt{rectangle} counts edges between disjoint sets by removing
+vertices of low degree. The lemma \texttt{peel\_at} gives the
+contradiction from~\eqref{eq:thin}. The theorem \texttt{dense\_pair}
+applies this argument to a minimal counterexample. Theorem~\ref{thm:degenerate}
+is unconditional, while Corollary~\ref{cor:mixed} uses \texttt{DenseInput}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+omit [Fintype V] in
+def Degenerate (G : SimpleGraph V) (d : ℕ) :=
+  ∀ S : Finset V, S.Nonempty → ∃ x ∈ S, #(row G S x) ≤ d
+
+def thinPair (G : SimpleGraph V) (v : V) (k n i : ℕ) :=
+  40*((2*k+1:ℕ):ℝ)^2*#(crossing G v i) ≤
+    (3*((2*k+1:ℕ):ℝ)-60)*n*(size G v (i+2)-size G v i)
+
+theorem dense_pair (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hc : Critical G k) (v : V) :
+    ∃ i ∈ Ico (2*((2*k+1+15)/16)) k, ¬thinPair G v k (Fintype.card V) i := by
+  by_contra! bad
+  exact peel_at hk le_rfl v bad (fast (hard_balls hc hg v))
+
+theorem degenerate (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : Degenerate G d)
+    (hcost : 40*(2*k+1)^2*d + 60*Fintype.card V ≤ 3*(2*k+1)*Fintype.card V) :
+    Sharp G k := by
+  unfold Sharp budget
+  rw [div_pow,sq (Fintype.card V:ℝ)]
+  apply peel_by hg le_rfl
+  intro X i h J e le
+  obtain ⟨v⟩ := h
+  exact Or.inl ⟨v,can_peel hk le (restrict_degree hd e) hcost v⟩
+
+theorem mixed (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
+    (low : ∀ {X : Type} [Fintype X] (J : SimpleGraph X), (J ↪g G) →
+      (∃ v, (6*k-1)*J.degree v ≤ 4*Fintype.card X) →
+      (∃ w, 100*#(radii J w k (Fintype.card V)) + 250 ≤ 7*(2*k+1)) ∨
+      ∃ d, Degenerate J d ∧ 40*(2*k+1)^2*d + 60*Fintype.card V ≤ 3*(2*k+1)*Fintype.card V) :
+    Sharp G k := by
+  unfold Sharp budget
+  rw [div_pow,sq (Fintype.card V:ℝ)]
+  apply peel_by hg le_rfl
+  intro X i h J e le
+  by_cases small : ∃ v, (6*k-1)*J.degree v ≤ 4*Fintype.card X
+  · rcases low J e small with ⟨v,hv⟩|⟨d,hdeg,hcost⟩
+    · exact Or.inl ⟨v,fun hb => (many_radii hk hb le).not_ge hv⟩
+    obtain ⟨v⟩ := h
+    exact Or.inl ⟨v,can_peel hk le hdeg hcost v⟩
+  push Not at small
+  have hh : OddGirthAtLeast J (2*k+1) := by
+    intro x w hw ho
+    have hl := Walk.length_map e.toHom w
+    exact hl ▸ hg _ (w.map e.toHom) (hw.map e.injective) (by rwa [hl])
+  obtain ⟨f,hf⟩ := hd J hh small
+  exact Or.inr (mapped (by omega) hf)
 \end{lstlisting}
 
 \clearpage
