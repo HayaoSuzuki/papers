@@ -15,7 +15,7 @@ $$
 
 $\{x\}$ は小数部分を表す。第2項の係数は収束しない。$3^d(1-\alpha_k-2^{-k})$ の集積点全体は $[1/6,1/3]$ である。公比を整数に限った場合にも同じ式が成り立つ。
 
-証明の中心は、$2^x3^y\le X$ に含まれる格子点での被覆問題である。$k\ge36$ かつ $X<4^d$ なら、最小被覆数は頂点を共有しない等差数列の最大本数に等しい。被覆数が増える $X$ は、公比 $3$ の有限列に公比 $2$ の列をつないだ形になる。小さい $k$ では等号が破れる。第5節でその例を示す。
+証明の中心は、$2^x3^y\le X$ に含まれる格子点での被覆問題である。$k\ge36$ かつ $X<4^d$ なら、最小被覆数は頂点を共有しない等差数列の最大本数に等しい。被覆数が増える $X$ は、公比 $3$ の有限列に公比 $2$ の列をつないだ形になる。小さい $k$ では等号が破れる。第5節でその例を示す。第7節では、ブロックをまたぐ列を鎖に分け、固定した公比での最大本数を求める。三項では $\alpha_3<0.769488898$ を得る。
 
 ## 1. 多次元の閾値と密度
 
@@ -281,13 +281,89 @@ $$
 
 表は公比を制限しない集合の上密度に対する上界である。原稿の修論改良式で使う奇数の族や公比 $9/7$ の族は、今回数えた欠落と重なる可能性があるため、改善量をそのまま加算していない。素数対や倍率の選択の最適性は主張しない。
 
-## 7. 先行研究との関係
+## 7. 公比を固定したときの最大本数と最小被覆数
+
+第6節では $p\mid a$ となる始点を除いて重複を防いだ。この制限を外すと、候補の中から最大何本を同時に使えるか。以下では $k=d+1$、$1<p<q$、$\gcd(p,q)=\gcd(m,pq)=1$ とし、$m,L,U$ は正整数とする。
+
+### 7.1. 有限区間での厳密な公式
+
+$n/U<a\le n/L$、$\gcd(a,m)=1$ を満たす正整数 $a$ ごとに、次の集合を考える。
+
+$$
+E_a=\{a p^{d-i}q^i:0\le i\le d\}.
+$$
+
+共通の倍率 $v$ を全項に掛けても、列同士が交わるかどうかは変わらない。$L=q^dv$、$U=p^dh$ とすれば、第6節と同じ区間になる。$m$ は後で公比ごとに選び直す。
+
+**定理3.** 全候補 $E_a$ のうち、互いに交わらない列の最大本数と、全候補に当たる最小被覆の大きさは等しい。その共通値を $\nu(n)$ とおく。$j\ge0$ について
+
+$$
+R_j(n)=\#\left\{b\in\mathbb N_{>0}:
+\frac{n}{U p^j}<b\le\frac{n}{L q^j},\quad\gcd(b,m)=1\right\}
+$$
+
+と定めると
+
+$$
+\boxed{\displaystyle \nu(n)=
+\sum_{t=0}^{T-1}\bigl(R_{kt}(n)-R_{kt+1}(n)\bigr)}
+\qquad (U p^{kT}\le L q^{kT}). \tag{6}
+$$
+
+この条件を満たす $T$ は $n$ によらずに取れる。例えば $T=pU$ で十分である。より小さい $T$ で打ち切っても、右辺は常に下界になる。
+
+**証明。** 始点の係数 $a$ と $aq/p$ が両方とも許されるときに辺を結ぶと、候補は有限個の鎖に分かれる。互いに素な $p,q$ を使っているので、$j$ 回続けて大きい方へ移れる係数は $a=p^jb$ と書ける。両端が許されれば途中の係数もすべて許される。従って $R_j(n)$ は大きい端までの距離が $j$ 以上の係数の個数であり、差 $R_j(n)-R_{j+1}(n)$ が距離ちょうど $j$ の個数である。
+
+鎖の最大係数を $y$ とし、距離 $j$ の係数を $y(p/q)^j$ と書く。そこから作る列の各項は $yp^d(q/p)^{i-j}$ である。同じ項が別の鎖にあれば、両方の最大係数の比は $(q/p)$ の整数べきになる。比が $1$ でなければ、小さい方からさらに大きい係数へ移れるため、最大性に反する。従って異なる鎖から取った列は交わらない。
+
+各鎖の距離 $0,k,2k,\ldots$ から列を一つずつ選ぶ。指数区間 $[-j,d-j]$ はこれらの距離では重ならない。一方、任意の $j=kt+i$、$0\le i\le d$ に対し、距離 $j$ の列の第 $i+1$ 項は距離 $kt$ の列の初項である。従って選んだ列の初項だけで全候補に当たる。下界と上界が一致し、(6) を得る。$\square$
+
+例えば $k=3$ で係数が一つの鎖に7個あるとき、距離 $0,3,6$ にある3本が使える。各列を指数区間で書くと $[0,2],[-3,-1],[-6,-4]$ となる。この3本の初項に対応する指数 $0,-3,-6$ が7本の候補をすべて打つ。
+
+### 7.2. 密度への変換と倍率の全列挙
+
+$x_+=\max(x,0)$ とおく。$R_j(n)/n$ の極限は
+
+$$
+B_j=\frac{\varphi(m)}m\left(\frac1{Lq^j}-\frac1{Up^j}\right)_+
+$$
+
+であり、(6) の右辺を $n$ で割った極限は $\sum_{t<T}(B_{kt}-B_{kt+1})$ になる。数値計算では **$T=2$** として、距離 $0,k$ の寄与を使った。
+
+倍率 $v$ の孤立が終わる位置を $H_d(v)$ とする。ここでは正整数全体の中で $v$ を含む増加 $k$ 項等比数列の末項の最小値を取る。$v$ が $P$ の素数だけからなり、$H_d(v)>v$ なら
+
+$$
+v\mid M^{d-1},\qquad M=\prod_{r\in P}r.
+$$
+
+実際、ある素数 $r$ について $r^d\mid v$ なら、$v/r^d$ から始めて公比 $r$ で $v$ に到達する。逆に末項が $v$ のとき、既約公比の分子の $d$ 乗が $v$ を割る。従って候補を調べるには $M^{d-1}$ の約数で足りる。
+
+各候補について第6節の判定で $h$ 未満に現れないことを検証し、同時に末項がちょうど $h$ になる列も与えた。これで $h=H_d(v)$ が確定する。公比ごとに $U\le L$ となる倍率は自動的に寄与がゼロになる。例えば四項の倍率 $4$ は $H_3(4)=8$ なので、$7/5$ では使えず $13/11$ では使える。
+
+### 7.3. 複数の公比での上界
+
+$P$ の外の素数を昇順に並べ、199までを隣の素数同士で重ならないように対にする。各対 $(p,q)$ では、$M$ とそれより前の全素数対の積を $m$ に取る。各項のうち $P$ の素因数からなる部分が倍率 $v$ を一意に決める。これを取り除いた部分は現在の対の $p,q$ の少なくとも一方で割り切れ、以前の対のどちらでも割り切れない。従って別の対や別の倍率と重複しない。
+
+ブロック内の証明では第6節と同様に孤立点を先に戻す。三項は $M=210$ の被覆、四〜六項は $M=6$ の有限被覆を使い、今回の鎖の寄与だけを加算した。旧来のブロック間の寄与は重ねて引かない。
+
+| $k$ | 素数対 | 倍率数 | 第6節の上界 | 今回の $\alpha_k$ の上界（未満） |
+|---:|---|---:|---:|---:|
+| 3 | $(11,13)$ から $(197,199)$ まで21対 | 16 | 0.769934916 | **0.769488898** |
+| 4 | $(5,7)$ から22対 | 9 | 0.917860609 | **0.917529194** |
+| 5 | 同上 | 16 | 0.964415746 | **0.964379605** |
+| 6 | 同上 | 25 | 0.982947616 | **0.982943151** |
+
+数値の安全な丸めのために、$10^{15}B_{kt}$ は床を取り、$10^{15}B_{kt+1}$ は床に1を足してから引いた。
+
+(6) の最適性は公比・倍率・係数区間・互いに素という条件を固定したときに成立する。複数の公比での素数対の選び方や、異なる対の衝突を避けるための $m$ の条件には改善の余地がある。例えば、過去の対 $(p',q')$ に対しては、係数の $p',q'$ の指数和が $d$ 未満となる範囲まで広げる方法を次に検討できる。この緩和は表の計算には含めていない。
+
+## 8. 先行研究との関係
 
 素数が1個の場合の極限と逆関数を使った級数表示は [Nathanson–O’Bryant（2014、定理1）](https://www.theoryofnumbers.com/melnathanson/pdfs/nath2014-154.pdf#page=5) にある。三項の場合、[McNew（2015、定理4.2）](https://www.nathanmcnew.com/GPFsets.pdf#page=10) は小さい素数だけを使う公比に対して、有限集合で必要な欠落数が増加する位置を使って上密度の上限を表した。式 (1) はこの議論を一般の長さと有限素数集合に適用したものである。
 
 今回調べた範囲では、(2) の等号範囲と (4) の振動する第2項を与える先行結果は確認できなかった。公刊論文の網羅的な調査はしておらず、新規性の判断は保留する。定理1の長さの条件にも改善の余地がある。例えば $12\le k\le35$ でどの閾値が (2) より早まるかは、このノートの表と定理だけでは決まらない。
 
-## 8. Lean 証明と再現方法
+## 9. Lean 証明と再現方法
 
 [Lean の入口](../GeometricProgressions/anc/ChapterOne/Simplex.lean) から各証明を読み込む。名前空間は `MasterThesis.Simplex` である。Lean の `d` は $k-1$、`W τ i` は $i+1$ 個目の欠落の閾値を指す。一般の指数ベクトルを扱うときは各頂点を素数べきの積で識別し、添字ごとの符号付き公差が一定という条件を素因数分解で表した。2次元の証明では頂点を自然数の組で表した。
 
@@ -305,6 +381,10 @@ $$
 | 孤立点を使った不等式 (5) | [`Across.finite_extension`、`Across.extension`、`Across.unit_case`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossExtension.lean) |
 | ブロック内外の欠落を加算する補題 | [`Across.boost`](../GeometricProgressions/anc/ChapterOne/Simplex/Across.lean)、[`Across.quiet_of_test`、`Across.table_boost`](../GeometricProgressions/anc/ChapterOne/Simplex/Quiet.lean) |
 | 第6節の上界 | [`Across.extra_gain`、`Across.bound_three`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossTriples.lean)、[`Across.bound_four` から `Across.bound_six`、`Across.decimals`](../GeometricProgressions/anc/ChapterOne/Simplex/AcrossNumeric.lean) |
+| 鎖の充填と被覆、(6) | [`Chains.packing`、`Chains.transversal`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Packing.lean)、[`Chains.minmax`、`Chains.stop_exists`、`Chains.limit`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/MinMax.lean) |
+| 倍率の候補と閾値の検査 | [`Chains.candidate`、`Chains.sharp`、`Chains.complete_of_tests`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Threshold.lean) |
+| 複数の公比の併用、丸め | [`Chains.separate`、`Chains.boost`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Schedule.lean)、[`Chains.rounded`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Rounding.lean) |
+| 第7節の候補の完全性と上界 | [`Chains.complete3` から `complete6`、`Chains.alpha3` から `alpha6`](../GeometricProgressions/anc/ChapterOne/Simplex/Chains/Bounds.lean) |
 
 リポジトリ直下から次のコマンドで検証できる。
 
@@ -312,7 +392,8 @@ $$
 cd GeometricProgressions/anc
 lake build ChapterOne.Simplex
 python3 ChapterOne/Simplex/generate_numeric.py --check
-python3 ../../MixedVanDerWaerdenNumbers/check_simplex.py
+python3 -B ../../MixedVanDerWaerdenNumbers/check_simplex.py
+python3 -B ../../MixedVanDerWaerdenNumbers/check_chains.py
 ```
 
-Lean のビルドだけで証明は完結する。`generate_numeric.py --check`は、40件の欠落数の下界と61区間の被覆数に対する証明書を再生成し、保存されている証明書と比較する。最後のコマンドでは、始点と終点の全組から等差数列を生成して閾値を再計算する。Python の出力は Lean の仮定に含まれない。
+Lean のビルドだけで証明は完結する。`generate_numeric.py --check`は、40件の欠落数の下界と61区間の被覆数に対する証明書を再生成し、保存されている証明書と比較する。`check_simplex.py` では、始点と終点の全組から等差数列を生成して閾値を再計算する。[`check_chains.py`](check_chains.py) は有限区間で (6) を検算し、法とオイラー関数の表、4つの密度上界、Lean の数値証明書を照合する。Python の出力は Lean の仮定に含まれない。

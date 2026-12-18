@@ -4,6 +4,8 @@ public import ChapterOne.Simplex.AcrossExtension
 public import ChapterOne.Simplex.AcrossNumeric
 public import ChapterOne.Simplex.AcrossTriples
 public import ChapterOne.Simplex.Asymptotic
+public import ChapterOne.Simplex.Chains.Bounds
+public import ChapterOne.Simplex.Chains.MinMax
 public import ChapterOne.Simplex.DensityGeneralFormula
 public import ChapterOne.Simplex.Matching
 public import ChapterOne.Simplex.Numeric
