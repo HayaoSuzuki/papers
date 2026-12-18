@@ -130,7 +130,7 @@ theorem extremal_bounds (δ : ℝ) (hd : 0 < δ) :
     ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
     Bounds n ε false (0.1235 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
     Bounds n ε true ((1-δ)/ε^2) ((3.1752+δ)/ε^2) := by
-  obtain ⟨K,hK,hup⟩ := theorem_2_4.{0} δ hd
+  obtain ⟨K,hK,hup⟩ := uniform_bounds.{0} δ hd
   refine ⟨K,hK,?_⟩
   intro κ hκ
   obtain ⟨ε₀,h₀,hlo⟩ := Cubic.Quaternion.vertex_lower κ hκ

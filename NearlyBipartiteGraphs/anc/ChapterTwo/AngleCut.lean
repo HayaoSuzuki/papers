@@ -317,4 +317,16 @@ theorem all_orders {ε : ℝ} (hp : 0 < ε)
     (by positivity : (0:ℝ) ≤ π^2/8) using 1
   ring
 
+/-- Vertex and edge bounds valid at every order. -/
+theorem uniform_bounds (δ : ℝ) (hd : 0 < δ) :
+    ∃ K : ℝ, 1 < K ∧ ∀ (W : Type u) [Fintype W] (H : SimpleGraph W) (ε : ℝ),
+    0 < ε → ε ≤ 1 →
+    (∀ v : W, ∀ w : H.Walk v v, w.IsCycle → Odd w.length →
+      ε * Fintype.card W ≤ (w.length : ℝ)) →
+    Covered H false ((2+δ)/ε * log (K/ε)) ∧ Covered H true (π^2/(2*ε^2)) := by
+  obtain ⟨K,hK,h⟩ := theorem_2_4.{u} δ hd
+  refine ⟨K,hK,?_⟩
+  intro W inst H ε hp hu hc
+  exact ⟨(h W H ε hp hu hc).1, all_orders hp hc⟩
+
 end MasterThesis.Layers
