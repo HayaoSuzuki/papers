@@ -61,6 +61,44 @@ def ceiling(x):
     return f"{n // 10**9}.{n % 10**9:09d}"
 
 
+def pairs(tex, name):
+    line = tex.split(r"\mathcal " + name + r"&=\{", 1)[1].split(r"\}", 1)[0]
+    return [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", line)]
+
+
+def multiplier_gain(labels, k, p, q, modulus):
+    """Check admissibility by enumerating ratios with last term below h."""
+    d = k - 1
+    assert len({v for v, h in labels}) == len(labels)
+    gain = Fraction()
+    for v, h in labels:
+        assert v > 0 and modulus**16 % v == 0 and q**d * v <= p**d * h
+        r = 2
+        while r**d < h:
+            for u in range(1, r):
+                for i in range(d + 1):
+                    t = u**(d-i) * r**i
+                    assert v % t or v // t * r**d >= h, (k, v, h, u, r, i)
+            r += 1
+        gain += Fraction(1, q**d * v) - Fraction(1, p**d * h)
+    return gain
+
+
+def check_short(tex):
+    """The Lean certificates prove the lists. Recompute their printed bounds."""
+    for k, size, count in ((4, 13, 5), (5, 7, 8), (6, 9, 11)):
+        row = tex.split(f"T_{k}&=(", 1)[1].split(")", 1)[0]
+        thresholds = list(map(int, row.split(",")))
+        labels = pairs(tex, f"V_{k}")
+        assert len(thresholds) == size and len(labels) == count
+        within = sum(Fraction(1, 3*t) for t in thresholds)
+        extra = Fraction(4, 15) * multiplier_gain(labels, k, 5, 7, 6)
+        bound = 1 - within - extra
+        assert rf"\frac{{{bound.numerator}}}{{{bound.denominator}}}" in tex
+        assert rf"\alpha_{k}&<{ceiling(bound)}" in tex
+        print(f"k={k}  {bound} < {ceiling(bound)}")
+
+
 def check_triples(tex, primes):
     """Check the arithmetic of the triples theorem using the printed lists."""
     lists = {}
@@ -77,26 +115,31 @@ def check_triples(tex, primes):
         thresholds = lists[p] + tail
     assert len(thresholds) == 1260
 
-    def pairs(name):
-        line = tex.split(r"\mathcal " + name + r"&=\{", 1)[1].split(r"\}", 1)[0]
-        return [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", line)]
-
     scale = 10**11
     within = sum(scale // t for t in thresholds)
     across = []
-    for p, q in pairs("P"):
+    labels = pairs(tex, "V")
+    for p, q in pairs(tex, "P"):
+        multiplier_gain(labels, 3, p, q, 210)
         weight = prod(Fraction(r - 1, r) for r in primes if r <= p)
-        for v, h in pairs("V"):
+        for v, h in labels:
             term = weight * (Fraction(1, q*q*v) - Fraction(1, p*p*h))
             assert term > 0
             across.append(floor(scale * term))
     assert len(across) == 35
     assert (within, sum(across)) == (99451298971, 269678362)
-    bound = 1 - (Fraction(8, 35) * within + sum(across)) / scale
-    assert bound < Fraction("0.769986")
+    text = tex.split(r"\mathcal E=\{", 1)[1].split(r"\}", 1)[0]
+    extra = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", text)]
+    assert len(extra) == 6
+    assert {v for v, _ in labels}.isdisjoint(v for v, _ in extra)
+    saving = Fraction(480, 2310) * multiplier_gain(extra, 3, 11, 13, 210)
+    assert saving == Fraction(886136, 17359667325)
+    assert rf"\frac{{{saving.numerator}}}{{{saving.denominator}}}" in tex
+    bound = 1 - (Fraction(8, 35) * within + sum(across)) / scale - saving
+    assert bound < Fraction("0.769934916")
     assert str(within) in tex and str(sum(across)) in tex
-    assert "<0.769986" in tex
-    print(f"Certified triples bound with downward-rounded savings: {bound}")
+    assert rf"\alpha_3&<{ceiling(bound)}" in tex
+    print(f"k=3  {bound} < {ceiling(bound)}")
 
 
 if __name__ == "__main__":
@@ -113,8 +156,11 @@ if __name__ == "__main__":
         # The printed comparison starts with Nathanson and O'Bryant.
         table = tex.split(r"\label{tab:allk}", 1)[1].split(r"\end{tabular}", 1)[0]
         printed = re.findall(r"0\.\d{9}", table)
-        assert printed == [ceiling(x) for row in rows[2:] for x in row]
+        estimates = re.findall(r"\\alpha_[3-6]&<(0\.\d{9})", tex)
+        assert len(estimates) == 4
+        assert printed == [ceiling(x) for row in rows[2:] for x in row] + estimates
         for row in rows:
             print(" & ".join(map(ceiling, row)))
     else:
         check_triples(tex, primes)
+        check_short(tex)

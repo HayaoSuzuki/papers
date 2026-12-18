@@ -82,7 +82,11 @@ lemma unique_extra (ha : a ∈ starts n (i,j)) (hb : b ∈ starts n (i',j'))
   exact ⟨rfl,point_unique _ _ pt,
     Nat.eq_of_mul_eq_mul_left (by positivity : 0 < left i^(2-s) * right i^s) eq⟩
 
-theorem reserve (hf : GPFree A 3) (n : ℕ) : #(tickets n) ≤ #(spareHoles A n) := by
+/-- Count the original tickets in any collection containing their possible omissions. -/
+theorem reserve_in (hf : GPFree A 3) (n : ℕ) (Y : Finset ℕ)
+    (accept : ∀ {i j a t}, a ∈ starts n (i,j) → t ≤ 2 →
+      base i a t * point j ∉ A → base i a t * point j ∈ Y) :
+    #(tickets n) ≤ #Y := by
   classical
   let val (z : ↥(tickets n)) (t : ℕ) :=
     base z.val.1.1 z.val.2 t * point z.val.1.2
@@ -93,9 +97,9 @@ theorem reserve (hf : GPFree A 3) (n : ℕ) : #(tickets n) ≤ #(spareHoles A n)
       (mul_pos (seed_bounds ha).1 (pointFacts j).1) (pairFacts i).1.pos (pairFacts i).2.1
     exact ⟨t,ht,by simpa only [val,base,mul_assoc] using hm⟩
   choose f hi hm using pick
-  have hv (z : ↥(tickets n)) : val z (f z) ∈ spareHoles A n :=
-    valid_extra (mem_sigma.mp z.property).2 (hi z) (hm z)
-  let g : ↥(tickets n) → ↥(spareHoles A n) := fun z => ⟨_,hv z⟩
+  have hv (z : ↥(tickets n)) : val z (f z) ∈ Y :=
+    accept (mem_sigma.mp z.property).2 (hi z) (hm z)
+  let g : ↥(tickets n) → ↥Y := fun z => ⟨_,hv z⟩
   have inj : Function.Injective g := by
     intro x y e
     have eq : val x (f x) = val y (f y) := congrArg Subtype.val e
@@ -104,6 +108,9 @@ theorem reserve (hf : GPFree A 3) (n : ℕ) : #(tickets n) ≤ #(spareHoles A n)
       (mem_sigma.mp y.property).2 (hi x) (hi y) eq
     exact Sigma.ext (Prod.ext p q) (heq_of_eq u)
   simpa using Fintype.card_le_of_injective g inj
+
+theorem reserve (hf : GPFree A 3) (n : ℕ) : #(tickets n) ≤ #(spareHoles A n) := by
+  exact reserve_in hf n _ (fun ha ht hm => valid_extra ha ht hm)
 
 theorem finite (hf : GPFree A 3) (n : ℕ) (hl : ∀ t ∈ seven, 0 < t) :
     countA A n + (total n seven + ∑ z : Label, #(starts n z)) ≤ n := by

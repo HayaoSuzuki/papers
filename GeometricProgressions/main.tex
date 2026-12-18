@@ -36,41 +36,313 @@
     {⌊}{{\(\lfloor\)}}1 {⌋}{{\(\rfloor\)}}1
     {₀}{{\({}_0\)}}1 {₁}{{\({}_1\)}}1 {₂}{{\({}_2\)}}1 {₊}{{\({}_+\)}}1
     {α}{{\(\alpha\)}}1 {δ}{{\(\delta\)}}1 {ε}{{\(\varepsilon\)}}1
-    {η}{{\(\eta\)}}1 {κ}{{\(\kappa\)}}1
+    {ᶠ}{{\({}^{\rm f}\)}}1 {∏}{{\(\textstyle\prod\)}}2 {↑}{{\(\uparrow\)}}1 {𝓝}{{\(\mathcal N\)}}1 {η}{{\(\eta\)}}1 {κ}{{\(\kappa\)}}1
 }
 \lstset{language=Lean,basicstyle=\ttfamily\small,columns=fullflexible,
   keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
   frame=lines,rulecolor=\color{black!25},framesep=5pt}
 
-\title{Upper Density Bounds for Sets Avoiding\\ \texorpdfstring{$k$}{k}-Term Geometric Progressions}
+\title{Improved Upper Density Bounds for Sets Avoiding\\ \texorpdfstring{$k$}{k}-Term Geometric Progressions}
 \author{Hayao Suzuki}
 \date{}
 
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We develop McNew's method of restricting the prime factors of the
-common ratio for every integer $k\geq3$. For any finite set of primes,
-we give an explicit decrease in the extremal density bound when two
-suitable primes are added. We also sharpen the author's thesis bound
-for every $k$ by counting omissions on chains with fixed odd part and
-on disjoint progressions of odd integers. For $k=3$ we improve McNew's
-upper density bound from $0.772059$ to $0.769986$. Lean~4 verifies the proofs and the finite
-certificates for triples.
+For every $k\geq3$ we improve the upper density bound of Nathanson
+and O'Bryant for sets of positive integers avoiding $k$-term geometric
+progressions. For triples we lower McNew's bound from $0.772059$ to
+$0.769934916$. For general $k$ we count omissions along chains with fixed odd
+part and among odd integers. For triples we also use disjoint progressions
+through points lying in no forbidden triple within their own block. Lean~4 verifies the proofs and finite certificates.
 \end{abstract}
 
-\section{Main results}
-McNew~\cite[Sections~1 and~4]{mcnew} studied three-term geometric
-progressions by restricting the primes in the common ratio. He noted
-that many of his methods extend to longer progressions. We quantify
-the effect of enlarging the set of primes for every length $k\geq3$
-and obtain a sharper numerical bound for triples.
-
-Fix $k\geq3$, put $d=k-1$ and write $[n]=\{1,\ldots,n\}$. For a set
-$A$ of positive integers put $A(n)=|A\cap[n]|$. We call $A$
+\section{Upper density bounds}
+How large can the upper density of a set of positive integers be if
+it contains no geometric progression of length $k$? Fix $k\geq3$,
+put $d=k-1$ and write $[n]=\{1,\ldots,n\}$. We call $A$
 \emph{$k$-geometric progression free} if it contains no sequence
-$(a_0,\ldots,a_{k-1})$ with $a_i/a_{i-1}=r>1$ for $1\leq i<k$.
-Reversing a decreasing progression gives an increasing one.
+$(a_0,\ldots,a_d)$ with $a_i/a_{i-1}=r>1$ for $1\leq i\leq d$.
+Put $A(n)=|A\cap[n]|$ and
+\[
+ d_U(A)=\limsup_{n\to\infty}\frac{A(n)}{n},\qquad
+ \alpha_k=\sup\{d_U(A): A\text{ is }k\text{-geometric progression free}\}.
+\]
+For every $k\geq3$, Nathanson and O'Bryant~\cite{nathanson2013sequences}
+proved $\alpha_k\leq U_k$, where
+\[
+ U_k=1-\frac1{2^k-1}-\frac25(5^{-d}-6^{-d})
+                         -\frac4{15}(7^{-d}-10^{-d}).
+\]
+Write $p_j$ for the
+$j$th prime, $P_j=\prod_{i=1}^j p_i$ and $D_j=\varphi(P_j)/P_j$.
+Let $w_r$ be the least length of an interval of integers in which
+every set meeting all $k$-term arithmetic progressions has at least
+$r$ points. Put
+\[
+ \Delta_k=\sum_{r\geq1}2^{-w_r}-\frac1{2^k-1},
+ \qquad E_k=\frac{12}{35}(10^{-d}-11^{-d}).
+\]
+
+\begin{theorem}\label{thm:refinement}
+For every integer $k\geq3$,
+\[
+ \boxed{\displaystyle
+ \alpha_k\leq U_k-\sum_{m=5}^{\infty}D_{m-1}
+ \left(p_m^{-d}-p_{m+1}^{-d}
+       +\frac{p_{m+1}^{-d}-(2p_{m-1})^{-d}}{p_m}\right)
+       -E_k-\Delta_k < U_k .}
+\]
+\end{theorem}
+
+For triples the next result improves McNew's bound $\alpha_3<0.772059$~\cite[Theorem~4.3]{mcnew}.
+
+\begin{theorem}\label{thm:triples}
+For lengths three through six we have
+\[
+\begin{aligned}
+ \alpha_3&<0.769934916, & \alpha_4&<0.917860609,\\
+ \alpha_5&<0.964415746, & \alpha_6&<0.982947616 .
+\end{aligned}
+\]
+\end{theorem}
+
+Both bounds count integers that must be missing from $A\cap[n]$.
+The difficulty is that two progressions can force the same omission.
+For Theorem~\ref{thm:refinement} we separate the chains of powers of
+two from the odd progressions and control overlaps between adjacent
+prime ratios. For Theorem~\ref{thm:triples} we first separate integers
+into blocks using their prime factors. We can restore certain points
+without creating a progression inside a block. Progressions consisting
+entirely of these points force omissions in addition to those counted
+within blocks. For triples we exhibit 41 disjoint families of this kind. Section~\ref{sec:limit} shows that the upper bounds
+obtained by restricting the primes in the ratio converge to $\alpha_k$
+and gives a uniform estimate for the error.
+
+\section{Counting omissions for every length}\label{sec:length}
+For $m\geq4$ put $B_m=D_{m-1}(p_m^{-d}-(2p_{m-1})^{-d})$ and
+for $m\geq5$ put $C_m=D_{m-1}(p_{m+1}^{-d}-(2p_{m-1})^{-d})$.
+For a $k$-geometric progression free set $A$, Theorem~\ref{thm:refinement} gives
+\begin{equation}\label{eq:improved}
+ d_U(A)\leq\alpha_k\leq V_k-\sum_{m=5}^{\infty}C_m/p_m-E_k-\Delta_k<V_k,
+\end{equation}
+where $V_k=U_k-\sum_{m\geq5}(B_m-C_m)$.
+We first prove the estimate $V_k$ to identify the omissions that
+can be added to this count.
+
+\begin{theorem}[{\cite[Theorem~1.4]{thesis}}]\label{thm:thesis}
+Let $k\geq3$. If $A$ is $k$-geometric progression free, then
+\[
+ d_U(A)\leq V_k:=
+ 1-\frac1{2^k-1}-\frac25(5^{-d}-6^{-d})
+ -\sum_{m=4}^{\infty}B_m+\sum_{m=5}^{\infty}C_m .
+\]
+\end{theorem}
+
+The terms through $B_4=\frac4{15}(7^{-d}-10^{-d})$ give the bound
+of Nathanson and O'Bryant~\cite{nathanson2013sequences}.
+Each further pair of terms decreases that bound by
+$B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})>0$.
+
+\begin{proof}
+Fix $L\geq1$ and $M\geq5$ independently of $n$. For $1\leq l\leq L$
+and every odd positive integer $a\leq n/2^{lk-1}$ take
+\[
+ X_l(a)=\{2^{(l-1)k+i}a:0\leq i\leq d\}.
+\]
+The odd part of a term determines $a$, and the exponent of $2$
+determines $l$ and $i$. Thus the $X_l(a)$ are disjoint. They force
+$n\sum_{l=1}^L2^{-lk}+O(L)$ omissions. Their only odd terms occur
+at $l=1$, $i=0$ and are at most $n/2^d$.
+
+For $3\leq m\leq M$ use the progressions
+\[
+ S_m(a_m)=\{p_{m-1}^{d-i}p_m^i a_m:0\leq i\leq d\}.
+\]
+For $m=3$ take $n/6^d<a_3\leq n/5^d$ with $\gcd(a_3,10)=1$.
+For $m\geq4$ start with
+\begin{equation}\label{eq:ranges}
+ \frac{n}{(2p_{m-1})^d}<a_m\leq\frac{n}{p_m^d},
+ \qquad \gcd(a_m,P_{m-1})=1 .
+\end{equation}
+For $m\geq5$ impose the additional condition $a_m>n/p_{m+1}^d$.
+This raises the lower endpoint since $p_{m+1}<2p_{m-1}$ by
+\cite[Lemma~1.5]{thesis}. All terms of $S_m(a_m)$ are odd and
+exceed $n/2^d$, so they avoid every $X_l(a)$.
+
+Within a family, the exponent of $5$ determines $i$ for $m=3$,
+and the exponent of $p_{m-1}$ determines $d-i$ for $m\geq4$.
+The term then determines $a_m$. If $S_m(a_m)$ and $S_{m'}(a_{m'})$
+share a term with $m<m'$, that term is coprime to $p_{m-1}$
+by the conditions on $a_{m'}$. It must therefore be $p_m^da_m$.
+This forces $m'=m+1$, since every later family avoids multiples of
+$p_m$. The exponent of $p_m$ in $S_{m+1}(a_{m+1})$ is at most $d$,
+with equality only at its first term. Consequently $a_m=a_{m+1}$.
+The parameter intervals exclude this equality by $6<7$ for $m=3$,
+$10<11$ for $m=4$, and the additional condition for $m\geq5$.
+
+Each complete period of length $P_{m-1}$ contains $\varphi(P_{m-1})$
+integers coprime to $P_{m-1}$. Thus there are
+$nB_m+O_m(1)$ parameters in \eqref{eq:ranges}. For $m\geq5$ the
+additional condition discards $nC_m+O_m(1)$ of them. The proportion
+coprime to $10$ in the first family is $2/5$. Hence
+\[
+\begin{aligned}
+ n-A(n)\geq n\bigg(&\sum_{l=1}^L2^{-lk}
+  +\frac25(5^{-d}-6^{-d})+B_4\\
+ &+\sum_{m=5}^M(B_m-C_m)\bigg)-O_{L,M}(1).
+\end{aligned}
+\]
+Divide by $n$ and take the limit superior for $A(n)/n$.
+Then let $L,M$ tend to infinity. The geometric sum tends to
+$1/(2^k-1)$, and both prime series converge by comparison with
+$\sum_{j\geq1}j^{-d}$.
+\end{proof}
+
+\subsection{Three additional contributions}\label{sec:refinement}
+The number $w_r$ in Theorem~\ref{thm:refinement} is the mixed van der
+Waerden number $w_2(k;r)$ with $r-1$ colors of length two and one of
+length $k$. Indeed, a coloring avoiding the prescribed progressions
+uses each of the first $r-1$ colors at most once. Their union meets
+every $k$-term arithmetic progression. Conversely, assigning a distinct
+color to each point of such a cover of size at most $r-1$ and the last
+color elsewhere gives an avoiding coloring.
+
+\begin{proof}[Proof of Theorem~\ref{thm:refinement}]
+We sharpen three parts of the preceding count.
+
+\emph{Retaining multiples.}
+For $m\geq5$ include the additional parameters
+\[
+ n/(2p_{m-1})^d<a_m\leq n/p_{m+1}^d,\qquad
+ \gcd(a_m,P_{m-1})=1,\quad p_m\mid a_m.
+\]
+These still give odd terms above $n/2^d$. The only possible collision
+is between adjacent families with the same parameter. Any parameter
+shared with the next family would have to be at most $n/p_{m+1}^d$
+and coprime to $p_m$, which is impossible. Writing $a_m=p_m b$ and
+counting $b$ gives $nC_m/p_m+O_m(1)$ further progressions.
+
+\emph{Ratio $9/7$.}
+Take $\{a7^{d-i}9^i:0\leq i\leq d\}$ for $n/11^d<a\leq n/10^d$
+and $\gcd(a,70)=1$. Again all terms are odd and above $n/2^d$.
+The exponent of $7$ recovers $i$ and hence $a$. No term is divisible
+by $5$, and the first term of any $S_3$ is at most $(3/5)^dn$,
+below $(7/11)^dn$. For $m\geq4$ all terms of $S_m$ are coprime to
+$3$, so only $7^da$ could be shared. In $S_4$ it could only be
+the last term, whose parameter exceeds $n/10^d$. In $S_5$ it could
+only be the first term, whose parameter is at most $n/11^d$.
+All later families avoid multiples of $7$. Since $\varphi(70)=24$,
+these progressions contribute $nE_k+O(1)$ omissions.
+
+\emph{Chains with fixed odd part.}
+An arithmetic progression of exponents gives a geometric progression
+of powers of two, as in \cite{nathansonPowers}. On the chain with odd
+part $a$, the first $w_r$ terms therefore force at least $r$ omissions.
+Count the $r$th omission for each odd $a\leq n/2^{w_r-1}$. The odd
+part and the rank among omissions identify it uniquely. Since
+$w_r\geq k$ and $r$ consecutive blocks give $w_r\leq rk$, this count
+still avoids all odd terms above $n/2^d$ and gives at least the
+previous contribution. For fixed $L$ it gives
+$n\sum_{r=1}^L2^{-w_r}+O(L)$ omissions, and $w_r\geq r$ ensures
+convergence. Taking limits as before and then the supremum over $A$
+gives \eqref{eq:improved}. Since $\Delta_k\geq0$, $E_k>0$ and $C_m>0$,
+the bound is strictly smaller than $V_k$, which is itself below $U_k$.
+\end{proof}
+
+\subsection{Numerical bounds for general lengths}
+Table~\ref{tab:allk} compares the bounds for $3\leq k\leq6$.
+For Theorems~\ref{thm:thesis} and~\ref{thm:refinement} we truncate the prime sums at $M=1000$ and round upwards to nine
+decimal places. This preserves the inequalities since $B_m-C_m>0$
+and $C_m/p_m>0$. Theorem~\ref{thm:triples} gives stronger bounds at
+all four lengths by using several primes within each block.
+
+\begin{table}[htbp]
+\centering
+\caption{Upper bounds for $d_U(A)$ at four lengths.}\label{tab:allk}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\hline
+ & $k=3$ & $k=4$ & $k=5$ & $k=6$ \\\hline
+Nathanson and O'Bryant & 0.849478459 & 0.931474399 & 0.967326180 & 0.984037225 \\
+Theorem~\ref{thm:thesis} & 0.847846985 & 0.931318619 & 0.967311631 & 0.984035880 \\
+Retaining multiples & 0.847766873 & 0.931312895 & 0.967311215 & 0.984035849 \\
+Adding ratio $9/7$ & 0.847171831 & 0.931227632 & 0.967300347 & 0.984034549 \\
+Adding $G_k$ & 0.840475403 & 0.927060965 & 0.967299885 & 0.983786533 \\
+Theorem~\ref{thm:refinement} ($r\leq16$) & 0.837087798 & 0.926832027 & 0.967299655 & 0.983786408 \\
+Theorem~\ref{thm:triples} & 0.769934916 & 0.917860609 & 0.964415746 & 0.982947616 \\\hline
+\end{tabular}
+\end{table}
+
+For the two rows involving $G_k$ and $r\leq16$, let $s$ be the least prime divisor of $k$.
+A cover of the $k$-term arithmetic progressions in $[0,s(k-1)]$
+must meet the progression of difference $s$ at some $x=uk+v$,
+$0\leq v<k$. Since $s\mid v$, we have $v\leq k-s$.
+There are $u$ full blocks of length $k$ before $x$ and at least
+$s-1-u$ after it. Each needs a separate point. This gives
+$w_s\leq s(k-1)+1$, consistent with the mixed van der Waerden
+estimates of \cite{landman2005,maran2018}. Appending blocks gives
+$w_r\leq t_r$, where $t_r=rk$ for $r<s$ and $t_r=rk-(s-1)$ otherwise.
+Summing the geometric series gives the correction $G_k$ in the table,
+\[
+  \Delta_k\geq G_k:=\sum_{r\geq1}(2^{-t_r}-2^{-rk})
+           =\frac{2^{s-1}-1}{2^{(s-1)k}(2^k-1)} .
+\]
+
+For the row with $r\leq16$ we use the lower bound
+$G_k+\sum_{r=1}^{16}(2^{-u_r}-2^{-t_r})$ for $\Delta_k$.
+In increasing order of $r$, take $u_r$ to be the smallest of $t_r$,
+the sums $u_i+u_{r-i}$ for $1\leq i<r$, and the following two bounds
+when applicable. The sums are valid by restricting a cover to two
+consecutive intervals. For $b=r-1\geq1$, let $g$ be the largest
+integer at most $k$ having no divisor in $[2,b]$. We use
+\[
+ w_{b+1}\leq\max\{bk,2k+(b-1)g\},\qquad
+ w_{k+1}\leq k(k-1)+2\quad(k\text{ odd}).
+\]
+For the first estimate we adapt the residue argument of
+\cite[Section~3]{landman2005}. In a cover of this interval by $b$
+points each of the first $b$ blocks of length $k$ contains one point.
+A successive gap is at most $k$. If it is divisible by $j\in[2,b]$,
+take $j$ consecutive blocks containing the pair. The $j$ residue
+classes modulo $j$ in their union are $k$-term progressions, so the
+$j$ points must have distinct residues, a contradiction. Thus all gaps
+are at most $g$, allowing at most $2k-1+(b-1)g$ positions including
+the two ends. The second estimate is the odd case of
+\cite[Theorem~2.3 and Corollary~2.6]{maran2018}.
+Both estimates are also proved in the accompanying Lean files.
+
+\subsection{An explicit saving for \texorpdfstring{$k\equiv4\pmod6$}{k congruent to 4 modulo 6}}
+For $k=6t+10$ with $t\geq0$, the five-color case of the
+\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/main.pdf}{companion paper on mixed van der Waerden numbers}
+gives $w_5=5k-9$. Here is a direct proof. Put $g=k-3$.
+The gaps $k-2,k-1,k$ are divisible by $2,3,2$, respectively.
+The preceding gap estimate with $b=4$ gives $w_5\leq 5k-9$.
+
+For the reverse inequality take $C=\{k+jg:0\leq j<4\}$ in $[5k-10]$.
+A $k$-term progression $a+si$ there has $1\leq s\leq4$, hence
+$\gcd(s,g)=1$. Some $i<g$ gives $a+si\equiv3\pmod g$. At least
+three terms follow, so $a+si\leq5k-13=k+4g-1$. If $a+si\geq k$ it
+belongs to $C$. Otherwise $a+si=3$, so $i\leq2$ and the term at
+$i+g$ is $3+sg=k+(s-1)g\in C$. This proves the equality.
+
+Since $k$ is even, $t_5=5k-1$. Replacing just the fifth term in
+the estimate $G_k$ therefore gives
+\[
+ \Delta_k\geq G_k+2^{-(5k-9)}-2^{-(5k-1)}
+             =G_k+\frac{510}{2^{5k}} .
+\]
+Thus for every $k$ in this progression the explicit correction
+$G_k$ in the upper bound can be increased by $510/2^{5k}$.
+
+\section{Additional omissions across blocks}\label{sec:argument}
+We now turn to Theorem~\ref{thm:triples}. McNew~\cite[Sections~1 and~4]{mcnew}
+restricted the primes in the common ratio to study triples.
+We use the same restriction for arbitrary $k$ and quantify how
+much the resulting upper bound decreases when we add two primes.
+For related bounds using prime exponents see O'Bryant~\cite[Section~3.4]{obryant2015}.
+
 For a finite set $\mathcal S$ of primes let $Q=\prod_{p\in\mathcal S}p$.
 Write $F_{\mathcal S}(n)$ for the maximum size of a subset of $[n]$ avoiding
 all progressions
@@ -80,10 +352,10 @@ all progressions
 where $a,u,v$ are positive integers, $u<v$, and all prime divisors of
 $uv$ belong to $\mathcal S$. This restricts only the ratio. Indeed, for a
 ratio $v/u$ in lowest terms, integrality of the last term forces
-$u^d$ to divide the first. Put
+$u^d$ to divide the first. Thus the restriction gives
 \[
- \beta_{\mathcal S}=\limsup_{n\to\infty}\frac{F_{\mathcal S}(n)}{n},
- \qquad d_U(A)=\limsup_{n\to\infty}\frac{A(n)}{n}.
+ d_U(A)\leq\alpha_k\leq
+ \beta_{\mathcal S}:=\limsup_{n\to\infty}\frac{F_{\mathcal S}(n)}{n}.
 \]
 
 \begin{theorem}\label{thm:extension}
@@ -96,15 +368,6 @@ Then
 \]
 \end{theorem}
 
-For triples with unrestricted ratios, we improve McNew's bound
-of $0.772059$~\cite[Theorem~4.3]{mcnew}.
-
-\begin{theorem}\label{thm:triples}
-If a set $A$ of positive integers contains no three distinct terms
-in geometric progression, then $d_U(A)<0.769986$.
-\end{theorem}
-
-\section{Proof of Theorem~\ref{thm:extension}}\label{sec:argument}
 We find points of $[n]$ that belong to no progression forbidden by $\mathcal S$.
 Among these points we construct disjoint progressions forbidden by $\mathcal S'$.
 Each forces a separate omission that we can restore when we return to $\mathcal S$.
@@ -158,229 +421,45 @@ Since $A(n)\leq F_{\mathcal S'}(n)$, we may take $\varepsilon$ equal
 to the decrease guaranteed by Theorem~\ref{thm:extension}.
 \end{proof}
 
-The same choice is available after every finite enlargement of $\mathcal S$.
-Thus we can iterate Theorem~\ref{thm:extension}, adding the successive
-lower bounds for the decrease. Section~\ref{sec:length} gives an explicit
-bound for all $k$ and improves Theorem~1.4 of the author's
-thesis~\cite{thesis}. Section~\ref{sec:triples} proves
-Theorem~\ref{thm:triples} using a larger collection of disjoint triples.
+\subsection{Several multipliers in each block}\label{sec:multi}
+To prove Theorem~\ref{thm:triples} we first extend the construction
+of Theorem~\ref{thm:extension}. Call a pair $(v,h)$ of positive
+integers admissible if all prime factors of $v$ are in $\mathcal S$,
+every increasing $k$-term geometric progression of positive integers
+containing $v$ has last term at least $h$, and $q^dv\leq p^dh$.
 
-\clearpage
-\section{An explicit upper bound for every length}\label{sec:length}
-Corollary~\ref{cor:gap} compares $d_U(A)$ with a finite-prime extremal
-quantity. We now give a bound in terms of $k$ alone. We use consecutive
-prime ratios, so adjacent families share a prime. The second series
-in the thesis bound accounts for parameters discarded to prevent
-intersections. For another treatment of general $k$ via prime
-exponents see O'Bryant~\cite[Section~3.4]{obryant2015}.
-
-Write $p_j$ for the $j$th prime, starting with $p_1=2$, and put
+\begin{lemma}\label{lem:multi}
+Under the hypotheses of Theorem~\ref{thm:extension}, let $\mathcal V$
+be a finite set of admissible pairs with distinct first coordinates.
+Then
 \[
- P_j=\prod_{p\leq p_j}p,\qquad D_j=\frac{\varphi(P_j)}{P_j}=\prod_{p\leq p_j}(1-1/p),
+ \beta_{\mathcal S'}\leq\beta_{\mathcal S}-
+ \frac{\varphi(Qp)}{Qp}\sum_{(v,h)\in\mathcal V}
+            \left(\frac{1}{q^dv}-\frac{1}{p^dh}\right).
 \]
-where $p$ runs over primes.
-With $d=k-1$, define
-\[
-\begin{aligned}
- B_m&=D_{m-1}\bigl(p_m^{-d}-(2p_{m-1})^{-d}\bigr) &&(m\geq4),\\
- C_m&=D_{m-1}\bigl(p_{m+1}^{-d}-(2p_{m-1})^{-d}\bigr) &&(m\geq5).
-\end{aligned}
-\]
-
-\begin{theorem}[{\cite[Theorem~1.4]{thesis}}]\label{thm:thesis}
-Let $k\geq3$. If $A$ is $k$-geometric progression free, then
-\[
- d_U(A)\leq V_k:=
- 1-\frac1{2^k-1}-\frac25(5^{-d}-6^{-d})
- -\sum_{m=4}^{\infty}B_m+\sum_{m=5}^{\infty}C_m .
-\]
-\end{theorem}
-
-The terms through $B_4=\frac4{15}(7^{-d}-10^{-d})$ give the bound
-of Nathanson and O'Bryant~\cite{nathanson2013sequences}.
-Each further pair of terms decreases that bound by
-$B_m-C_m=D_{m-1}(p_m^{-d}-p_{m+1}^{-d})>0$.
-
+\end{lemma}
 \begin{proof}
-Fix $L\geq1$ and $M\geq5$ independently of $n$. For $1\leq l\leq L$
-and every odd positive integer $a\leq n/2^{lk-1}$ take
-\[
- X_l(a)=\{2^{(l-1)k+i}a:0\leq i\leq d\}.
-\]
-The odd part of a term determines $a$, and the exponent of $2$
-determines $l$ and $i$. Thus the $X_l(a)$ are disjoint. They force
-$n\sum_{l=1}^L2^{-lk}+O(L)$ omissions. Their only odd terms occur
-at $l=1$, $i=0$ and are at most $n/2^d$.
-
-For $3\leq m\leq M$ use the progressions
-\[
- S_m(a_m)=\{p_{m-1}^{d-i}p_m^i a_m:0\leq i\leq d\}.
-\]
-For $m=3$ take $n/6^d<a_3\leq n/5^d$ with $\gcd(a_3,10)=1$.
-For $m\geq4$ start with
-\begin{equation}\label{eq:ranges}
- \frac{n}{(2p_{m-1})^d}<a_m\leq\frac{n}{p_m^d},
- \qquad \gcd(a_m,P_{m-1})=1 .
+For each $(v,h)$ use the progressions
+\begin{equation}\label{eq:multi}
+ avp^{d-i}q^i\quad(0\leq i\leq d),\qquad
+ \frac{n}{p^dh}<a\leq\frac{n}{q^dv},\qquad \gcd(a,Qp)=1 .
 \end{equation}
-For $m\geq5$ impose the additional condition $a_m>n/p_{m+1}^d$.
-This raises the lower endpoint since $p_{m+1}<2p_{m-1}$ by
-\cite[Lemma~1.5]{thesis}. All terms of $S_m(a_m)$ are odd and
-exceed $n/2^d$, so they avoid every $X_l(a)$.
-
-Within a family, the exponent of $5$ determines $i$ for $m=3$,
-and the exponent of $p_{m-1}$ determines $d-i$ for $m\geq4$.
-The term then determines $a_m$. If $S_m(a_m)$ and $S_{m'}(a_{m'})$
-share a term with $m<m'$, that term is coprime to $p_{m-1}$
-by the conditions on $a_{m'}$. It must therefore be $p_m^da_m$.
-This forces $m'=m+1$, since every later family avoids multiples of
-$p_m$. The exponent of $p_m$ in $S_{m+1}(a_{m+1})$ is at most $d$,
-with equality only at its first term. Consequently $a_m=a_{m+1}$.
-The parameter intervals exclude this equality by $6<7$ for $m=3$,
-$10<11$ for $m=4$, and the additional condition for $m\geq5$.
-
-Counting by complete periods as in \eqref{eq:extension} gives
-$nB_m+O_m(1)$ parameters in \eqref{eq:ranges}. For $m\geq5$ the
-additional condition discards $nC_m+O_m(1)$ of them. The proportion
-coprime to $10$ in the first family is $2/5$. Hence
-\[
-\begin{aligned}
- n-A(n)\geq n\bigg(&\sum_{l=1}^L2^{-lk}
-  +\frac25(5^{-d}-6^{-d})+B_4\\
- &+\sum_{m=5}^M(B_m-C_m)\bigg)-O_{L,M}(1).
-\end{aligned}
-\]
-Divide by $n$ and take the limit superior for $A(n)/n$.
-Then let $L,M$ tend to infinity. The geometric sum tends to
-$1/(2^k-1)$, and both prime series converge by comparison with
-$\sum_{j\geq1}j^{-d}$.
+Each term $bv$ has block index $b=ap^{d-i}q^i$ with $n/b<h$.
+Hence no progression forbidden by $\mathcal S$ in $[n]$ contains it.
+Its prime factors in $\mathcal S$, with multiplicities, determine $v$.
+The exponent of $p$ gives $d-i$, so $a$ is determined as well.
+The progressions are disjoint. In an optimal set for $\mathcal S'$,
+restore one missing term from each progression. The resulting set is
+admissible for $\mathcal S$. Counting the choices of $a$ as in
+\eqref{eq:extension} proves the claim.
 \end{proof}
 
-\subsection{Three improvements to the thesis bound}\label{sec:refinement}
-Let $w_r$ be the least length of an interval of integers on which
-every set meeting all $k$-term arithmetic progressions has size at
-least $r$. Equivalently, $w_r$ is the mixed van der Waerden number
-$w_2(k;r)$ with $r-1$ colors of length two and one of length $k$.
-A coloring avoiding the prescribed progressions uses each of the
-first $r-1$ colors at most once. Their union meets every $k$-term
-arithmetic progression. Conversely, a set of at most $r-1$ points
-meeting them all gives such a coloring by assigning a separate color
-to each point and the last color elsewhere. Put
-\[
- \Delta_k=\sum_{r\geq1}2^{-w_r}-\frac1{2^k-1},
- \qquad E_k=\frac{12}{35}(10^{-d}-11^{-d}).
-\]
+The choice $\mathcal V=\{(1,2^d)\}$ recovers Theorem~\ref{thm:extension}.
+To check the condition on the last term for a given $(v,h)$, enumerate
+$1\leq u<r$ with $r^d<h$ and $0\leq i\leq d$. Whenever
+$t=u^{d-i}r^i$ divides $v$, check $(v/t)r^d\geq h$. By \eqref{eq:form}
+this tests every possible counterexample.
 
-\begin{theorem}\label{thm:refinement}
-Under the hypotheses of Theorem~\ref{thm:thesis},
-\[
- d_U(A)\leq V_k-\sum_{m=5}^{\infty}\frac{C_m}{p_m}
-               -E_k-\Delta_k<V_k .
-\]
-\end{theorem}
-
-\begin{proof}
-We sharpen the three counts in the preceding proof.
-
-\emph{Retaining multiples.}
-For $m\geq5$ include the additional parameters
-\[
- n/(2p_{m-1})^d<a_m\leq n/p_{m+1}^d,\qquad
- \gcd(a_m,P_{m-1})=1,\quad p_m\mid a_m.
-\]
-These still give odd terms above $n/2^d$. The only possible collision
-is between adjacent families with the same parameter. Any parameter
-shared with the next family would have to be at most $n/p_{m+1}^d$
-and coprime to $p_m$, which is impossible. Writing $a_m=p_m b$ and
-counting $b$ gives $nC_m/p_m+O_m(1)$ further progressions.
-
-\emph{Ratio $9/7$.}
-Take $\{a7^{d-i}9^i:0\leq i\leq d\}$ for $n/11^d<a\leq n/10^d$
-and $\gcd(a,70)=1$. Again all terms are odd and above $n/2^d$.
-The exponent of $7$ recovers $i$ and hence $a$. No term is divisible
-by $5$, and the first term of any $S_3$ is at most $(3/5)^dn$,
-below $(7/11)^dn$. For $m\geq4$ all terms of $S_m$ are coprime to
-$3$, so only $7^da$ could be shared. In $S_4$ it could only be
-the last term, whose parameter exceeds $n/10^d$. In $S_5$ it could
-only be the first term, whose parameter is at most $n/11^d$.
-All later families avoid multiples of $7$. Since $\varphi(70)=24$,
-these progressions contribute $nE_k+O(1)$ omissions.
-
-\emph{Chains with fixed odd part.}
-An arithmetic progression of exponents gives a geometric progression
-of powers of two, as in \cite{nathansonPowers}. On the chain with odd
-part $a$, the first $w_r$ terms therefore force at least $r$ omissions.
-Count the $r$th omission for each odd $a\leq n/2^{w_r-1}$. The odd
-part and the rank among omissions identify it uniquely. Since
-$w_r\geq k$ and $r$ consecutive blocks give $w_r\leq rk$, this count
-still avoids all odd terms above $n/2^d$ and gives at least the
-previous contribution. For fixed $L$ it gives
-$n\sum_{r=1}^L2^{-w_r}+O(L)$ omissions, and $w_r\geq r$ ensures
-convergence. Taking limits as before proves the claim, since
-$\Delta_k\geq0$, $E_k>0$ and $C_m>0$.
-\end{proof}
-
-\subsection{Numerical bounds for general lengths}
-Table~\ref{tab:allk} compares the bounds for $3\leq k\leq6$.
-We truncate the prime sums at $M=1000$ and round upwards to nine
-decimal places. This preserves the inequalities since $B_m-C_m>0$
-and $C_m/p_m>0$. For triples, Theorem~\ref{thm:triples} gives a
-stronger bound by using several primes within each block.
-
-\begin{table}[htbp]
-\centering
-\caption{Upper bounds for $d_U(A)$ at four lengths.}\label{tab:allk}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccc}\hline
- & $k=3$ & $k=4$ & $k=5$ & $k=6$ \\\hline
-Nathanson and O'Bryant & 0.849478459 & 0.931474399 & 0.967326180 & 0.984037225 \\
-Theorem~\ref{thm:thesis} & 0.847846985 & 0.931318619 & 0.967311631 & 0.984035880 \\
-Retaining multiples & 0.847766873 & 0.931312895 & 0.967311215 & 0.984035849 \\
-Adding ratio $9/7$ & 0.847171831 & 0.931227632 & 0.967300347 & 0.984034549 \\
-Adding $G_k$ & 0.840475403 & 0.927060965 & 0.967299885 & 0.983786533 \\
-Theorem~\ref{thm:refinement} ($r\leq16$) & 0.837087798 & 0.926832027 & 0.967299655 & 0.983786408 \\\hline
-\end{tabular}
-\end{table}
-
-For the last two rows let $s$ be the least prime divisor of $k$.
-A cover of the $k$-term arithmetic progressions in $[0,s(k-1)]$
-must meet the progression of difference $s$ at some $x=uk+v$,
-$0\leq v<k$. Since $s\mid v$, we have $v\leq k-s$.
-There are $u$ full blocks of length $k$ before $x$ and at least
-$s-1-u$ after it. Each needs a separate point. This gives
-$w_s\leq s(k-1)+1$, consistent with the mixed van der Waerden
-estimates of \cite{landman2005,maran2018}. Appending blocks gives
-$w_r\leq t_r$, where $t_r=rk$ for $r<s$ and $t_r=rk-(s-1)$ otherwise.
-Summing the geometric series gives the penultimate row via
-\[
-  \Delta_k\geq G_k:=\sum_{r\geq1}(2^{-t_r}-2^{-rk})
-           =\frac{2^{s-1}-1}{2^{(s-1)k}(2^k-1)} .
-\]
-
-For the last row we use the lower bound
-$G_k+\sum_{r=1}^{16}(2^{-u_r}-2^{-t_r})$ for $\Delta_k$.
-In increasing order of $r$, take $u_r$ to be the smallest of $t_r$,
-the sums $u_i+u_{r-i}$ for $1\leq i<r$, and the following two bounds
-when applicable. The sums are valid by restricting a cover to two
-consecutive intervals. For $b=r-1\geq1$, let $g$ be the largest
-integer at most $k$ having no divisor in $[2,b]$. We use
-\[
- w_{b+1}\leq\max\{bk,2k+(b-1)g\},\qquad
- w_{k+1}\leq k(k-1)+2\quad(k\text{ odd}).
-\]
-For the first estimate we adapt the residue argument of
-\cite[Section~3]{landman2005}. In a cover of this interval by $b$
-points each of the first $b$ blocks of length $k$ contains one point.
-A successive gap is at most $k$. If it is divisible by $j\in[2,b]$,
-take $j$ consecutive blocks containing the pair. The $j$ residue
-classes modulo $j$ in their union are $k$-term progressions, so the
-$j$ points must have distinct residues, a contradiction. Thus all gaps
-are at most $g$, allowing at most $2k-1+(b-1)g$ positions including
-the two ends. The second estimate is the odd case of
-\cite[Theorem~2.3 and Corollary~2.6]{maran2018}.
-Both estimates are also proved in the accompanying Lean files.
-
-\clearpage
 \section{Improving McNew's bound for triples}\label{sec:triples}
 A geometric triple is a sequence $x<y<z$ with $xz=y^2$.
 For $k=3$ we can strengthen the count on chains of powers of two
@@ -399,11 +478,9 @@ block. Each of the three terms above is the least point of its own
 block, with multiplier $x=1$. Since $4b>n$, the block lies in
 $\{b,2b,3b\}$ and contains no geometric triple.
 
-The proof of Theorem~\ref{thm:extension} uses only the multiplier $1$.
-For triples we can also restore points with other multipliers that
-occur in no triple within their block. We use seven multipliers
-with five prime pairs and combine the resulting 35 families with
-a finite bound on the omissions within blocks.
+We use \eqref{eq:multi} with seven multipliers for each of five prime
+pairs and six more multipliers for the pair $(11,13)$. We combine
+these 41 families with a finite bound on the omissions within blocks.
 
 \subsection{Counting omissions across blocks}\label{sec:across}
 Fix $n$ and put $D=210^{16}$. For positive integers $E$ and real $t\geq0$
@@ -448,11 +525,19 @@ Use the pairs
  \mathcal V&=\{(1,4),(2,4),(3,9),(5,20),(7,28),(10,20),(14,28)\}.
 \end{aligned}
 \]
-For $(v,h)\in\mathcal V$, no geometric triple with largest term below
-$h$ contains $v$. One can check this by testing $xz=y^2$ for
-$1\leq x<y<z<h\leq28$. For $(p,q)\in\mathcal P$, let $Q_p$ be the
-product of the primes at most $p$, so $Q_{p_j}=P_j$. For each of the 35 choices of
-$(p,q)$ and $(v,h)$ put $l=q^2v$ and $u=p^2h$. In every case $l<u$.
+For $(11,13)$ also use
+\[
+ \mathcal E=\{(6,9),(15,25),(21,49),(35,49),(70,98),(105,147)\}.
+\]
+Thus our index set is
+$\mathcal Z=(\mathcal P\times\mathcal V)\cup(\{(11,13)\}\times\mathcal E)$.
+For $(p,q)\in\mathcal P$, let $Q_p$ be the product of the primes at
+most $p$, so $Q_{p_j}=P_j$. For each $z=((p,q),(v,h))\in\mathcal Z$
+put $l=q^2v$ and $u=p^2h$. The test in Section~\ref{sec:multi}
+verifies that no geometric triple with largest term below $h$ contains
+$v$, and in every case $l<u$. For example, $(v,h)=(6,9)$ gives the
+triples $6a(121,143,169)$ with $n/1089<a\leq n/1014$ and
+$\gcd(a,2310)=1$.
 
 \begin{lemma}\label{lem:isolated}
 The triples
@@ -460,7 +545,7 @@ The triples
         avp^2,\quad avpq,\quad avq^2,\qquad
         n/u<a\leq n/l,\quad \gcd(a,Q_p)=1
 \end{equation}
-over all 35 choices and all admissible positive integers $a$ are
+over all 41 choices and all admissible positive integers $a$ are
 pairwise disjoint and consist of isolated points in $[n]$.
 \end{lemma}
 \begin{proof}
@@ -528,10 +613,10 @@ The cutoffs $486$ and $224$ each remove exactly 30 entries.
 Thus $F$ is valid for $30^{16}$ and $L$ is valid for $210^{16}$.
 The latter list has $30\cdot7\cdot6=1260$ entries.
 
-\subsection{Proof of Theorem~\ref{thm:triples}}
+\subsection{The bound for triples}
 Apply Lemma~\ref{lem:count} with this $L$ and the triples of
 Lemma~\ref{lem:isolated}. In the sums below, $z$ ranges over
-$\mathcal P\times\mathcal V$. We write $z=((p,q),(v,h))$,
+$\mathcal Z$. We write $z=((p,q),(v,h))$,
 $l=q^2v$ and $u=p^2h$. We obtain
 \[
  n-A(n)\geq \sum_{t\in L}N_{210}(n/t)
@@ -544,23 +629,199 @@ Dividing by $n$ and taking the limit superior of $A(n)/n$ gives
  d_U(A)\leq 1-\frac{8}{35}\sum_{t\in L}\frac1t
  -\sum_z\frac{\varphi(Q_p)}{Q_p}\left(\frac1l-\frac1u\right).
 \]
-Round each contribution to the omitted proportion downwards.
+Round down the within-block contribution and the first 35 families.
 With $C=10^{11}$ the two integer sums are
 \[
 \begin{aligned}
  \sum_{t\in L}\lfloor C/t\rfloor &=99451298971,\\
- \sum_z\left\lfloor\frac{C\varphi(Q_p)(u-l)}{Q_p l u}\right\rfloor
+ \sum_{z\in\mathcal P\times\mathcal V}\left\lfloor\frac{C\varphi(Q_p)(u-l)}{Q_p l u}\right\rfloor
  &=269678362.
 \end{aligned}
 \]
-The second sum contributes at least $0.00269678362$ to the omitted
-proportion in the limit. Combining the two sums gives
+For the six remaining families we keep the exact contribution
 \[
- d_U(A)\leq 1-\frac{8\cdot99451298971+35\cdot269678362}{35\cdot10^{11}}
- <0.769986.
+ \frac{\varphi(2310)}{2310}\sum_{(v,h)\in\mathcal E}
+ \left(\frac1{169v}-\frac1{121h}\right)=\frac{886136}{17359667325}.
 \]
-The rational upper bound is independent of $A$, so the same strict
-inequality holds for the supremum.\hfill$\square$
+The resulting estimate is uniform in $A$, so
+\[
+ \alpha_3\leq 1-\frac{8\cdot99451298971+35\cdot269678362}{35\cdot10^{11}}
+ -\frac{886136}{17359667325}<0.769934916.
+\]
+This proves the first inequality of Theorem~\ref{thm:triples}.\hfill$\square$
+
+\section{Upper bounds for lengths four through six}\label{sec:finite}
+Only two primes are needed within the blocks for the remaining
+inequalities of Theorem~\ref{thm:triples}. We first give a formula
+valid for any finite set of primes. This shows how a list of forced
+omissions yields a density bound.
+
+\subsection{The exact bound for a finite set of primes}
+
+Fix a nonempty finite set $\mathcal S\subseteq\mathbb P$. For $X\geq0$ put
+\[
+ \mathcal L_{\mathcal S}(X)=
+ \left\{\mathbf x\in\mathbb Z_{\geq0}^{\mathcal S}:
+              \prod_{p\in\mathcal S}p^{x_p}\leq X\right\}.
+\]
+Let $\tau_{\mathcal S,k}(X)$ be the minimum number of points meeting
+every $k$-term arithmetic progression in this set. The difference may
+be any nonzero integer vector. For example, the difference $(-1,1)$
+in the coordinates $2,3$ represents the ratio $3/2$. Define
+\[
+ W_{\mathcal S,k}(r)=\min\{X:\tau_{\mathcal S,k}(X)\geq r\}
+ \qquad(r\geq1).
+\]
+Taking $r$ disjoint progressions on a single axis shows that this
+minimum exists. It is the first $X$ for which every $r$-coloring has
+either two points of the same color among the first $r-1$ colors or a
+$k$-term progression in the last color. Indeed, in a coloring avoiding
+both outcomes the first $r-1$ colors cover all progressions with at most
+$r-1$ points. Conversely, any such cover gives a coloring by assigning
+distinct colors to its points and the last color to the rest.
+In one dimension this gives $W_{\{p\},k}(r)=p^{w_2(k;r)-1}$.
+
+\begin{lemma}\label{lem:series}
+For finite nonempty $\mathcal S$, the sequence $F_{\mathcal S}(n)/n$
+converges and
+\begin{equation}\label{eq:series}
+  1-\beta_{\mathcal S}
+  =\frac{\varphi(Q)}{Q}\sum_{r\geq1}\frac{1}{W_{\mathcal S,k}(r)} .
+\end{equation}
+\end{lemma}
+This is the omission form of the one-prime calculation of
+Nathanson and O'Bryant~\cite[Theorem~1]{nathansonPowers} and extends
+McNew's finite-prime formula for triples~\cite[Theorem~4.2]{mcnew}.
+
+\begin{proof}
+Write every integer in $[n]$ uniquely as $b\prod_{p\in\mathcal S}p^{x_p}$
+with $\gcd(b,Q)=1$. Each forbidden progression stays in one block
+indexed by $b$. In that block its exponent vectors form an arithmetic
+progression in $\mathcal L_{\mathcal S}(n/b)$, and every such
+progression gives a forbidden one after orientation by increasing
+product. We can therefore optimize each block independently. Writing
+$\tau=\tau_{\mathcal S,k}$ and $W_r=W_{\mathcal S,k}(r)$ gives
+\begin{equation}\label{eq:cost}
+ n-F_{\mathcal S}(n)=
+ \sum_{\substack{b\leq n\\\gcd(b,Q)=1}}\tau(n/b)
+ =\sum_{r\geq1}N_Q(n/W_r).
+\end{equation}
+Indeed, the $r$th omission in block $b$ is forced exactly when
+$b\leq n/W_r$. At each new product at most one point enters the
+lattice, so $\tau$ increases by at most one. The $W_r$ are thus
+distinct products of powers of the chosen primes. Consequently
+\[
+ \sum_{r\geq1}W_r^{-1}\leq
+ \prod_{p\in\mathcal S}(1-1/p)^{-1}.
+\]
+Now $N_Q(n/W_r)/n\leq 1/W_r$ and its limit is $\varphi(Q)/(QW_r)$.
+Dominated convergence in \eqref{eq:cost} proves the lemma.
+\end{proof}
+
+\subsection{The numerical estimates}\label{sec:short}
+Take $\mathcal S=\{2,3\}$ and $(p,q)=(5,7)$. The following lists
+$T_k$ satisfy $W_{\mathcal S,k}(j)\leq T_{k,j}$ for every displayed
+entry, as verified in Appendix~\ref{app:lean}.
+\[
+\begin{aligned}
+ T_4&=(8,24,48,54,81,128,192,243,384,486,729,768,972),\\
+ T_5&=(16,48,96,162,324,512,768),\\
+ T_6&=(32,96,243,486,972,1024,1944,2592,3072).
+\end{aligned}
+\]
+The test above verifies the following choices of $\mathcal V_k$.
+\[
+\begin{aligned}
+ \mathcal V_4&=\{(1,8),(2,8),(3,24),(6,24),(9,27)\},\\
+ \mathcal V_5&=\{(1,16),(2,16),(3,48),(4,16),(6,48),(9,81),(12,48),(18,144)\},\\
+ \mathcal V_6&=\{(1,32),(2,32),(3,96),(4,32),(6,96),(9,243),\\
+              &\qquad (12,96),(18,288),(27,243),(36,288),(54,486)\}.
+\end{aligned}
+\]
+By Lemmas~\ref{lem:series} and~\ref{lem:multi},
+\[
+ \alpha_k\leq 1-\frac13\sum_{t\in T_k}\frac1t
+  -\frac4{15}\sum_{(v,h)\in\mathcal V_k}
+                \left(\frac1{7^dv}-\frac1{5^dh}\right).
+\]
+For $k=4,5,6$ the right sides are, respectively,
+\[
+ \frac{22032796003}{24004512000},\qquad
+ \frac{900290585597}{933508800000},\qquad
+ \frac{48173488048969}{49009212000000}.
+\]
+These fractions prove the last three inequalities of
+Theorem~\ref{thm:triples}. We count the omissions in this construction
+independently of the estimate in Section~\ref{sec:length}, since the
+two constructions can use common points.
+
+\section{How close are the finite-prime bounds to the optimum?}\label{sec:limit}
+Corollary~\ref{cor:gap} shows that no finite set of primes gives
+$\alpha_k$ exactly. We now bound the gap and show that it tends to
+zero. Let $\mathbb P$ be the set of all primes.
+The definitions of $F_{\mathcal S}$ and $\beta_{\mathcal S}$ make sense
+for any $\mathcal S\subseteq\mathbb P$. We use $Q$ only for finite
+$\mathcal S$. The next theorem extends the convergence in
+McNew~\cite[Theorem~5.1]{mcnew} for triples to every $k\geq3$.
+
+\begin{theorem}\label{thm:limit}
+For every $\mathcal T\subseteq\mathbb P$ the limit
+$\lim_{n\to\infty}F_{\mathcal T}(n)/n$ exists and equals $\beta_{\mathcal T}$.
+If $\mathcal S_m$ increases to $\mathcal T$, then
+$\beta_{\mathcal S_m}\downarrow\beta_{\mathcal T}$. In particular,
+$\beta_{\mathbb P}=\alpha_k$. For $\mathcal P_y=\{p\in\mathbb P:p\leq y\}$,
+\begin{equation}\label{eq:tail}
+ 0<\beta_{\mathcal P_y}-\alpha_k
+ \leq\sum_{\substack{p\in\mathbb P\\p>y}}p^{-(k-1)} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:limit}]
+For $\mathcal S\subseteq\mathcal T$ take an optimal set for
+$\mathcal S$ in $[n]$. Delete the multiples of $p^d$ for each
+$p\in\mathcal T\setminus\mathcal S$. A newly forbidden progression
+has a prime $p$ of this kind dividing $u$ or $v$ in \eqref{eq:form}.
+In the first case $p^d$ divides its first term, and in the second
+case $p^d$ divides its last term. Thus
+\begin{equation}\label{eq:delete}
+ 0\leq F_{\mathcal S}(n)-F_{\mathcal T}(n)
+ \leq \sum_{\substack{p\in\mathcal T\setminus\mathcal S\\p\leq n}}
+                 \left\lfloor\frac{n}{p^d}\right\rfloor .
+\end{equation}
+For $\mathcal S=\mathcal T\cap\mathcal P_y$ the normalized difference
+is at most $R_y=\sum_{p\in\mathbb P,\ p>y}p^{-d}$, uniformly in $n$.
+Since $d\geq2$, $R_y\to0$. By Lemma~\ref{lem:series} the upper and
+lower limits of $F_{\mathcal T}(n)/n$ differ by at most $R_y$ for
+every $y$ (the empty support gives $F_\varnothing(n)=n$).
+This proves convergence. If $\mathcal S_m$ increases to
+$\mathcal T$, it eventually contains $\mathcal T\cap\mathcal P_y$
+for each fixed $y$, proving the assertion about $\beta_{\mathcal S_m}$.
+
+Clearly $\alpha_k\leq\beta_{\mathbb P}$. To see the reverse inequality,
+construct one set in stages. Start with the empty set and $M=1$.
+When all previously chosen terms are at most $M$, take an optimal
+set for $\mathbb P$ in $[N]$ and append only its terms exceeding
+$\max(M^2,\sqrt{MN})$. A progression using at least two old terms
+has first new term at most $M^2$, by the relation between three
+consecutive terms. With exactly one old term the second term is at
+most $M^{1-1/d}N^{1/d}\leq\sqrt{MN}$. Hence no progression crosses
+the cut. At stage $j$ choose $N$ so large that the discarded fraction
+is below $1/j$ and $F_{\mathbb P}(N)/N>\beta_{\mathbb P}-1/j$,
+then replace $M$ by $N$. The union has upper density at least
+$\beta_{\mathbb P}$. Finally \eqref{eq:delete} gives the upper bound
+in \eqref{eq:tail}, and Corollary~\ref{cor:gap} gives strict positivity.
+\end{proof}
+
+Take $\mathcal S_m=\{p_1,\ldots,p_m\}$. Combining
+Theorem~\ref{thm:limit} and Lemma~\ref{lem:series} gives
+\[
+ \boxed{\displaystyle
+  1-\alpha_k=\lim_{m\to\infty}
+       D_m\sum_{r\geq1}\frac{1}{W_{\mathcal S_m,k}(r)}.}
+\]
+The limit applies to the whole product. The error at stage $m$ is at
+most $R_{p_m}$, whereas the decrease in Theorem~\ref{thm:extension}
+gives a positive lower bound on the same error.
 
 \section*{Acknowledgments}
 Section~\ref{sec:length} builds on Chapter~1 of the author's
@@ -601,6 +862,25 @@ sets is required to be present. Each set contains a missing vertex
 and no missing vertex can serve twice. This proves the required bound.
 \end{proof}
 
+\subsection*{The lists for lengths four through six}
+For each of the 29 entries $t=T_{k,j}$ in Section~\ref{sec:short},
+we certify that every subset of the divisors of $6^{12}$ up to $t$
+avoiding $k$-term geometric progressions omits at least $j$ points.
+These divisors lie in the block of the primes $2,3$. A subset avoiding
+the restricted progressions in that block also avoids every geometric
+progression within the divisors, since all their ratios use only $2,3$.
+Thus each certificate gives $W_{\{2,3\},k}(j)\leq t$.
+
+A certificate branches on whether a vertex is present, or specifies
+a progression whose vertices all lie in the given set of divisors.
+An absence at a branch contributes one omission and marks that vertex
+as used. A progression contributes one omission and marks all its
+vertices as used. A branch may test only an unused vertex, and a
+progression may meet previously used vertices only where presence
+is already required. Thus each contribution forces a different
+omission. Every branch must reach the required count.
+
+\clearpage
 \section{Lean proofs}\label{app:proofs}
 \small
 \setlength{\emergencystretch}{2em}
@@ -608,6 +888,89 @@ The \href{https://github.com/HayaoSuzuki/papers/tree/main/GeometricProgressions/
 use Lean and Mathlib v4.36.0. Run \texttt{lake build} in \texttt{anc}.
 For the theorems below \texttt{\#print axioms} reports only
 \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\paragraph{Theorem~\ref{thm:refinement}.}
+The theorem \texttt{upper\_bound} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/UpperDensity.lean}{\texttt{UpperDensity.lean}}
+gives the full comparison with $V_k$ and $U_k$. In the prime sum the
+index $i$ corresponds to $m=i+5$. Here \texttt{nathanson k} is $U_k$,
+\texttt{thesisBound k} is $V_k$ and \texttt{all\_lengths} gives
+\eqref{eq:improved} by taking the supremum in
+\texttt{density\_thesis\_refinement}.
+\begin{lstlisting}
+theorem upper_bound (k : ℕ) (hk : 3 ≤ k) :
+    alpha k ≤ nathanson k -
+      (∑' i, (mainTerm (k-1) (i+1) - overlapTerm (k-1) i + gain (k-1) i)) -
+      extra (k-1) - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) ∧
+    nathanson k -
+      (∑' i, (mainTerm (k-1) (i+1) - overlapTerm (k-1) i + gain (k-1) i)) -
+      extra (k-1) - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) < thesisBound k ∧
+    thesisBound k < nathanson k := by
+  have hd : 1 < k-1 := by omega
+  obtain ⟨hm,ho⟩ := sums hd
+  have hs := (summable_nat_add_iff 1).mpr hm
+  have first : mainTerm (k-1) 0 = 4/15 * (1/(7:ℝ)^(k-1) - 1/(10:ℝ)^(k-1)) := by
+    simp only [mainTerm, term, Nat.zero_add, p1, p2]
+    norm_num [show Nat.primesLE 5 = {2,3,5} by decide, Finset.prod_insert]
+  have pos (i : ℕ) : 0 < mainTerm (k-1) (i+1) - overlapTerm (k-1) i := by
+    have hp := (prime (i+1+2)).pos
+    have hu := primorial_pos (p (i+1+1))
+    have hv := Nat.totient_pos.mpr hu
+    unfold mainTerm overlapTerm term
+    rw [← mul_sub, ← euler, sub_sub_sub_cancel_right]
+    refine mul_pos (by unfold weight; positivity) (sub_pos.mpr ?_)
+    exact one_div_lt_one_div_of_lt (by positivity)
+      (pow_lt_pow_left₀ (by exact_mod_cast inc (show i+3 < i+4 by omega))
+        (by positivity) (by omega))
+  have gap := (hs.sub ho).tsum_pos (fun i => (pos i).le) 0 (pos 0)
+  have eq : thesisBound k = nathanson k -
+      ∑' i, (mainTerm (k-1) (i+1) - overlapTerm (k-1) i) := by
+    unfold thesisBound nathanson
+    rw [hs.tsum_sub ho, hm.tsum_eq_zero_add, first]
+    ring
+  have h := all_lengths k hk
+  rw [eq] at h
+  rw [(hs.sub ho).tsum_add (gainSummable hd), sub_add_eq_sub_sub, eq]
+  exact ⟨h.1, h.2, sub_lt_self _ gap⟩
+\end{lstlisting}
+
+\paragraph{Theorem~\ref{thm:thesis} and the three additional contributions.}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}},
+\texttt{thesisBound k} denotes $V_k$. The terms
+\texttt{mainTerm d i} and \texttt{overlapTerm d i} are $B_{i+4}$
+and $C_{i+5}$ respectively. The following proof recovers the thesis
+bound by dropping improvements. The proof of
+\texttt{density\_thesis\_refinement} uses \texttt{mixedDyadic k l} for $2^{-w_{l+1}}$.
+The estimates for Table~\ref{tab:allk} use \texttt{density\_savings},
+\texttt{mixed\_add}, \texttt{gap\_bound} and \texttt{odd\_next}.
+The script \texttt{check\_bounds.py} with the option \texttt{-{}-general}
+checks the rounded entries using rational arithmetic.
+Theorem \texttt{five\_colour\_gain} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/FiveColours.lean}{\texttt{FiveColours.lean}}
+gives the additional term for $k=6t+10$.
+\begin{lstlisting}
+theorem theorem_1_4 (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ 1 - 1 / ((2:ℝ)^k - 1)
+      - 2/5 * (1/(5:ℝ)^(k-1) - 1/(6:ℝ)^(k-1))
+      - (∑' i, mainTerm (k-1) i) + ∑' i, overlapTerm (k-1) i :=
+  (theorem_1_4_improved A k hk hf).trans ((improvedBound_lt k hk).trans (primeBound_lt k hk)).le
+
+theorem density_thesis_refinement (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
+    upperDensity A ≤ thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
+      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) ∧
+    thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
+      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) < thesisBound k := by
+  have eq : mixedBound k = thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
+      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) := by
+    have hs := shiftedSum (k-1) (by omega)
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ k)] at hs
+    unfold mixedBound saving coverBound improvedBound primeBound
+    rw [(mixedSummable hk).tsum_sub hs.summable, hs.tsum_eq]
+    ring
+  rw [← eq]
+  exact ⟨density_mixed A k hk hf, (mixedBound_lt k hk).trans
+    ((coverBound_lt k hk).trans ((improvedBound_lt k hk).trans (primeBound_lt k hk)))⟩
+\end{lstlisting}
 
 \paragraph{Theorem~\ref{thm:extension} and Corollary~\ref{cor:gap}.}
 In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Support.lean}{\texttt{Support.lean}},
@@ -634,56 +997,52 @@ theorem uniform_gap (hm : 0 < M) (hd : 0 < d) :
   exact ⟨saving w d, saving_pos hm w hd, fun _ hf => transfer hm w hf⟩
 \end{lstlisting}
 
-\clearpage
-\paragraph{Theorems~\ref{thm:thesis} and~\ref{thm:refinement}.}
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4.lean}{\texttt{1\_4.lean}},
-\texttt{thesisBound k} denotes $V_k$. The terms
-\texttt{mainTerm d i} and \texttt{overlapTerm d i} are $B_{i+4}$
-and $C_{i+5}$ respectively. The following proof recovers the thesis
-bound by dropping improvements. The theorem
-\texttt{density\_thesis\_refinement} proves the full comparison with
-$V_k$, using \texttt{mixedDyadic k l} for $2^{-w_{l+1}}$.
-The estimates for Table~\ref{tab:allk} use \texttt{density\_savings},
-\texttt{mixed\_add}, \texttt{gap\_bound} and \texttt{odd\_next}.
-The script \texttt{check\_bounds.py} with the option \texttt{-{}-general}
-checks the rounded entries using rational arithmetic.
+\paragraph{Theorem~\ref{thm:limit} and Lemma~\ref{lem:series}.}
+In \texttt{MasterThesis.PrimeSupport.Limit},
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Limit.lean}{\texttt{Limit.lean}}
+uses sets of natural numbers for prime supports. The theorem
+\texttt{opt\_bound} proves \eqref{eq:delete} and \texttt{exhaustion}
+allows the primes to enter in any order.
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/MixedLimit.lean}{\texttt{MixedLimit.lean}},
+\texttt{optimal\_cost} proves the first equality in \eqref{eq:cost}.
+The index $i$ in \texttt{W} corresponds to $r=i+1$ in the paper.
+The identification with mixed colorings is \texttt{PrimeSet.mixed\_threshold}
+in \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Simplex/Vectors.lean}{\texttt{Vectors.lean}}.
+Theorems \texttt{interval\_limit}, \texttt{unrestricted\_limit} and
+\texttt{error\_bound} give the limits in $n$ and \eqref{eq:tail}.
 \begin{lstlisting}
-theorem theorem_1_4 (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
-    upperDensity A ≤ 1 - 1 / ((2:ℝ)^k - 1)
-      - 2/5 * (1/(5:ℝ)^(k-1) - 1/(6:ℝ)^(k-1))
-      - (∑' i, mainTerm (k-1) i) + ∑' i, overlapTerm (k-1) i :=
-  (theorem_1_4_improved A k hk hf).trans ((improvedBound_lt k hk).trans (primeBound_lt k hk)).le
-
-theorem density_thesis_refinement (A : Set ℕ) (k : ℕ) (hk : 3 ≤ k) (hf : GPFree A k) :
-    upperDensity A ≤ thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
-      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) ∧
-    thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
-      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) < thesisBound k := by
-  have eq : mixedBound k = thesisBound k - (∑' i, gain (k-1) i) - extra (k-1)
-      - ((∑' l, mixedDyadic k l) - 1 / ((2:ℝ)^k - 1)) := by
-    have hs := shiftedSum (k-1) (by omega)
-    rw [Nat.sub_add_cancel (by omega : 1 ≤ k)] at hs
-    unfold mixedBound saving coverBound improvedBound primeBound
-    rw [(mixedSummable hk).tsum_sub hs.summable, hs.tsum_eq]
-    ring
-  rw [← eq]
-  exact ⟨density_mixed A k hk hf, (mixedBound_lt k hk).trans
-    ((coverBound_lt k hk).trans ((improvedBound_lt k hk).trans (primeBound_lt k hk)))⟩
+theorem mixed_limit (hd : 1 < d) (P : ℕ → Finset ℕ) (hp : ∀ m, ∀ p ∈ P m, Nat.Prime p)
+    (cover : ∀ p : ℕ, p.Prime → ∀ᶠ m in atTop, p ∈ P m) :
+    Tendsto (fun m => (∏ p ∈ P m, (1 - 1 / (p : ℝ))) *
+      ∑' i, 1 / (W (PrimeSet.tau (∏ p ∈ P m, p) (d+1)) i : ℝ))
+      atTop (𝓝 (1 - alpha (d+1))) := by
+  rw [← beta_all hd]
+  refine ((tendsto_const_nhds (x := (1 : ℝ))).sub
+    (exhaustion hd (fun m => ↑(P m)) (fun m => Set.subset_univ _) (fun p _ => cover p))).congr' ?_
+  exact Eventually.of_forall fun m => mixed_formula (hp m) hd
 \end{lstlisting}
 
-\paragraph{Theorem~\ref{thm:triples}.}
-In \texttt{MasterThesis.SmoothProof}, the kernel checks all 90 certificates
-with \texttt{decide +kernel} using \texttt{checked} from \texttt{Leaf.lean}.
-To regenerate them, run \texttt{python3 generate\_smooth.py} in \texttt{anc}.
-The theorem \texttt{finite} in
-\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Bonus.lean}{\texttt{Bonus.lean}}
-combines the counts, and \texttt{certified\_bound} in
-\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Density.lean}{\texttt{Density.lean}}
-includes the rounding steps.
+\paragraph{Lemma~\ref{lem:multi} and Theorem~\ref{thm:triples}.}
+The proof of \texttt{Across.extension} is in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Simplex/AcrossExtension.lean}{\texttt{AcrossExtension.lean}}.
+For the triples, \texttt{SmoothProof.checked} verifies the 90 certificates
+with \texttt{decide +kernel}. Run \texttt{python3 generate\_smooth.py}
+in \texttt{anc} to regenerate them.
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Simplex/AcrossTriples.lean}{\texttt{AcrossTriples.lean}}
+combines the 35 families with the six additional ones and evaluates their gain.
+For lengths four through six, \texttt{Numeric.checked} verifies the
+finite certificates, and
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Simplex/AcrossNumeric.lean}{\texttt{AcrossNumeric.lean}}
+combines them with the extra progressions. The following proof in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/UpperDensity.lean}{\texttt{UpperDensity.lean}}
+uses uniform rational estimates before rounding.
 \begin{lstlisting}
-theorem triples {A : Set ℕ} (hf : GPFree A 3) :
-    Density.upperDensity A < 0.769986 := by
-  apply (certified_bound hf).trans_lt
-  norm_num
+theorem small_lengths :
+    alpha 3 < 0.769934916 ∧ alpha 4 < 0.917860609 ∧
+    alpha 5 < 0.964415746 ∧ alpha 6 < 0.982947616 :=
+  ⟨alpha_three,
+   (uniform (by decide) Across.bound_four).trans_lt Across.decimals.1,
+   (uniform (by decide) Across.bound_five).trans_lt Across.decimals.2.1,
+   (uniform (by decide) Across.bound_six).trans_lt Across.decimals.2.2⟩
 \end{lstlisting}
 \end{document}

@@ -2,34 +2,50 @@
 
 [原稿](main.tex) · [PDF](main.pdf) · [先行研究と新規性の調査](PRIOR_WORK.md) · [修論の定理 1.4 の Lean 証明](../MasterThesis/ChapterOne/Section1_3/1_4.lean)
 
-## 任意の長さに対する素数集合の拡張
+## 上密度をどこまで下げられるか
 
-$k\ge3$ を固定し、$d=k-1$ とする。有限素数集合 $\mathcal S$ に対し、公比の既約分数の分子・分母に現れる素因数がすべて $\mathcal S$ に属する $k$ 項等比数列を禁止する。$F_{\mathcal S}(n)$ をこの条件を満たす $\{1,\ldots,n\}$ の部分集合の最大要素数とし、$\beta_{\mathcal S}=\limsup_{n\to\infty}F_{\mathcal S}(n)/n$ とおく。
+長さ $k$ の等比数列を含まない自然数の部分集合 $A$ に対し、$A(n)=|A\cap\{1,\ldots,n\}|$、$d_U(A)=\limsup_{n\to\infty}A(n)/n$ とおく。公比は $1$ より大きい有理数をすべて許す。この条件の下での $d_U(A)$ の上限を $\alpha_k$ とする。
 
-[定理1](main.tex) では、$Q=\prod_{p\in\mathcal S}p$ とし、$\mathcal S$ の外の素数 $p<q<2p$ を加えると
+[定理1と定理2の Lean 証明](anc/ChapterOne/Smooth/UpperDensity.lean) では、任意の $k\ge3$ に対する上界と、$k=3,4,5,6$ に対するより強い上界を証明した。三項では [McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の $0.772059$ を $0.769934916$ に改善した。
 
+| $k$ | 定理1の有限和による上界 | 定理2の上界（未満） |
+|---:|---:|---:|
+| 3 | 0.837087798 | 0.769934916 |
+| 4 | 0.926832027 | 0.917860609 |
+| 5 | 0.967299655 | 0.964415746 |
+| 6 | 0.983786408 | 0.982947616 |
+
+## 任意の長さに対する改善
+
+$d=k-1$、$p_j$ を第 $j$ 素数、$P_j=\prod_{i=1}^j p_i$、$D_j=\varphi(P_j)/P_j$ とする。Nathanson と O'Bryant の上界を $U_k$ とすると、修論の定理1.4の上界は
 $$
-\beta_{\mathcal S\cup\{p,q\}}\le\beta_{\mathcal S}-\frac{\varphi(Qp)}{Qp}
-\left(\frac1{q^d}-\frac1{(2p)^d}\right)<\beta_{\mathcal S}
+ V_k=U_k-\sum_{m\ge5}D_{m-1}(p_m^{-d}-p_{m+1}^{-d}).
 $$
+第2節の定理3に元の証明を収録した。定理1はさらに
+$$
+ \alpha_k\le V_k-\sum_{m\ge5}C_m/p_m-E_k-\Delta_k<V_k<U_k
+$$
+を与える。$C_m/p_m$ は隣り合う素数の比を使うときに残せる倍数、$E_k$ は公比 $9/7$ の族、$\Delta_k$ は奇数部分を固定した列の指数に対する混合ファン・デル・ヴェルデン数から得る。[修論との比較](anc/ChapterOne/Section1_3/1_4.lean) と [混合数の論文](../MixedVanDerWaerdenNumbers/main.pdf) を参照。$k=6t+10$ では $w_2(k;5)=5k-9$ を使い、[第5項の寄与](anc/ChapterOne/Smooth/FiveColours.lean) から $\Delta_k\ge G_k+510/2^{5k}$ となる。これは $\Delta_k$ の下界であり、$\Delta_k$ と重ねて差し引くことはできない。
 
-となることを示した。$(n/2^d,n]$ のうち $Q$ と互いに素な点は、もとの禁止条件に関わらない。これらの点から公比 $q/p$ の等比数列を互いに重ならないように作る。どの有限集合 $\mathcal S$ からでもこの操作を繰り返せる。系3では、公比を制限せずに長さ $k$ の等比数列を禁止した集合の上密度と $\beta_{\mathcal S}$ の間に、$\mathcal S$ と $k$ だけで決まる正の差を保証した。
+## ブロックをまたぐ等比数列
 
-[Support.lean](anc/ChapterOne/Smooth/Support.lean) の名前空間 `MasterThesis.PrimeSupport` で、`finite_extension` が有限区間の不等式、`extension` が定理1、`strict_extension` が素数対の存在、`uniform_gap` が系3に対応する。
+第3節の定理4は、公比の素因数を有限集合 $\mathcal S$ に限った上界 $\beta_{\mathcal S}$ を、外の素数 $p<q<2p$ を加えて下げる。$Q=\prod_{p\in\mathcal S}p$ とすると
+$$
+ \beta_{\mathcal S\cup\{p,q\}}
+ \le\beta_{\mathcal S}-\frac{\varphi(Qp)}{Qp}
+ \left(\frac{1}{q^d}-\frac{1}{(2p)^d}\right).
+$$
+[補題6](anc/ChapterOne/Simplex/AcrossExtension.lean) では同じ素数対に複数の倍率を使う。[三項の証明](anc/ChapterOne/Simplex/AcrossTriples.lean) は、$\mathcal S=\{2,3,5,7\}$ でブロック内の等比数列に現れない点を使い、35族に公比 $13/11$ の6族を加えた。追加の改善量は $886136/17359667325$ である。[四項から六項の証明](anc/ChapterOne/Simplex/AcrossNumeric.lean) は $\mathcal S=\{2,3\}$ と公比 $7/5$ を使う。詳しい表は[指数格子の研究ノート](../MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md) にある。
 
-## 修論の定理1.4とその改良
+## 最適上密度との距離
 
-[第3節](main.tex) の定理4に、修論の定理1.4の上界 $V_k$ とその証明を収録した。修論に合わせて $A(n)=|A\cap\{1,\ldots,n\}|$、$p_j$ を第 $j$ 素数、$P_j=\prod_{p\le p_j}p$、$D_j=\varphi(P_j)/P_j$ と書く。公比2の族を $X_l(a)$、隣接する素数の比の族を $S_m(a_m)$ とする。$B_m$ は全区間の寄与、$C_m$ は重複を避けるために除いた区間の寄与である。
+第5節の補題10は $1-\beta_{\mathcal S}$ を指数格子の混合数の逆数和で表す。[第6節の定理11](anc/ChapterOne/Smooth/MixedLimit.lean) では任意の素数集合について有限区間の最大割合の極限を示した。$\mathcal P_y$ を $y$ 以下の素数全体とすると
+$$
+ 0<\beta_{\mathcal P_y}-\alpha_k\le\sum_{p>y,\ p\text{ prime}}p^{-(k-1)}.
+$$
+未採用の素数 $p$ について $p^{k-1}$ の倍数を除けば、新たに禁止される等比数列の初項か末項が必ず除かれる。
 
-定理5はすべての整数 $k\ge3$ で $V_k$ を改善する。除いた区間に残せる倍数、公比 $9/7$ の族、混合ファン・デル・ヴェルデン数による寄与をそれぞれ $\sum_{m\ge5}C_m/p_m$、$E_k$、$\Delta_k$ とした。[Lean 証明](anc/ChapterOne/Section1_3/1_4.lean) は `theorem_1_4` と `density_thesis_refinement` にある。`python3 check_bounds.py --general` で表1の数値を照合できる。
-
-## 三項への応用
-
-[原稿の定理2](main.tex) で、三項等比数列を含まない集合の上密度を $0.769986$ 未満に抑えた。[Density.lean](anc/ChapterOne/Smooth/Density.lean) の `MasterThesis.SmoothProof.triples` の仮定は `GPFree A 3` だけである。[McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の上界 $0.772059$ を改善した。
-
-$2,3,5,7$ 以外の素因数とその指数を固定して、整数をブロックに分ける。ブロック内の三項等比数列に一度も現れない点をすべて戻しても、必要な欠落数の下界は変わらない。このような点を異なるブロックから集め、たとえば $n/484<a\le n/169$ かつ $\gcd(a,2310)=1$ なら $121a,143a,169a$ を使う。各項のブロックでは倍率が $4$ に届かず、倍率 $1$ を含む三項等比数列を作れない。この族を含む35通りを[重複なく数える](anc/ChapterOne/Smooth/Bonus.lean)と、上界がさらに $0.00269678362$ 以上下がる。
-
-`anc` で `lake build` を実行すると、90件の有限被覆の証明書から密度の丸めまでを検証できる。[生成プログラム](anc/generate_smooth.py) は証明書を作り直すときだけ使う。原稿中のリストから数値を再計算するには、このディレクトリで `python3 check_bounds.py` を実行する。
+検証には `anc` で `lake build`、このディレクトリで `python3 check_bounds.py` と `python3 check_bounds.py --general` を実行する。後者は定理1で $M=1000$、$r\le16$ とした表の値を確認する。
 
 ## 旧稿の記録
 

@@ -1,5 +1,8 @@
 module
 
+-- 指数格子上の混合数、上密度の第2項、有限被覆の証明書
+public import ChapterOne.Simplex
+
 -- §1.2 Two Lemmas
 -- pp. 5–6  補題1.5  素数の積の評価と対数による証明
 public import ChapterOne.Section1_2.«1_5»
@@ -28,3 +31,7 @@ public import ChapterOne.Section1_3.«1_4».Seven
 
 -- 3 項の場合の無条件の上界
 public import ChapterOne.Smooth.Density
+
+-- 有限素数集合の混合数による密度公式と無限集合への移行
+public import ChapterOne.Smooth.MixedLimit
+public import ChapterOne.Smooth.UpperDensity

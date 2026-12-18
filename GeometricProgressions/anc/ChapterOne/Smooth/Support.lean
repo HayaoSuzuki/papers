@@ -215,14 +215,15 @@ lemma starts_limit (hm : 0 < M) (w : Outside M) (d : ℕ) :
   massLimit _ _ _ _ (Nat.mul_pos hm w.hp.pos) w.hq.pos w.gap.le
 
 /-- The comparison uses the limsup, so no convergence assumption is needed. -/
-lemma comparison (hm : 0 < M) (w : Outside M) (c : ℕ → ℕ)
-    (hc : ∀ n, c n + #(starts w d n) ≤ maximum M d n) :
-    limsup (fun n : ℕ => (c n : ℝ) / n) atTop + saving w d ≤ ceiling M d := by
+lemma comparison_of_limit (c g₀ : ℕ → ℕ) {δ : ℝ}
+    (limit : Tendsto (fun n : ℕ => (g₀ n : ℝ) / n) atTop (𝓝 δ))
+    (hc : ∀ n, c n + g₀ n ≤ maximum M d n) :
+    limsup (fun n : ℕ => (c n : ℝ) / n) atTop + δ ≤ ceiling M d := by
   classical
   let f (n : ℕ) := (c n : ℝ) / n
-  let g (n : ℕ) := (#(starts w d n) : ℝ) / n
+  let g (n : ℕ) := (g₀ n : ℝ) / n
   let h (n : ℕ) := (maximum M d n : ℝ) / n
-  have hg : Tendsto g atTop (𝓝 (saving w d)) := starts_limit hm w d
+  have hg : Tendsto g atTop (𝓝 δ) := limit
   have le : f + g ≤ᶠ[atTop] h := by
     filter_upwards with n
     simp only [Pi.add_apply, f, g, h, ← add_div]
@@ -248,7 +249,7 @@ lemma comparison (hm : 0 < M) (w : Outside M) (c : ℕ → ℕ)
     exact (le_add_of_nonneg_right (by unfold g; positivity : 0 ≤ g n)).trans (hn.trans hx')
   have lb := isCoboundedUnder_le_of_eventually_le (x := (0 : ℝ)) atTop
     (Eventually.of_forall fun n => by unfold f; positivity : ∀ᶠ n in atTop, 0 ≤ f n)
-  change limsup f atTop + saving w d ≤ limsup h atTop
+  change limsup f atTop + δ ≤ limsup h atTop
   rw [← hg.liminf_eq]
   refine (le_limsup_add ub lb hg.isBoundedUnder_le hg.isBoundedUnder_ge).trans ?_
   refine limsup_le_limsup le ?_ hh
@@ -256,6 +257,11 @@ lemma comparison (hm : 0 < M) (w : Outside M) (c : ℕ → ℕ)
   filter_upwards with n
   simp only [Pi.add_apply, f, g]
   positivity
+
+lemma comparison (hm : 0 < M) (w : Outside M) (c : ℕ → ℕ)
+    (hc : ∀ n, c n + #(starts w d n) ≤ maximum M d n) :
+    limsup (fun n : ℕ => (c n : ℝ) / n) atTop + saving w d ≤ ceiling M d := by
+  exact comparison_of_limit c _ (starts_limit hm w d) hc
 
 theorem transfer (hm : 0 < M) (w : Outside M) (hf : GPFree A (d+1)) :
     upperDensity A + saving w d ≤ ceiling M d :=
