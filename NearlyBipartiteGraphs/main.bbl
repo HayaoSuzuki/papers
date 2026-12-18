@@ -25,6 +25,11 @@ B.~Bollob{\'a}s.
 \newblock {\em Graph Theory: An Introductory Course}, volume~63 of {\em Graduate Texts in Mathematics}.
 \newblock Springer, 1979.
 
+\bibitem{chiu1992cubic}
+P.~Chiu.
+\newblock Cubic {Ramanujan} graphs.
+\newblock {\em Combinatorica}, 12(3):275--285, 1992.
+
 \bibitem{erdos1988make}
 P.~Erd{\H{o}}s, R.~Faudree, J.~Pach, and J.~Spencer.
 \newblock How to make a graph bipartite.
@@ -54,6 +59,16 @@ V.~Harangi.
 J.~Koml{\'o}s.
 \newblock Covering odd cycles.
 \newblock {\em Combinatorica}, 17(3):393--400, 1997.
+
+\bibitem{lu2026dense}
+X.~Lu and S.~Wang.
+\newblock On the structure of dense graphs with given odd girth.
+\newblock \href{https://arxiv.org/abs/2607.04323v1}{arXiv:2607.04323v1}, 2026.
+
+\bibitem{messuti2016structure}
+S.~Messuti and M.~Schacht.
+\newblock On the structure of graphs with given odd girth and large minimum degree.
+\newblock \href{https://arxiv.org/abs/1602.03904}{arXiv:1602.03904}, 2016.
 
 \bibitem{thesis}
 H.~Suzuki.

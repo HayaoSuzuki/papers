@@ -1,7 +1,7 @@
 module
 public import ChapterTwo.Construction
 public import ChapterTwo.AngleCut
-public import ChapterTwo.CubicBounds
+public import ChapterTwo.Cages
 public import ChapterTwo.Section2_4.«2_9»
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -17,7 +17,7 @@ open scoped Classical
 open MasterThesis.Layers
 
 def lo (ε x : ℝ) := (max 0 (x/(x+2)-ε))^2
-def hi (x : ℝ) := π^2/2 * (x/(x-1))^2
+def hi (x : ℝ) := π^2/2 * (x/(x+1))^2
 
 lemma edge_upper {V : Type} [Fintype V] {G : SimpleGraph V} {n : ℕ} {ε : ℝ}
     (hp : 0 < ε) (hx : 1 < ε*n) (hv : Fintype.card V = n) (hc : OddLong G (ε*n)) :
@@ -33,15 +33,15 @@ lemma edge_upper {V : Type} [Fintype V] {G : SimpleGraph V} {n : ℕ} {ε : ℝ}
     push_cast at h
     have hki : t ≤ k := Nat.ceil_le.mpr (by linarith)
     omega
-  apply (quadratic_cut hg ht).weaken
+  apply (relaxed_cut hg ht).weaken
   rw [hv]
-  have hpos := sub_pos.mpr hx
-  have h : (n:ℝ)/t ≤ 2*(ε*n/(ε*n-1))/ε := by
+  have h : (n:ℝ)/(t+1:ℝ) ≤ 2*(ε*n/(ε*n+1))/ε := by
     rw [← mul_div_assoc,div_div,div_le_div_iff₀ (by positivity) (by positivity)]
     linarith [mul_le_mul_of_nonneg_left he (show 0 ≤ ε*n by positivity)]
   unfold hi
   convert mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h 2)
-    (by positivity : (0:ℝ) ≤ π^2/8) using 1 <;> ring
+    (by positivity : (0:ℝ) ≤ π^2/8) using 1
+  ring
 
 lemma edge_example (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1 < ε*n) :
     ∃ (V : Type) (_inst : Fintype V) (G : SimpleGraph V),
@@ -89,10 +89,10 @@ theorem edge_bounds (n : ℕ) (ε : ℝ) (hp : 0 < ε) (hx : 1 < ε*n) :
   exact ⟨V,i,G,hv,hg,fun h => lower_e h hh⟩
 
 lemma uniform_estimates {ε x δ : ℝ} (hd : 0 < δ) (he : ε ≤ δ/4)
-    (hx : 2 + 48/δ ≤ x) :
-    1-δ ≤ lo ε x ∧ hi x ≤ π^2/2+δ := by
-  have hx' : 2 ≤ x := by linarith [show 0 < 48/δ by positivity]
-  have hb := (div_le_iff₀ hd).mp (by linarith : 48/δ ≤ x-2)
+    (hx : 2 + 8/δ ≤ x) :
+    1-δ ≤ lo ε x ∧ hi x ≤ π^2/2 := by
+  have hx' : 2 ≤ x := by linarith [show 0 < 8/δ by positivity]
+  have hb := (div_le_iff₀ hd).mp (by linarith : 8/δ ≤ x-2)
   constructor
   · have h : 1-δ/2 ≤ max 0 (x/(x+2)-ε) := by
       apply le_trans _ (le_max_right _ _)
@@ -100,29 +100,24 @@ lemma uniform_estimates {ε x δ : ℝ} (hd : 0 < δ) (he : ε ≤ δ/4)
       linarith [mul_le_mul_of_nonneg_right he (show 0 ≤ x+2 by linarith)]
     unfold lo
     linarith [sq_nonneg (max 0 (x/(x+2)-ε)-1)]
-  · have hp : 0 < x-1 := by linarith
-    have ha : x/(x-1) ≤ 2 := (div_le_iff₀ hp).mpr (by linarith)
-    have h1 : 1 ≤ x/(x-1) := (le_div_iff₀ hp).mpr (by linarith)
-    have h2 : x/(x-1) ≤ 1+δ/48 := (div_le_iff₀ hp).mpr (by linarith)
+  · have hp : 0 < x := by linarith
+    have h1 : x/(x+1) ≤ 1 := (div_le_iff₀ (by positivity)).mpr (by linarith)
     unfold hi
-    have hsq : (x/(x-1))^2 ≤ 1+δ/16 := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr h1)]
-    have hπ : π^2/2 ≤ 16 := by nlinarith [pi_le_four,pi_pos]
-    linarith [mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ π^2/2),
-      mul_le_mul_of_nonneg_right hπ hd.le]
+    exact mul_le_of_le_one_right (by positivity)
+      (pow_le_one₀ (by positivity) h1)
 
 /-- The same threshold works for every prescribed order in the range. -/
 theorem extremal_bounds (δ : ℝ) (hd : 0 < δ) :
     ∃ K : ℝ, 1 < K ∧ ∀ κ : ℝ, 0 < κ →
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
     ∀ n : ℕ, 221 * (log (κ/ε) / ε) ≤ n →
-    Bounds n ε false (0.0877 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
-    Bounds n ε true ((1-δ)/ε^2) ((π^2/2+δ)/ε^2) := by
+    Bounds n ε false (0.1165 * (log (κ/ε) / ε)) ((2+δ)/ε * log (K/ε)) ∧
+    Bounds n ε true ((1-δ)/ε^2) ((π^2/2)/ε^2) := by
   obtain ⟨K,hK,hup⟩ := theorem_2_4.{0} δ hd
   refine ⟨K,hK,?_⟩
   intro κ hκ
-  obtain ⟨ε₀,h₀,hlo⟩ := Cubic.vertex_lower κ hκ
-  let B := 2 + 48/δ
+  obtain ⟨ε₀,h₀,hlo⟩ := Cubic.Quaternion.vertex_lower κ hκ
+  let B := 2 + 8/δ
   refine ⟨min ε₀ (min 1 (min (δ/4) (κ/exp B))),by positivity,?_⟩
   intro ε hp hu n hn
   obtain ⟨he,h₁,h₂,h₃⟩ := show ε ≤ ε₀ ∧ ε ≤ 1 ∧ ε ≤ δ/4 ∧ ε ≤ κ/exp B by
@@ -140,7 +135,7 @@ theorem extremal_bounds (δ : ℝ) (hd : 0 < δ) :
       linarith [(div_le_iff₀ hp).mp hn,show 0 < B by unfold B; positivity]
     have hx' : 1 < ε*n := by
       unfold B at hx
-      linarith [show 0 < 48/δ by positivity]
+      linarith [show 0 < 8/δ by positivity]
     obtain ⟨m,hm,hl,hr⟩ := edge_bounds n ε hp hx'
     obtain ⟨ha,hb⟩ := uniform_estimates hd h₂ hx
     exact ⟨m,hm,(div_le_div_of_nonneg_right ha (sq_nonneg ε)).trans hl,
