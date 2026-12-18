@@ -49,15 +49,15 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $q$ be the least prime factor of an integer $k\geq3$. We show
-that $q(k-1)+1$ is the shortest interval of integers in which every
-set meeting all $k$-term arithmetic progressions has more elements
-than a maximum family of disjoint such progressions. Applied to
-exponents of $2$, this gives an explicit improvement in the upper
-density bound for sets avoiding $k$-term geometric progressions.
-We combine it with two further improvements from consecutive prime
-ratios and the ratio $9/7$. We prove the threshold and the density
-bound in Lean 4.
+For every $k\geq3$ we give an explicit upper bound on the upper
+asymptotic density of sets of positive integers avoiding $k$-term
+geometric progressions. We combine a vertex cover on the exponents
+of $2$ with disjoint progressions of odd integers. The cover uses a
+threshold known from mixed van der Waerden numbers. For consecutive
+prime ratios we retain multiples of the shared prime. We also use
+the gap between two parameter ranges to add progressions of
+ratio $9/7$. We give a direct proof of
+the threshold and formalize the argument in Lean 4.
 \end{abstract}
 
 \section{Introduction}
@@ -97,8 +97,12 @@ of ratios $2$, $5/3$ and $7/5$ to obtain $d_U(A)\leq U_k$, where
  U_k=1-\frac{1}{2^k-1}-\frac25(5^{-d}-6^{-d})
                     -\frac4{15}(7^{-d}-10^{-d}).
 \]
-For $k=3$, McNew~\cite{mcnew} obtained the stronger upper bound $0.772059$.
-Here we seek an explicit refinement of $U_k$ valid for every $k\geq3$.
+Nathanson and O'Bryant~\cite[Theorem~1]{nathansonPowers} determined
+the limiting maximum proportion when the forbidden ratios are powers
+of a fixed integer. For $k=3$, McNew~\cite[Theorem~4.3]{mcnew} used
+ratios supported on the primes $2,3,5,7$ to obtain $d_U(A)<0.772059$.
+This is stronger for triples than the bound below. Our aim is an
+explicit refinement of $U_k$ valid for every $k\geq3$.
 
 \subsection{Main result}
 Put $P_j=\prod_{i=1}^j p_i$ and $D_j=\prod_{i=1}^j(1-1/p_i)$.
@@ -329,7 +333,23 @@ In the notation of Nathanson and O'Bryant~\cite{nathansonPowers},
 $r_k(t)=t-\tau_k(t)$ is the maximum size of a subset containing no
 such progression. O'Bryant~\cite[Section~3.1]{obryant2015} discusses
 the first length at which the bound from consecutive blocks can be
-improved. The following lemma determines this length.
+improved. This length can be read off from known mixed van der
+Waerden numbers.
+
+Write $w_2(k;r)=w(2,\ldots,2,k;r)$ with $r-1$ entries equal to $2$.
+Then $w_2(k;r)$ is the first $t$ with $\tau_k(t)\geq r$. Indeed, in
+a coloring avoiding the prescribed progressions, each of the first
+$r-1$ colors occurs at most once. Their vertices cover every $k$-term
+progression. Conversely, one can give distinct colors to the vertices
+of any cover of size at most $r-1$ and use the last color elsewhere.
+
+For $2\leq r<q$, part~I of the theorem in
+\cite[Section~3]{landman2005} gives $w_2(k;r)=rk$, since no prime
+up to $r$ divides $k$. For composite $k$, the only prime up to $q$
+dividing $k$ is $q$ itself, so part~II(ii) gives
+$w_2(k;q)=q(k-1)+1$. For prime $k$ the same value follows from
+Maran et al.~\cite[Corollary~2.6(i)]{maran2018} with $q=k$.
+We give a direct proof in the form used for the density estimate.
 
 \begin{lemma}\label{lem:threshold}
 Let $q$ be the least prime divisor of $k$ and put $T=q(k-1)+1$.
@@ -578,8 +598,11 @@ This paper is based on Chapter~1 of the revised version of the author's
 master's thesis~\cite{thesis}. The author thanks Yoshiyasu Ishigami for
 helpful comments and the Kawamoto--Mori Scholarship Foundation for its support.
 
+\begingroup
+\small
 \bibliographystyle{abbrv}
 \bibliography{references}
+\endgroup
 
 \clearpage
 \appendix

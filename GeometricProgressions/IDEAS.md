@@ -1,6 +1,6 @@
 # 等比数列を含まない集合の上密度をさらに下げる案
 
-[原稿](main.tex) · [PDF](main.pdf) · [修論の定理 1.4 の Lean 証明](../MasterThesis/ChapterOne/Section1_3/1_4.lean)
+[原稿](main.tex) · [PDF](main.pdf) · [先行研究と新規性の調査](PRIOR_WORK.md) · [修論の定理 1.4 の Lean 証明](../MasterThesis/ChapterOne/Section1_3/1_4.lean)
 
 **原稿への反映状況**　第 1 節の補正と第 5 節の公比 $9/7$ の族を全ての $k\ge3$ に適用し、[原稿付属の Lean 証明](anc/ChapterOne/Section1_3/1_4.lean) の `theorem_1_4_improved` にまとめた。以下の「現行の上界」と式 `trim` は改訂前のものを指す。$k=3$ では、原稿で引用した McNew の上界 $0.772059$ のほうが小さい。
 
