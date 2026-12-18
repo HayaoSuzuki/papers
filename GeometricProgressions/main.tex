@@ -92,7 +92,8 @@ form a geometric triple of ratio $13/11$ in $[n]$. Each is the least
 member $b$ of its own block. Since $4b>n$, the block is contained
 in $\{b,2b,3b\}$ and has no geometric triple. We therefore gain one
 omission beyond the count within blocks. We give 35 families of
-triples with this property and prove that they are pairwise disjoint.
+triples with this property and prove that they are pairwise disjoint. Appendix~\ref{app:support}
+extends the example to arbitrary finite sets of primes.
 
 \section{Counting omissions across blocks}\label{sec:across}
 Fix $n$ and put $D=210^{16}$. For positive integers $E$ and real $t\geq0$
@@ -344,4 +345,65 @@ theorem triples {A : Set ℕ} (hf : GPFree A 3) :
   apply (certified_bound hf).trans_lt
   norm_num
 \end{lstlisting}
+\clearpage
+\section{Extension to any finite set of primes}\label{app:support}
+The construction with ratio $13/11$ in Section~1 works for any finite
+set of primes and any progression length $k\geq3$. In fact, two more
+primes suffice to decrease the limiting upper bound strictly.
+
+Let $P$ be a finite set of primes, $M=\prod_{r\in P}r$ and $d=k-1$.
+Write $F_P(n)$ for the largest size of a subset of $[n]$ that avoids
+all progressions
+\[
+             a u^{d-i}v^i,\qquad 0\leq i\leq d,
+\]
+where $a,u,v$ are positive integers, $u<v$, and all prime factors
+of $u$ and $v$ belong to $P$. Set
+$\beta_P=\limsup_{n\to\infty}F_P(n)/n$ with $k$ fixed.
+The prime divisors of $u$ and $v$ determine which ratios are forbidden.
+The integer $a$ is unrestricted.
+
+\begin{theorem}\label{thm:extension}
+For primes $p,q\notin P$ with $p<q<2p$, put $P'=P\cup\{p,q\}$. Then
+\[
+ \beta_{P'}\leq\beta_P-
+ \frac{\varphi(Mp)}{Mp}\left(\frac1{q^d}-\frac1{(2p)^d}\right)
+ <\beta_P .
+\]
+\end{theorem}
+
+\begin{proof}
+Take a set $B$ attaining $F_{P'}(n)$. Adjoin to $B$ all integers $x$
+in $(n/2^d,n]$ coprime to $M$. No such $x$ can lie in any progression
+forbidden by $P$. Indeed, if $x=au^{d-i}v^i$, then $u^{d-i}v^i$ is
+both supported on $P$ and coprime to $M$, hence equals one.
+It follows that $x=a$ and the last term is $av^d\geq 2^dx>n$.
+The augmented set therefore has size at most $F_P(n)$.
+
+For each integer $a$ satisfying
+\[
+             n/(2p)^d<a\leq n/q^d,\qquad \gcd(a,Mp)=1,
+\]
+the progression $ap^{d-i}q^i$ is forbidden by $P'$.
+All its terms lie in $(n/2^d,n]$ and are coprime to $M$, so the
+augmentation restores at least one missing term. The exponent of $p$
+recovers $d-i$, and the term then determines $a$. Thus different
+values of $a$ give disjoint progressions. We have proved
+\[
+ F_{P'}(n)+C_{Mp}(n/q^d)-C_{Mp}(n/(2p)^d)\leq F_P(n).
+\]
+Dividing by $n$ and taking the limit superior proves the assertion.
+\end{proof}
+
+Choose a prime $p$ larger than every element of $P$ and apply
+Bertrand's postulate to obtain $p<q<2p$. The theorem can thus be
+iterated from any finite $P$. For a set avoiding all $k$-term
+geometric progressions, $d_U(A)\leq\beta_{P'}$.
+The size of the improvement depends on the pair of primes.
+
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Support.lean}{\texttt{Support.lean}},
+\texttt{PrimeSupport.finite\_extension} proves the finite inequality,
+\texttt{extension} gives the explicit saving, and
+\texttt{strict\_extension} proves the existence of a suitable pair.
+
 \end{document}
