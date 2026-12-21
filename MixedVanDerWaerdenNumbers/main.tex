@@ -49,12 +49,15 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We bound the mixed van der Waerden number $w_2(k;b+1)$ by
-examining the divisors of possible gaps between points that meet
-all $k$-term arithmetic progressions in an interval. We give
-conditions under which an arithmetic progression of $b$ points attains
-the corresponding lower bound. In particular, $w_2(k;5)=5k-9$ for
-$k\geq10$ with $k\equiv4\pmod6$. The proof is formalized in Lean 4.
+Let $2\leq D\leq b$ and suppose that every integer in $(k-e,k]$
+has a divisor between $2$ and $D$. For $e\geq1$ and $k\geq2De$ we
+prove $w_2(k;b+1)\leq(b+1)k-(b-1)e$. The size condition on $k$
+is independent of $b$ for fixed $D$ and $e$. The proof bounds the
+span of consecutive cover points around a gap divisible by a small
+integer. For primes $p\geq19$ with $p\equiv1\pmod6$ we obtain
+$w_2(p+3;r)=rp+6$ throughout $4\leq r\leq p+1$.
+Uniqueness of the extremal cover gives a further bound for
+rectangular grids. The proofs are formalized in Lean~4.
 \end{abstract}
 
 \section{From colourings to covers}
@@ -79,26 +82,23 @@ of length ten would each have to contain one of the four points.
 We will see that their successive gaps can be at most seven, so
 they cannot reach both ends of the interval within the required distance.
 
-\section{A criterion for equality}
 Landman, Robertson and Culver~\cite[Section~3]{landman2005} used
-residue classes to restrict the distances between singleton colours.
-We formulate this argument in terms of the divisors of a short
-interval of integers ending at $k$. For other results on $w_2(k;r)$
-see Maran et al.~\cite{maran2018} for $k\leq r$ and
+residue classes to restrict the gaps between singleton colours.
+See also Maran et al.~\cite{maran2018} for $k\leq r$ and
 Sim, Tan and Wong~\cite{sim2021} for $2\leq r\leq k$.
+We first give a divisor criterion using $b$ disjoint blocks.
+Theorem~\ref{local} replaces this global requirement by a bound on
+the span of a short run of cover points. This gives exact values
+even when the interval is too short to contain $b$ such blocks.
 
 \clearpage
+\section{A divisor criterion and a construction}
 \begin{theorem}\label{criterion}
 Let $1\leq g\leq k$ and suppose each integer in $(g,k]$ has a divisor
 in $[2,b]$. Put $N=2k+(b-1)g$. Then
 \[
  w_2(k;b+1)\leq \max\{bk,N\}.
 \]
-Moreover, $w_2(k;b+1)=N$ if
-\begin{equation}\label{sizes}
- 1\leq k-g\leq g,\qquad bk\leq N\leq(b+1)(k-1)+1
-\end{equation}
-and $g$ is coprime to every integer in $[1,b]$.
 \end{theorem}
 
 \begin{proof}
@@ -122,14 +122,20 @@ Counting both ends and the span of the cover gives length at most
  (k-1)+1+(b-1)g+(k-1)=N-1,
 \]
 which proves the upper estimate.
+\end{proof}
 
-Now assume the extra hypotheses and put $e=k-g$. We construct
-a cover of $[1,N-1]$ using
+\begin{lemma}\label{lower}
+Let $k=g+e$ with $1\leq e\leq g$ and put $N=2k+(b-1)g$.
+Suppose every positive integer $s$ with $1+s(k-1)<N$ satisfies
+$s\leq b$ and $\gcd(s,g)=1$. Then $w_2(k;b+1)\geq N$.
+\end{lemma}
+\begin{proof}
+We construct a cover of $[1,N-1]$ using
 \[
  C=\{k+jg:0\leq j<b\}.
 \]
 Consider a progression $a+si$ for $0\leq i<k$ in this interval.
-Since $1+s(k-1)\leq N-1$, condition~\eqref{sizes} gives $s\leq b$.
+Here $1+s(k-1)<N$, so $s\leq b$ and $\gcd(s,g)=1$.
 The first $g$ terms therefore run through all residues modulo $g$.
 Choose $i<g$ such that $a+si\equiv e\pmod g$. At least $e$ terms
 follow this term, so
@@ -142,8 +148,183 @@ so the term at index $i+g<k$ exists and equals
 $e+sg=k+(s-1)g\in C$. This proves the matching lower bound.
 \end{proof}
 
+
+In particular, Theorem~\ref{criterion} and Lemma~\ref{lower} give
+equality at $N$ when $1\leq k-g\leq g$,
+$bk\leq N\leq(b+1)(k-1)+1$ and $g$ is coprime to every integer
+in $[1,b]$, under the divisor hypothesis of Theorem~\ref{criterion}.
+
+\clearpage
+\section{A local bound for many colours}
+
+The term $bk$ in Theorem~\ref{criterion} can dominate $N$ when $b$
+is large. We now use only the points around a gap that exceeds $g$.
+
+\begin{theorem}\label{local}
+Let $2\leq D\leq b$, $1\leq g<k$ and $e=k-g$. Suppose every integer
+in $(g,k]$ has a divisor in $[2,D]$. If $k\geq 2De$, then
+\[
+ w_2(k;b+1)\leq N=2k+(b-1)g .
+\]
+Equality holds if every positive integer $s$ with $1+s(k-1)<N$
+satisfies $s\leq b$ and $\gcd(s,g)=1$.
+\end{theorem}
+
+\begin{proof}
+Suppose a cover of $[1,N]$ has $c\leq b$ points. Since
+$N\geq2k+(D-1)g\geq Dk$, there are at least $D$ points. Write
+\[
+ 0=x_0<x_1<\cdots<x_c<x_{c+1}=N+1
+\]
+with the cover points between the two endpoints. All gaps are at most
+$k$. We claim that
+\begin{equation}\label{prefix}
+ x_j\leq jg+2e\qquad(D<j\leq c+1).
+\end{equation}
+Use strong induction on $j$. If the internal gaps
+$x_{i+1}-x_i$ for $1\leq i\leq j-2$ are all at most $g$, then
+$x_j\leq 2k+(j-2)g$, as required.
+
+Otherwise take the \emph{last} such $i$ with $x_{i+1}-x_i>g$ and
+choose $d\in[2,D]$ dividing this gap. Among $x_1,\ldots,x_{j-1}$
+take $d$ consecutive points $x_{a+1},\ldots,x_{a+d}$ containing
+the pair. This is possible since $d\leq j-1$. We have
+\begin{equation}\label{window}
+ x_{a+d+1}-x_a\leq dk .
+\end{equation}
+Indeed, if the open interval between these endpoints contained $dk$
+integers, its first $dk$ positions would need a cover point in every
+residue class modulo $d$. There are only $d$ available points, two
+of which have the same residue.
+
+For $a\leq D$ we have $x_a\leq ak\leq ag+De$. For $a>D$ the same
+estimate follows from \eqref{prefix} by induction. Beyond $x_{a+d+1}$
+all remaining gaps up to $x_j$ are at most $g$ except possibly the
+last one. Combining these bounds with \eqref{window} gives
+\[
+ \begin{aligned}
+ x_j&\leq ag+De+dk+(j-a-d-1)g+e\\
+    &=jg+2e+(D+d)e-k\leq jg+2e .
+ \end{aligned}
+\]
+Now $N+1=x_{c+1}\leq(c+1)g+2e\leq N$, a contradiction. For equality
+use Lemma~\ref{lower}, since $k\geq 2De$ implies $e\leq g$.
+\end{proof}
+
+\clearpage
+\section{Prime gaps and exact values}
+
+The step restriction in Lemma~\ref{lower} is useful when the number
+of singleton colours reaches or exceeds the spacing of the cover.
+
+\begin{corollary}\label{prime}
+Under the hypotheses of Theorem~\ref{local} on $D,b,g,e,k$ and
+the divisors in $(g,k]$, suppose $g$ is prime, $e\geq2$ and
+$b\leq k-3$. Then
+\[
+ w_2(k;b+1)=2k+(b-1)g .
+\]
+\end{corollary}
+\begin{proof}
+Two inequalities bound the steps that fit in $[1,N-1]$. First,
+\[
+ 1+(b+1)(k-1)-N=(b-1)e-b\geq0 .
+\]
+Second, $b\leq k-3$ gives
+\[
+ 1+g(k-1)-N\geq 1+3g-2k=1+k-3e>0
+\]
+since $k\geq 4e$. Thus each step $s$ satisfies $s\leq b$ and $s<g$.
+Primality gives $\gcd(s,g)=1$, as required by Theorem~\ref{local}.
+\end{proof}
+
+\begin{corollary}\label{family}
+Let $p\geq19$ be a prime with $p\equiv1\pmod6$. For every
+$4\leq r\leq p+1$,
+\[
+ \boxed{w_2(p+3;r)=rp+6.}
+\]
+In particular $w_2(22;20)=386$.
+\end{corollary}
+\begin{proof}
+Take $k=p+3$, $b=r-1$, $g=p$ and $D=3$. The three integers
+$p+1,p+2,p+3$ are divisible by $2,3,2$, respectively. We have
+$2De=18\leq k$ and $3\leq b\leq k-3$. Apply Corollary~\ref{prime}.
+\end{proof}
+
+At $r=p+1$ the difference between the two upper bounds is
+\[
+ \underbrace{p(p+3)}_{\text{Theorem~\ref{criterion}}}
+ -\underbrace{(p^2+p+6)}_{\text{Theorem~\ref{local}}}=2p-6 .
+\]
+For $p=19$ the first bound is $418$. The cover of $[1,385]$
+consists of the nineteen points $22+19j$ for $0\leq j\leq18$.
+The largest possible step is $\lfloor384/21\rfloor=18$.
+Thus the cover works even though $19$ is itself among the integers
+in $[1,b]$.
+
+\clearpage
+\section{Uniqueness and a rectangular grid}
+
+\begin{theorem}\label{rigidity}
+Assume the divisor and size hypotheses of Theorem~\ref{local} with
+the strict inequality $k>2De$, and put $n=N-1$. Every cover of
+$[1,n]$ with at most $b$ points equals
+\[
+ A=\{k+jg:0\leq j<b\}.
+\]
+Consequently, a set meeting every horizontal and vertical $k$-term
+arithmetic progression in $[1,n]\times[1,k]$ has size at least
+\[
+ \boxed{kb+\left\lceil\frac{n-b}{b+1}\right\rceil.}
+\]
+\end{theorem}
+\begin{proof}
+Since $n\geq Dk$, the proof of \eqref{prefix} applies with
+$x_{c+1}=N$. The inequalities $N\leq(c+1)g+2e\leq N$ force $c=b$.
+If an internal gap exceeds $g$, the estimate using \eqref{window}
+gives $x_{b+1}\leq N+2De-k<N$. Hence every internal gap is at most
+$g$. To attain $N$, both end gaps must equal $k$ and every internal
+gap must equal $g$. This gives $A$.
+
+For the rectangle, let $R_y$ be the set of columns occupied in row
+$y$ and put $t_y=|R_y|-b$. Each row is a cover, so $t_y\geq0$.
+If $t_y=0$ then $R_y=A$. If $t_y\geq1$ then $b+t_y\leq(b+1)t_y$.
+In both cases
+\[
+ |R_y\setminus A|\leq (b+1)t_y.
+\]
+Every column is itself a vertical progression. Thus the rows together
+must cover the $n-b$ columns outside $A$, giving
+\[
+ n-b\leq\sum_{y=1}^k |R_y\setminus A|
+       \leq(b+1)\left(\sum_{y=1}^k |R_y|-kb\right).
+\]
+This proves the stated bound.
+\end{proof}
+
+\paragraph{A mixed colouring on a grid.}
+Take $k=22$, $g=b=19$, $D=e=3$ and $n=385$.
+Corollary~\ref{family} gives the exact row minimum of $19$.
+Counting rows alone gives $418$ points. Theorem~\ref{rigidity}
+requires at least
+\[
+ 418+\lceil366/20\rceil=437.
+\]
+Thus in any colouring of the $385\times22$ rectangle with $437$
+colours, either one of the first $436$ colours occurs twice or the
+last colour contains a horizontal or vertical progression of length
+$22$. Indeed, avoiding both events would give a cover of at most
+$436$ points. This implication also holds when all nonzero integer
+directions are allowed. We do not assert that $437$ is the minimum
+cover size.
+
 \clearpage
 \section{Five colours}
+
+The block argument also covers small $k$ outside the range of
+Theorem~\ref{local}. Here we need no primality condition on $k-3$.
+
 \begin{corollary}
 If $k=6t+10$ with $t$ a nonnegative integer, then
 \[
@@ -155,7 +336,7 @@ Choose $b=4$ and $g=k-3=6t+7$. The three possible gaps above $g$
 are $k-2,k-1,k$, divisible by $2,3,2$, respectively. Since $g$
 is coprime to $6$, it is coprime to every integer in $[1,4]$.
 Finally $3\leq g$ and $4k\leq5k-9\leq5(k-1)+1$.
-Theorem~\ref{criterion} applies.
+Apply Theorem~\ref{criterion} and Lemma~\ref{lower}.
 \end{proof}
 
 In particular $w_2(10;5)=41$. The four points in the opening
@@ -167,14 +348,20 @@ For $r=5$, the parameter $m$ in part~IV of
 $\gcd(k-j,30)$ is either $1$ or $5$. The divisibilities in the
 proof give $m=3$. The size hypothesis of part~IV(iii) is then
 $k\geq\pi(5)^3(5-2)=81$, where $\pi$ counts primes.
-The criterion above also covers $k=10,16,\ldots,76$.
+Theorem~\ref{criterion} and Lemma~\ref{lower} also cover $k=10,16,\ldots,76$.
 This comparison concerns the sufficient hypotheses in that theorem.
 
-\paragraph{Related manuscript.}
-The divisor argument also appears in the author's companion draft
-\href{https://github.com/HayaoSuzuki/papers/blob/c55fb586fd206333173607471716088d1cb338550565c3d97545cdcf346ece02/GeometricProgressions/main.pdf}{\emph{Upper Density Bounds for Sets Avoiding Geometric Progressions of Length $k$}},
-where mixed numbers count omissions along chains of integers with
-a common odd part.
+\paragraph{Connection with exponent grids.}
+In the \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/main.pdf}{companion paper on geometric progressions},
+a single prime $q$ gives the chain $1,q,q^2,\ldots$.
+The least $X$ for which every cover of the $k$-term geometric
+progressions among the powers up to $X$ has at least $r$ points is $q^{w_2(k;r)-1}$, since
+the exponents form an interval starting at zero. In particular,
+Corollary~\ref{family} gives the cutoff $q^{rp+5}$ for $k=p+3$.
+With several primes, progressions can also change more than one
+exponent at a time. The
+\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md}{note on multidimensional mixed numbers}
+treats these additional directions.
 
 \begingroup
 \raggedright
@@ -192,10 +379,33 @@ of a cover of size at most $b$. The formal interval is $[0,n)$.
 The theorem \texttt{least\_uncolourable} verifies that the definition
 via covers gives the least length in the colouring problem.
 
-In \texttt{MixedVanDerWaerden.lean}, \texttt{gap\_bound} and
-\texttt{gap\_exact} prove Theorem~\ref{criterion}. The following
-excerpt specializes the criterion to five colours.
+\begingroup
+\raggedright
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean}{\texttt{MixedVanDerWaerden.lean}},
+\texttt{gap\_bound} proves Theorem~\ref{criterion} and
+\texttt{gap\_lower} proves Lemma~\ref{lower}. Their combination
+\texttt{gap\_exact} gives the five-colour result below.
+The induction in \eqref{prefix} is \texttt{local\_span}.
+The theorems \texttt{local\_bound} and \texttt{local\_exact}
+prove Theorem~\ref{local}. The prime case is \texttt{prime\_gap}.
+Theorem~\ref{rigidity} is proved by \texttt{rigid} and
+\texttt{rectangle}. The example uses \texttt{rectangle\_385} and
+\texttt{mixed\_rectangle}. The cutoff in the exponent variable is
+verified by \texttt{prime\_chain}. Below, $b=r-1$.
+\par\endgroup
 \begin{lstlisting}
+theorem prime_six_one {p : ℕ} (hp : p.Prime) (hl : 19 ≤ p) (hr : p % 6 = 1)
+    (hb : 3 ≤ b) (hu : b ≤ p) :
+    w₂ (p+3) (b+1) = 2*(p+3)+(b-1)*p := by
+  apply prime_gap (D := 3) (e := 3) (by decide) hb (by omega) rfl (by decide) (by omega) hp
+  intro u hg hk
+  by_cases mid : u = p+2
+  · exact ⟨3,by decide,by decide,by omega⟩
+  · exact ⟨2,by decide,by decide,by omega⟩
+
+theorem twenty_colours : w₂ 22 20 = 386 :=
+  prime_six_one (p := 19) (b := 19) (by decide) le_rfl (by decide) (by decide) le_rfl
+
 theorem five_colours (t : ℕ) : w₂ (6*t+10) 5 = 5*(6*t+10)-9 := by
   have two : (6*t+7).Coprime 2 := by
     rw [show 6*t+7 = 7+2*(3*t) by omega, Nat.coprime_add_mul_left_left]
