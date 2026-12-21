@@ -27,7 +27,7 @@
   keywordstyle=[2]\color{tactic},
   keywordstyle=[3]\color{sort},
   literate=
-    {∅}{{\(\emptyset\)}}1 {▸}{{\(\triangleright\)}}1
+    {ˢ}{{\({}^{\mathrm s}\)}}1 {∅}{{\(\emptyset\)}}1 {▸}{{\(\triangleright\)}}1
     {↪}{{\(\hookrightarrow\)}}2 {¬}{{\(\neg\)}}1 {∩}{{\(\cap\)}}1
     {ρ}{{\(\rho\)}}1 {τ}{{\(\tau\)}}1 {↔}{{\(\leftrightarrow\)}}2
     {↥}{{\(\uparrow\)}}1 {ᶜ}{{\({}^{\mathrm c}\)}}1
@@ -75,6 +75,11 @@ greater than $n/(4g)$. We also obtain the bound
 if the graph contains at most $(n-108g)/3600$ vertex-disjoint
 four-cycles. For $g\geq221$ and $n\geq4000g$, it suffices to have
 at most $n^4/(52\,000g^3)$ four-cycles in total.
+For a shortest odd cycle of length $g\geq41$, let $A$ be the
+union of the common neighborhoods of cycle vertices two steps apart.
+If $A$ dominates $G$, then $X_e(G)\leq n^2/g^2$ whenever
+$|V(G)\setminus A|\leq13n/(10g)$ or $G-A$ is $d$-degenerate
+with $5gd\leq n$.
 For vertex deletions, we give an upper bound of
 $(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ for each $\delta>0$,
 where $K$ depends only on $\delta$. For all sufficiently small
@@ -196,12 +201,37 @@ successive distance layers. A bound on common neighbors forces
 cubic growth of the balls if all cuts are expensive. A bound on
 four-cycles controls how often this growth can slow down.
 
+The following criterion allows a dense subgraph around a shortest
+odd cycle. For a $g$-cycle $C=(c_i)_{i\in\mathbb Z/g\mathbb Z}$, put
+\[
+ A_j=\{x:\text{for some }i,\text{ there are walks of length }j
+       \text{ from }x\text{ to both }c_{i-j}\text{ and }c_{i+j}\}.
+\]
+In particular $A_1=\bigcup_i(N(c_{i-1})\cap N(c_{i+1}))$ contains $C$.
+A set dominates $G$ if every vertex outside it has a neighbor in it.
+
+\begin{theorem}\label{thm:rim}
+Let $G$ have order $n$ and odd girth $g\geq41$. Suppose that for
+some $g$-cycle $C$ the set $A_2$ dominates $G$. If either
+\[
+ |V(G)\setminus A_1|\leq\frac{13n}{10g}
+ \quad\text{or}\quad
+ G-A_1\text{ is }d\text{-degenerate for some }d\leq n/(5g),
+\]
+then $X_e(G)\leq n^2/g^2$.
+\end{theorem}
+
+The criterion places no bound on the number of edges leaving $A_1$.
+By allowing longer walks, Corollary~\ref{cor:deep} weakens the
+domination requirement and, for $g\geq221$, raises the permitted
+degeneracy to $3n/(11g)$ on a smaller remainder.
+
 Section~\ref{sec:upper} proves the upper bounds by cutting along
 distance layers. Section~\ref{sec:vertex} combines a counting argument
 for signed graphs with a construction of cubic graphs of large girth.
 Section~\ref{sec:ladder} connects a sharp edge bound for graphs
 mapping to a ladder with recursive cuts at low minimum degree.
-It proves Theorems~\ref{thm:sparse} and~\ref{thm:four} and gives
+It proves Theorems~\ref{thm:sparse}, \ref{thm:four} and~\ref{thm:rim} and gives
 a packing criterion in Theorem~\ref{thm:degenerate}.
 Corollary~\ref{cor:unit} gives the resulting bound $\varepsilon^2X_e(G)\leq1$
 under restrictions on common neighbors or four-cycles.
@@ -1440,6 +1470,191 @@ same $H$. More generally, if $S$ has size $s$ and
 $\delta(H[S])>4s/(3g-4)$, then~\eqref{eq:expand} and
 Corollary~\ref{cor:dense} imply $g^2|\partial_H S|>2s(n-s)$.
 
+\subsection{Extending a coloring from a shortest odd cycle}\label{sec:rim}
+We now use common neighbors to choose a set to color. Fix a shortest
+odd cycle $C$ of length $g$, and use the sets $A_j$ defined before
+Theorem~\ref{thm:rim}. A vertex in $A_j$ has label $i$ if it has
+the two walks in the definition with this index. Extending both
+walks by one step along $C$ in opposite directions preserves the label.
+In particular $A_j\subseteq A_{j+1}$. Put $R_j=V(G)\setminus A_j$,
+$r_j=|R_j|$ and $E_j=|E(G[R_j])|$.
+
+\begin{lemma}\label{lem:labels}
+Suppose vertices $x,y\in A_j$ with labels $a,b$ are joined by a walk
+of length $d$ and $4j+d<g$. Then there is a walk of length $d$ from
+$c_a$ to $c_b$ along $C$.
+\end{lemma}
+\begin{proof}
+Order the endpoints so that the forward distance $\ell$ from $a$ to
+$b$ has the parity of $d$. This is possible since the two arc lengths
+sum to $g$, using lengths $0,g$ for equal labels. Suppose $\ell>d$.
+From $c_{a-j}$ walk to $x$, then to $y$, then to $c_{b+j}$.
+Returning along the cycle in $|g-\ell-2j|$ steps gives a closed walk
+of odd length
+\[
+ 2j+d+|g-\ell-2j|
+ =\max\{g+d-\ell,4j+d+\ell-g\}<g.
+\]
+This is impossible. Extend the arc of length $\ell\leq d$ by
+backtracking to obtain the required walk.
+\end{proof}
+
+Taking $d=0$ gives uniqueness of labels in the stated range. Taking
+$d=1$ gives a homomorphism of $G[A_j]$ to $C$. There is a further
+consequence for $4j+2<g$. If $x\notin A_{j+1}$, all its neighbors in
+$A_j$ have the same label. Indeed, any two distinct labels must be
+$i-1,i+1$ by the case $d=2$. Using the two neighbors gives walks
+of length $j+1$ from $x$ to $c_{i-j-1}$ and $c_{i+j+1}$, placing
+$x$ in $A_{j+1}$.
+
+\begin{theorem}\label{thm:sweep}
+Suppose $4(j+1)+3<g$ and $A_{j+1}$ dominates $G$. Put
+$S=A_{j+1}$, $T=S\setminus A_j$, $R=R_{j+1}$ and $D=n/g$.
+Write $e(R,T)$ for the number of edges between $R$ and $T$.
+If
+\begin{equation}\label{eq:charges}
+ 3E_{j+1}+2e(R,T)\leq D|R|,
+\end{equation}
+then $X_e(G)\leq D^2$.
+\end{theorem}
+\begin{proof}
+For each $i$ color $C$ alternately except at the edge $c_ic_{i+1}$,
+whose endpoints receive the same color. Give each vertex of $S$
+the color of its label. For $x\in R$ choose a neighbor $p(x)\in S$,
+preferring $A_j$ whenever possible. Give $x$ the color opposite
+to that of $p(x)$. Use the same choices for all $g$ colorings.
+
+No edge from $R$ to $A_j$ is monochromatic, by the common label
+property above. For an edge $xy$ from $R$ to $T$, the walk
+$p(x),x,y$ shows that the labels of $p(x),y$ are joined by a
+two-step walk on $C$. Their colors can differ only when the exceptional
+cycle edge occurs on this walk. Thus $xy$ is monochromatic in at
+most two colorings. For $xy$ inside $R$, use the three-step walk
+$p(x),x,y,p(y)$. The colors of its endpoints can agree in at most
+three colorings. If $F_i$ counts monochromatic edges meeting $R$,
+we obtain
+\[
+ \sum_i F_i\leq 3E_{j+1}+2e(R,T).
+\]
+
+Let $w_i$ count the vertices of $S$ with label $i$. Within $S$
+the $i$th coloring costs at most $w_iw_{i+1}$. If every coloring
+costs more than $D^2$, then
+\[
+ D(2D-w_i-w_{i+1})<2F_i.
+\]
+Indeed, for $s=w_i+w_{i+1}\leq2D$ we have
+$F_i>D^2-s^2/4\geq D(2D-s)/2$, and for $s>2D$ the left side is
+negative. Summing and using $\sum_iw_i=n-|R|$ gives
+$D|R|<\sum_iF_i$, contradicting~\eqref{eq:charges}.
+\end{proof}
+
+\subsection{The size and density of the remaining graph}\label{sec:tails}
+The same cycle gives a sequence of tests. Suppose $A_{q+1}$ dominates
+$G$ and $X_e(G)>D^2$, where $D=n/g$. For every $j\geq q$ with
+$4(j+1)+3<g$, the set $A_{j+1}$ still dominates $G$.
+Theorem~\ref{thm:sweep} gives two useful inequalities,
+\begin{align}
+ 4D+5r_{j+1}&<8r_j,\label{eq:rimloss}\\
+ Dr_{j+1}&<2E_j+E_{j+1}.\label{eq:rimedges}
+\end{align}
+For the first inequality, $r_{j+1}>0$ and
+$e(R,T)\leq r_{j+1}(r_j-r_{j+1})$. Also $4E_{j+1}\leq r_{j+1}^2$,
+since the neighbors of a vertex of maximum degree $\Delta$ in
+$G[R]$ are independent and hence $E_{j+1}\leq\Delta(|R|-\Delta)$.
+For the second inequality, $E_{j+1}+e(R,T)\leq E_j$.
+
+\begin{corollary}\label{cor:tails}
+Suppose $A_{q+1}$ dominates $G$. Either of the following conditions
+implies $X_e(G)\leq D^2$.
+\begin{enumerate}
+\item For some integer $L\geq1$ with $4(q+L)+3<g$,
+\[
+ r_q\leq\frac{4D}{3}\left(1-(5/8)^L\right).
+\]
+\item For positive integers $b,L$ with $4(q+L+1)+3<g$ and
+$(1+1/b)^L\geq2g$,
+\[
+ E_j\leq\frac{b}{3b+2}D r_j\qquad(q\leq j\leq q+L).
+\]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Assume $X_e(G)>D^2$. Iterating~\eqref{eq:rimloss} backwards gives
+$r_q>(D/2)\sum_{i=0}^{L-1}(5/8)^i$, excluding the first case.
+In the second case,~\eqref{eq:rimedges} gives
+$(b+1)r_{j+1}<br_j$ for $q\leq j<q+L$. Consequently
+$r_{q+L}\leq n/(2g)$, whereas~\eqref{eq:rimloss} at $j=q+L$
+requires $r_{q+L}>D/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rim}]
+Take $q=1$. For the size bound use $L=8$ in the first case of
+Corollary~\ref{cor:tails}, since $4(1+8)+3=39$ and
+$4(1-(5/8)^8)/3>1.3$. For the degeneracy bound, $E_j\leq d r_j$
+for $j\geq1$ by successively deleting vertices of degree at most $d$.
+Use the second case with $b=1$. An integer $L$ with $4L+11<g$
+and $2^L\geq2g$ exists for every $g\geq41$. Start with $L=7$
+for $41\leq g\leq44$ and increase $L$ by one whenever $g$ increases
+by four.
+\end{proof}
+
+We can weaken the domination requirement by allowing longer walks.
+This also reduces the set on which we need a degeneracy condition.
+
+\begin{corollary}\label{cor:deep}
+Let $G$ have order $n$ and odd girth $g\geq41$. Fix a $g$-cycle.
+Either condition below implies $X_e(G)\leq n^2/g^2$.
+\begin{enumerate}
+\item $r_1\leq13n/(10g)$ and $A_t$ dominates $G$, where
+$t=1+\lfloor(g-36)/4\rfloor$.
+\item $g\geq221$, $A_u$ dominates $G$ for $u=\lfloor g/8\rfloor$,
+and $G-A_{u-1}$ is $d$-degenerate with $11gd\leq3n$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For the first case take $q=t-1$ and $L=8$ in
+Corollary~\ref{cor:tails}. Then $r_q\leq r_1$ and
+$4(q+8)+3<g$. For the second case take $q=L=u-1$ and $b=3$.
+We have $4(2L+1)+3=8u-1<g$ and $L\geq26$.
+For $L\geq26$,
+\[
+ (4/3)^L\geq 2(8L+15)\geq2g.
+\]
+The first inequality holds at $L=26$ and $2(8L+15)$ grows by
+a factor less than $4/3$ at each step. For $j\geq q$, degeneracy
+gives $E_j\leq d r_j\leq3D r_j/11$. Apply the second case of
+Corollary~\ref{cor:tails}.
+\end{proof}
+
+\paragraph{Using only a neighborhood of the cycle.}
+In the next result $N_H[A_1]$ consists of $A_1$ and all vertices
+with a neighbor in $A_1$. The graph $H$ need not be dominated by $A_2$.
+
+\begin{corollary}\label{cor:rimside}
+Let $H$ have $N$ vertices and odd girth $g\geq41$. Suppose a $g$-cycle
+in $H$ satisfies $r_1\leq13N/(10g)$. For every
+$A_1\subseteq S\subseteq N_H[A_1]$ of size $s$,
+\[
+ X_e(H[S])\leq s^2/g^2.
+\]
+In Theorem~\ref{thm:split} one may therefore replace the minimum
+degree requirement in~\eqref{eq:split} by this condition on the cycle
+and $S$, retaining the same boundary inequality.
+\end{corollary}
+\begin{proof}
+The cycle and all the edges witnessing membership in $A_1$ remain
+in $H[S]$. Thus $A_1$ dominates $H[S]$ and at most
+$r_1-(N-s)\leq13s/(10g)$ vertices of $S$ lie outside $A_1$.
+Apply Theorem~\ref{thm:rim} and then~\eqref{eq:join}.
+\end{proof}
+
+For the subgraph $H$ in Corollary~\ref{cor:residual}, every such $S$
+must therefore satisfy $g^2|\partial_H S|>2s(n-s)$, by~\eqref{eq:expand}.
+Moreover, if $r_1\leq13N/(10g)$ then some vertex $x$ outside $A_t$
+has no neighbor in $A_t$, by Corollary~\ref{cor:deep} with
+$t=1+\lfloor(g-36)/4\rfloor$. In particular $d_H(x)<r_t$.
+
 \section{Extremal bounds and open problems}\label{sec:extrema}
 Write $M_i(n,\varepsilon)=\max_{G\in\mathcal G_{n,\varepsilon}} X_i(G)$
 for $i=v,e$. The maxima exist because we can label the vertices
@@ -1554,10 +1769,16 @@ to the bound $N^2/g^2$ for $g\geq41$ would have to satisfy
 and have more than $3g/20-4$ heavy layers around every vertex.
 For $g\geq221$ and $n\geq4000g$, Corollary~\ref{cor:residual}
 gives an induced subgraph in which many four-cycles start far from
-each root. Even after removing the edges of $\lfloor u/8\rfloor$
-complete bipartite subgraphs, more than $g/18$ disjoint copies
+each root. Write $u=\lfloor(k-1)/2\rfloor$ for $g=2k+1$.
+Even after removing the edges of $\lfloor u/8\rfloor$ complete
+bipartite subgraphs, more than $g/18$ disjoint copies
 of $K_{2,\lfloor n/(216g)\rfloor}$ remain. Can one use their
-common neighbors to find a set satisfying~\eqref{eq:split}? More generally,
+common neighbors to find a set satisfying~\eqref{eq:split}?
+Corollary~\ref{cor:rimside} supplies the internal bound when the
+common neighborhoods defining $A_1$ cover nearly all vertices.
+Can one relate the copies in the packing to a single $g$-cycle,
+or bound $|\partial_H S|$ for some $A_1\subseteq S\subseteq N_H[A_1]$?
+More generally,
 can one combine the disjoint sets in Lemma~\ref{lem:packing} to
 violate~\eqref{eq:expand}?
 For the fixed case $g=5$, Balogh, Clemen and Lidick\'y~\cite{balogh2021max}
@@ -1734,8 +1955,10 @@ The formalization covers the upper bounds, the quaternion construction,
 the ladder bound and the extremal estimates. Two arguments use external
 results. The homomorphism theorem of Lu and Wang supplies
 the dense case in Corollaries~\ref{cor:dense} and~\ref{cor:mixed}
-and Theorems~\ref{thm:hybrid} and~\ref{thm:split}. Theorems~\ref{thm:sparse},
-\ref{thm:four} and~\ref{thm:degenerate} and the obstruction
+and Theorems~\ref{thm:hybrid} and~\ref{thm:split}, including the dense
+alternative in the extension of Theorem~\ref{thm:split}.
+Theorems~\ref{thm:sparse}, \ref{thm:four}, \ref{thm:rim}
+and~\ref{thm:degenerate} and the obstruction
 in Corollary~\ref{cor:residual} are formalized without that hypothesis.
 For Appendix~\ref{sec:external}, the Lean theorem
 \texttt{from\_maxcut} assumes the estimate $\mathcal S(0.11415)$
@@ -2809,6 +3032,326 @@ theorem wide_packing (hk : 209 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
   change 8*p ≤ u at few
   linarith only [Nat.mul_le_mul_right u scale,Nat.mul_le_mul_right a wide,
     Nat.mul_le_mul_left n span,Nat.mul_le_mul_left n few,Nat.zero_le n]
+\end{lstlisting}
+
+\clearpage
+\subsection{Labels on a shortest odd cycle}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Rim.lean}{\texttt{Rim.lean}} a cycle is represented by a periodic walk.
+The proof of Lemma~\ref{lem:labels} uses only periodicity,
+adjacency of successive terms and the odd girth assumption.
+The predicate \texttt{Short} records a cyclic displacement of
+absolute value at most $d$ and the same parity as $d$.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+structure Circuit (G : SimpleGraph V) (m : ℕ) (C : ℤ → V) : Prop where
+  step : ∀ i, G.Adj (C i) (C (i+1))
+  period : ∀ i, C (i+m) = C i
+
+def Reach (G : SimpleGraph V) (x y : V) (d : ℕ) := ∃ w : G.Walk x y, w.length = d
+
+def Pin (G : SimpleGraph V) (C : ℤ → V) (q : ℕ) (x : V) (i : ℤ) :=
+  Reach G x (C (i-q)) q ∧ Reach G x (C (i+q)) q
+
+lemma oriented (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    {x y : V} {i j : ℤ} {d : ℕ} (a : Pin G C q x i) (b : Pin G C q y j)
+    (p : Reach G x y d) (size : 4*q+d < m)
+    (le : j-i ≤ m) (par : (j-i)%2 = d%2) : j-i ≤ d := by
+  by_contra! bad
+  obtain ⟨l,walk,span⟩ := around h (j+q) (i-q+m)
+  rw [h.period] at walk
+  obtain ⟨w,hw⟩ := ((a.1.rev.join p).join b.2).join walk
+  rw [Nat.odd_iff] at ho
+  have odd : Odd w.length := by rw [Nat.odd_iff]; omega
+  obtain ⟨z,u,cyc,odd',lt⟩ := oddCycleOfClosedWalk w odd
+  have := hg z u cyc odd'
+  omega
+
+def Short (a b : Fin m) (d : ℕ) : Prop :=
+  ∃ z : ℕ, z ≤ d ∧ z%2 = d%2 ∧
+    (a.val+z = b.val ∨ a.val+z = b.val+m ∨ b.val+z = a.val ∨ b.val+z = a.val+m)
+
+lemma pins (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    {x y : V} {i j : Fin m} {d : ℕ} (a : Pin G C q x i.val) (b : Pin G C q y j.val)
+    (p : Reach G x y d) (size : 4*q+d < m) : Short i j d := by
+  have aux {u v : V} {s t : Fin m} (aa : Pin G C q u s.val) (bb : Pin G C q v t.val)
+      (pp : Reach G u v d) (le : s.val ≤ t.val) : Short s t d := by
+    by_cases par : (t.val-s.val)%2 = d%2
+    · have := oriented h hg ho aa bb pp size (by omega) (by omega)
+      exact ⟨t.val-s.val,by omega,par,.inl (by omega)⟩
+    have odd := Nat.odd_iff.mp ho
+    have := oriented h hg ho bb (shift h aa) pp.rev size (by omega) (by omega)
+    exact ⟨s.val+m-t.val,by omega,by omega,.inr (.inr (.inr (by omega)))⟩
+  rcases le_total i.val j.val with le|le
+  · exact aux a b p le
+  obtain ⟨z,hz,hp,hz'⟩ := aux b a p.rev le
+  exact ⟨z,hz,hp,by tauto⟩
+
+def anchored (G : SimpleGraph V) (C : ℤ → V) (m q : ℕ) (x : V) :=
+  ∃ i : Fin m, Pin G C q x i.val
+\end{lstlisting}
+
+\clearpage
+\subsection{Coloring the vertices outside the labeled set}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RimCuts.lean}{\texttt{RimCuts.lean}} the set \texttt{band G C m q} is $A_q$ for
+$m=g$. The function \texttt{internal} counts each edge once.
+The lemmas \texttt{pair\_cost} and \texttt{triple\_cost} in
+\texttt{Rim.lean} justify the two bounds used by \texttt{charges}.
+The following inequalities select the coloring in Theorem~\ref{thm:sweep}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def band (G : SimpleGraph V) (C : ℤ → V) (m q : ℕ) :=
+  univ.filter (anchored G C m q)
+
+omit [NeZero m] in
+def internal (G : SimpleGraph V) (R : Finset V) :=
+  (R ×ˢ R).filter fun z => G.Adj z.1 z.2 ∧ Fintype.equivFin V z.1 < Fintype.equivFin V z.2
+
+omit [NeZero m] in
+def links (G : SimpleGraph V) (R T : Finset V) :=
+  (R ×ˢ T).filter fun z => G.Adj z.1 z.2
+
+lemma deficit {D a b E : ℝ} (hd : 0 < D) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (he : 0 ≤ E) (bad : D^2 < a*b+E) : D*(2*D-a-b) < 2*E := by
+  by_cases h : a+b ≤ 2*D
+  · linarith only [bad,sq_nonneg (a-b),mul_nonneg (sub_nonneg.mpr h) (add_nonneg ha hb)]
+  linarith only [mul_lt_mul_of_pos_left (not_le.mp h) hd,he]
+
+lemma select_cut (w e : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (he : ∀ i, 0 ≤ e i)
+    {D r : ℝ} (hd : 0 < D) (total : (∑ i, w i)+r = m*D)
+    (allow : ∑ i, e i ≤ D*r) :
+    ∃ i, w i*w (i+1)+e i ≤ D^2 := by
+  by_contra! bad
+  have strict := sum_lt_sum_of_nonempty (univ_nonempty (α:=Fin m))
+    (fun i _ => deficit hd (hw i) (hw (i+1)) (he i) (bad i))
+  have shift : ∑ i, w (i+1) = ∑ i, w i := Equiv.sum_comp (Equiv.addRight 1) w
+  rw [← mul_sum,← mul_sum,sum_sub_distrib,sum_sub_distrib,shift,sum_const,
+    card_univ,Fintype.card_fin,nsmul_eq_mul] at strict
+  linarith only [strict,allow,congrArg (fun z => D*z) total]
+
+def dominates (G : SimpleGraph V) (S : Finset V) := ∀ x ∉ S, ∃ y ∈ S, G.Adj x y
+
+def leftOver (G : SimpleGraph V) (C : ℤ → V) (m q : ℕ) := #(band G C m q)ᶜ
+
+theorem near_cycle (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (dom : dominates G (band G C m 2))
+    (few : 10*m*leftOver G C m 1 ≤ 13*Fintype.card V) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  apply iterated (q:=1) (L:=8) h hg ho (by decide) (by omega) dom
+  norm_num
+  linarith only [few,Nat.zero_le (Fintype.card V)]
+\end{lstlisting}
+
+\clearpage
+\subsection{Iteration along one cycle}
+The inequalities~\eqref{eq:rimloss} and~\eqref{eq:rimedges} are
+\texttt{loss} and \texttt{shrink} in \texttt{RimCuts.lean}.
+These two results give Corollary~\ref{cor:tails}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem iterated (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    {L : ℕ} (steps : 0 < L) (width : 4*(q+L)+3 < m)
+    (dom : dominates G (band G C m (q+1)))
+    (lim : 3*m*leftOver G C m q*8^L + 4*Fintype.card V*5^L ≤ 4*Fintype.card V*8^L) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  by_contra bad
+  apply lim.not_gt
+  clear lim
+  induction L generalizing q with
+  | zero => omega
+  | succ L ih =>
+    have lt := loss h hg ho (by omega : 4*(q+1)+3 < m) dom bad
+    have next : 4*Fintype.card V*8^L ≤
+        3*m*leftOver G C m (q+1)*8^L + 4*Fintype.card V*5^L := by
+      rcases Nat.eq_zero_or_pos L with rfl|pos
+      · simp
+      exact (ih pos (by omega) (dom.mono (nested h))).le
+    rw [pow_succ,pow_succ]
+    linarith only [next,Nat.mul_lt_mul_of_pos_right lt (by positivity : 0 < 8^L)]
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem thin_tails (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    {L b : ℕ} (width : 4*(q+L+1)+3 < m) (scale : 0 < b)
+    (long : 2*m*b^L ≤ (b+1)^L)
+    (dom : dominates G (band G C m (q+1)))
+    (sparse : ∀ j, q ≤ j → j ≤ q+L →
+      (3*b+2)*m*#(internal G (band G C m j)ᶜ) ≤ b*Fintype.card V * leftOver G C m j) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  by_contra bad
+  have pos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨C 0⟩
+  have drop : (b+1)^L * leftOver G C m (q+L) ≤ b^L * leftOver G C m q := by
+    clear long
+    induction L with
+    | zero => simp
+    | succ L ih =>
+      have old := ih (by omega) (fun j hj hj' => sparse j hj (by omega))
+      have gap := shrink h hg ho (by omega) (lift_dom h dom L) bad
+      have dec : (b+1)*leftOver G C m (q+L+1) < b*leftOver G C m (q+L) := by
+        apply lt_of_mul_lt_mul_left _ pos.le
+        linarith only [Nat.mul_lt_mul_of_pos_left gap (by omega : 0 < 3*b+2),
+          sparse (q+L) (by omega) (by omega),sparse (q+L+1) (by omega) (by omega)]
+      rw [Nat.add_succ q L,pow_succ,pow_succ,mul_assoc]
+      apply le_trans (Nat.mul_le_mul_left _ dec.le)
+      rw [mul_left_comm,mul_comm (b^L) b,mul_assoc b (b^L)]
+      exact Nat.mul_le_mul_left b old
+  have gap := loss h hg ho width (lift_dom h dom L) bad
+  have bound : leftOver G C m q ≤ Fintype.card V := card_le_univ _
+  linarith only [Nat.mul_lt_mul_of_pos_left gap (by positivity : 0 < b^L),drop,
+    Nat.mul_le_mul_left (b^L) bound,Nat.mul_le_mul_right (leftOver G C m (q+L)) long,
+    Nat.zero_le (b^L*m*leftOver G C m (q+L+1))]
+\end{lstlisting}
+\clearpage
+\subsection{A degenerate remainder}
+The lemma \texttt{room} chooses the number of steps in the proof of
+Theorem~\ref{thm:rim}. Only the vertices outside $A_1$ enter the
+degeneracy condition. The lemma \texttt{count\_once} bounds the number
+of edges induced by any subset of these vertices.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+omit [NeZero m] in
+lemma room (hm : 41 ≤ m) : ∃ L : ℕ, 4*(1+L+1)+3 < m ∧ 2*m ≤ 2^L := by
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    by_cases low : m ≤ 44
+    · exact ⟨7,by omega,by norm_num; omega⟩
+    obtain ⟨L,span,le⟩ := ih (m-4) (by omega) (by omega)
+    exact ⟨L+1,by omega,by rw [pow_succ]; omega⟩
+
+theorem sparse_after (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    {L b d : ℕ} (width : 4*(q+L+1)+3 < m) (scale : 0 < b)
+    (long : 2*m*b^L ≤ (b+1)^L) (dom : dominates G (band G C m (q+1)))
+    (lim : (3*b+2)*m*d ≤ b*Fintype.card V)
+    (sparse : ∀ U ⊆ (band G C m q)ᶜ, U.Nonempty → ∃ x ∈ U, #(row G U x) ≤ d) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  apply thin_tails h hg ho width scale long dom
+  intro j hj last
+  clear last
+  have sub : band G C m q ⊆ band G C m j := by
+    induction j, hj using Nat.le_induction with
+    | base => exact Subset.refl _
+    | succ j _ ih => exact ih.trans (nested h)
+  let R := (band G C m j)ᶜ
+  have le : #(internal G R) ≤ d*#R := by
+    apply count_once _ (fun _ hp => (mem_filter.mp hp).2.1) _ R
+      (fun U hu => sparse U (hu.trans (compl_subset_compl.mpr sub)))
+      (fun _ hp => mem_product.mp (mem_filter.mp hp).1)
+    intro a b e f
+    exact (mem_filter.mp e).2.2.not_ge (mem_filter.mp f).2.2.le
+  exact (Nat.mul_le_mul_left ((3*b+2)*m) le).trans
+    (by rw [← mul_assoc]; exact Nat.mul_le_mul_right _ lim)
+
+theorem sparse_remainder (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (dom : dominates G (band G C m 2)) {d : ℕ}
+    (lim : 5*m*d ≤ Fintype.card V)
+    (sparse : ∀ U ⊆ (band G C m 1)ᶜ, U.Nonempty → ∃ x ∈ U, #(row G U x) ≤ d) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  obtain ⟨L,width,long⟩ := room hm
+  exact sparse_after h hg ho width (by decide : 0 < 1) (by simpa using long) dom
+    (d:=d) (by simpa using lim) sparse
+\end{lstlisting}
+
+\clearpage
+\subsection{Larger sets of labeled vertices}
+In \texttt{RimBridge.lean} the two alternatives of
+Corollary~\ref{cor:deep} use different indices. The first
+result is stated in contrapositive form. The second uses
+$b=3$ in \texttt{sparse\_after}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem deep_remote (h : Circuit G (2*k+1) C) (hg : OddGirthAtLeast G (2*k+1))
+    (hm : 41 ≤ 2*k+1) (bad : ¬Sharp G k)
+    (few : 10*(2*k+1)*leftOver G C (2*k+1) 1 ≤ 13*Fintype.card V) :
+    let t := (2*k+1-36)/4+1
+    ∃ x ∉ band G C (2*k+1) t,
+      (∀ y ∈ band G C (2*k+1) t, ¬G.Adj x y) ∧
+      G.degree x < leftOver G C (2*k+1) t := by
+  let g := 2*k+1
+  let q := (g-36)/4
+  have incl (j : ℕ) (hj : 1 ≤ j) : band G C g 1 ⊆ band G C g j := by
+    induction j, hj using Nat.le_induction with
+    | base => exact Subset.refl _
+    | succ j _ ih => exact ih.trans (nested h)
+  have le : leftOver G C g q ≤ leftOver G C g 1 :=
+    card_le_card (compl_subset_compl.mpr (incl q (outer_index hm).1))
+  have no : ¬dominates G (band G C g (q+1)) := by
+    intro dom
+    apply bad
+    apply iterated (q:=q) (L:=8) h hg ⟨k,rfl⟩ (by decide) (outer_index hm).2 dom
+    have lim := (Nat.mul_le_mul_left (10*g) le).trans few
+    unfold g at lim
+    norm_num
+    linarith only [lim,Nat.zero_le (Fintype.card V)]
+  exact remote no
+
+lemma geometric_room {L : ℕ} (hl : 26 ≤ L) : 2*(8*L+15)*3^L ≤ 4^L := by
+  induction L, hl using Nat.le_induction with
+  | base => norm_num
+  | succ L le ih =>
+    rw [pow_succ,pow_succ]
+    linarith only [ih,Nat.mul_le_mul_right (3^L) le,Nat.zero_le (3^L)]
+
+theorem deep_sparse (h : Circuit G (2*k+1) C) (hg : OddGirthAtLeast G (2*k+1))
+    (hm : 221 ≤ 2*k+1) {d : ℕ} (lim : 11*(2*k+1)*d ≤ 3*Fintype.card V)
+    (dom : dominates G (band G C (2*k+1) ((2*k+1)/8)))
+    (sparse : ∀ U ⊆ (band G C (2*k+1) ((2*k+1)/8-1))ᶜ,
+      U.Nonempty → ∃ x ∈ U, #(row G U x) ≤ d) : Sharp G k := by
+  let L := (2*k+1)/8-1
+  have long : 2*(2*k+1)*3^L ≤ 4^L := by
+    apply le_trans _ (geometric_room (by unfold L; omega))
+    exact Nat.mul_le_mul_right _ (by unfold L; omega)
+  have eq : (2*k+1)/8 = L+1 := by unfold L; omega
+  rw [eq] at dom
+  exact sparse_after (q:=L) (L:=L) (b:=3) h hg ⟨k,rfl⟩
+    (by unfold L; omega) (by decide) long dom lim sparse
+\end{lstlisting}
+
+\clearpage
+\subsection{Using the cycle in the recursion}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RimBridge.lean}{\texttt{RimBridge.lean}} the predicate \texttt{Side} describes
+$A_1\subseteq S\subseteq N_H[A_1]$. The theorem
+\texttt{side\_bound} proves Corollary~\ref{cor:rimside} on the
+induced subgraph. Only the minimum degree alternative in
+\texttt{split} uses \texttt{DenseInput}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def Side (G : SimpleGraph V) (m : ℕ) (C : ℤ → V) (S : Set V) :=
+  (∀ x ∈ band G C m 1, x ∈ S) ∧
+    ∀ x ∈ S, x ∉ band G C m 1 → ∃ y ∈ band G C m 1, G.Adj x y
+
+theorem side_bound (h : Circuit G (2*k+1) C) (hg : OddGirthAtLeast G (2*k+1))
+    (hm : 41 ≤ 2*k+1) {S : Set V} (side : Side G (2*k+1) C S)
+    (few : 10*(2*k+1)*leftOver G C (2*k+1) 1 ≤ 13*Fintype.card V) :
+    Sharp (G.induce S) k := by
+  obtain ⟨D,hd,dom,le⟩ := restrict_band h (by omega) side
+  apply near_cycle hd (induced_girth hg S) ⟨k,rfl⟩ hm dom
+  have size : Fintype.card ↥S ≤ Fintype.card V := Fintype.card_subtype_le (fun v => v ∈ S)
+  have more : 3*Fintype.card ↥S + 20*k*Fintype.card V ≥
+      3*Fintype.card V + 20*k*Fintype.card ↥S := by
+    have inc := Nat.mul_le_mul_left (20*k-3) size
+    have eq : 20*k = (20*k-3)+3 := by omega
+    rw [eq]
+    linarith only [inc]
+  linarith only [few,Nat.mul_le_mul_left (10*(2*k+1)) le,more]
+
+theorem forced_cut (h : Circuit G (2*k+1) C) (hg : OddGirthAtLeast G (2*k+1))
+    (hm : 41 ≤ 2*k+1) (he : Expands G k n)
+    (few : 10*(2*k+1)*leftOver G C (2*k+1) 1 ≤ 13*Fintype.card V)
+    {S : Set V} (side : Side G (2*k+1) C S) {r : ℝ} (cut : Cut G S r) :
+    2*(Fintype.card ↥S:ℝ)*(n-Fintype.card ↥S) < ((2*k+1:ℕ):ℝ)^2*r := by
+  have ne : S.Nonempty := ⟨C 0,side.1 _ (on_band h (by omega) 0)⟩
+  exact sharp_boundary he ne (side_bound h hg hm side few) cut
+
+theorem split (hm : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
+    (test : ∀ {W : Type} [Fintype W] [Nonempty W] (H : SimpleGraph W), (H ↪g G) →
+      (∃ v, ¬Fast H v k (Fintype.card V)) ∨
+      ∃ S : Set W, S.Nonempty ∧
+        ((∀ v, 4*Fintype.card ↥S < (6*k-1)*(H.induce S).degree v) ∨
+          ∃ D : ℤ → W, Circuit H (2*k+1) D ∧ Side H (2*k+1) D S ∧
+            10*(2*k+1)*leftOver H D (2*k+1) 1 ≤ 13*Fintype.card W) ∧
+        ∃ r, Cut H S r ∧ ((2*k+1:ℕ):ℝ)^2*r ≤
+          2*(Fintype.card ↥S:ℝ)*(Fintype.card V-Fintype.card ↥S)) : Sharp G k := by
+  by_contra bad
+  unfold Sharp budget at bad
+  rw [div_pow,sq (Fintype.card V:ℝ)] at bad
+  obtain ⟨W,i,H,ne,⟨e⟩,hh,_,he⟩ := linear_witness hg le_rfl bad
+  rcases test H e with ⟨v,hv⟩|⟨S,hs,large,r,hc,le⟩
+  · exact hv (expand_fast he hh v)
+  rcases large with dense|⟨D,circ,side,few⟩
+  · exact (dense_boundary (by omega) hh hd he hs dense hc).not_ge le
+  exact (forced_cut circ hh hm he few side hc).not_ge le
 \end{lstlisting}
 
 \clearpage

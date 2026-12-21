@@ -45,6 +45,9 @@ public import ChapterTwo.FourCycles
 public import ChapterTwo.LayerGrowth
 public import ChapterTwo.BicliqueCuts
 public import ChapterTwo.CycleGrowth
+public import ChapterTwo.Rim
+public import ChapterTwo.RimCuts
+public import ChapterTwo.RimBridge
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching
