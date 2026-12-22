@@ -48,6 +48,11 @@ public import ChapterTwo.CycleGrowth
 public import ChapterTwo.Rim
 public import ChapterTwo.RimCuts
 public import ChapterTwo.RimBridge
+public import ChapterTwo.RemoteBall
+public import ChapterTwo.RemoteColor
+public import ChapterTwo.NearCycle
+public import ChapterTwo.CyclePatches
+public import ChapterTwo.Fringe
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching
