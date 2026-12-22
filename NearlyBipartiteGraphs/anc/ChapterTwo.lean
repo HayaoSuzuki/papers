@@ -56,6 +56,11 @@ public import ChapterTwo.RepeatedSweep
 public import ChapterTwo.CyclePatches
 public import ChapterTwo.Fringe
 public import ChapterTwo.PackedFringe
+public import ChapterTwo.LayerPartners
+public import ChapterTwo.LayerPositions
+public import ChapterTwo.PositionPacking
+public import ChapterTwo.InsidePacking
+public import ChapterTwo.RadialLabels
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

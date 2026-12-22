@@ -28,7 +28,7 @@
   keywordstyle=[3]\color{sort},
   literate=
     {ˢ}{{\({}^{\mathrm s}\)}}1 {⊂}{{\(\subsetneq\)}}1 {↑}{{\(\uparrow\)}}1
-    {∪}{{\(\cup\)}}1 {∅}{{\(\emptyset\)}}1 {▸}{{\(\triangleright\)}}1
+    {∪}{{\(\cup\)}}1 {∣}{{\(\mid\)}}1 {∅}{{\(\emptyset\)}}1 {▸}{{\(\triangleright\)}}1
     {↪}{{\(\hookrightarrow\)}}2 {¬}{{\(\neg\)}}1 {∩}{{\(\cap\)}}1
     {ρ}{{\(\rho\)}}1 {τ}{{\(\tau\)}}1 {↔}{{\(\leftrightarrow\)}}2
     {↥}{{\(\uparrow\)}}1 {ᶜ}{{\({}^{\mathrm c}\)}}1
@@ -73,7 +73,7 @@ at least $2k+1$ and minimum degree greater than $4n/(6k-1)$.
 For odd $g\geq41$ and odd girth at least $g$, we prove
 $X_e(G)\leq n^2/g^2$ if at most $(7g-250)/100$ vertices have degree
 greater than $n/(4g)$. We also obtain the bound
-if the graph contains at most $(n-108g)/3600$ vertex-disjoint
+if the graph contains at most $(n-108g)/1800$ vertex-disjoint
 four-cycles. For $g\geq221$ and $n\geq4000g$, it suffices to have
 at most $n^4/(52\,000g^3)$ four-cycles in total.
 For a shortest odd cycle of length $g\geq41$, let $A$ be the
@@ -190,7 +190,7 @@ conditions.
 \begin{enumerate}
 \item Every pair of distinct vertices has at most $\mu$ common
 neighbors, for some integer $\mu\geq0$, and $n\geq54g(\mu+1)$.
-\item The graph has at most $(n-108g)/3600$ vertex-disjoint
+\item The graph has at most $(n-108g)/1800$ vertex-disjoint
 four-cycles.
 \item We have $g\geq221$, $n\geq4000g$ and
 $c_4(G)\leq n^4/(52\,000g^3)$.
@@ -202,6 +202,11 @@ $g\geq41$ and $n\geq108g$. We count paths of length two between
 successive distance layers. A bound on common neighbors forces
 cubic growth of the balls if all cuts are expensive. A bound on
 four-cycles controls how often this growth can slow down.
+Corollary~\ref{cor:pairpack} gives a further test. For example, when
+$g\geq129$ and $n\geq3456g$, a counterexample must contain at least
+$\lfloor(g-3)/4\rfloor+1-\lceil g/8\rceil$ pairs of nonempty sets,
+all sets disjoint, in which each vertex has two other vertices on its side sharing
+at least two neighbors each with it on the opposite side.
 
 The following criterion allows a dense subgraph around a shortest
 odd cycle. For a $g$-cycle $C=(c_i)_{i\in\mathbb Z/g\mathbb Z}$, put
@@ -1227,11 +1232,26 @@ $e^2\leq xy((2d+1)x+\mu y)$. Interchanging $A,B$ and adding gives
  2e^2\leq(\mu+2d+1)xy(x+y).
 \end{equation}
 
-The estimate tolerates exceptional vertices. If $P_\mu(J-X)$ is
-$d$-degenerate and $w=|X\cap(A\cup B)|$, removing $X$ reduces $e$
-to some $e'$ with $e-e'\leq w(x+y)$. Since $e+e'\leq2xy$,
+We will need a bound after restoring deleted vertices. Suppose
+$x'$ rows and $y'$ columns remain, with $e'$ edges and
+$(e')^2\leq x'y'U$ for some $U\geq0$. Then
+\begin{equation}\label{eq:restore}
+ e^2\leq xy\bigl(U+(y-y')x'+(x-x')y\bigr).
+\end{equation}
+Indeed, if $f^2\leq abU$, adding $z$ rows gives at most $f+zb$
+edges, and Cauchy's inequality gives
+\[
+ (f+zb)^2\leq\bigl(\sqrt{ab}\sqrt{U}+\sqrt{zb}\sqrt{zb}\bigr)^2
+ \leq(a+z)b(U+zb).
+\]
+Restore the columns first, then the rows.
+
+Suppose $P_\mu(J-X)$ is $d$-degenerate and put
+$w=|X\cap(A\cup B)|$. For the rectangle left after removing $X$,
+use~\eqref{eq:rect} with $U=(\mu+2d+1)(x'+y')/2$.
+Since $(y-y')x'+(x-x')y\leq w(x+y)$, we obtain
 \begin{equation}\label{eq:robust}
- 2e^2\leq(\mu+2d+1+4w)xy(x+y).
+ 2e^2\leq(\mu+2d+1+2w)xy(x+y).
 \end{equation}
 
 \begin{lemma}\label{lem:cubic}
@@ -1280,7 +1300,7 @@ of $G$ covered by $p$ complete bipartite subgraphs of $G$.
 Suppose $P_\mu(J-X)$ is $d$-degenerate for a set $X$ of vertices
 and nonnegative integers $\mu,d$. If
 \begin{equation}\label{eq:fits}
- 54g(\mu+2d+1)u+216g|X|+4np\leq n(u+11/12),
+ 54g(\mu+2d+1)u+108g|X|+4np\leq n(u+11/12),
 \end{equation}
 then $X_e(G)\leq n^2/g^2$.
 \end{theorem}
@@ -1308,7 +1328,7 @@ since $f(7/6)=595/216$ and $27g^2\geq 4\cdot4096 f(7/6)$.
 At a skipped boundary leave $t$ unchanged. For each other boundary put
 \[
  w_i=|X\cap(N_i\cup N_{i+1})|,\quad
- M_i=\mu+2d+1+4w_i,\quad
+ M_i=\mu+2d+1+2w_i,\quad
  q_i=\max\{0,1-27gM_i/(2n)\}.
 \]
 Increase $t$ by $q_i$. To justify this update, observe that
@@ -1322,7 +1342,7 @@ $b_{i+2}\geq af(t+q_i)$. Monotonicity suffices at a skipped boundary.
 Since the pairs of layers are disjoint, $\sum_i w_i\leq |X|$.
 The final value of $t$ therefore satisfies
 \[
- t\geq \frac76+u-p-\frac{27g}{2n}\bigl((\mu+2d+1)u+4|X|\bigr)
+ t\geq \frac76+u-p-\frac{27g}{2n}\bigl((\mu+2d+1)u+2|X|\bigr)
  \geq \frac{15}{16}+\frac{3u}{4}\geq\frac{3g}{16},
 \]
 by~\eqref{eq:fits} and $g\leq4u+5$. This gives
@@ -1331,10 +1351,10 @@ Thus some ball can be removed at cost at most $nb_{i+1}/g^2$.
 Induction on $|V(H)|$ proves the theorem.
 \end{proof}
 
-Since $u\geq9$ and $g\leq4u+5$, we have $216g\leq900(u+11/12)$.
+Since $u\geq9$ and $g\leq4u+5$, we have $108g\leq450(u+11/12)$.
 For $p=0$ it therefore suffices to assume
 \begin{equation}\label{eq:simple}
- 54g(\mu+2d+1)+900|X|\leq n.
+ 54g(\mu+2d+1)+450|X|\leq n.
 \end{equation}
 In particular, taking $X=\varnothing$ and $d=0$ proves the
 codegree assertion of Theorem~\ref{thm:four}.
@@ -1344,7 +1364,7 @@ Let $G$ have order $n$ and odd girth at least $g=2k+1\geq41$.
 Either of the following conditions implies $X_e(G)\leq n^2/g^2$.
 \begin{enumerate}
 \item $G$ contains at most $a$ vertex-disjoint four-cycles and
-$n\geq108g+3600a$.
+$n\geq108g+1800a$.
 \item $n\geq216g$, and removing the edges of at most
 $\lfloor u/8\rfloor$ complete bipartite subgraphs leaves a graph
 with no four-cycle, where $u=\lfloor(k-1)/2\rfloor$.
@@ -1366,7 +1386,7 @@ $b_2\geq2n/g^2\geq4096nf(7/6)/(27g^3)$ directly.
 Let $J$ be obtained from $H$ by removing edges covered by $p$ complete
 bipartite subgraphs of $H$. For any integers $\mu,a\geq0$ such that
 \begin{equation}\label{eq:disjoint}
- 54g(\mu+1)u+216ga(\mu+3)+4np\leq n(u+11/12),
+ 54g(\mu+1)u+108ga(\mu+3)+4np\leq n(u+11/12),
 \end{equation}
 $J$ contains at least $a+1$ vertex-disjoint copies of $K_{2,\mu+1}$.
 Indeed, otherwise the vertices of a maximal packing give a set $X$
@@ -1475,7 +1495,7 @@ $\delta(H[S])>d$. After removing edges covered by $p$ complete
 bipartite subgraphs of $H$, there are still $a+1$ vertex-disjoint
 copies of $K_{2,\mu+1}$ whenever~\eqref{eq:disjoint} holds
 with $u=\lfloor(k-1)/2\rfloor$. In particular, if $8p\leq u$, the
-remaining graph contains more than $g/18$ vertex-disjoint copies
+remaining graph contains more than $g/9$ vertex-disjoint copies
 of $K_{2,\lfloor n/(216g)\rfloor}$.
 \end{corollary}
 \begin{proof}
@@ -1489,13 +1509,13 @@ inside $U_H(v)$. The remaining assertions follow from
 Lemma~\ref{lem:far} and the argument following
 Corollary~\ref{cor:disjoint}, both with the original $n$.
 For the last claim take $t=\lfloor n/(216g)\rfloor$,
-$\mu=t-1$ and $a=\lfloor g/18\rfloor$. Since $n\geq4000g$,
+$\mu=t-1$ and $a=\lfloor g/9\rfloor$. Since $n\geq4000g$,
 we have $t\geq1$ and $216g(t+2)\leq9n/8$. Thus the left side
 of~\eqref{eq:disjoint} is at most
 \[
- nu/4+9na/8+nu/2\leq n(u+5/16),
+ nu/4+9na/16+nu/2\leq n(u+5/16),
 \]
-where $18a\leq g\leq4u+5$.
+where $9a\leq g\leq4u+5$.
 \end{proof}
 
 Corollary~\ref{cor:dense} gives $\delta(H)\leq4N/(3g-4)$ for this
@@ -1996,6 +2016,166 @@ $U$ contains $p$ disjoint copies of $K_{2,t}$, then
  P+Q(U)>2a(n-a)+J(U)+4g^2pt.
 \]
 
+\subsection{Locating common neighbors relative to a cut}\label{sec:locations}
+
+The packing in Corollary~\ref{cor:residual} leaves the positions of
+the copies unspecified. We now prescribe a set of layer boundaries
+and bound the number that can fail to supply a copy. We also allow
+vertices to be excluded after the boundaries have been chosen.
+
+Fix integers $d\geq1$ and $w\geq0$. Say that two disjoint sets $A,B$
+satisfy $(*)_{d,w}$ if, after deletion of at most $w$ vertices from
+each side, there are nonempty subsets of the two remaining sides
+with the following property. Every vertex in either subset has at
+least $2d$ other vertices in that subset with which it shares at
+least $d+1$ neighbors in the opposite subset. Thus we may choose
+any vertex of either subset as one of the two centers of a
+$K_{2,d+1}$ across the boundary.
+
+\begin{lemma}\label{lem:partners}
+Let $e$ count the edges between disjoint sets of sizes $x,y$.
+If $e^2>(4d+w)xy(x+y)$, then the sets satisfy $(*)_{d,w}$.
+\end{lemma}
+\begin{proof}
+After the deletions write $x',y',e'$ for the corresponding counts.
+We still have $(e')^2>4dx'y'(x'+y')$. Otherwise~\eqref{eq:restore}
+with $U=4d(x'+y')$ contradicts the hypothesis.
+
+Among pairs of subsets satisfying this last strict inequality,
+choose one of minimum total size and denote its sides and counts
+again by $A,B,x,y,e$. Both sides are nonempty. For $v\in A$ put
+$h=d_B(v)$. By minimality,
+\[
+ x(e-h)^2\leq 4dx(x-1)y(x+y)\leq(x-1)e^2,
+\]
+so $h\geq e/(2x)$. Likewise each vertex of $B$ has at least
+$e/(2y)$ neighbors in $A$. If fewer than $2d$ other vertices of
+$A$ share more than $d$ neighbors in $B$ with $v$, then
+\[
+ \frac{he}{2y}\leq\sum_{z\in N(v)\cap B}d_A(z)
+ =\sum_{v'\in A}|N(v)\cap N(v')\cap B|\leq 2dh+dx,
+\]
+where the first term on the right includes $v$ itself.
+Now $e>4dy$ since $e\leq xy$ and $e^2>4dxy(x+y)$.
+Substituting $h\geq e/(2x)$ in $(e-4dy)h\leq2dxy$ gives
+$e^2\leq4dye+4dx^2y\leq4dxy(x+y)$, a contradiction.
+Interchange the sides to finish the proof.
+\end{proof}
+
+\begin{theorem}\label{thm:locations}
+Let $H$ have order $N\leq n$, let $g=2k+1$, and suppose that
+\eqref{eq:fast} holds at $v$. Take positive integers $j,s$ with
+\begin{equation}\label{eq:scale}
+ 2j\leq k,\qquad g^2\leq j^2s^3,\qquad
+ 27g^4(4d+w)\leq16ns^3.
+\end{equation}
+For any set $I$ of pairwise nonconsecutive indices $2j\leq i<k$,
+all but at most $s-2$ of the pairs $(N_i,N_{i+1})$ satisfy
+$(*)_{d,w}$. The layers are measured from $v$ in $H$.
+\end{theorem}
+\begin{proof}
+Put $a=n/s^3$, $c=2n/g^2$ and $f(t)=t^3+t$.
+By Lemma~\ref{lem:seed}, $b_{2j}\geq cj^2\geq af(1)$.
+Consider in increasing order just the indices in $I$ for which
+\[
+ e_i^2\leq (4d+w)a_i a_{i+1}(a_i+a_{i+1}).
+\]
+At each such index, $b_i\geq af(t)$ implies $b_{i+2}>af(t+1)$
+by Lemma~\ref{lem:cubic} with $M=2(4d+w)$ and $q=1$, since
+$27aM\leq8c^2$. The next index is at least $i+2$.
+If we used $h$ indices, then $n\geq b_{k+1}\geq af(h+1)$.
+Thus $h+1<s$. Apply Lemma~\ref{lem:partners} at all other indices.
+\end{proof}
+
+\begin{corollary}\label{cor:pairpack}
+Let $G$ have order $n$ and odd girth at least $g=2k+1\geq129$.
+Let $J$ be obtained by deleting edges covered by $p$ complete
+bipartite subgraphs of $G$. Put
+\[
+ u=\lfloor(k-1)/2\rfloor,\quad s=\lceil g/8\rceil,\quad
+ L=\max\{0,u+1-s-p\}.
+\]
+If $n\geq864g(4d+w)$ and $J$ contains no family of $L$ pairs
+satisfying $(*)_{d,w}$ with pairwise disjoint unions, then
+$X_e(G)\leq n^2/g^2$.
+\end{corollary}
+\begin{proof}
+Otherwise take a smallest induced $H$ with $X_e(H)>nN/g^2$,
+where $N=|V(H)|$. As in the proof of Corollary~\ref{cor:residual},
+minimality gives~\eqref{eq:expand} and hence~\eqref{eq:fast} at
+every vertex. These two deductions use no lower bound on $n/g$.
+Fix any root. We have~\eqref{eq:scale} with $j=2$ since
+$g\leq8s$, $s\geq16$ and $27\cdot8^3=16\cdot864$.
+Of the $u-1$ indices $4,6,\ldots,2u$, at most $p$ lose an edge
+across their boundary, by the argument of
+Theorem~\ref{thm:bicliques} applied to the restricted cover.
+By Theorem~\ref{thm:locations} at least $L$ of the remaining pairs
+satisfy $(*)_{d,w}$. They still do so in $J$, since the condition
+uses only edges between the two sides. Their unions are disjoint.
+\end{proof}
+
+In this proof, for any $U\subseteq V(H)$ we can find at least
+\begin{equation}\label{eq:inside}
+ \max\left\{0,L-\left\lfloor\frac{N-|U|}{w+1}\right\rfloor\right\}
+\end{equation}
+vertex-disjoint copies of $K_{2,d+1}$ in $J[U]$. Discard a pair if
+either layer contains more than $w$ vertices outside $U$. Each
+discarded pair accounts for at least $w+1$ different vertices of
+the complement. Apply $(*)_{d,w}$ to the remaining pairs.
+
+For the cut in Lemma~\ref{lem:select}, a local count can be better
+than~\eqref{eq:inside}. Suppose $H$ satisfies~\eqref{eq:expand},
+has odd girth $g\geq41$ and contains a $g$-cycle with
+$r_1\leq13N/(10g)$. Fix $U_0\subseteq U\subseteq B$ as in that
+lemma. Choose $j,s,I$ as in Theorem~\ref{thm:locations} so that
+$|N_i\setminus U|,|N_{i+1}\setminus U|\leq w$ for each $i\in I$.
+With no edge deletions we get at least $\max\{0,|I|+2-s\}$ disjoint
+copies in $H[U]$. Consequently
+\begin{equation}\label{eq:forced}
+ P+Q(U)>2a(n-a)+J(U)+4g^2(d+1)\max\{0,|I|+2-s\}.
+\end{equation}
+Indeed the reverse weak inequality would give a cut by
+Lemma~\ref{lem:select}, contradicting~\eqref{eq:expand}.
+
+There is a restriction on using the same copies in
+Corollary~\ref{cor:pool}. Fix the indexed cycle $C$ and
+measure distances in $H$ from $c_0$.
+
+\begin{lemma}\label{lem:radial}
+Let $x,y\in A_q$ have a common neighbor $z$ and belong to
+$N_i,N_j$, respectively, where
+\[
+ 2\leq i\leq j\leq k,\qquad 2q<i,\qquad 4q+j<g.
+\]
+If $i=j$, the labels of $x,y$ agree. Otherwise the labels differ
+by two modulo $g$, up to sign, and either $j=i+2$ or
+$(i,j)=(k-1,k)$. In the latter two cases $z\in A_{q+1}$.
+\end{lemma}
+\begin{proof}
+Represent the label of $x$ by $a\in\{0,\ldots,g-1\}$.
+The two walks defining this label give
+\[
+ i\leq |a-q|+q,\qquad i\leq |g-a-q|+q.
+\]
+Since $i>2q$, we have $i\leq\min\{a,g-a\}$.
+Apply Lemma~\ref{lem:labels} to a shortest path from $c_0$ to $x$,
+using label zero for $c_0$. We obtain the opposite inequality.
+Thus the labels of $x,y$ are $\pm i,\pm j$, respectively.
+By the same lemma applied to $x,z,y$, their difference is
+$0$ or $\pm2$ modulo $g$. For equal signs this gives $i=j$
+or $j=i+2$. For opposite signs, $4\leq i+j\leq g-1$ forces
+$i+j=g-2$, hence $(i,j)=(k-1,k)$. Distinct labels place $z$
+in $A_{q+1}$ by the observation after Lemma~\ref{lem:labels}.
+\end{proof}
+
+In particular, two centers in the same layer in this range
+cannot serve as $D_{\ell-1},E_{\ell+1}$ for
+$D,E\in\mathcal C_{q+1}$ in the formula for $P_{q+1}$.
+The walks in the proof of Corollary~\ref{cor:pool} would give
+them the distinct labels $\ell-1,\ell+1$. This restriction concerns
+the chosen centers and the indexing from $C$. A common neighbor
+may still enter the union through another pair.
+
 \section{Extremal bounds and open problems}\label{sec:extrema}
 Write $M_i(n,\varepsilon)=\max_{G\in\mathcal G_{n,\varepsilon}} X_i(G)$
 for $i=v,e$. The maxima exist because we can label the vertices
@@ -2008,7 +2188,7 @@ Then $\varepsilon^2 X_e(G)\leq1$ under either of the following conditions.
 \begin{enumerate}
 \item For some set $X$ and nonnegative integers $\mu,d$, the graph
 $P_\mu(G-X)$ is $d$-degenerate and
-$55\varepsilon n(\mu+2d+1)+900|X|\leq n$.
+$55\varepsilon n(\mu+2d+1)+450|X|\leq n$.
 \item $\varepsilon n\geq221$, $4040\varepsilon\leq1$ and
 $53\,600\varepsilon^3c_4(G)\leq n$.
 \end{enumerate}
@@ -2112,15 +2292,17 @@ For $g\geq221$ and $n\geq4000g$, Corollary~\ref{cor:residual}
 gives an induced subgraph in which many four-cycles start far from
 each root. Write $u=\lfloor(k-1)/2\rfloor$ for $g=2k+1$.
 Even after removing the edges of $\lfloor u/8\rfloor$ complete
-bipartite subgraphs, more than $g/18$ disjoint copies
+bipartite subgraphs, more than $g/9$ disjoint copies
 of $K_{2,\lfloor n/(216g)\rfloor}$ remain. Can one use their
 common neighbors to find a set satisfying~\eqref{eq:split}?
-When $H$ contains a $g$-cycle, can one align the centers of enough
-copies on cycles in $\mathcal C_q$ to meet the coverage threshold
-in Corollary~\ref{cor:pool}? The packing alone gives neither these
-positions nor near coverage. If $r_1\leq13N/(10g)$, can one find
-enough copies entirely in $B$ with sufficiently small total $Q(U)$
-to meet~\eqref{eq:credit} by adding their vertices to $U_0$?
+When $H$ contains a $g$-cycle, Lemma~\ref{lem:radial} suggests
+looking for pairs of centers in $A_q$ two layers apart. Can their
+common neighbors cover enough of the graph to apply
+Theorem~\ref{thm:free}? For $r_1\leq13N/(10g)$, can one choose
+$U_0\subseteq U\subseteq B$ with small $Q(U)$ and enough layers
+concentrated in $U$ to contradict~\eqref{eq:forced}?
+Theorem~\ref{thm:locations} controls the number of usable boundaries
+once these layers are found.
 More generally,
 can one combine the disjoint sets in Lemma~\ref{lem:packing} to
 violate~\eqref{eq:expand}?
@@ -2303,6 +2485,7 @@ alternative in Corollary~\ref{cor:local}.
 Theorems~\ref{thm:sparse}, \ref{thm:four}, \ref{thm:rim}, \ref{thm:free}
 and~\ref{thm:degenerate} and the obstruction
 in Corollary~\ref{cor:residual} are formalized without that hypothesis.
+The same holds for Section~\ref{sec:locations}.
 For Appendix~\ref{sec:external}, the Lean theorem
 \texttt{from\_maxcut} assumes the estimate $\mathcal S(0.11415)$
 proved there. The proof for Appendix~\ref{sec:elementary} combines
@@ -3173,7 +3356,7 @@ def skipped (G J : SimpleGraph V) (v : V) (u : ℕ) :=
 
 def fits (k n μ r x p : ℕ) :=
   let u := (k-1)/2
-  12*(54*(2*k+1)*(μ+2*r+1)*u + 216*(2*k+1)*x + 4*n*p) ≤ n*(12*u+11)
+  12*(54*(2*k+1)*(μ+2*r+1)*u + 108*(2*k+1)*x + 4*n*p) ≤ n*(12*u+11)
 
 theorem biclique_bound (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
     (h : Bicliques G J p) (X : Finset V) (hc : SparsePairs (avoid J X) μ r)
@@ -3195,21 +3378,21 @@ theorem biclique_bound (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
 
 theorem robust_pairs (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
     (X : Finset V) (hc : SparsePairs (avoid G X) μ r)
-    (lim : 54*(2*k+1)*(μ+2*r+1) + 900*#X ≤ Fintype.card V) : Sharp G k := by
+    (lim : 54*(2*k+1)*(μ+2*r+1) + 450*#X ≤ Fintype.card V) : Sharp G k := by
   have h : Bicliques G G 0 :=
     ⟨fun _ => ∅,fun _ => ∅,fun i => Fin.elim0 i,fun _ _ e ne => (ne e).elim⟩
   apply biclique_bound hk hg h X hc
   unfold fits
   dsimp
   let u := (k-1)/2
-  have wide : 12*(216*(2*k+1)) ≤ 900*(12*u+11) := by unfold u; omega
+  have wide : 12*(108*(2*k+1)) ≤ 450*(12*u+11) := by unfold u; omega
   unfold u at wide
   linarith only [Nat.mul_le_mul_right #X wide,Nat.mul_le_mul_right (12*((k-1)/2)+11) lim,
     Nat.zero_le (54*(2*k+1)*(μ+2*r+1))]
 
 theorem robust_codegree (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
     (X : Finset V) (hc : CodegreeBound (avoid G X) μ)
-    (lim : 54*(2*k+1)*(μ+1) + 900*#X ≤ Fintype.card V) : Sharp G k := by
+    (lim : 54*(2*k+1)*(μ+1) + 450*#X ≤ Fintype.card V) : Sharp G k := by
   apply robust_pairs hk hg X (no_partners hc)
   simpa using lim
 \end{lstlisting}
@@ -3246,7 +3429,7 @@ theorem disjoint_two (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
   exact Nat.add_le_add (Nat.add_le_add le_rfl (Nat.mul_le_mul_left _ hx)) le_rfl
 
 theorem cycle_packing (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
-    {a : ℕ} (small : 108*(2*k+1) + 3600*a ≤ Fintype.card V)
+    {a : ℕ} (small : 108*(2*k+1) + 1800*a ≤ Fintype.card V)
     (few : ¬TwoPacking G 2 (a+1) univ) : Sharp G k := by
   by_contra bad
   apply few
@@ -3353,24 +3536,24 @@ theorem distributed (hk : 221 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
 theorem wide_packing (hk : 209 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
     (hs : 4000*(2*k+1) ≤ n) {v : V} (hb : Fast G v k n)
     (h : Bicliques G J p) (few : 8*p ≤ (k-1)/2) :
-    TwoPacking J (n/(216*(2*k+1))) ((2*k+1)/18+1) univ := by
+    TwoPacking J (n/(216*(2*k+1))) ((2*k+1)/9+1) univ := by
   let g := 2*k+1
   let u := (k-1)/2
   let t := n/(216*g)
-  let a := g/18
+  let a := g/9
   have ht : 1 ≤ t := (Nat.le_div_iff_mul_le (by unfold g; omega)).mpr (by unfold g; omega)
   have scale : t*(216*g) ≤ n := (Nat.le_div_iff_mul_le (by unfold g; omega)).mp (le_refl t)
   have wide : 8*(216*g*(t+2)) ≤ 9*n := by
     unfold g at *
     linarith only [scale,hs]
-  have span : 18*a ≤ 4*u+5 := by unfold a g u; omega
+  have span : 9*a ≤ 4*u+5 := by unfold a g u; omega
   have eq : t = t-1+1 := by omega
   change TwoPacking J t (a+1) univ
   rw [eq]
   apply disjoint_two (by omega) hn hb h (.inl hk)
   unfold fits
   dsimp only
-  change 12*(54*g*(t-1+2*0+1)*u + 216*g*(a*(t-1+3)) + 4*n*p) ≤ n*(12*u+11)
+  change 12*(54*g*(t-1+2*0+1)*u + 108*g*(a*(t-1+3)) + 4*n*p) ≤ n*(12*u+11)
   rw [show t-1+2*0+1 = t by omega,show t-1+3 = t+2 by omega]
   change 8*p ≤ u at few
   linarith only [Nat.mul_le_mul_right u scale,Nat.mul_le_mul_right a wide,
@@ -4126,6 +4309,360 @@ theorem grouped_split (hm : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd :
   push Not at small
   obtain ⟨f,valid⟩ := hd H hh small
   exact fail (mapped (by omega) valid)
+\end{lstlisting}
+
+\clearpage
+\subsection{Choosing centers after vertex deletions}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/LayerGrowth.lean}{\texttt{LayerGrowth.lean}}, \texttt{restore\_rows} proves the
+one-sided estimate in~\eqref{eq:restore} over the natural numbers.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+lemma restore_rows {x y z e f U : ℕ} (bound : f^2 ≤ x*y*U) (inc : e ≤ f+z*y) :
+    e^2 ≤ (x+z)*y*(U+z*y) := by
+  apply (Nat.pow_le_pow_left inc 2).trans
+  rcases Nat.eq_zero_or_pos x with h|h
+  · subst x
+    simp at bound
+    rw [bound]
+    linarith only [Nat.zero_le (z*y*U)]
+  have sq : 2*f*(x*y) ≤ f^2+(x*y)^2 := by
+    zify
+    nlinarith [sq_nonneg ((f:ℤ)-x*y)]
+  apply Nat.le_of_mul_le_mul_left _ h
+  linarith only [Nat.mul_le_mul_left z sq,Nat.mul_le_mul_left (x+z) bound]
+
+omit [Fintype V] in
+lemma restore_both (G : SimpleGraph V) (A B X : Finset V) {U : ℕ}
+    (bound : (∑ x ∈ A \ X, #(row G (B \ X) x))^2 ≤ #(A \ X)*#(B \ X)*U) :
+    (∑ x ∈ A, #(row G B x))^2 ≤ #A*#B*(U+#(B ∩ X)*#(A \ X)+#(A ∩ X)*#B) := by
+  apply restore_one G A B X
+  rw [swap_rows,mul_comm #(A \ X) #B]
+  apply restore_one G B (A \ X) X
+  rwa [swap_rows,mul_comm #(B \ X) #(A \ X)]
+\end{lstlisting}
+
+For disjoint sets the definition in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/LayerPartners.lean}{\texttt{LayerPartners.lean}}
+called \texttt{StablePair} expresses $(*)_{d,w}$.
+To prove Lemma~\ref{lem:partners}, we use \texttt{Rich.extract}
+to minimize the total size after the deletions.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def edgesAcross (G : SimpleGraph V) (A B : Finset V) :=
+  ∑ x ∈ A, #(row G B x)
+
+def Rich (G : SimpleGraph V) (d : ℕ) (A B : Finset V) :=
+  4*d*#A*#B*(#A+#B) < edgesAcross G A B ^ 2
+
+def mates (G : SimpleGraph V) (d : ℕ) (A B : Finset V) (x : V) :=
+  (A.erase x).filter fun y => d < #(row G B x ∩ row G B y)
+
+def Linked (G : SimpleGraph V) (d : ℕ) (A B : Finset V) :=
+  A.Nonempty ∧ ∀ x ∈ A, 2*d ≤ #(mates G d A B x)
+
+def Mutual (G : SimpleGraph V) (d : ℕ) (A B : Finset V) :=
+  Linked G d A B ∧ Linked G d B A
+
+def StablePair (G : SimpleGraph V) (d w : ℕ) (A B : Finset V) :=
+  ∀ X Y : Finset V, #X ≤ w → #Y ≤ w →
+    ∃ a ⊆ A \ X, ∃ b ⊆ B \ Y, Mutual G d a b
+\end{lstlisting}
+
+\clearpage
+\subsection{Counting partners on both sides}
+The hypotheses \texttt{left} and \texttt{right} below follow from
+\texttt{Rich.half} by minimality. The second proof combines the
+two-sided conclusion with~\eqref{eq:restore}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+lemma Rich.linked (h : Rich G d A B)
+    (left : ∀ x ∈ A, edgesAcross G A B ≤ 2*#A*#(row G B x))
+    (right : ∀ y ∈ B, edgesAcross G A B ≤ 2*#B*#(row G A y)) :
+    Linked G d A B := by
+  refine ⟨h.left,?_⟩
+  intro x hx
+  by_contra! few
+  have le := mate_count hx few
+  rw [shared_sum] at le
+  have lo := sum_le_sum (s:=row G B x) fun y hy => right y (mem_filter.mp hy).1
+  rw [sum_const,smul_eq_mul,← mul_sum] at lo
+  have upper : edgesAcross G A B ≤ #A*#B := edgesAcross_le
+  have scale : 4*d*#B < edgesAcross G A B := by
+    by_contra! small
+    unfold Rich at h
+    linarith only [h,Nat.mul_le_mul small upper,Nat.zero_le (d*#A^2*#B)]
+  unfold Rich at h
+  linarith only [h,Nat.mul_le_mul_left (4*#A*#B) le,Nat.mul_le_mul_left (2*#A) lo,
+    Nat.mul_le_mul_left (edgesAcross G A B - 4*d*#B) (left x hx),
+    congrArg (fun z => z * (2*#A*#(row G B x))) (Nat.sub_add_cancel scale.le),
+    congrArg (fun z => z * edgesAcross G A B) (Nat.sub_add_cancel scale.le),
+    Nat.mul_le_mul_left (4*d*#B) upper]
+
+lemma stable_of_square {w : ℕ}
+    (h : (4*d+w)*#A*#B*(#A+#B) < edgesAcross G A B ^ 2) : StablePair G d w A B := by
+  intro X Y hx hy
+  apply Rich.extract
+  by_contra small
+  let a := A \ X
+  let b := B \ Y
+  have aa : #a ≤ #A := card_le_card sdiff_subset
+  have bb : #b ≤ #B := card_le_card sdiff_subset
+  have za : #(A ∩ X) ≤ w := (card_le_card inter_subset_right).trans hx
+  have zb : #(B ∩ Y) ≤ w := (card_le_card inter_subset_right).trans hy
+  have step : edgesAcross G a B ^ 2 ≤ #a*#B*(4*d*(#A+#B)+w*#A) := by
+    rw [edgesAcross_swap,mul_comm #a #B]
+    have low : edgesAcross G b a ^ 2 ≤ #b*#a*(4*d*(#A+#B)) := by
+      rw [edgesAcross_swap]
+      have le : edgesAcross G a b ^ 2 ≤ 4*d*#a*#b*(#a+#b) := le_of_not_gt small
+      linarith only [le,Nat.mul_le_mul_left (4*d*#a*#b) (Nat.add_le_add aa bb)]
+    apply (restore_one G B a Y low).trans
+    exact Nat.mul_le_mul_left _ (Nat.add_le_add_left (Nat.mul_le_mul zb aa) _)
+  have total := restore_one G A B X step
+  unfold edgesAcross at h
+  linarith only [total,h,Nat.mul_le_mul_left (#A*#B*#B) za]
+\end{lstlisting}
+
+\clearpage
+\subsection{Counting the exceptional boundaries}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/LayerPositions.lean}{\texttt{LayerPositions.lean}}, \texttt{Scale.growth} iterates the
+cubic estimate only on the selected boundaries. The hypothesis
+\texttt{keep} allows us to work in any graph retaining the edges
+of these boundaries in Theorem~\ref{thm:locations}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def Scale (g n j s L : ℕ) :=
+  0 < L ∧ 0 < s ∧ g^2 ≤ j^2*s^3 ∧ 27*g^4*L ≤ 16*n*s^3
+
+def Thin (G : SimpleGraph V) (v : V) (L i : ℕ) :=
+  let x := #(layer G v i)
+  let y := #(layer G v (i+1))
+  #(crossing G v i)^2 ≤ L*x*y*(x+y)
+
+def Spaced (I : Finset ℕ) := ∀ i ∈ I, i+1 ∉ I
+
+theorem Scale.few_thin (sc : Scale (2*k+1) n j s L) (hn : Fintype.card V ≤ n)
+    (hb : Fast G v k n) (hj : 2*j ≤ k) (I : Finset ℕ) (sep : Spaced I)
+    (ok : ∀ i ∈ I, 2*j ≤ i ∧ i < k ∧ Thin G v L i) : #I+1 < s := by
+  have : Nonempty V := ⟨v⟩
+  have hp : 0 < n := Fintype.card_pos.trans_le hn
+  have hs := sc.2.1
+  have low := sc.growth hp hb hj I sep ok (k+1) (by omega) (fun i hi => by
+    have := ok i hi
+    omega)
+  have upper := low.trans ((size_le _ _ _).trans (Nat.cast_le.mpr hn))
+  by_contra! bad
+  have inc : (s:ℝ) ≤ 1+#I := by exact_mod_cast (show s ≤ 1+#I by omega)
+  have lt : (s:ℝ)^3 < profile (1+(#I:ℝ)) :=
+    (pow_le_pow_left₀ (by positivity) inc 3).trans_lt (lt_add_of_pos_right _ (by positivity))
+  rw [div_mul_eq_mul_div,div_le_iff₀ (by positivity)] at upper
+  exact upper.not_gt (mul_lt_mul_of_pos_left lt (by positivity : (0:ℝ) < n))
+
+theorem Scale.locate (sc : Scale (2*k+1) n j s (4*d+w)) (hn : Fintype.card V ≤ n)
+    (hb : Fast G v k n) (hj : 2*j ≤ k) {I : Finset ℕ} (sep : Spaced I)
+    (ok : ∀ i ∈ I, 2*j ≤ i ∧ i < k)
+    (keep : ∀ i ∈ I, ∀ p ∈ crossing G v i, J.Adj p.1 p.2) :
+    ∃ T ⊆ I, #I+2 ≤ #T+s ∧ ∀ i ∈ T, StablePair J d w (layer G v i) (layer G v (i+1)) := by
+  let F := I.filter (Thin G v (4*d+w))
+  have sub : F ⊆ I := filter_subset _ _
+  have le := sc.few_thin hn hb hj F (fun i hi h => sep i (sub hi) (sub h)) (by
+    intro i hi
+    exact ⟨(ok i (sub hi)).1,(ok i (sub hi)).2,(mem_filter.mp hi).2⟩)
+  refine ⟨I \ F,sdiff_subset,by rw [card_sdiff_of_subset sub]; omega,?_⟩
+  intro i hi
+  obtain ⟨mem,notin⟩ := mem_sdiff.mp hi
+  exact stable_position (fun h => notin (mem_filter.mpr ⟨mem,h⟩)) (keep i mem)
+\end{lstlisting}
+
+\clearpage
+\subsection{A sufficient condition on the original graph}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/PositionPacking.lean}{\texttt{PositionPacking.lean}}, \texttt{pair\_packing\_bound}
+proves Corollary~\ref{cor:pairpack}. We map the sets given by
+\texttt{placed\_pairs} in an induced subgraph back to the original
+vertex set. The scale is supplied by the
+following lemma in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/LayerPositions.lean}{\texttt{LayerPositions.lean}}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+lemma eighth_scale {g : ℕ} (hg : 128 ≤ g) (pos : 0 < L) (budget : 864*g*L ≤ n) :
+    Scale g n 2 ((g+7)/8) L := by
+  let s := (g+7)/8
+  have span : g ≤ 8*s := by unfold s; omega
+  have low : 16 ≤ s := by unfold s; omega
+  refine ⟨pos,by omega,?_,?_⟩
+  · change g^2 ≤ 2^2*s^3
+    linarith only [Nat.pow_le_pow_left span 2,Nat.mul_le_mul_left (s^2) low]
+  · change 27*g^4*L ≤ 16*n*s^3
+    linarith only [Nat.mul_le_mul_left (g*L) (Nat.pow_le_pow_left span 3),
+      Nat.mul_le_mul_right (s^3) budget]
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def PairPacking (G : SimpleGraph V) (d w p : ℕ) :=
+  ∃ (I : Finset ℕ) (A B : ℕ → Finset V), p ≤ #I ∧
+    (∀ i ∈ I, Disjoint (A i) (B i) ∧ StablePair G d w (A i) (B i)) ∧
+    ∀ i ∈ I, ∀ j ∈ I, i ≠ j → Disjoint (A i ∪ B i) (A j ∪ B j)
+
+theorem pair_packing_bound (hk : 128 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
+    (hd : 0 < d) (lim : 864*(2*k+1)*(4*d+w) ≤ Fintype.card V)
+    (cover : Bicliques G J p)
+    (few : ¬PairPacking J d w ((k-1)/2+1-((2*k+1+7)/8+p))) : Sharp G k := by
+  by_contra bad
+  unfold Sharp budget at bad
+  rw [div_pow,sq (Fintype.card V:ℝ)] at bad
+  obtain ⟨W,i,H,⟨v⟩,⟨e⟩,hh,_,exp⟩ := linear_witness hg le_rfl bad
+  let f : J.comap e ↪g J := ⟨e.toEmbedding,Iff.rfl⟩
+  obtain ⟨I,sep,count,good⟩ := placed_pairs hk (Fintype.card_le_of_injective e e.injective)
+    (expand_fast exp hh v) (restrict_cover e cover) hd lim
+  have dis {S T : Finset W} (h : Disjoint S T) : Disjoint (S.image f) (T.image f) := by
+    apply Finset.disjoint_left.mpr
+    intro z hz ht
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hz
+    obtain ⟨y,hy,eq⟩ := mem_image.mp ht
+    exact Finset.disjoint_left.mp h hx (f.injective eq ▸ hy)
+  apply few
+  refine ⟨I,fun a => (layer H v a).image f,fun a => (layer H v (a+1)).image f,by omega,?_,?_⟩
+  · exact fun a ha => ⟨dis (layer_disjoint H v a),(good a ha).2.2.2.map f⟩
+  intro a ha b hb ne
+  rw [← image_union,← image_union]
+  exact dis (layer_separation H v sep ha hb ne)
+\end{lstlisting}
+
+\clearpage
+\subsection{Copies inside a prescribed set}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/InsidePacking.lean}{\texttt{InsidePacking.lean}}, \texttt{placed\_in\_set} gives
+\eqref{eq:inside} and \texttt{forced\_positions} gives
+\eqref{eq:forced}. Subtraction in $\mathbb N$ truncates at zero.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def inside (G : SimpleGraph V) (v : V) (U : Finset V) (w i : ℕ) :=
+  #(layer G v i \ U) ≤ w ∧ #(layer G v (i+1) \ U) ≤ w
+
+theorem Scale.inside_packing (sc : Scale (2*k+1) n j s (4*d+w)) (hn : Fintype.card V ≤ n)
+    (hb : Fast G v k n) (hj : 2*j ≤ k) (hd : 0 < d) (sep : Spaced I)
+    (ok : ∀ i ∈ I, 2*j ≤ i ∧ i < k ∧ inside G v U w i) :
+    ∃ a, #I+2 ≤ a+s ∧ TwoPacking G (d+1) a U := by
+  obtain ⟨T,sub,le,st⟩ := sc.locate (J:=G) hn hb hj sep
+    (fun i hi => ⟨(ok i hi).1,(ok i hi).2.1⟩) (fun _ _ _ hp => (mem_filter.mp hp).2)
+  exact ⟨#T,le,copies_in_set hd (fun i hi x => sep i (sub hi) (sub x))
+    (fun i hi => ⟨(ok i (sub hi)).2.2,st i hi⟩)⟩
+
+theorem placed_in_set (hk : 128 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
+    (hb : Fast G v k n) (cover : Bicliques G J p) (hd : 0 < d)
+    (lim : 864*(2*k+1)*(4*d+w) ≤ n) (U : Finset V) :
+    ∃ a, (k-1)/2+1 ≤ a + (2*k+1+7)/8 + p + #Uᶜ/(w+1) ∧ TwoPacking J (d+1) a U := by
+  obtain ⟨T,sep,le,good⟩ := placed_pairs hk hn hb cover hd lim
+  have bound := missed_positions G v U w sep
+  let I := T.filter (inside G v U w)
+  have sub : I ⊆ T := filter_subset _ _
+  refine ⟨#I,by unfold I; omega,copies_in_set (w:=w) (v:=v) (G:=G) hd
+    (fun i hi x => sep i (sub hi) (sub x)) ?_⟩
+  intro i hi
+  exact ⟨(mem_filter.mp hi).2,(good i (sub hi)).2.2.2⟩
+
+theorem forced_positions {C : ℤ → V} (h : Circuit G (2*k+1) C)
+    (hg : OddGirthAtLeast G (2*k+1)) (hm : 41 ≤ 2*k+1)
+    (he : Expands G k n) (hn : Fintype.card V ≤ n)
+    (few : 10*(2*k+1)*leftOver G C (2*k+1) 1 ≤ 13*Fintype.card V)
+    (sc : Scale (2*k+1) n j s (4*d+w)) (hj : 2*j ≤ k) (hd : 0 < d)
+    (sep : Spaced I) (ok : ∀ i ∈ I, 2*j ≤ i ∧ i < k ∧ inside G v U w i) :
+    let m := 2*k+1
+    let A := band G C m 1
+    selected G A m n ⊆ U → U ⊆ fringe G A →
+      2*#A*(n-#A) + saved G A U n + 4*m^2*(d+1)*(#I+2-s) <
+        score G A m n + extra G A U m n := by
+  intro m A start stop
+  obtain ⟨a,le,pack⟩ := sc.inside_packing hn (expand_fast he hg v) hj hd sep ok
+  by_contra! small
+  apply forced_group h hg hm he hn few U start stop
+  apply packed_affordable pack
+  exact small.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega : #I+2-s ≤ a)) _)
+\end{lstlisting}
+
+\clearpage
+\subsection{Cycle labels and distances from the root}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RadialLabels.lean}{\texttt{RadialLabels.lean}}, \texttt{radial\_pair} proves the
+classification in Lemma~\ref{lem:radial}. The second alternative
+$i+j+2=g$ accounts for the two layers nearest the opposite edge.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+omit [NeZero m] in
+lemma pin_distance (h : Circuit G m C) {a : Fin m} (p : Pin G C q x a.val)
+    (far : 2*q < G.dist (C 0) x) :
+    G.dist (C 0) x ≤ a.val ∧ G.dist (C 0) x + a.val ≤ m := by
+  obtain ⟨l,left,hl⟩ := around h 0 (a.val-q)
+  obtain ⟨r,right,hr⟩ := around h m (a.val+q)
+  have per : C m = C 0 := by simpa using h.period 0
+  rw [per] at right
+  have dl := (left.join p.1.rev).bound
+  have dr := (right.join p.2.rev).bound
+  omega
+
+lemma radial_label (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    {a : Fin m} (p : Pin G C q x a.val) (eq : G.dist (C 0) x = i)
+    (far : 2*q < i) (short : 4*q+i < m) :
+    a.val = i ∨ a.val+i = m := by
+  have root : Pin G C q (C 0) (0 : Fin m).val :=
+    pad (p:=0) h (Nat.zero_le _) (by simp [Pin,Reach])
+  have near : G.Reachable (C 0) x := by
+    obtain ⟨l,left,_⟩ := around h 0 (a.val-q)
+    obtain ⟨w,_⟩ := left.join p.1.rev
+    exact ⟨w⟩
+  have walk : Reach G (C 0) x i := eq ▸ near.exists_walk_length_eq_dist
+  obtain ⟨b,le,_,dist⟩ := pins h hg ho root p walk short
+  rw [Fin.val_zero] at dist
+  obtain ⟨lo,hi⟩ := pin_distance h p (by omega)
+  omega
+
+theorem radial_pair (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    {a b : Fin m} (pa : Pin G C q x a.val) (pb : Pin G C q y b.val)
+    (ex : G.Adj z x) (ey : G.Adj z y)
+    (dx : G.dist (C 0) x = i) (dy : G.dist (C 0) y = j)
+    (lo : 2*q < i) (up : 4*q+j < m) (mid : 2*j < m) (ord : i ≤ j) (start : 2 ≤ i) :
+    (i = j ∧ a = b) ∨ ((j = i+2 ∨ i+j+2 = m) ∧ (a+1+1 = b ∨ b+1+1 = a)) := by
+  have left := radial_label h hg ho pa dx lo (by omega)
+  have right := radial_label h hg ho pb dy (by omega) up
+  obtain ⟨l,le,par,path⟩ := pins h hg ho pa pb ((one ex.symm).join (one ey)) (by omega)
+  have odd := Nat.odd_iff.mp ho
+  have step : (i = j ∧ a.val = b.val) ∨
+      ((j = i+2 ∨ i+j+2 = m) ∧ (a.val+2 = b.val ∨ b.val+2 = a.val)) := by omega
+  rcases step with ⟨rfl,eq⟩|⟨size,f⟩
+  · exact .inl ⟨rfl,Fin.ext eq⟩
+  refine .inr ⟨size,?_⟩
+  simp only [Fin.ext_iff,successor]
+  split_ifs <;> omega
+\end{lstlisting}
+
+\clearpage
+\subsection{Two ways to place the centers}
+The first proof uses centers two layers apart. The second excludes
+centers in a single layer as witnesses at the indicated positions
+of two cycles in $\mathcal C_{q+1}$. The lemma \texttt{pin\_residue}
+reduces an arbitrary integer index modulo the length of the cycle.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem recruit (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (ax : anchored G C m q x) (ay : anchored G C m q y)
+    (ex : G.Adj z x) (ey : G.Adj z y)
+    (dx : G.dist (C 0) x = i) (dy : G.dist (C 0) y = i+2)
+    (lo : 2*q < i) (up : 4*q+(i+2) < m) (mid : 2*(i+2) < m) (start : 2 ≤ i) :
+    anchored G C m (q+1) z := by
+  obtain ⟨a,pa⟩ := ax
+  obtain ⟨b,pb⟩ := ay
+  rcases radial_pair h hg ho pa pb ex ey dx dy lo up mid (by omega) start with
+    ⟨bad,_⟩|⟨_,step⟩
+  · omega
+  rcases step with rfl|rfl
+  · exact merge h pa pb ex ey
+  exact merge h pb pa ey ex
+
+theorem same_layer_obstruction (h : Circuit G m C) (hg : OddGirthAtLeast G m)
+    (ho : Odd m) {D E : ℤ → V} {a b : ℕ} {l : ℤ}
+    (left : Chain G m C a D) (right : Chain G m C b E) (ha : a ≤ q) (hb : b ≤ q)
+    (ex : G.Adj z (D (l-1))) (ey : G.Adj z (E (l+1)))
+    (dx : G.dist (C 0) (D (l-1)) = i) (dy : G.dist (C 0) (E (l+1)) = i)
+    (lo : 2*q < i) (up : 4*q+i < m) (mid : 2*i < m) (start : 2 ≤ i) : False := by
+  obtain ⟨u,hu,pu⟩ := pin_residue h (pad h ha (left.trace.2 (l-1)))
+  obtain ⟨v,hv,pv⟩ := pin_residue h (pad h hb (right.trace.2 (l+1)))
+  have eq : u = v := by
+    rcases radial_pair h hg ho pu pv ex ey dx dy lo up mid le_rfl start with
+      ⟨_,eq⟩|⟨bad,_⟩
+    · exact eq
+    have := Nat.odd_iff.mp ho
+    omega
+  have modEq : (l-1) % (m:ℤ) = (l+1) % (m:ℤ) := by rw [← hu,← hv,eq]
+  have div : (m:ℤ) ∣ (l+1)-(l-1) := Int.modEq_iff_dvd.mp modEq
+  rw [show l+1-(l-1) = 2 by ring] at div
+  have := Int.le_of_dvd (by decide : (0:ℤ) < 2) div
+  omega
 \end{lstlisting}
 
 \clearpage

@@ -109,7 +109,7 @@ lemma accumulated (hk : 41 ≤ 2*k+1) (hn : 0 < n)
     (u : ℕ) (hu : 2*u < k) :
     let g := ((2*k+1:ℕ):ℝ)
     ∃ t : ℝ, 1 ≤ t ∧ 2*(n:ℝ)*(u+7/6:ℝ) ≤ 2*n*t +
-      27*g*((μ+2*r+1:ℝ)*u + 4*mass G v X (2*u+2)) + 2*n*#(skipped G J v u) ∧
+      27*g*((μ+2*r+1:ℝ)*u + 2*mass G v X (2*u+2)) + 2*n*#(skipped G J v u) ∧
       factor n g * profile t ≤ size G v (2*u+2) := by
   intro g
   have hg : 41 ≤ g := by unfold g; exact_mod_cast hk
@@ -119,7 +119,7 @@ lemma accumulated (hk : 41 ≤ 2*k+1) (hn : 0 < n)
     refine ⟨7/6,by norm_num,?_,start_growth hk hn hb start⟩
     rw [Nat.cast_zero,zero_add,mul_zero,zero_add]
     unfold mass
-    linarith only [show (0:ℝ) ≤ 27*g*(4*#(X ∩ innerSet G v (2*0+2))) by positivity,
+    linarith only [show (0:ℝ) ≤ 27*g*(2*#(X ∩ innerSet G v (2*0+2))) by positivity,
       show (0:ℝ) ≤ 2*n*#(skipped G J v 0) by positivity]
   | succ u ih =>
     obtain ⟨t,ht,le,low⟩ := ih (by omega)
@@ -132,7 +132,7 @@ lemma accumulated (hk : 41 ≤ 2*k+1) (hn : 0 < n)
     by_cases good : ∀ z ∈ crossing G v (2*u+2), J.Adj z.1 z.2
     · obtain ⟨q,hq,wt,step⟩ := take_step hn X hc hb (by omega : 2*u+2 < k) ht good low
       refine ⟨t+q,by linarith,?_,step⟩
-      change 2*(n:ℝ) ≤ 2*n*q + 27*g*(μ+2*r+1+4*(mass G v X (2*u+2+2)-mass G v X (2*u+2))) at wt
+      change 2*(n:ℝ) ≤ 2*n*q + 27*g*(μ+2*r+1+2*(mass G v X (2*u+2+2)-mass G v X (2*u+2))) at wt
       linarith only [wt,le,mul_le_mul_of_nonneg_left
         (Nat.cast_le.mpr (card_le_card sub)) (Nat.cast_nonneg (α:=ℝ) n)]
     · refine ⟨t,ht,?_,low.trans (size_mono v (by omega))⟩
@@ -152,8 +152,8 @@ lemma accumulated (hk : 41 ≤ 2*k+1) (hn : 0 < n)
 
 lemma time_limit {n g u m x y t p z : ℝ} (hn : 0 < n) (hg : 0 < g)
     (hy : y ≤ x) (hz : z ≤ p) (span : g ≤ 4*u+5)
-    (lim : 12*(54*g*m*u + 216*g*x + 4*n*p) ≤ n*(12*u+11))
-    (wt : 2*n*(u+7/6) ≤ 2*n*t + 27*g*(m*u+4*y) + 2*n*z) :
+    (lim : 12*(54*g*m*u + 108*g*x + 4*n*p) ≤ n*(12*u+11))
+    (wt : 2*n*(u+7/6) ≤ 2*n*t + 27*g*(m*u+2*y) + 2*n*z) :
     n < factor n g * profile t := by
   have ht : 3*g/16 ≤ t := by
     apply le_of_mul_le_mul_left _ hn
@@ -171,7 +171,7 @@ lemma time_limit {n g u m x y t p z : ℝ} (hn : 0 < n) (hg : 0 < g)
 
 def fits (k n μ r x p : ℕ) :=
   let u := (k-1)/2
-  12*(54*(2*k+1)*(μ+2*r+1)*u + 216*(2*k+1)*x + 4*n*p) ≤ n*(12*u+11)
+  12*(54*(2*k+1)*(μ+2*r+1)*u + 108*(2*k+1)*x + 4*n*p) ≤ n*(12*u+11)
 
 lemma slow_root (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
     (h : Bicliques G J p) (X : Finset V) (hc : SparsePairs (avoid J X) μ r)
@@ -183,7 +183,7 @@ lemma slow_root (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
   let u := (k-1)/2
   obtain ⟨t,ht,wt,low⟩ := accumulated hk hp X hc hb start u (by unfold u; omega)
   have bound : mass G v X (2*u+2) ≤ #X := Nat.cast_le.mpr (card_le_card inter_subset_left)
-  have small : 12*(54*((2*k+1:ℕ):ℝ)*(μ+2*r+1)*u + 216*((2*k+1:ℕ):ℝ)*#X +
+  have small : 12*(54*((2*k+1:ℕ):ℝ)*(μ+2*r+1)*u + 108*((2*k+1:ℕ):ℝ)*#X +
       4*(n:ℝ)*p) ≤ (n:ℝ)*(12*u+11) := by
     unfold fits at lim
     exact_mod_cast lim
@@ -213,28 +213,28 @@ theorem biclique_bound (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
 
 theorem robust_pairs (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
     (X : Finset V) (hc : SparsePairs (avoid G X) μ r)
-    (lim : 54*(2*k+1)*(μ+2*r+1) + 900*#X ≤ Fintype.card V) : Sharp G k := by
+    (lim : 54*(2*k+1)*(μ+2*r+1) + 450*#X ≤ Fintype.card V) : Sharp G k := by
   have h : Bicliques G G 0 :=
     ⟨fun _ => ∅,fun _ => ∅,fun i => Fin.elim0 i,fun _ _ e ne => (ne e).elim⟩
   apply biclique_bound hk hg h X hc
   unfold fits
   dsimp
   let u := (k-1)/2
-  have wide : 12*(216*(2*k+1)) ≤ 900*(12*u+11) := by unfold u; omega
+  have wide : 12*(108*(2*k+1)) ≤ 450*(12*u+11) := by unfold u; omega
   unfold u at wide
   linarith only [Nat.mul_le_mul_right #X wide,Nat.mul_le_mul_right (12*((k-1)/2)+11) lim,
     Nat.zero_le (54*(2*k+1)*(μ+2*r+1))]
 
 theorem robust_codegree (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
     (X : Finset V) (hc : CodegreeBound (avoid G X) μ)
-    (lim : 54*(2*k+1)*(μ+1) + 900*#X ≤ Fintype.card V) : Sharp G k := by
+    (lim : 54*(2*k+1)*(μ+1) + 450*#X ≤ Fintype.card V) : Sharp G k := by
   apply robust_pairs hk hg X (no_partners hc)
   simpa using lim
 
 theorem unit_pairs {ε : ℝ} (hp : 0 < ε) (hx : 108 ≤ ε * Fintype.card V)
     (hg : LowerBound.OddLong G (ε * Fintype.card V))
     (X : Finset V) (hc : SparsePairs (avoid G X) μ r)
-    (lim : 55*ε*Fintype.card V*(μ+2*r+1) + 900*#X ≤ Fintype.card V) :
+    (lim : 55*ε*Fintype.card V*(μ+2*r+1) + 450*#X ≤ Fintype.card V) :
     Covered G true (1/ε^2) := by
   let n := Fintype.card V
   let t := ⌈(ε*n-1)/2⌉₊
@@ -258,7 +258,7 @@ theorem unit_pairs {ε : ℝ} (hp : 0 < ε) (hx : 108 ≤ ε * Fintype.card V)
     push_cast at h
     have hki : t ≤ k := Nat.ceil_le.mpr (by unfold n; linarith)
     omega
-  have small : 54*(g:ℝ)*(μ+2*r+1) + 900*#X ≤ n :=
+  have small : 54*(g:ℝ)*(μ+2*r+1) + 450*#X ≤ n :=
     (add_le_add (mul_le_mul_of_nonneg_right le (by positivity)) le_rfl).trans lim
   have result := robust_pairs (by omega) odd X hc (by exact_mod_cast small)
   apply Covered.weaken result
@@ -331,7 +331,7 @@ theorem disjoint_two (hk : 41 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
   exact Nat.add_le_add (Nat.add_le_add le_rfl (Nat.mul_le_mul_left _ hx)) le_rfl
 
 theorem cycle_packing (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
-    {a : ℕ} (small : 108*(2*k+1) + 3600*a ≤ Fintype.card V)
+    {a : ℕ} (small : 108*(2*k+1) + 1800*a ≤ Fintype.card V)
     (few : ¬TwoPacking G 2 (a+1) univ) : Sharp G k := by
   by_contra bad
   apply few
@@ -356,24 +356,24 @@ theorem covered_cycles (hk : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1))
 theorem wide_packing (hk : 209 ≤ 2*k+1) (hn : Fintype.card V ≤ n)
     (hs : 4000*(2*k+1) ≤ n) {v : V} (hb : Fast G v k n)
     (h : Bicliques G J p) (few : 8*p ≤ (k-1)/2) :
-    TwoPacking J (n/(216*(2*k+1))) ((2*k+1)/18+1) univ := by
+    TwoPacking J (n/(216*(2*k+1))) ((2*k+1)/9+1) univ := by
   let g := 2*k+1
   let u := (k-1)/2
   let t := n/(216*g)
-  let a := g/18
+  let a := g/9
   have ht : 1 ≤ t := (Nat.le_div_iff_mul_le (by unfold g; omega)).mpr (by unfold g; omega)
   have scale : t*(216*g) ≤ n := (Nat.le_div_iff_mul_le (by unfold g; omega)).mp (le_refl t)
   have wide : 8*(216*g*(t+2)) ≤ 9*n := by
     unfold g at *
     linarith only [scale,hs]
-  have span : 18*a ≤ 4*u+5 := by unfold a g u; omega
+  have span : 9*a ≤ 4*u+5 := by unfold a g u; omega
   have eq : t = t-1+1 := by omega
   change TwoPacking J t (a+1) univ
   rw [eq]
   apply disjoint_two (by omega) hn hb h (.inl hk)
   unfold fits
   dsimp only
-  change 12*(54*g*(t-1+2*0+1)*u + 216*g*(a*(t-1+3)) + 4*n*p) ≤ n*(12*u+11)
+  change 12*(54*g*(t-1+2*0+1)*u + 108*g*(a*(t-1+3)) + 4*n*p) ≤ n*(12*u+11)
   rw [show t-1+2*0+1 = t by omega,show t-1+3 = t+2 by omega]
   change 8*p ≤ u at few
   linarith only [Nat.mul_le_mul_right u scale,Nat.mul_le_mul_right a wide,

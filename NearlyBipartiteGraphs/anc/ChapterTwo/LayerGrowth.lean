@@ -153,45 +153,84 @@ lemma avoid_map (e : H ↪g G) (X : Finset V) (hc : SparsePairs (avoid G X) μ r
   refine ⟨Y,le,pairs_map (G:=avoid G X) ?_ hc⟩
   exact ⟨e.toEmbedding,by intro x y; simp [avoid,Y,e.map_adj_iff]⟩
 
+/-- Restoring z rows costs at most z times the number of columns in e²/(xy). -/
+lemma restore_rows {x y z e f U : ℕ} (bound : f^2 ≤ x*y*U) (inc : e ≤ f+z*y) :
+    e^2 ≤ (x+z)*y*(U+z*y) := by
+  apply (Nat.pow_le_pow_left inc 2).trans
+  rcases Nat.eq_zero_or_pos x with h|h
+  · subst x
+    simp at bound
+    rw [bound]
+    linarith only [Nat.zero_le (z*y*U)]
+  have sq : 2*f*(x*y) ≤ f^2+(x*y)^2 := by
+    zify
+    nlinarith [sq_nonneg ((f:ℤ)-x*y)]
+  apply Nat.le_of_mul_le_mul_left _ h
+  linarith only [Nat.mul_le_mul_left z sq,Nat.mul_le_mul_left (x+z) bound]
+
+omit [Fintype V] in
+lemma restore_one (G : SimpleGraph V) (A B X : Finset V) {U : ℕ}
+    (bound : (∑ x ∈ A \ X, #(row G B x))^2 ≤ #(A \ X)*#B*U) :
+    (∑ x ∈ A, #(row G B x))^2 ≤ #A*#B*(U+#(A ∩ X)*#B) := by
+  have inc : (∑ x ∈ A, #(row G B x)) ≤ (∑ x ∈ A \ X, #(row G B x)) + #(A ∩ X)*#B := by
+    have split : A \ (A ∩ X) = A \ X := by ext; simp
+    rw [← sum_sdiff (show A ∩ X ⊆ A from inter_subset_left),split]
+    apply Nat.add_le_add_left
+    simpa only [sum_const,smul_eq_mul] using
+      sum_le_sum (s:=A ∩ X) (fun x _ => show #(row G B x) ≤ #B from card_le_card (filter_subset _ _))
+  simpa only [card_sdiff_add_card_inter] using restore_rows bound inc
+
+omit [Fintype V] in
+lemma restore_both (G : SimpleGraph V) (A B X : Finset V) {U : ℕ}
+    (bound : (∑ x ∈ A \ X, #(row G (B \ X) x))^2 ≤ #(A \ X)*#(B \ X)*U) :
+    (∑ x ∈ A, #(row G B x))^2 ≤ #A*#B*(U+#(B ∩ X)*#(A \ X)+#(A ∩ X)*#B) := by
+  apply restore_one G A B X
+  rw [swap_rows,mul_comm #(A \ X) #B]
+  apply restore_one G B (A \ X) X
+  rwa [swap_rows,mul_comm #(B \ X) #(A \ X)]
+
 lemma robust_square (X : Finset V) (hc : SparsePairs (avoid G X) μ r)
     (A B Z : Finset V) (sub : ∀ x ∈ X, x ∈ A ∨ x ∈ B → x ∈ Z) :
     2*#((A ×ˢ B).filter fun p => G.Adj p.1 p.2)^2 ≤
-      (μ+2*r+1+4*#Z)*#A*#B*(#A+#B) := by
-  let F := (A ×ˢ B).filter fun p => G.Adj p.1 p.2
-  let J := avoid G X
-  let T := (A ×ˢ B).filter fun p => J.Adj p.1 p.2
-  have sq : 2*#T^2 ≤ (μ+2*r+1)*#A*#B*(#A+#B) := by
-    have ha := rectangle_square hc A B
-    have hb := rectangle_square hc B A
-    rw [← swap_rows _ A B] at hb
-    unfold T
-    rw [rows]
-    unfold J
-    linarith only [ha,hb]
-  have incl : F ⊆ T ∪ ((Z ×ˢ B) ∪ (A ×ˢ Z)) := by
-    intro p hp
-    obtain ⟨pair,adj⟩ := mem_filter.mp hp
-    obtain ⟨ha,hb⟩ := mem_product.mp pair
-    by_cases hx : p.1 ∈ X
-    · exact mem_union_right _ (mem_union_left _ (mem_product.mpr ⟨sub _ hx (.inl ha),hb⟩))
-    by_cases hy : p.2 ∈ X
-    · exact mem_union_right _ (mem_union_right _ (mem_product.mpr ⟨ha,sub _ hy (.inr hb)⟩))
-    exact mem_union_left _ (mem_filter.mpr ⟨pair,adj,hx,hy⟩)
-  have le := (card_le_card incl).trans ((card_union_le _ _).trans
-    (Nat.add_le_add_left (card_union_le _ _) _))
-  rw [card_product,card_product] at le
-  have f : #F ≤ #A*#B := (card_le_card (filter_subset _ _)).trans_eq (card_product _ _)
-  have t : #T ≤ #A*#B := (card_le_card (filter_subset _ _)).trans_eq (card_product _ _)
-  change 2*#F^2 ≤ _
-  linarith only [sq,Nat.mul_le_mul_left (#F+#T) le,
-    Nat.mul_le_mul_right (#Z*#B+#A*#Z) (Nat.add_le_add f t)]
+      (μ+2*r+1+2*#Z)*#A*#B*(#A+#B) := by
+  let a := A \ X
+  let b := B \ X
+  have ha := rectangle_square hc a b
+  have hb := rectangle_square hc b a
+  rw [← swap_rows _ a b] at hb
+  have eq : (∑ x ∈ a, #(row (avoid G X) b x)) = ∑ x ∈ a, #(row G b x) := by
+    apply sum_congr rfl
+    intro x hx
+    congr 1
+    ext y
+    rw [row,row,mem_filter,mem_filter]
+    simp only [avoid,a,b,mem_sdiff] at hx ⊢
+    tauto
+  rw [eq] at ha hb
+  rw [mul_left_comm #b #a] at hb
+  have aa : #a ≤ #A := card_le_card sdiff_subset
+  have bb : #b ≤ #B := card_le_card sdiff_subset
+  have za : #(A ∩ X) ≤ #Z := card_le_card fun x hx =>
+    sub x (mem_inter.mp hx).2 (.inl (mem_inter.mp hx).1)
+  have zb : #(B ∩ X) ≤ #Z := card_le_card fun x hx =>
+    sub x (mem_inter.mp hx).2 (.inr (mem_inter.mp hx).1)
+  have lift {U : ℕ} (h : (∑ x ∈ a, #(row G b x))^2 ≤ #a*(#b*U)) :
+      (∑ x ∈ A, #(row G B x))^2 ≤ #A*#B*(U+#Z*(#A+#B)) := by
+    rw [← mul_assoc] at h
+    apply (restore_both G A B X h).trans
+    apply Nat.mul_le_mul_left
+    rw [mul_add,← add_assoc]
+    exact Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul zb aa) _) (Nat.mul_le_mul_right _ za)
+  rw [rows]
+  linarith only [lift ha,lift hb,
+    Nat.mul_le_mul_left (#A*#B*(μ+2*r+1)) (Nat.add_le_add aa bb)]
 
 def mass (G : SimpleGraph V) (v : V) (X : Finset V) (i : ℕ) : ℝ :=
   #(X ∩ innerSet G v i)
 
 lemma layer_square {J : SimpleGraph V} (X : Finset V) (hc : SparsePairs (avoid J X) μ r)
     (v : V) (i : ℕ) (good : ∀ p ∈ crossing G v i, J.Adj p.1 p.2) :
-    2*(#(crossing G v i):ℝ)^2 ≤ (μ+2*r+1+4*(mass G v X (i+2)-mass G v X i):ℝ) *
+    2*(#(crossing G v i):ℝ)^2 ≤ (μ+2*r+1+2*(mass G v X (i+2)-mass G v X i):ℝ) *
       (size G v (i+1)-size G v i)*(size G v (i+2)-size G v (i+1))*
       (size G v (i+2)-size G v i) := by
   let Z := (X ∩ innerSet G v (i+2)) \ (X ∩ innerSet G v i)
@@ -311,10 +350,10 @@ lemma take_step {J : SimpleGraph V} (hn : 0 < n) (X : Finset V) (hc : SparsePair
     (low : factor n ↑(2*k+1:ℕ) * profile t ≤ size G v i) :
     let g := ((2*k+1:ℕ):ℝ)
     ∃ q : ℝ, 0 ≤ q ∧
-      2*(n:ℝ) ≤ 2*n*q + 27*g*(μ+2*r+1+4*(mass G v X (i+2)-mass G v X i)) ∧
+      2*(n:ℝ) ≤ 2*n*q + 27*g*(μ+2*r+1+2*(mass G v X (i+2)-mass G v X i)) ∧
       factor n g * profile (t+q) ≤ size G v (i+2) := by
   intro g
-  let m : ℝ := μ+2*r+1+4*(mass G v X (i+2)-mass G v X i)
+  let m : ℝ := μ+2*r+1+2*(mass G v X (i+2)-mass G v X i)
   have hm : 0 < m := by
     have hz := sub_nonneg.mpr (mass_mono G v X (show i ≤ i+2 by omega))
     unfold m
