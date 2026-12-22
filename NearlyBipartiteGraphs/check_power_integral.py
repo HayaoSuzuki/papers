@@ -1,4 +1,4 @@
-"""Integer certificate for the integral in ErdosConjecture.tex and SquarePacking.tex.
+"""Integer certificate for the earlier exponent 41/21 in SquarePacking.tex.
 
 All fixed-point quantities use the common denominator D. There is no
 floating-point arithmetic, including in the rational powers.

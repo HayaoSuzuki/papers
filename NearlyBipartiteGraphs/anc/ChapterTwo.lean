@@ -63,7 +63,9 @@ public import ChapterTwo.InsidePacking
 public import ChapterTwo.RadialLabels
 public import ChapterTwo.SquarePacking
 public import ChapterTwo.PowerCut
+public import ChapterTwo.FourPoints
 public import ChapterTwo.CycleEntropy
+public import ChapterTwo.EndpointBudget
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

@@ -50,7 +50,7 @@ theorem gibbs (I : Finset ι) (q d : ι → ℝ) (norm : ∑ i ∈ I, q i = 1)
   linarith
 
 lemma log_cost {u d : ℝ} (hu : 0 < u) (hd : 0 < d)
-    (load : u ≤ d ^ ((21:ℝ)/41)) : 41/21 * log u ≤ log d := by
+    (load : u ≤ d ^ ((7:ℝ)/13)) : 13/7 * log u ≤ log d := by
   have t := log_le_log hu load
   rw [log_rpow hd] at t
   linarith
@@ -76,14 +76,14 @@ theorem cycle_balance (V : Finset κ) (E : Finset ι)
     (r : κ → ℝ) (u s A : ι → ℝ) {S : ℝ} (hs : 0 < S)
     (mass : (∑ v ∈ V, r v) + ∑ e ∈ E, (s e-1)*u e = S)
     (loads : ∀ e ∈ E, 0 ≤ u e)
-    (cost : ∀ e ∈ E, 0 < u e → s e * (41/21 * log (u e)) ≤ A e) :
-    2 * entropy V r + ∑ e ∈ E, (2*s e/42-2)*(-(u e*log (u e))) ≤
+    (cost : ∀ e ∈ E, 0 < u e → s e * (13/7 * log (u e)) ≤ A e) :
+    2 * entropy V r + ∑ e ∈ E, (2*s e/14-2)*(-(u e*log (u e))) ≤
       S * (2 * endpointEntropy V E r u s S + (∑ e ∈ E, u e / S * A e) - 2*log S) := by
   have left (v : κ) :
       2*(r v*log S) + 2*(-(r v*log (r v))) = 2*S*(-(r v/S * log (r v/S))) := by
     linarith only [normalize_term (r v) S hs]
   have right (e) (he : e ∈ E) :
-      2*((s e-1)*u e*log S) + (2*s e/42-2)*(-(u e*log (u e))) ≤
+      2*((s e-1)*u e*log S) + (2*s e/14-2)*(-(u e*log (u e))) ≤
       2*S*((s e-1)*(-(u e/S * log (u e/S)))) + S*(u e/S*A e) := by
     rcases (loads e he).eq_or_lt with z|p
     · simp [← z]
@@ -103,15 +103,15 @@ theorem cycle_certificate (V : Finset κ) (E : Finset ι)
     (mass : (∑ v ∈ V, r v) + ∑ e ∈ E, (s e-1)*u e = S)
     (visits : ∀ v ∈ V, 0 ≤ r v ∧ r v ≤ 1)
     (loads : ∀ e ∈ E, 0 ≤ u e ∧ u e ≤ 1)
-    (long : ∀ e ∈ E, 42 ≤ s e)
-    (cost : ∀ e ∈ E, 0 < u e → s e * (41/21 * log (u e)) ≤ A e) :
+    (long : ∀ e ∈ E, 14 ≤ s e)
+    (cost : ∀ e ∈ E, 0 < u e → s e * (13/7 * log (u e)) ≤ A e) :
     2*log g ≤ 2 * endpointEntropy V E r u s S + ∑ e ∈ E, u e / S * A e := by
   have hs := hg.trans_le length
   have balance := cycle_balance V E r u s A hs mass (fun e he => (loads e he).1) cost
   have nn : 0 ≤ entropy V r := sum_nonneg fun v hv => by
     obtain ⟨lo,hi⟩ := visits v hv
     exact neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos lo (log_nonpos lo hi))
-  have nn' : 0 ≤ ∑ e ∈ E, (2*s e/42-2)*(-(u e*log (u e))) := by
+  have nn' : 0 ≤ ∑ e ∈ E, (2*s e/14-2)*(-(u e*log (u e))) := by
     apply sum_nonneg
     intro e he
     obtain ⟨lo,hi⟩ := loads e he
@@ -136,8 +136,8 @@ theorem short_paths (V : Finset κ) (E : Finset ι)
     (mass : (∑ v ∈ V, r v) + ∑ e ∈ E, (s e-1)*u e = S)
     (visits : ∀ v ∈ V, 0 ≤ r v ∧ r v ≤ 1)
     (loads : ∀ e ∈ E, 0 ≤ u e ∧ u e ≤ 1)
-    (cost : ∀ e ∈ E, 0 < u e → s e * (41/21 * log (u e)) ≤ A e) :
-    -(2 * exp (-1)) * ∑ e ∈ E, max 0 (1-s e/42) ≤
+    (cost : ∀ e ∈ E, 0 < u e → s e * (13/7 * log (u e)) ≤ A e) :
+    -(2 * exp (-1)) * ∑ e ∈ E, max 0 (1-s e/14) ≤
       S * (2 * endpointEntropy V E r u s S + (∑ e ∈ E, u e / S * A e) - 2*log S) := by
   have h := cycle_balance V E r u s A hs mass (fun e he => (loads e he).1) cost
   have nn : 0 ≤ entropy V r := sum_nonneg fun v hv => by
@@ -149,13 +149,13 @@ theorem short_paths (V : Finset κ) (E : Finset ι)
   apply sum_le_sum
   intro e he
   obtain ⟨lo,hi⟩ := loads e he
-  have small := mul_le_mul (le_max_right 0 (1-s e/42)) (entropy_peak lo)
+  have small := mul_le_mul (le_max_right 0 (1-s e/14)) (entropy_peak lo)
     (neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos lo (log_nonpos lo hi))) (le_max_left 0 _)
   linarith only [small]
 
 /-- At equality a positive internal load must be one. -/
 lemma rigid_load {u : ℝ} (lo : 0 < u) (hi : u ≤ 1)
-    (tight : u ≤ (u^2) ^ ((21:ℝ)/41)) : u = 1 := by
+    (tight : u ≤ (u^2) ^ ((7:ℝ)/13)) : u = 1 := by
   have t := log_cost lo (by positivity : 0 < u^2) tight
   rw [log_pow,Nat.cast_ofNat] at t
   exact hi.antisymm ((log_le_log_iff zero_lt_one lo).mp (by rw [log_one]; linarith))
@@ -188,9 +188,35 @@ theorem weighted_bound (V : Finset κ) (E : Finset ι) (l r : ι → κ)
 
 /-- Adding the log-price bounds on a single path. -/
 lemma path_prices (I : Finset ι) (d : ι → ℝ) {u : ℝ}
-    (pos : ∀ j ∈ I, 0 < d j) (load : ∀ j ∈ I, u ≤ d j ^ ((21:ℝ)/41))
+    (pos : ∀ j ∈ I, 0 < d j) (load : ∀ j ∈ I, u ≤ d j ^ ((7:ℝ)/13))
     (hu : 0 < u) :
-    (I.card:ℝ) * (41/21 * log u) ≤ ∑ j ∈ I, log (d j) := by
+    (I.card:ℝ) * (13/7 * log u) ≤ ∑ j ∈ I, log (d j) := by
   simpa [nsmul_eq_mul] using sum_le_sum (s:=I) (fun j hj => log_cost hu (pos j hj) (load j hj))
+
+/-- On a split cycle both loads are bounded by p, where p^b = 1/2.
+The entropy test without the unused capacity is strictly too strong. -/
+theorem split_cycle {a p b : ℝ} (hb : 1 < b)
+    (hp : 1/2 < p) (lt : p < 1) (price : b * log p = -log 2)
+    (left : a ≤ p) (right : 1-a ≤ p) :
+    log 2 < b * (-(a*log a) - (1-a)*log (1-a)) := by
+  have ha : 0 < a := by linarith
+  have hc : 0 < 1-a := by linarith
+  have l := mul_le_mul_of_nonneg_left (log_le_log ha left) ha.le
+  have r := mul_le_mul_of_nonneg_left (log_le_log hc right) hc.le
+  have gap : log p > a*log a + (1-a)*log (1-a) := by
+    rcases left.eq_or_lt with eq|small
+    · have s := mul_lt_mul_of_pos_left (log_lt_log hc (by linarith : 1-a < p)) hc
+      linarith only [s,l]
+    · have s := mul_lt_mul_of_pos_left (log_lt_log ha small) ha
+      linarith only [s,r]
+  linarith only [price,mul_lt_mul_of_pos_left gap (by linarith : 0 < b)]
+
+/-- Restoring the log of unused capacity exactly accounts for the deficit. -/
+lemma split_slack {a p b : ℝ} (ha : 0 < a) (hc : a < 1) (hp : 0 < p)
+    (price : b * log p = -log 2) :
+    b * (a * log (p/a) + (1-a)*log (p/(1-a))) =
+      b * (-(a*log a) - (1-a)*log (1-a)) - log 2 := by
+  rw [log_div hp.ne' ha.ne',log_div hp.ne' (sub_pos.mpr hc).ne']
+  linarith only [price]
 
 end MasterThesis.CycleEntropy

@@ -66,20 +66,22 @@ def packing(cycles, capacities):
 
 
 @lru_cache(maxsize=None)
-def rounded_cost(p, value):
-    """Round (p/value)**(41/21) up on a rational grid, using only integers."""
+def rounded_cost(p, value, num, den):
+    """Round (p/value)**(num/den) up on a rational grid, using only integers."""
     scale = 2**24
     if p > value:
         return scale + 1  # sufficient to disqualify this coloring
     lo, hi = 0, scale
-    target = (p * value.denominator)**41 * scale**21
-    factor = value.numerator**41
+    target = (p * value.denominator)**num * scale**den
+    factor = value.numerator**num
     while lo < hi:
         mid = (lo + hi) // 2
-        if mid**21 * factor >= target:
+        if mid**den * factor >= target:
             hi = mid
         else:
             lo = mid + 1
+    ratio = (Q(p) / value)**num
+    assert Q(lo - 1, scale)**den < ratio <= Q(lo, scale)**den
     return lo
 
 
@@ -91,15 +93,62 @@ def costs(edges, different, capacities):
     if not value:
         assert beta == 0
         return beta, value
-    upper = min(sum(rounded_cost(p, value) for b, p in zip(BITS, capacities)
-                    if b & (cut ^ different) & edges) for cut in CUTS)
-    assert upper <= 2**24, (edges, different, capacities, value, upper)
+    for num, den in ((41, 21), (13, 7)):
+        upper = min(sum(rounded_cost(p, value, num, den)
+                        for b, p in zip(BITS, capacities) if b & (cut ^ different) & edges)
+                    for cut in CUTS)
+        assert upper <= 2**24, (edges, different, capacities, value, num, den, upper)
     return beta, value
+
+
+def four_point_equality():
+    """Realize the exceptional four crossings in the signed metric of Section 4."""
+    o, a, b, d, e = range(5)
+
+    def edge(i, j):
+        return BITS[PAIRS.index(tuple(sorted((i, j))))]
+
+    def walk(*vertices):
+        return sum(edge(i, j) for i, j in zip(vertices, vertices[1:]))
+
+    oa, ob, oe, ab, ad, bd, de = (edge(o, a), edge(o, b), edge(o, e),
+                                 edge(a, b), edge(a, d), edge(b, d), edge(d, e))
+    length = {oa: 3, ob: 3, oe: 3, ab: 14, ad: 3, bd: 3, de: 11}
+    cap = {oa: 2, ob: 1, oe: 1, ab: 2, ad: 2, bd: 1, de: 1}
+    flow = (walk(o, a, b, o), walk(o, a, d, e, o), walk(a, b, d, a))
+    odd = [c for c in CYCLES if not c & ~sum(length) and (c & (ab | de)).bit_count() == 1]
+    assert all(c in odd for c in flow)
+    for c in odd:
+        size = sum(w for bit, w in length.items() if c & bit)
+        assert size >= 20 and (c not in flow or size == 20)
+    for bit in length:
+        assert cap[bit] == sum(bool(c & bit) for c in flow)
+    assert cap[oa] == max(cap.values())
+    dist = [0, 100, 100, 100, 100]
+    for _ in range(N - 1):
+        for (i, j), bit in zip(PAIRS, BITS):
+            if bit in length:
+                dist[i] = min(dist[i], dist[j] + length[bit])
+                dist[j] = min(dist[j], dist[i] + length[bit])
+    cuts = []
+    for (i, j), bit in zip(PAIRS, BITS):
+        if bit in length:
+            assert 4 not in (dist[i], dist[j])
+            peak = dist[i] + dist[j] + length[bit]
+            assert peak != 8
+            if peak > 8:
+                cuts.extend([bit] * ((dist[i] < 4) + (dist[j] < 4)))
+    marked = [bit for bit in cuts if bit & flow[-1]]
+    assert sorted(marked) == sorted([ab, ab, ad, bd])
+    v = Q(sum(cap[bit] for bit in cuts), 6)
+    assert Q(sum(cap[bit] for bit in marked), 3) == v + 1 == Q(7, 3)
+    print("Four cut points: capacity 7/3 = v+1, with an exceptional cycle.")
 
 
 def main():
     assert __debug__, "Run without -O"
     assert len(CYCLES) == 37
+    four_point_equality()
     unit = [1] * len(BITS)
     other = [1 + (3 * i) % 7 for i in range(len(BITS))]
     total = reps = nonzero = gap = 0
@@ -121,7 +170,7 @@ def main():
                     gap += int(beta > value)
     assert total == 3**10
     print(f"{total} signed graphs, {reps} switching representatives, two capacity vectors")
-    print("Verified exponents 2 and 41/21")
+    print("Verified exponents 2, 41/21 and 13/7")
     print(f"Unit capacities: {nonzero} inconsistent representatives, {gap} strict LP gaps")
     pentagon = sum(b for b, (u, v) in zip(BITS, PAIRS) if v-u in (1, 4))
     assert costs(pentagon, pentagon, unit) == (1, 1)

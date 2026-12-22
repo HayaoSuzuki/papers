@@ -126,7 +126,7 @@ theorem capped_twice (I : Finset ι) (p : ι → ℝ) (hb : 1 < b) (hh : 0 ≤ h
       rw [zero_rpow (by linarith : b ≠ 0)] at move
       linarith only [prev,move]
 
-abbrev exponent : ℝ := 41/21
+abbrev exponent : ℝ := 13/7
 
 lemma near_zero {e : ℝ} (lo : 0 ≤ e) (hi : e ≤ 1/512) :
     2*(10*e)^exponent ≤ e := by
@@ -189,7 +189,7 @@ theorem concentrated (I : Finset ι) (p : ι → ℝ) {e d z P : ℝ}
     have bern := rpow_one_add_le_one_add_mul_self (by linarith : -1 ≤ -z)
       (by norm_num [exponent] : 0 ≤ exponent-1) (by norm_num [exponent] : exponent-1 ≤ 1)
     rw [← sub_eq_add_neg] at bern
-    have le : (1-z)^(exponent-1) ≤ 1-9/10*z := by unfold exponent at bern; linarith
+    have le : (1-z)^(exponent-1) ≤ 1-4/5*z := by unfold exponent at bern; linarith
     have bound := lin.trans (mul_le_mul le rate
       (sum_nonneg fun i hi => (cap i hi).1) (by linarith))
     have loss := rpow_le_self_of_le_one pos (by linarith : P ≤ 1) hb.le

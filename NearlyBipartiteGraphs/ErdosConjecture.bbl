@@ -20,6 +20,12 @@ Naveen Garg, Vijay~V. Vazirani, and Mihalis Yannakakis.
 \newblock Approximate max-flow min-(multi)cut theorems and their applications.
 \newblock {\em SIAM Journal on Computing}, 25(2):235--251, 1996.
 
+\bibitem{guenin2001characterization}
+Bertrand Guenin.
+\newblock A characterization of weakly bipartite graphs.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 83(1):112--168, 2001.
+\newblock \href{https://doi.org/10.1006/jctb.2001.2051}{doi:10.1006/jctb.2001.2051}.
+
 \bibitem{komlos1997covering}
 J{\'a}nos Koml{\'o}s.
 \newblock Covering odd cycles.
