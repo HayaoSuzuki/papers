@@ -1,5 +1,5 @@
 module
-public import ChapterTwo.NearCycle
+public import ChapterTwo.RepeatedSweep
 import Mathlib.Algebra.Ring.Periodic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -102,17 +102,19 @@ lemma pooled_pin (h : Circuit G m C) (hm : 0 < m) {x : V} (pool : Pooled G m C q
 
 variable [Fintype V] [NeZero m]
 
+lemma pool_bound (h : Circuit G m C) :
+    leftOver G C m q ≤ #(univ.filter (fun x => ¬Pooled G m C q x)) := by
+  apply card_le_card
+  intro x hx
+  exact mem_filter.mpr ⟨mem_univ _,fun p =>
+    mem_compl.mp hx (mem_band.mpr (pooled_pin h (NeZero.pos _) p))⟩
+
 theorem pooling (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
     (hm : 41 ≤ m) (margin : Margin m q)
     (few : 509*m*#(univ.filter (fun x => ¬Pooled G m C q x)) ≤ 440*Fintype.card V) :
     Covered G true (((Fintype.card V:ℝ)/m)^2) := by
   apply unrestricted h hg ho hm margin
-  apply le_trans _ few
-  apply Nat.mul_le_mul_left
-  apply card_le_card
-  intro x hx
-  exact mem_filter.mpr ⟨mem_univ _,fun p =>
-    mem_compl.mp hx (mem_band.mpr (pooled_pin h (by omega) p))⟩
+  exact (Nat.mul_le_mul_left _ (pool_bound h)).trans few
 
 theorem first_band (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
     (hm : 41 ≤ m) (few : 509*m*leftOver G C m 1 ≤ 440*Fintype.card V) :
@@ -123,5 +125,25 @@ theorem sixth_band (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
     (hm : 221 ≤ m) (few : 509*m*leftOver G C m (m/6) ≤ 440*Fintype.card V) :
     Covered G true (((Fintype.card V:ℝ)/m)^2) :=
   unrestricted h hg ho (by omega) (sixth_margin hm) few
+
+theorem broad_pooling (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (space : Room m q 35 ∧ Room m (q+1) 40)
+    (few : 424*m*#(univ.filter (fun x => ¬Pooled G m C q x)) ≤ 441*Fintype.card V) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  apply two_depths h hg ho hm space
+  exact (Nat.mul_le_mul_left _ (pool_bound h)).trans few
+
+theorem first_wide (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (few : 3392*m*leftOver G C m 1 ≤ 3577*Fintype.card V) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  apply repeated_sweep (L:=2) h hg ho hm (fun _ hi => (early_room hm).1.lower (by omega))
+    (early_room hm).2
+  norm_num
+  linarith only [few]
+
+theorem sixth_wide (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 221 ≤ m) (few : 424*m*leftOver G C m (m/6) ≤ 441*Fintype.card V) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) :=
+  two_depths h hg ho (by omega) (sixth_room hm) few
 
 end MasterThesis.Layers.Bridge.Rim

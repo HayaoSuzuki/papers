@@ -82,37 +82,8 @@ lemma preferred {A S : Finset V} (sub : A ⊆ S) (G : SimpleGraph V) :
     exact ⟨y,fun _ => ⟨hy,e,fun z hz ez => (use ⟨z,hz,ez⟩).elim⟩⟩
   exact Classical.axiomOfChoice pick
 
-omit [NeZero m] [Fintype V] in
-lemma capped_allowance (T : Fin m → Finset (V × V))
-    {n r z : ℕ} (hm : 0 < m) (sum : 5*(∑ i, #(T i)) ≤ 11*z*r)
-    (le : 509*m*z ≤ 440*n) :
-    let D := (n:ℝ)/m
-    ∑ i, (#(T i):ℝ) ≤ (D+(459/509)*D)*r := by
-  intro D
-  have step : 509*(z:ℝ) ≤ 440*D := by
-    unfold D
-    rw [← mul_div_assoc,le_div_iff₀ (by positivity)]
-    have e : 509*(m:ℝ)*z ≤ 440*n := by exact_mod_cast le
-    linarith
-  have total : 5*∑ i, (#(T i):ℝ) ≤ 11*(z:ℝ)*r := by exact_mod_cast sum
-  linarith only [total,mul_le_mul_of_nonneg_right step (Nat.cast_nonneg (α:=ℝ) r)]
-
-omit [NeZero m] [Fintype V] in
-lemma capped_max {n r z : ℕ} (hm : 0 < m) (size : 4*r ≤ z^2)
-    (le : 509*m*z ≤ 440*n) :
-    let D := (n:ℝ)/m
-    ((459/509)*D)^2+r ≤ D^2 := by
-  intro D
-  have step : 509*(z:ℝ) ≤ 440*D := by
-    unfold D
-    rw [← mul_div_assoc,le_div_iff₀ (by positivity)]
-    have e : 509*(m:ℝ)*z ≤ 440*n := by exact_mod_cast le
-    linarith
-  have cap : 4*(r:ℝ) ≤ (z:ℝ)^2 := by exact_mod_cast size
-  linarith only [cap,pow_le_pow_left₀ (by positivity) step 2]
-
 lemma boundary_colors (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
-    (hm : 41 ≤ m) (margin : Margin m q) (f : V → Fin m) (a : V → V) (c : V → Fin m → Fin 2)
+    (span : 4*(q+1)+24 ≤ m) (f : V → Fin m) (a : V → V) (c : V → Fin m → Fin 2)
     (prev : ∀ x, anchored G C m q x → Pin G C q x (f x).val)
     (next : ∀ x, anchored G C m (q+1) x → Pin G C (q+1) x (f x).val)
     (ha : ∀ x, Contact G (band G C m (q+1)) x → a x ∈ band G C m (q+1) ∧ G.Adj x (a x) ∧
@@ -125,7 +96,6 @@ lemma boundary_colors (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m
       (∑ i, #(F i)) ≤ 2 * #Sᶜ * #(S \ A) ∧
       ∀ i x y, x ∉ S → y ∈ S → G.Adj x y → c x i = paint i (f y) →
         y ∉ A ∧ (x,y) ∈ F i := by
-  have span := margin 1 (by omega)
   intro S A
   let L := links G Sᶜ (S \ A)
   let P (i : Fin m) (z : V × V) := paint i (f (a z.1)) ≠ paint i (f z.2)
@@ -178,24 +148,24 @@ lemma reduce_cover (F : Fin m → Finset (V × V)) (E : Finset (V × V)) :
   dsimp only
   split <;> assumption
 
-theorem unrestricted (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
-    (hm : 41 ≤ m) (margin : Margin m q) (few : 509*m*leftOver G C m q ≤ 440*Fintype.card V) :
+theorem priced_sweep (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) {K : ℕ} (space : Room m q K) {t : ℝ} (ht : 0 ≤ t)
+    (capMax : t^2 + (leftOver G C m q:ℝ)^2/4 ≤ ((Fintype.card V:ℝ)/m)^2)
+    (allow : 40*(leftOver G C m q:ℝ) + K*leftOver G C m (q+1) ≤
+      40*(leftOver G C m (q+1):ℝ) + 20*((Fintype.card V:ℝ)/m+t)) :
     Covered G true (((Fintype.card V:ℝ)/m)^2) := by
-  have span := margin 1 (by omega)
+  have span := space.2.1
   let A := band G C m q
   let S := band G C m (q+1)
   have sub : A ⊆ S := nested h
   obtain ⟨f,prev,next⟩ := labelling (q:=q) h
   obtain ⟨a,ha⟩ := preferred sub G
   have lab : ∀ x ∈ S, Pin G C (q+1) x (f x).val := fun x hx => next x (mem_band.mp hx)
-  obtain ⟨c,T,_,fix,cost,hit⟩ := remote_plan (a:=a) (j:=m/8) (U:=Sᶜ) h hg ho hm margin lab
-    (fun x _ con => ⟨(ha x con).1,(ha x con).2.1⟩) (by omega) (by omega) (by
-      have step : 5 ≤ m/8 := by omega
-      have le : 5*(m/8) ≤ (m/8)^2 := by simpa [sq] using Nat.mul_le_mul_right (m/8) step
-      omega)
-  obtain ⟨F,price,cross⟩ := boundary_colors h hg ho hm margin f a c prev next ha fix
+  obtain ⟨c,T,_,fix,cost,hit⟩ := remote_plan (a:=a) (U:=Sᶜ) h hg ho hm space lab
+    (fun x _ con => ⟨(ha x con).1,(ha x con).2.1⟩)
+  obtain ⟨F,price,cross⟩ := boundary_colors h hg ho span f a c prev next ha fix
   obtain ⟨W,cap,total,keep⟩ := reduce_cover (fun i => F i ∪ T i) (internal G Aᶜ)
-  have sum : 5*(∑ i, #(W i)) ≤ 11*#Aᶜ*#Sᶜ := by
+  have sum : 20*(∑ i, #(W i)) + 40*#Sᶜ^2 ≤ 40*#Aᶜ*#Sᶜ + K*#Sᶜ^2 := by
     have bound := total.trans (sum_le_sum fun i _ => card_union_le (F i) (T i))
     rw [sum_add_distrib] at bound
     have eq : #Aᶜ = #Sᶜ + #(S \ A) := by
@@ -206,12 +176,18 @@ theorem unrestricted (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
       omega
     rw [eq]
     change ∑ i, #(F i) ≤ 2*#Sᶜ*#(S \ A) at price
-    linarith only [bound,price,cost,Nat.zero_le (#Sᶜ*#(S \ A))]
+    linarith only [bound,price,cost]
   let col (i : Fin m) (x : V) := if x ∈ S then paint i (f x) else c x i
-  have mp : 0 < m := by omega
-  apply capped_sweep S f col W _ (by positivity : (0:ℝ) ≤ (459/509)*((Fintype.card V:ℝ)/m))
-    (fun i => capped_max mp ((Nat.mul_le_mul_left 4 (cap i)).trans (mantel hg (by omega) Aᶜ)) few)
-    (capped_allowance W mp sum few)
+  apply capped_sweep S f col W _ ht
+  · intro i
+    have e : 4*(#(W i):ℝ) ≤ (#(Aᶜ):ℝ)^2 := by
+      exact_mod_cast (Nat.mul_le_mul_left 4 (cap i)).trans (mantel hg (by omega) Aᶜ)
+    change t^2 + (#(Aᶜ):ℝ)^2/4 ≤ _ at capMax
+    linarith only [e,capMax]
+  · have total' : 20*(∑ i, (#(W i):ℝ)) + 40*(#Sᶜ:ℝ)^2 ≤
+        40*(#Aᶜ:ℝ)*#Sᶜ + K*(#Sᶜ:ℝ)^2 := by exact_mod_cast sum
+    change 40*(#Aᶜ:ℝ) + K*#Sᶜ ≤ 40*(#Sᶜ:ℝ) + _ at allow
+    linarith only [total',mul_le_mul_of_nonneg_right allow (Nat.cast_nonneg (α:=ℝ) #Sᶜ)]
   intro i x y e eq
   have out {z : V} (hz : z ∉ S) : z ∈ Aᶜ := mem_compl.mpr fun ha => hz (sub ha)
   by_cases hx : x ∈ S <;> by_cases hy : y ∈ S
@@ -235,5 +211,27 @@ theorem unrestricted (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
   have b := hit x (mem_compl.mpr hx) y (mem_compl.mpr hy) e i eq
   exact .inr (.inr (keep i x y (order_edge (out hx) (out hy) e)
     (b.imp (mem_union_right _) (mem_union_right _))))
+
+theorem unrestricted (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (margin : Margin m q) (few : 509*m*leftOver G C m q ≤ 440*Fintype.card V) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  have space : Room m q 44 := by
+    refine ⟨by decide,margin 3 (by omega),?_⟩
+    intro j _ short
+    have : ¬7*j^2 < 2*m := fun h => short.not_ge (margin j h)
+    omega
+  let D := (Fintype.card V:ℝ)/m
+  have bound : 509*(leftOver G C m q:ℝ) ≤ 440*D := by
+    unfold D
+    rw [← mul_div_assoc,le_div_iff₀ (by positivity)]
+    have e : 509*(m:ℝ)*leftOver G C m q ≤ 440*Fintype.card V := by exact_mod_cast few
+    linarith
+  have sub : (leftOver G C m (q+1):ℝ) ≤ leftOver G C m q :=
+    Nat.cast_le.mpr (card_le_card (compl_le_compl (nested h)))
+  apply priced_sweep h hg ho hm space (by positivity : (0:ℝ) ≤ (459/509)*D)
+  · change _ ≤ D^2
+    linarith only [pow_le_pow_left₀ (by positivity) bound 2]
+  · change _ ≤ _ + 20*(D+_)
+    linarith only [bound,sub]
 
 end MasterThesis.Layers.Bridge.Rim

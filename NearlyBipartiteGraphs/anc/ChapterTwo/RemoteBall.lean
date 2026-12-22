@@ -13,36 +13,6 @@ open SimpleGraph Finset Real
 open scoped Classical
 variable {V : Type} {G : SimpleGraph V} {m j : ℕ}
 
-def toll (m j : ℕ) := if 7*j^2 < 2*m then 8*j-1 else m
-
-lemma rate (hm : 41 ≤ m) (hj : 2 ≤ j) :
-    (toll m j:ℝ)*sin (π/(4*j))^2 ≤ 11/5 := by
-  by_cases h : j = 2
-  · subst j
-    have eq : toll m 2 = 15 := by unfold toll; norm_num; omega
-    rw [eq]
-    norm_num
-    rw [div_pow,Real.sq_sqrt (by nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)])]
-    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg 2]
-  have hl : (3:ℝ) ≤ j := by exact_mod_cast (show 3 ≤ j by omega)
-  have upper : 2*(toll m j:ℝ) ≤ 7*(j:ℝ)^2 := by
-    have upper' : 2*toll m j ≤ 7*j^2 := by
-      unfold toll
-      split
-      · have hj' : 3 ≤ j := by omega
-        have : 3*j ≤ j^2 := by simpa [sq] using Nat.mul_le_mul_right j hj'
-        omega
-      · omega
-    exact_mod_cast upper'
-  have le : sin (π/(4*j))^2 ≤ (π/(4*j))^2 :=
-    pow_le_pow_left₀ (sin_nonneg_of_nonneg_of_le_pi (by positivity)
-      ((div_le_iff₀ (by positivity)).mpr (by nlinarith [pi_pos]))) (sin_le (by positivity)) 2
-  apply le_trans (mul_le_mul_of_nonneg_left le (Nat.cast_nonneg (toll m j)))
-  field_simp
-  have bound : π^2 ≤ 10 := by nlinarith [pi_lt_d2, pi_pos]
-  linarith only [mul_le_mul_of_nonneg_right bound (Nat.cast_nonneg (α:=ℝ) (toll m j)),
-    upper,sq_nonneg (j:ℝ)]
-
 lemma window (b : ℕ → ℝ) {n : ℝ} (hn : 0 < n) (hj : 0 < j)
     (mono : Monotone b) (h0 : b 0 = 0) (hmax : ∀ i, b i ≤ n) :
     ∃ i, i+2 ≤ 2*j ∧ (b (i+1)-b i)*(b (i+2)-b (i+1)) ≤
@@ -86,11 +56,18 @@ lemma window (b : ℕ → ℝ) {n : ℝ} (hn : 0 < n) (hj : 0 < j)
 def part (G : SimpleGraph V) (U : Finset V) (x : V) (i : ℕ) :=
   U.filter fun y => G.Reachable x y ∧ G.dist x y < i
 
-lemma cheap_ball (G : SimpleGraph V) (hm : 41 ≤ m) (hj : 2 ≤ j)
-    {U : Finset V} {x : V} (hx : x ∈ U) :
-    ∃ i, i+2 ≤ 2*j ∧ ∃ B ⊆ U, x ∈ B ∧
+/-- Turn a numerical layer inequality into a cut, using distances in G. -/
+def Window (b : ℕ → ℝ) (n : ℝ) (i L c : ℕ) :=
+  20*(L:ℝ)*(b (i+1)-b i)*(b (i+2)-b (i+1)) ≤
+    c*(n^2-(n-b (i+1))^2)
+
+lemma cheap_ball (G : SimpleGraph V) {D k c : ℕ} {U : Finset V} {x : V} (hx : x ∈ U)
+    (pick : ∀ (b : ℕ → ℝ) {n : ℝ}, 0 < n → Monotone b → b 0 = 0 → (∀ i, b i ≤ n) →
+      ∃ i L, i ≤ D ∧ Window b n i L c ∧ (k < m → k+i+1 ≤ L) ∧ (m ≤ k → m ≤ L)) :
+    ∃ i L, i ≤ D ∧ (k < m → k+i+1 ≤ L) ∧ (m ≤ k → m ≤ L) ∧
+      ∃ B ⊆ U, x ∈ B ∧
       (∀ y ∈ B, G.Reachable x y ∧ G.dist x y ≤ i) ∧
-      5*toll m j*#(links G B (U \ B)) + 11*#(U \ B)^2 ≤ 11*#U^2 := by
+      20*L*#(links G B (U \ B)) + c*#(U \ B)^2 ≤ c*#U^2 := by
   let A := part G U x
   have mon : Monotone A := by
     intro u v huv y hy
@@ -100,11 +77,11 @@ lemma cheap_ball (G : SimpleGraph V) (hm : 41 ≤ m) (hj : 2 ≤ j)
   let b (i : ℕ) : ℝ := #(A i)
   have h0 : b 0 = 0 := by simp [b,A,part]
   have pos : (0:ℝ) < #U := by exact_mod_cast card_pos.mpr ⟨x,hx⟩
-  obtain ⟨i,hi,le⟩ := window b pos (by omega : 0 < j)
+  obtain ⟨i,L,hi,le,l,r⟩ := pick b pos
     (fun _ _ h => Nat.cast_le.mpr (card_le_card (mon h))) h0
     (fun i => Nat.cast_le.mpr (card_le_card (sub i)))
   let B := A (i+1)
-  refine ⟨i,hi,B,sub _,mem_filter.mpr ⟨hx,.rfl,by simp⟩,?_,?_⟩
+  refine ⟨i,L,hi,l,r,B,sub _,mem_filter.mpr ⟨hx,.rfl,by simp⟩,?_,?_⟩
   · intro y hy
     exact ⟨(mem_filter.mp hy).2.1,Nat.le_of_lt_succ (mem_filter.mp hy).2.2⟩
   have inc : links G B (U \ B) ⊆ (B \ A i) ×ˢ (A (i+2) \ B) := by
@@ -130,12 +107,10 @@ lemma cheap_ball (G : SimpleGraph V) (hm : 41 ≤ m) (hj : 2 ≤ j)
     exact_mod_cast (card_le_card inc).trans_eq (card_product _ _)
   have eq : (#(U \ B):ℝ) = #U-b (i+1) := by
     rw [card_sdiff_of_subset (sub _),Nat.cast_sub (card_le_card (sub _))]
-  have nz : 0 ≤ (#U:ℝ)^2-(#(U \ B):ℝ)^2 :=
-    sub_nonneg.mpr (pow_le_pow_left₀ (by positivity) (Nat.cast_le.mpr (card_le_card sdiff_subset)) 2)
+  unfold Window at le
   rw [← eq] at le
-  have out : 5*(toll m j:ℝ)*#(links G B (U \ B)) + 11*(#(U \ B):ℝ)^2 ≤ 11*(#U:ℝ)^2 := by
-    linarith only [mul_le_mul_of_nonneg_left (edge.trans le) (Nat.cast_nonneg (toll m j)),
-      mul_le_mul_of_nonneg_left (rate hm hj) nz]
+  have out : 20*(L:ℝ)*#(links G B (U \ B)) + c*(#(U \ B):ℝ)^2 ≤ c*(#U:ℝ)^2 := by
+    linarith only [le,mul_le_mul_of_nonneg_left edge (Nat.cast_nonneg (α:=ℝ) L)]
   exact_mod_cast out
 
 def tint (s a : Fin m) (d : ℕ) : Fin 2 :=

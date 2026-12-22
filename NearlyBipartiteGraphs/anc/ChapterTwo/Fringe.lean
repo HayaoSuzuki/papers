@@ -31,12 +31,23 @@ lemma selected_side (G : SimpleGraph V) (C : ℤ → V) (m n : ℕ) :
   have hx' := (mem_union.mp hx).resolve_left out
   exact (mem_filter.mp (mem_filter.mp hx').1).2
 
-lemma score_cut (G : SimpleGraph V) (A : Finset V) (m n : ℕ) :
-    let U := selected G A m n
-    ∃ r : ℕ, Cut G (↑(A ∪ U) : Set V) r ∧ m^2*r + surcharge G A n * #U ≤ score G A m n := by
-  intro U
+omit [Fintype V] in
+def volume (G : SimpleGraph V) (U : Finset V) := ∑ x ∈ U, #(row G U x)
+
+def extra (G : SimpleGraph V) (A U : Finset V) (m n : ℕ) :=
+  ∑ x ∈ U, (m^2 * #(row G Aᶜ x) + surcharge G A n - m^2 * #(row G A x))
+
+lemma extra_selected (G : SimpleGraph V) (A : Finset V) (m n : ℕ) :
+    extra G A (selected G A m n) m n = 0 := by
+  apply sum_eq_zero
+  exact fun _ hx => Nat.sub_eq_zero_of_le (mem_filter.mp hx).2.le
+
+lemma grouped_cut (G : SimpleGraph V) (A U : Finset V) (m n : ℕ)
+    (start : selected G A m n ⊆ U) (stop : U ⊆ fringe G A) :
+    ∃ r : ℕ, Cut G (↑(A ∪ U) : Set V) r ∧
+      m^2*r + surcharge G A n * #U + m^2*volume G U ≤ score G A m n + extra G A U m n := by
   let B := fringe G A
-  let P (x : V) := if x ∈ U then (row G Aᶜ x).image (fun y => (x,y))
+  let P (x : V) := if x ∈ U then (row G (Aᶜ \ U) x).image (fun y => (x,y))
     else (row G A x).image (fun y => (y,x))
   let F := B.biUnion P
   refine ⟨#F,⟨F,le_rfl,?_⟩,?_⟩
@@ -52,51 +63,95 @@ lemma score_cut (G : SimpleGraph V) (A : Finset V) (m n : ℕ) :
       rw [show P y = _ from ite_eq_right yu]
       exact mem_image.mpr ⟨x,mem_filter.mpr ⟨xa,e.symm⟩,rfl⟩
     apply mem_biUnion.mpr
-    refine ⟨x,(mem_filter.mp xu).1,?_⟩
+    refine ⟨x,stop xu,?_⟩
     rw [show P x = _ from ite_eq_left xu]
-    exact mem_image.mpr ⟨y,mem_filter.mpr ⟨mem_compl.mpr ya,e⟩,rfl⟩
-  have fee : surcharge G A n * #U = ∑ x ∈ B, if x ∈ U then surcharge G A n else 0 := by
-    have filt : B.filter (fun x => x ∈ U) = U := by
-      ext x
-      simp only [mem_filter]
-      exact and_iff_right_of_imp (fun hx => (mem_filter.mp hx).1)
-    rw [← sum_filter,filt,sum_const,smul_eq_mul,mul_comm]
-  rw [fee]
-  apply le_trans (Nat.add_le_add_right (Nat.mul_le_mul_left _ (card_biUnion_le (s:=B) (t:=P))) _)
-  rw [mul_sum,← sum_add_distrib]
+    exact mem_image.mpr ⟨y,mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_compl.mpr ya,yu⟩,e⟩,rfl⟩
+  have filt : B.filter (fun x => x ∈ U) = U := by
+    ext x
+    rw [mem_filter]
+    exact and_iff_right_of_imp (fun hx => stop hx)
+  have fee : surcharge G A n * #U = ∑ x ∈ U, surcharge G A n := by
+    rw [sum_const,smul_eq_mul,mul_comm]
+  apply le_trans (Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.mul_le_mul_left _ (card_biUnion_le (s:=B) (t:=P))) _) _)
+  rw [fee,volume,score,extra,mul_sum,mul_sum]
+  conv_lhs =>
+    arg 1; arg 2; rw [← filt,sum_filter]
+  conv_lhs =>
+    arg 2; rw [← filt,sum_filter]
+  conv_rhs =>
+    arg 2; rw [← filt,sum_filter]
+  rw [← sum_add_distrib,← sum_add_distrib,← sum_add_distrib]
   apply sum_le_sum
   intro x hx
-  have sel : x ∈ U ↔ m^2 * #(row G Aᶜ x) + surcharge G A n < m^2 * #(row G A x) :=
-    ⟨fun h => (mem_filter.mp h).2,fun h => mem_filter.mpr ⟨hx,h⟩⟩
   by_cases h : x ∈ U
-  · simp only [P,ite_eq_left h,min_eq_right (sel.mp h).le]
-    exact Nat.add_le_add_right (Nat.mul_le_mul_left _ card_image_le) _
-  have le := not_lt.mp (mt sel.mpr h)
+  · simp only [P,ite_eq_left h]
+    have eq : row G (Aᶜ \ U) x = row G Aᶜ x \ row G U x := by
+      ext y
+      simp only [row,mem_filter,mem_sdiff]
+      tauto
+    have sub : row G U x ⊆ row G Aᶜ x := fun y hy =>
+      mem_filter.mpr ⟨(mem_filter.mp (stop (mem_filter.mp hy).1)).1,(mem_filter.mp hy).2⟩
+    have ct : #((row G (Aᶜ \ U) x).image (fun y => (x,y))) + #(row G U x) ≤ #(row G Aᶜ x) := by
+      apply (Nat.add_le_add_right card_image_le _).trans
+      rw [eq,card_sdiff_add_card_eq_card sub]
+    have := Nat.mul_le_mul_left (m^2) ct
+    rw [mul_add] at this
+    rw [filt]
+    omega
+  have le : m^2 * #(row G A x) ≤ m^2 * #(row G Aᶜ x) + surcharge G A n :=
+    not_lt.mp fun lt => h (start (mem_filter.mpr ⟨hx,lt⟩))
   simp only [P,ite_eq_right h,min_eq_left le,add_zero]
   exact Nat.mul_le_mul_left _ card_image_le
+
+lemma score_cut (G : SimpleGraph V) (A : Finset V) (m n : ℕ) :
+    let U := selected G A m n
+    ∃ r : ℕ, Cut G (↑(A ∪ U) : Set V) r ∧ m^2*r + surcharge G A n * #U ≤ score G A m n := by
+  intro U
+  obtain ⟨r,cut,paid⟩ := grouped_cut G A U m n (Subset.rfl) (filter_subset _ _)
+  rw [extra_selected,add_zero] at paid
+  exact ⟨r,cut,by omega⟩
+
+def saved (G : SimpleGraph V) (A U : Finset V) (n : ℕ) :=
+  (surcharge G A n + 2*n - 2*(2*#A+#U))*#U
+
+def Affordable (G : SimpleGraph V) (A U : Finset V) (m n : ℕ) :=
+  score G A m n + extra G A U m n ≤ 2*#A*(n-#A) + saved G A U n + m^2*volume G U
+
+lemma affordable_cut (G : SimpleGraph V) (A U : Finset V) (m n : ℕ)
+    (hn : Fintype.card V ≤ n) (start : selected G A m n ⊆ U) (stop : U ⊆ fringe G A)
+    (le : Affordable G A U m n) :
+    let S : Set V := ↑(A ∪ U)
+    ∃ r, Cut G S r ∧ (m:ℝ)^2*r ≤ 2*(Fintype.card ↥S:ℝ)*(n-Fintype.card ↥S) := by
+  intro S
+  obtain ⟨r,cut,paid⟩ := grouped_cut G A U m n start stop
+  have dis : Disjoint A U := by
+    exact disjoint_left.mpr fun x ha hu => mem_compl.mp
+      (mem_filter.mp (stop hu)).1 ha
+  have size : Fintype.card ↥S = #A + #U := by
+    exact (Fintype.card_coe (A ∪ U)).trans (card_union_of_disjoint dis)
+  have bound : #U ≤ #(fringe G A) := card_le_card stop
+  have offset : 2*(2*#A+#U) ≤ surcharge G A n + 2*n := by unfold surcharge; omega
+  have refund : saved G A U n + 2*(2*#A+#U)*#U = (surcharge G A n + 2*n)*#U := by
+    unfold saved
+    rw [← add_mul,Nat.sub_add_cancel offset]
+  have side : #A ≤ n := (card_le_univ _).trans hn
+  have eq := Nat.sub_add_cancel side
+  have num : m^2*r + 2*(#A+#U)*(#A+#U) ≤ 2*(#A+#U)*n := by
+    linarith only [paid.trans le,refund,
+      congrArg (fun z => 2*#A*z) eq]
+  refine ⟨r,cut,?_⟩
+  rw [size,mul_sub,le_sub_iff_add_le]
+  exact_mod_cast num
 
 lemma selected_cut (G : SimpleGraph V) (A : Finset V)
     (hn : Fintype.card V ≤ n) (le : score G A m n ≤ 2*#A*(n-#A)) :
     let S : Set V := ↑(A ∪ selected G A m n)
     ∃ r, Cut G S r ∧ (m:ℝ)^2*r ≤ 2*(Fintype.card ↥S:ℝ)*(n-Fintype.card ↥S) := by
-  intro S
-  let U := selected G A m n
-  obtain ⟨r,cut,paid⟩ := score_cut G A m n
-  have dis : Disjoint A U := by
-    exact disjoint_left.mpr fun x ha hu => mem_compl.mp
-      (mem_filter.mp (mem_filter.mp hu).1).1 ha
-  have size : Fintype.card ↥S = #A + #U := by
-    exact (Fintype.card_coe (A ∪ U)).trans (card_union_of_disjoint dis)
-  have bound : #U ≤ #(fringe G A) := card_le_card (filter_subset _ _)
-  have offset : 2*(2*#A+#U) ≤ surcharge G A n + 2*n := by unfold surcharge; omega
-  have side : #A ≤ n := (card_le_univ _).trans hn
-  have eq := Nat.sub_add_cancel side
-  have num : m^2*r + 2*(#A+#U)*(#A+#U) ≤ 2*(#A+#U)*n := by
-    linarith only [paid.trans le,Nat.mul_le_mul_left (#U) offset,
-      congrArg (fun z => 2*#A*z) eq]
-  refine ⟨r,cut,?_⟩
-  rw [size,mul_sub,le_sub_iff_add_le]
-  exact_mod_cast num
+  apply affordable_cut G A _ m n hn Subset.rfl (filter_subset _ _)
+  unfold Affordable
+  rw [extra_selected]
+  omega
 
 theorem forced_score (h : Circuit G (2*k+1) C) (hg : OddGirthAtLeast G (2*k+1))
     (hm : 41 ≤ 2*k+1) (he : Expands G k n) (hn : Fintype.card V ≤ n)

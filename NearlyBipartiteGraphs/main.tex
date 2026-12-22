@@ -28,7 +28,7 @@
   keywordstyle=[3]\color{sort},
   literate=
     {ˢ}{{\({}^{\mathrm s}\)}}1 {⊂}{{\(\subsetneq\)}}1 {↑}{{\(\uparrow\)}}1
-    {∅}{{\(\emptyset\)}}1 {▸}{{\(\triangleright\)}}1
+    {∪}{{\(\cup\)}}1 {∅}{{\(\emptyset\)}}1 {▸}{{\(\triangleright\)}}1
     {↪}{{\(\hookrightarrow\)}}2 {¬}{{\(\neg\)}}1 {∩}{{\(\cap\)}}1
     {ρ}{{\(\rho\)}}1 {τ}{{\(\tau\)}}1 {↔}{{\(\leftrightarrow\)}}2
     {↥}{{\(\uparrow\)}}1 {ᶜ}{{\({}^{\mathrm c}\)}}1
@@ -81,7 +81,7 @@ union of the common neighborhoods of cycle vertices two steps apart.
 If $A$ dominates $G$, then $X_e(G)\leq n^2/g^2$ whenever
 $|V(G)\setminus A|\leq13n/(10g)$ or $G-A$ is $d$-degenerate
 with $5gd\leq n$. Without domination, the same bound holds for
-$|V(G)\setminus A|\leq440n/(509g)$.
+$|V(G)\setminus A|\leq3577n/(3392g)$.
 For vertex deletions, we give an upper bound of
 $(2+\delta)\varepsilon^{-1}\log(K/\varepsilon)$ for each $\delta>0$,
 where $K$ depends only on $\delta$. For all sufficiently small
@@ -232,15 +232,27 @@ A smaller remainder allows us to drop domination altogether. The
 vertices outside $A_q$ may even lie in other components.
 
 \begin{theorem}\label{thm:free}
-Let $G$ have order $n$ and odd girth $g\geq41$. Fix a $g$-cycle and
-an integer $q\geq1$ such that
+Let $G$ have order $n$ and odd girth $g\geq41$. Fix a $g$-cycle
+and put $r_q=|V(G)\setminus A_q|$, $D=n/g$. Each of the following
+conditions implies $X_e(G)\leq D^2$.
+\begin{enumerate}
+\item $r_1\leq(3577/3392)D$.
+\item $g\geq221$ and for integers $q\geq1$, $L\geq0$ with
+$q+L\leq\lfloor g/6\rfloor+1$,
+\begin{equation}\label{eq:depths}
+ r_q\leq \frac{56-7\cdot8^{-L}}{53}D.
+\end{equation}
+\item For some integer $q\geq1$, $r_q\leq(440/509)D$ and
 \begin{equation}\label{eq:margin}
  4(q+1)\leq g,\qquad 128g\leq7\bigl(g-4(q+1)\bigr)^2.
 \end{equation}
-If $|V(G)\setminus A_q|\leq440n/(509g)$, then $X_e(G)\leq n^2/g^2$.
-In particular, one can take $q=1$ for all $g\geq41$ and
-$q=\lfloor g/6\rfloor$ for $g\geq221$.
+\end{enumerate}
 \end{theorem}
+
+For example, at $q=\lfloor g/6\rfloor$ the second condition allows
+$r_q\leq(441/424)D$. At smaller depths each additional step reduces
+the difference from $(56/53)D$ by a factor of eight. The third
+condition reaches depths approaching $g/4$ as $g$ grows.
 
 We extend $g$ colorings of the cycle simultaneously. Near the cycle
 we bound how often each edge has equal colors at its ends. Farther
@@ -1677,138 +1689,190 @@ has no neighbor in $A_t$, by Corollary~\ref{cor:deep} with
 $t=1+\lfloor(g-36)/4\rfloor$. In particular $d_H(x)<r_t$.
 
 \subsection{Coloring beyond the neighborhood of the cycle}\label{sec:free}
-Assume the hypotheses on $g$ and $q$ in Theorem~\ref{thm:free}.
+Let $g\geq41$ be the odd girth. Fix a $g$-cycle, a depth $q\geq1$
+and a number $\alpha\geq7/4$. We will use the conditions
+\begin{equation}\label{eq:room}
+ 4(q+1)+24\leq g,\qquad
+ 4(q+1)+8j>g\ \Longrightarrow\ 5g\leq8\alpha j^2
+ \quad(j\geq3,\ j\in\mathbb Z).
+\end{equation}
+The first inequality allows short walks to be projected to the cycle.
+The second lets us stop projecting when the walks become too long.
+
 Put $S=A_{q+1}$, $T=S\setminus A_q$, $R=V(G)\setminus S$ and $r=|R|$.
 Color $S$ by its labels as in Theorem~\ref{thm:sweep}. For every
 $x\in R$ with a neighbor in $S$, fix one such neighbor $p(x)$,
-preferring $A_q$ whenever possible. In each coloring we require
-$x$ to have the color opposite to that of $p(x)$.
+preferring $A_q$ whenever possible. We require $x$ to have the color
+opposite to that of $p(x)$ in all $g$ colorings.
 
 \paragraph{The cost of cutting out a ball.}
-For an integer $j\geq1$ put
-\[
- L_j=\begin{cases}
-  8j-1 &\text{if }7j^2<2g,\\
-  g &\text{otherwise}.
- \end{cases}
-\]
-We use $L_j$ to bound the number of colorings in which a boundary
-edge can be monochromatic. We take distances between components
-to be infinite.
+For $x\in U\subseteq R$, put $M=|U|$ and
+$b_h=|\{y\in U:d_G(x,y)<h\}|$. We measure distances in $G$ throughout,
+taking them to be infinite between components. Write
+$B_i=\{y\in U:d_G(x,y)\leq i\}$ and $a_i=b_{i+1}-b_i$.
+Then $e(B_i,U\setminus B_i)\leq a_i a_{i+1}$.
+If each edge leaving $B_i$ within $U$ is monochromatic at most
+$L_i$ times, we want
+\begin{equation}\label{eq:remote}
+ L_i a_i a_{i+1}\leq\alpha\bigl(M^2-(M-b_{i+1})^2\bigr).
+\end{equation}
 
 \begin{lemma}\label{lem:window}
-For $j\geq2$, $U\subseteq R$ and $x\in U$, some integer $i$ with
-$0\leq i\leq2j-2$ gives a set $B=\{y\in U:d_G(x,y)\leq i\}$ satisfying
-\begin{equation}\label{eq:remote}
- L_j e(B,U\setminus B)\leq
- \tfrac{11}{5}\bigl(|U|^2-|U\setminus B|^2\bigr).
-\end{equation}
+Under~\eqref{eq:room}, each row of the table admits a radius $i$
+satisfying~\eqref{eq:remote}. In the last two rows $j\geq3$.
+\[
+\begin{array}{c|c|c|c}
+ \text{distance bound }d & \text{walk length bound }k &
+  \text{radii }i & L_i\\ \hline
+ 4 & 6 & 0,2 & 11+i\\
+ 5 & 8 & 0,1,3 & 14+i\\
+ 2j+1\ \text{if }4(q+1)+8j\leq g & 4j-1 & 0,2,\ldots,2j-2 & 8j-1\\
+ \text{unrestricted if }4(q+1)+8j>g & \text{none} & 0,2,\ldots,2j-2 & g
+\end{array}
+\]
 \end{lemma}
 \begin{proof}
-First, $L_j\sin^2(\pi/(4j))\leq11/5$. At $j=2$ the left side is
-$15(2-\sqrt2)/4<11/5$. For $j\geq3$ we have $2L_j\leq7j^2$,
-so $\sin z\leq z$ for $z\geq0$ gives an upper bound
-$7\pi^2/32<35/16<11/5$.
+For the first two rows it suffices to take $\alpha=7/4$.
+If radius zero fails, cancel $b_1>0$ to obtain
+\[
+ 14M<4L_0 b_2+(7-4L_0)b_1\leq 4L_0 b_2.
+\]
+For the final radius of either row, put $z=M-b_i$, $y=M-b_{i+1}$
+and $L=L_i$. Then $a_i a_{i+1}\leq(z-y)y$. Completing the square gives
+\[
+ (4L-7)\bigl(7(M^2-y^2)-4L(z-y)y\bigr)
+ =\bigl((4L-7)y-2Lz\bigr)^2+7(4L-7)M^2-4L^2z^2.
+\]
+In the first row $z=M-b_2\leq15M/22$ and $L=13$.
+Thus $(26z)^2\leq315M^2$, as required.
+In the second row $b_2>M/4$. If radius one also fails, then
+$60b_2(b_3-b_2)>7b_2(2M-b_2)$. Hence $b_3>2M/5$ and
+$z=M-b_3<3M/5$. With $L=17$ we get $(34z)^2\leq427M^2$.
 
-Put $M=|U|$, $b_h=|\{y\in U:d_G(x,y)<h\}|$ and
-$\theta_h=\arccos((M-b_h)/M)$. Since $\theta_0=0$ and
-$\theta_{2j}\leq\pi/2$, one of the $j$ differences
-$\theta_{i+2}-\theta_i$ with $i$ even is at most $\pi/(2j)$.
-Take this $i$ and put $u=(\theta_{i+2}+\theta_i)/2$,
-$v=(\theta_{i+2}-\theta_i)/2$ and $y=M-b_{i+1}=|U\setminus B|$.
-An edge leaving $B$ within $U$ joins layers $i$ and $i+1$. Hence
-\begin{align*}
- e(B,U\setminus B)
- &\leq (b_{i+1}-b_i)(b_{i+2}-b_{i+1})\\
- &=(M^2-y^2)\sin^2 v-(M\cos u-y\cos v)^2.
-\end{align*}
-Now $0\leq v\leq\pi/(4j)$, giving~\eqref{eq:remote}.
+For the last two rows set $\theta_h=\arccos((M-b_h)/M)$.
+Since $\theta_0=0$ and $\theta_{2j}\leq\pi/2$, some even
+$i\leq2j-2$ has $\theta_{i+2}-\theta_i\leq\pi/(2j)$.
+The product identity in the proof of Lemma~\ref{GwSOD-mainlemma}
+gives $a_i a_{i+1}\leq(M^2-(M-b_{i+1})^2)\sin^2(\pi/(4j))$.
+In both rows $5L_i\leq8\alpha j^2$, by $j\geq3$ in the third row
+and~\eqref{eq:room} in the fourth. Now use $\sin u\leq u$ for
+$u\geq0$ and $\pi^2<10$.
 \end{proof}
+
+The dependence of $L_i$ on $i$ matters even in the first row.
+For example, take the numerical layer sizes $(1,30,29,40)$ with
+$M=100$ and $\alpha=7/4$. At radius zero the left side of
+\eqref{eq:remote} is $330$ against $1393/4$. Raising $L_0$ from
+$11$ to $12$ gives $360$, which is too large. Radius two also
+fails, since $13\cdot29\cdot40>7(100^2-40^2)/4$.
 
 \begin{lemma}\label{lem:remote}
-The $g$ colorings of $S$ extend to $G$ respecting all the choices
-$p(x)$, with at most $11r^2/5$ monochromatic edges in $G[R]$
-summed over the colorings.
+Under~\eqref{eq:room}, the $g$ colorings of $S$ extend to $G$
+respecting the choices $p(x)$, with at most $\alpha r^2$
+monochromatic edges in $G[R]$ summed over the colorings.
 \end{lemma}
 \begin{proof}
-We prove the corresponding assertion for $U\subseteq R$ with
-bound $11|U|^2/5$, by induction on $(j,|U|)$ in lexicographic order,
-where $j\geq1$ and $4j<g$. Distances and walks always refer to $G$,
-so removing vertices from $U$ preserves all available walks.
+We prove the statement for $U\subseteq R$ with bound $\alpha|U|^2$.
+At a stage $(d,k)$ we assume that every vertex in $U$ can reach
+$S$ in at most $d$ steps. We require each vertex to have a fixed
+walk of length at most $k$ to $S$ that determines all its colors.
+Use the color at the endpoint, reversed for odd length.
+At an unrestricted stage both the assumption and the walk
+requirement disappear.
 
-When $7j^2<2g$ we assume in addition that every vertex in $U$
-can reach $S$ in at most $2j+1$ steps. In this case we also require
-that for each vertex a fixed walk of length less than $4j$ to $S$
-determines its colors. In each coloring take the color at the endpoint
-in $S$ and reverse it if the length is odd.
+For adjacent vertices with such walks of lengths $l,l'$, concatenate
+the reversed first walk, their edge and the second walk.
+If $4(q+1)+l+1+l'<g$, Lemma~\ref{lem:labels} gives a walk of
+length $l+1+l'$ between the labels on $C$. The original edge can
+be monochromatic only when the exceptional cycle edge occurs on
+this walk. Its cost is therefore at most $l+1+l'$.
 
-Under this extra requirement, join the walks for adjacent vertices
-by their common edge, reversing the first walk. The resulting walk
-between vertices in $S$ has length $d\leq8j-1$. By~\eqref{eq:margin},
-$7j^2<2g$ implies $4(q+1)+8j\leq g$. Lemma~\ref{lem:labels}
-therefore gives a walk of length $d$ on $C$ between the labels.
-If the exceptional cycle edge is absent from this walk, the endpoint
-colors alternate along it, so the original adjacent vertices have
-opposite colors. Thus their edge is monochromatic at most $L_j$
-times. When $7j^2\geq2g$ the same bound holds trivially.
+Start at $(3,3)$, choosing the edge to $p(x)$ whenever prescribed.
+Every edge costs at most seven. Since $G[U]$ is triangle-free,
+the edge estimate in Section~\ref{sec:tails} gives total cost at
+most $7|U|^2/4$. Next use $(4,6)$ and $(5,8)$, then the stages
+in the last two rows of Lemma~\ref{lem:window} for increasing $j$
+from $3$ through $\lfloor g/8\rfloor+1$. In these stages $4j<g$,
+and the final stage is unrestricted.
 
-At $j=1$ choose walks of length at most three, using the edge to
-$p(x)$ whenever prescribed. Each edge costs at most seven over all
-colorings. As $G[U]$ is triangle-free, the edge estimate in
-Section~\ref{sec:tails} gives total cost at most $7|U|^2/4$.
+At each new stage induct on $|U|$. If every vertex is within the
+previous distance bound, use the preceding stage. Its walk length
+bound suffices whenever walks are required. Otherwise take a vertex
+$x$ beyond the preceding distance bound, which is $3$, $4$ or
+$2j-1$, respectively. For the radius $i$ in Lemma~\ref{lem:window},
+$i+1$ is at most this preceding bound. Thus no vertex of $B_i$
+has a neighbor in $S$. Apply induction to $U\setminus B_i$
+at the current stage, using $x\in B_i$.
 
-Let $j\geq2$. If every vertex in $U$ can reach $S$ in at most
-$2j-1$ steps, apply induction at $j-1$. Whenever walks are required
-at $j$, the shorter walks from that step suffice. Otherwise choose
-$x\in U$ with no such walk and take $B$ from Lemma~\ref{lem:window}.
-No vertex of $B$ has a neighbor in $S$, since $i+1\leq2j-1$.
-Apply induction to $U\setminus B$ at the same $j$, using $x\in B$.
-
-Color $B$ by the parity of distance from $x$. This is proper because
-an edge within a layer would give an odd closed walk of length at
-most $2i+1<g$. When walks are required, choose a walk of length
-at most $2j+1$ from $x$ to $S$ to determine the colors of $x$.
-Prepending a shortest path to $x$ gives each vertex of $B$ a walk
-of length at most $i+2j+1<4j$ giving exactly its assigned colors.
-Otherwise either color at $x$ suffices. Each edge from $B$ to
-$U\setminus B$ now costs at most $L_j$, and~\eqref{eq:remote}
-bounds the increase in cost by the difference of the two inductive
-bounds.
-
-Finally take $U=R$ and $j=\lfloor g/8\rfloor$. Then $4j<g$ and
-$7j^2\geq2g$ since $j\geq5$ and $g\leq8j+7$. This removes the
-extra assumption on distances.
+Color $B_i$ by parity of distance from $x$. This is proper since
+an edge within a layer gives an odd closed walk of length at most
+$2i+1<g$. When walks are required, choose a walk from $x$ to $S$
+of length at most $d$. Prepending a shortest path to $x$ gives
+each vertex in $B_i$ a walk of length at most $d+i\leq k$.
+Each edge to $U\setminus B_i$ costs at most $d+i+1+k\leq L_i$
+by the projection argument, since $4(q+1)+L_i<g$ in these rows.
+At an unrestricted stage either color at $x$ suffices and $L_i=g$
+is automatic. Inequality~\eqref{eq:remote} pays for the boundary,
+as $|U\setminus B_i|=M-b_{i+1}$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:free}]
-Write $D=n/g$, $t=459D/509$ and let $w_i$ count vertices of $S$
-with label $i$. In the extensions from Lemma~\ref{lem:remote} let
-$F_i$ count monochromatic edges meeting $R$ in coloring $i$.
-As in Theorem~\ref{thm:sweep}, edges from $R$ to $A_q$ cost nothing
-and edges from $R$ to $T$ cost at most two each. Since $r+|T|=r_q$,
+\paragraph{Combining the estimates at successive depths.}
+Write $D=n/g$ and let $w_i$ count vertices of $S$ with label $i$.
+In Lemma~\ref{lem:remote} let $F_i$ count monochromatic edges
+meeting $R$ in coloring $i$. As in Theorem~\ref{thm:sweep}, edges
+from $R$ to $A_q$ cost nothing and edges from $R$ to $T$ cost at
+most two each. Every edge counted lies in $G[R_q]$. Consequently
 \begin{equation}\label{eq:total}
- \sum_i F_i\leq \tfrac{11}{5}r^2+2r|T|
- \leq \tfrac{11}{5}r_q r\leq (D+t)r.
+ \sum_i F_i\leq\bigl(2r_q+(\alpha-2)r_{q+1}\bigr)r_{q+1},
+ \qquad F_i\leq E_q\leq r_q^2/4.
 \end{equation}
-We can also bound each individual $F_i$. All edges counted lie in
-$G[R_q]$, so
-\[
- F_i\leq E_q\leq r_q^2/4\leq (220D/509)^2=D^2-t^2.
-\]
-If every coloring costs more than $D^2$, then
-$w_iw_{i+1}+F_i>D^2$ for every $i$. Thus $s_i=w_i+w_{i+1}>2t$.
-For $s_i\leq2D$ this gives
+Suppose $t\geq0$ and $t^2+r_q^2/4\leq D^2$. If every coloring costs
+more than $D^2$, then $w_iw_{i+1}+F_i>D^2$ so $s_i=w_i+w_{i+1}>2t$.
+For $s_i\leq2D$ we get
 \[
  2F_i>2D^2-s_i^2/2=(D+s_i/2)(2D-s_i)\geq(D+t)(2D-s_i).
 \]
 For $s_i>2D$ the last expression is negative. Since
-$\sum_i s_i=2(n-r)$, summation gives $\sum_iF_i>(D+t)r$,
-contradicting~\eqref{eq:total}.
+$\sum_i s_i=2(n-r_{q+1})$, summing gives
+$\sum_i F_i>(D+t)r_{q+1}$. Thus a counterexample requires
+\begin{equation}\label{eq:necessary}
+ 2r_q+(\alpha-2)r_{q+1}>D+t.
+\end{equation}
 
-For $q=1$, $7(g-8)^2-128g$ is positive at $41$ and increasing
-thereafter. For $q=\lfloor g/6\rfloor$ and $g\geq221$ put
-$d=g-4(q+1)$. Then $d\geq69$ and $g\leq3d+12$, giving
-$7d^2\geq128g$.
+\begin{proof}[Proof of Theorem~\ref{thm:free}]
+First suppose~\eqref{eq:room} holds with $\alpha=7/4$ at depths
+$q,\ldots,q+L-1$ and with $\alpha=2$ at $q+L$.
+Assume~\eqref{eq:depths} and take $t=45D/53$.
+Since $r_q\leq56D/53$ and $28^2+45^2=53^2$, the same $t$ works
+at every depth. Put $\Delta_h=56D-53r_h$.
+If $X_e(G)>D^2$, inequality~\eqref{eq:necessary} gives
+\[
+ \Delta_{h+1}>8\Delta_h\quad(q\leq h<q+L),
+ \qquad \Delta_{q+L}<7D.
+\]
+But $\Delta_q\geq7D/8^L$, a contradiction even for $L=0$.
+
+For the first condition take $q=1$ and $L=2$.
+To verify~\eqref{eq:room} at depth two with $\alpha=7/4$,
+$g<12+8j$ implies $j\geq4$ and $5g\leq14j^2$.
+At depth three use $g<16+8j$ and $j\geq4$ to get $5g\leq16j^2$.
+The first inequality of~\eqref{eq:room} holds since $g\geq41$,
+and decreasing the depth preserves both inequalities.
+
+For the second condition put $u=\lfloor g/6\rfloor$. At depth $u$,
+$g<4(u+1)+8j$ implies $g<12+24j$, so $j\geq9$. For $j\geq10$
+we have $5g\leq14j^2$. For $j=9$ the only possible value above
+$226$ is $227$, which fails $g<4(u+1)+72$. Thus $5g\leq14j^2$
+also in this case. At depth $u+1$, $g<4(u+2)+8j$ gives
+$g<24+24j$, hence $j\geq9$ and $5g\leq16j^2$.
+Also $4(u+2)+24\leq g$, proving the required conditions.
+
+Finally~\eqref{eq:margin} implies $4(q+1)+8j\leq g$ whenever
+$7j^2<2g$. Taking $j=3$ and then using $5g\leq35j^2/2$
+when $7j^2\geq2g$ gives~\eqref{eq:room} with $\alpha=11/5$.
+Take $t=459D/509$. Then $t^2+r_q^2/4\leq D^2$ since
+$459^2+220^2=509^2$. The left side of~\eqref{eq:necessary}
+is at most $11r_q/5\leq D+t$.
 \end{proof}
 
 \subsection{Common neighbors from several shortest odd cycles}\label{sec:patches}
@@ -1832,8 +1896,8 @@ Under the hypotheses on $g,q$ in Theorem~\ref{thm:free}, put
        \bigl(N(D_{i-1})\cap N(E_{i+1})\bigr),
 \]
 where $i$ runs over all indices. Then $P_q\subseteq A_q$. In
-particular, $|V(G)\setminus P_q|\leq440n/(509g)$ implies
-$X_e(G)\leq n^2/g^2$.
+each condition of Theorem~\ref{thm:free} one may replace $r_q$
+by $|V(G)\setminus P_q|$.
 \end{corollary}
 \begin{proof}
 In a step of cost $p$, walk backwards $a$ steps from $E_i$ to
@@ -1851,8 +1915,10 @@ $c_{i+q}$ defining $A_q$. Apply Theorem~\ref{thm:free}.
 Thus a copy of $K_{2,t}$ with its two centers at these positions
 contributes all $t$ common neighbors. In the subgraph $H$ of
 Corollary~\ref{cor:residual}, if a $g$-cycle exists, every choice of
-the initial cycle leaves more than $440N/(509g)$ vertices outside
-$P_q$ for each $q$ satisfying~\eqref{eq:margin}.
+the initial cycle therefore leaves more than $441N/(424g)$ vertices
+outside $P_{\lfloor g/6\rfloor}$. More generally, for
+$1\leq q\leq\lfloor g/6\rfloor+1$ the number outside $P_q$ exceeds
+$(56-7\cdot8^{-L})N/(53g)$ with $L=\lfloor g/6\rfloor+1-q$.
 
 \subsection{Choosing a cut by local degrees}\label{sec:fringe}
 When $r_1$ is too large for Theorem~\ref{thm:free}, we can still
@@ -1870,26 +1936,40 @@ in $A$ and in $V(H)\setminus A$, respectively. Set
  P=\sum_{x\in B}\min\{p_x,t_x\}.
 \]
 
+Let $U_0=\{x\in B:t_x<p_x\}$. This choice minimizes the sum
+of the individual terms. Adding vertices to $U_0$ can still decrease
+the boundary because the sum counts edges between selected vertices
+twice. For $U_0\subseteq U\subseteq B$ write $u=|U|$ and put
+\[
+ Q(U)=\sum_{x\in U\setminus U_0}(t_x-p_x),\qquad
+ J(U)=u(\lambda+2n-4a-2u).
+\]
+Both are nonnegative, the latter because $u\leq b$.
+
 \begin{lemma}\label{lem:select}
-If $r_1\leq13N/(10g)$ and $P\leq2a(n-a)$, then
-$S=A\cup\{x\in B:t_x<p_x\}$, of size $s$, satisfies
+Suppose $r_1\leq13N/(10g)$ and $U_0\subseteq U\subseteq B$. If
+\begin{equation}\label{eq:credit}
+ P+Q(U)\leq2a(n-a)+J(U)+2g^2|E(H[U])|,
+\end{equation}
+then $S=A\cup U$, of size $s$, satisfies
 \[
  X_e(H[S])\leq s^2/g^2,\qquad g^2|\partial_H S|\leq2s(n-s).
 \]
+In particular $P\leq2a(n-a)$ suffices with $U=U_0$.
+If $H[U]$ contains $p$ vertex-disjoint copies of $K_{2,t}$, one
+may replace the last term of~\eqref{eq:credit} by $4g^2pt$.
 \end{lemma}
 \begin{proof}
 The internal bound follows from Corollary~\ref{cor:rimside}.
-Put $U=S\setminus A$ and $u=|U|$. Each boundary edge incident
-with $A$ has its other endpoint in $B\setminus U$. The terms $p_x$
-there pay for all these edges. The terms $t_x$ on $U$ pay for
-the remaining boundary edges and contribute an extra $\lambda u$.
-Consequently
-\[
- g^2|\partial_H S|+\lambda u\leq P.
-\]
-Since $u\leq b$, we have
-$2s(n-s)=2a(n-a)+2u(n-2a-u)\geq2a(n-a)-\lambda u$,
-which proves the second inequality.
+Each boundary edge incident with $A$ goes to $B\setminus U$.
+The degrees into $\bar A$ summed over $U$ count the remaining
+boundary edges once and the edges inside $U$ twice. Thus
+\begin{align*}
+ P+Q(U)&=\sum_{x\in B\setminus U}p_x+\sum_{x\in U}t_x\\
+ &=g^2|\partial_H S|+2g^2|E(H[U])|+\lambda u.
+\end{align*}
+Now $2s(n-s)=2a(n-a)+J(U)-\lambda u$. The boundary bound follows,
+and the copies contribute at least $2pt$ internal edges.
 \end{proof}
 
 \begin{corollary}\label{cor:local}
@@ -1897,7 +1977,8 @@ Let $G$ have order $n$ and odd girth at least $g=2k+1\geq41$.
 Suppose every nonempty induced subgraph $H$ of order $N$ with
 $\delta(H)\leq4N/(3g-4)$ has either a ball $B_i$ with $i<k$
 and $g^2 e_i\leq2nb_{i+1}$, or a $g$-cycle satisfying
-$r_1\leq13N/(10g)$ and $P\leq2a(n-a)$. Then $X_e(G)\leq n^2/g^2$.
+$r_1\leq13N/(10g)$ and~\eqref{eq:credit} for some
+$U_0\subseteq U\subseteq B$. Then $X_e(G)\leq n^2/g^2$.
 \end{corollary}
 \begin{proof}
 Induct with bound $nN/g^2$ as in Theorem~\ref{thm:split}. Above
@@ -1907,8 +1988,13 @@ join the two colorings by~\eqref{eq:join}.
 \end{proof}
 
 In particular, for the subgraph $H$ in Corollary~\ref{cor:residual},
-every $g$-cycle with $r_1\leq13N/(10g)$ satisfies $P>2a(n-a)$,
-by Lemma~\ref{lem:select} and~\eqref{eq:expand}.
+every $g$-cycle with $r_1\leq13N/(10g)$ forces the strict reverse
+of~\eqref{eq:credit} for every $U_0\subseteq U\subseteq B$,
+by Lemma~\ref{lem:select} and~\eqref{eq:expand}. In particular, if
+$U$ contains $p$ disjoint copies of $K_{2,t}$, then
+\[
+ P+Q(U)>2a(n-a)+J(U)+4g^2pt.
+\]
 
 \section{Extremal bounds and open problems}\label{sec:extrema}
 Write $M_i(n,\varepsilon)=\max_{G\in\mathcal G_{n,\varepsilon}} X_i(G)$
@@ -2032,10 +2118,9 @@ common neighbors to find a set satisfying~\eqref{eq:split}?
 When $H$ contains a $g$-cycle, can one align the centers of enough
 copies on cycles in $\mathcal C_q$ to meet the coverage threshold
 in Corollary~\ref{cor:pool}? The packing alone gives neither these
-positions nor near coverage. If $r_1\leq13N/(10g)$, can the packing
-force enough edges inside the set $U$ of Lemma~\ref{lem:select}
-to offset the excess $P-2a(n-a)$? Each such edge contributes
-$2g^2$ to $P$ and nothing to the boundary.
+positions nor near coverage. If $r_1\leq13N/(10g)$, can one find
+enough copies entirely in $B$ with sufficiently small total $Q(U)$
+to meet~\eqref{eq:credit} by adding their vertices to $U_0$?
 More generally,
 can one combine the disjoint sets in Lemma~\ref{lem:packing} to
 violate~\eqref{eq:expand}?
@@ -3613,113 +3698,195 @@ theorem split (hm : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseIn
 \end{lstlisting}
 
 \clearpage
-\subsection{Colorings at arbitrary distances}
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RemoteBall.lean}{\texttt{RemoteBall.lean}}, \texttt{toll} is $L_j$ with $m=g$.
-The inequality in Lemma~\ref{lem:window} uses the following
-trigonometric estimate. The function \texttt{tint} transports a
-cycle color along a walk of length $d$.
+\subsection{Short distances from the prescribed colors}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RemoteBall.lean}{\texttt{RemoteBall.lean}} the inequality~\eqref{eq:remote} is scaled
+by $20$, so $c=20\alpha$ is integral for all three choices in
+Theorem~\ref{thm:free}. The first two rows of Lemma~\ref{lem:window}
+are proved in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/ShortWindows.lean}{\texttt{ShortWindows.lean}}. The parameter $k$ of
+\texttt{Choice} is the sum of the two bounds $d$ and $k$ in the table.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-def toll (m j : ℕ) := if 7*j^2 < 2*m then 8*j-1 else m
+def Window (b : ℕ → ℝ) (n : ℝ) (i L c : ℕ) :=
+  20*(L:ℝ)*(b (i+1)-b i)*(b (i+2)-b (i+1)) ≤
+    c*(n^2-(n-b (i+1))^2)
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def Choice (m D k c : ℕ) :=
+  ∀ (b : ℕ → ℝ) {n : ℝ}, 0 < n → Monotone b → b 0 = 0 → (∀ i, b i ≤ n) →
+    ∃ i L, i ≤ D ∧ Window b n i L c ∧ (k < m → k+i+1 ≤ L) ∧ (m ≤ k → m ≤ L)
 
-lemma rate (hm : 41 ≤ m) (hj : 2 ≤ j) :
-    (toll m j:ℝ)*sin (π/(4*j))^2 ≤ 11/5 := by
-  by_cases h : j = 2
-  · subst j
-    have eq : toll m 2 = 15 := by unfold toll; norm_num; omega
-    rw [eq]
+lemma fourth (hm : 41 ≤ m) (lo : 35 ≤ c) : Choice m 2 10 c := by
+  intro b n hn mono h0 top
+  by_cases h : Window b n 0 11 c
+  · exact ⟨0,11,by decide,h,by omega,by omega⟩
+  have fail := first_failure lo mono h0 top h
+  norm_num at fail
+  have lim : 22*(n-b 2) ≤ 15*n := by linarith [mono (by decide : 0 ≤ 1)]
+  refine ⟨2,13,le_rfl,window_of_four lo mono h0 top ?_,by omega,by omega⟩
+  norm_num
+  have sq := pow_le_pow_left₀ (mul_nonneg (by norm_num) (sub_nonneg.mpr (top 2))) lim 2
+  linarith only [sq,sq_nonneg n,sq_nonneg (45*(n-b 3)-26*(n-b 2)),
+    mul_le_mul_of_nonneg_left (top 4) (sub_nonneg.mpr (mono (by decide : 2 ≤ 3)))]
+
+lemma fifth (hm : 41 ≤ m) (lo : 35 ≤ c) : Choice m 3 13 c := by
+  intro b n hn mono h0 top
+  by_cases h : Window b n 0 14 c
+  · exact ⟨0,14,by decide,h,by omega,by omega⟩
+  by_cases h' : Window b n 1 15 c
+  · exact ⟨1,15,by decide,h',by omega,by omega⟩
+  have fail := first_failure lo mono h0 top h
+  norm_num at fail
+  have pos : 0 ≤ b 1 := h0 ▸ mono (by decide : 0 ≤ 1)
+  have lb : n ≤ 4*b 2 := by linarith
+  have more : 7*(2*n-b 2) < 60*(b 3-b 2) := by
+    by_contra! le
+    apply h'
+    apply window_of_four lo mono h0 top
     norm_num
-    rw [div_pow,Real.sq_sqrt (by nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)])]
-    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg 2]
-  have hl : (3:ℝ) ≤ j := by exact_mod_cast (show 3 ≤ j by omega)
-  have upper : 2*(toll m j:ℝ) ≤ 7*(j:ℝ)^2 := by
-    have upper' : 2*toll m j ≤ 7*j^2 := by
-      unfold toll
-      split
-      · have hj' : 3 ≤ j := by omega
-        have : 3*j ≤ j^2 := by simpa [sq] using Nat.mul_le_mul_right j hj'
-        omega
-      · omega
-    exact_mod_cast upper'
-  have le : sin (π/(4*j))^2 ≤ (π/(4*j))^2 :=
-    pow_le_pow_left₀ (sin_nonneg_of_nonneg_of_le_pi (by positivity)
-      ((div_le_iff₀ (by positivity)).mpr (by nlinarith [pi_pos]))) (sin_le (by positivity)) 2
-  apply le_trans (mul_le_mul_of_nonneg_left le (Nat.cast_nonneg (toll m j)))
-  field_simp
-  have bound : π^2 ≤ 10 := by nlinarith [pi_lt_d2, pi_pos]
-  linarith only [mul_le_mul_of_nonneg_right bound (Nat.cast_nonneg (α:=ℝ) (toll m j)),
-    upper,sq_nonneg (j:ℝ)]
+    linarith only [mul_le_mul_of_nonneg_right le (pos.trans (mono (by decide : 1 ≤ 2))),
+      mul_nonneg pos (sub_nonneg.mpr (mono (by decide : 2 ≤ 3)))]
+  have lim : 5*(n-b 3) ≤ 3*n := by linarith
+  refine ⟨3,17,le_rfl,window_of_four lo mono h0 top ?_,by omega,by omega⟩
+  norm_num
+  have sq := pow_le_pow_left₀ (mul_nonneg (by norm_num) (sub_nonneg.mpr (top 3))) lim 2
+  linarith only [sq,sq_nonneg n,sq_nonneg (61*(n-b 4)-34*(n-b 3)),
+    mul_le_mul_of_nonneg_left (top 5) (sub_nonneg.mpr (mono (by decide : 3 ≤ 4)))]
+\end{lstlisting}
 
+\clearpage
+\subsection{Larger distances}
+In \texttt{Room}, $m=g$ and $c=20\alpha$. In the last row of
+Lemma~\ref{lem:window} the value $m$ of \texttt{lengthCap}
+removes the requirement for a walk. The lemma \texttt{window} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RemoteBall.lean}{\texttt{RemoteBall.lean}} gives the trigonometric estimate.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def Room (m q c : ℕ) :=
+  35 ≤ c ∧ 4*(q+1)+24 ≤ m ∧ ∀ j : ℕ, 3 ≤ j → m < 4*(q+1)+8*j → 25*m ≤ 2*c*j^2
+
+def lengthCap (m q j : ℕ) := if 4*(q+1)+8*j ≤ m then 4*j-1 else m
+
+lemma later (space : Room m q c) (hj : 3 ≤ j) :
+    Choice m (2*j-2) (2*j+1+lengthCap m q j) c := by
+  intro b n hn mono h0 top
+  obtain ⟨i,hi,le⟩ := window b hn (by omega : 0 < j) mono h0 top
+  let L := if 4*(q+1)+8*j ≤ m then 8*j-1 else m
+  have bound : 25*L ≤ 2*c*j^2 := by
+    unfold L
+    split
+    · have low := Nat.mul_le_mul_right (j^2) space.1
+      have : 3*j ≤ j^2 := by simpa [sq] using Nat.mul_le_mul_right j hj
+      rw [mul_assoc]
+      omega
+    · exact space.2.2 j hj (by omega)
+  refine ⟨i,L,by omega,?_,?_,?_⟩
+  · have rate : 20*(L:ℝ)*sin (π/(4*j))^2 ≤ c := by
+      have lower : (3:ℝ) ≤ j := by exact_mod_cast hj
+      have lim : 25*(L:ℝ) ≤ 2*c*(j:ℝ)^2 := by exact_mod_cast bound
+      have trig : sin (π/(4*j))^2 ≤ (π/(4*j))^2 := pow_le_pow_left₀ (sin_nonneg_of_nonneg_of_le_pi (by positivity)
+        ((div_le_iff₀ (by positivity)).mpr (by nlinarith [pi_pos]))) (sin_le (by positivity)) 2
+      apply le_trans (mul_le_mul_of_nonneg_left trig (by positivity : 0 ≤ 20*(L:ℝ)))
+      field_simp
+      have pi : π^2 ≤ 10 := by nlinarith [pi_lt_d2,pi_pos]
+      linarith only [lim,mul_le_mul_of_nonneg_right pi (Nat.cast_nonneg (α:=ℝ) L)]
+    have pos : 0 ≤ b (i+1) := h0 ▸ mono (Nat.zero_le _)
+    have nz := pow_le_pow_left₀ (sub_nonneg.mpr (top (i+1))) (sub_le_self n pos) 2
+    unfold Window
+    linarith only [mul_le_mul_of_nonneg_left le (by positivity : 0 ≤ 20*(L:ℝ)),
+      mul_le_mul_of_nonneg_right rate (sub_nonneg.mpr nz)]
+  all_goals unfold L lengthCap; split <;> omega
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 def tint (s a : Fin m) (d : ℕ) : Fin 2 :=
   ⟨(a.val + d + (if a.val ≤ s.val then 1 else 0))%2,by omega⟩
 \end{lstlisting}
 
-The numerical condition~\eqref{eq:margin} implies the walk length
-condition used in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RemoteColor.lean}{\texttt{RemoteColor.lean}}.
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-def Margin (m q : ℕ) := ∀ j : ℕ, 7*j^2 < 2*m → 4*(q+1)+8*j ≤ m
-
-lemma margin_of_sq (le : 4*(q+1) ≤ m) (sq : 128*m ≤ 7*(m-4*(q+1))^2) :
-    Margin m q := by
-  intro i hi
-  have lt : 7*(8*i)^2 < 7*(m-4*(q+1))^2 := by linarith only [hi,sq]
-  have : 8*i < m-4*(q+1) := by
-    by_contra! neg
-    exact lt.not_ge (Nat.mul_le_mul_left 7 (Nat.pow_le_pow_left neg 2))
-  omega
-\end{lstlisting}
-
 \clearpage
 \subsection{Extending all colorings together}
-In Lemma~\ref{lem:remote}, \texttt{Plan} records the walks, the
-prescribed colors and one set of ordered pairs for each coloring.
-The two inductions decrease $j$ or remove a nonempty ball.
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RemoteColor.lean}{\texttt{RemoteColor.lean}}, \texttt{Plan} records the walks, the
+prescribed colors and a set of ordered pairs for each coloring.
+The lemma \texttt{advance} cuts out a ball and uses induction
+on $|U|$ at a fixed stage of Lemma~\ref{lem:remote}.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 def Contact (G : SimpleGraph V) (S : Finset V) (x : V) := ∃ y ∈ S, G.Adj x y
 
 def Close (G : SimpleGraph V) (S : Finset V) (x : V) (j : ℕ) :=
-  ∃ y ∈ S, ∃ d : ℕ, d ≤ 2*j+1 ∧ Reach G x y d
+  ∃ y ∈ S, ∃ d : ℕ, d ≤ j ∧ Reach G x y d
 
 def Route (G : SimpleGraph V) (S : Finset V) (f : V → Fin m)
     (j : ℕ) (x : V) (c : Fin m → Fin 2) :=
-  7*j^2 < 2*m → ∃ y ∈ S, ∃ d : ℕ, d < 4*j ∧ Reach G x y d ∧ c = fun s => tint s (f y) d
+  j < m → ∃ y ∈ S, ∃ d : ℕ, d ≤ j ∧ Reach G x y d ∧ c = fun s => tint s (f y) d
 
 def Plan (G : SimpleGraph V) (S : Finset V) (f : V → Fin m) (a : V → V)
-    (j : ℕ) (U : Finset V) :=
+    (j K : ℕ) (U : Finset V) :=
   ∃ (c : V → Fin m → Fin 2) (T : Fin m → Finset (V × V)),
     (∀ x ∈ U, Route G S f j x (c x)) ∧
     (∀ x ∈ U, Contact G S x → ∀ s, c x s = tint s (f (a x)) 1) ∧
-    5*(∑ s, #(T s)) ≤ 11*#U^2 ∧
+    20*(∑ s, #(T s)) ≤ K*#U^2 ∧
     ∀ x ∈ U, ∀ y ∈ U, G.Adj x y → ∀ s, c x s = c y s → (x,y) ∈ T s ∨ (y,x) ∈ T s
 
-theorem remote_plan [Fintype V] (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
-    (hm : 41 ≤ m) (margin : Margin m q)
+def Stage (G : SimpleGraph V) (S : Finset V) (f : V → Fin m) (a : V → V)
+    (d k K : ℕ) :=
+  ∀ U : Finset V, (∀ x ∈ U, Contact G S x → a x ∈ S ∧ G.Adj x (a x)) →
+    (k < m → ∀ x ∈ U, Close G S x d) → Plan G S f a k K U
+
+lemma advance (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
     (lab : ∀ x ∈ S, Pin G C (q+1) x (f x).val)
-    (use : ∀ x ∈ U, Contact G S x → a x ∈ S ∧ G.Adj x (a x))
-    (pos : 1 ≤ j) (safe : 4*j < m) (near : 7*j^2 < 2*m → ∀ x ∈ U, Close G S x j) :
-    Plan G S f a j U := by
-  induction j, pos using Nat.le_induction generalizing U with
-  | base => exact initial h hg ho hm margin lab use (near (by omega))
-  | succ j hj lower =>
-    induction U using Finset.strongInductionOn with
-    | _ U ih =>
-      by_cases all : ∀ x ∈ U, Close G S x j
-      · exact (lower use (by omega) (fun _ => all)).mono
-      push Not at all
-      obtain ⟨x,hx,hx'⟩ := all
-      obtain ⟨i,hi,B,sub,mem,rad,le⟩ :=
-        cheap_ball G hm (by omega : 2 ≤ j+1) hx
-      obtain ⟨b,good,proper⟩ := fill_ball hg safe f hx' (fun w => near w x hx) hi rad
-      have strict : U \ B ⊂ U := ⟨sdiff_subset,fun s => (mem_sdiff.mp (s hx)).2 mem⟩
-      exact add_ball h hg ho margin lab le good proper (ih _ strict
-        (fun y hy => use y (mem_sdiff.mp hy).1)
-        (fun w y hy => near w y (mem_sdiff.mp hy).1))
+    {p l d k D : ℕ} (lower : Stage G S f a p l K) (pick : Choice m D (d+k) K)
+    (hi : D+1 ≤ p) (safe : D+1+D < m) (more : l ≤ k) (size : d+D ≤ k)
+    (width : k < m → 4*(q+1)+2*k+1 < m) : Stage G S f a d k K := by
+  intro U
+  induction U using Finset.strongInductionOn with
+  | _ U ih =>
+    intro use near
+    by_cases all : ∀ x ∈ U, Close G S x p
+    · exact (lower U use (fun _ => all)).mono more
+    push Not at all
+    obtain ⟨x,hx,far⟩ := all
+    obtain ⟨i,L,le,short,long,B,sub,mem,rad,price⟩ := cheap_ball G hx pick
+    have away : ¬Close G S x (i+1) := by
+      rintro ⟨y,hy,t,ht,path⟩
+      exact far ⟨y,hy,t,by omega,path⟩
+    obtain ⟨b,good,proper⟩ := fill_ball hg f away (fun w => near w x hx) (by omega) rad
+    have strict : U \ B ⊂ U := ⟨sdiff_subset,fun s => (mem_sdiff.mp (s hx)).2 mem⟩
+    have rest := ih _ strict (fun y hy => use y (mem_sdiff.mp hy).1)
+      (fun w y hy => near w y (mem_sdiff.mp hy).1)
+    exact add_ball h hg ho (by split <;> omega) (by split <;> omega) lab price good proper rest
 \end{lstlisting}
 
 \clearpage
 \subsection{Selecting a coloring}
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/NearCycle.lean}{\texttt{NearCycle.lean}}, \texttt{capped\_select} uses both the
-individual bound and the total bound on the costs of the extensions.
-Theorem~\ref{thm:free} follows in \texttt{unrestricted}.
+The proof of Lemma~\ref{lem:remote} runs through the stages as follows.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem remote_plan [Fintype V] (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (space : Room m q K)
+    (lab : ∀ x ∈ S, Pin G C (q+1) x (f x).val)
+    (use : ∀ x ∈ U, Contact G S x → a x ∈ S ∧ G.Adj x (a x)) :
+    Plan G S f a m K U := by
+  have span := space.2.1
+  have base : Stage G S f a 3 3 K := fun _ ha near =>
+    initial h hg ho hm space lab ha (near (by omega))
+  have four := advance h hg ho lab base (fourth hm space.1 : Choice m 2 (4+6) K)
+    (by decide) (by omega) (by decide) (by decide) (by omega) (d:=4) (k:=6)
+  have five := advance h hg ho lab four (fifth hm space.1 : Choice m 3 (5+8) K)
+    (by decide) (by omega) (by decide) (by decide) (by omega) (d:=5) (k:=8)
+  have stages (j : ℕ) (hj : 3 ≤ j) (safe : 4*j < m) :
+      Stage G S f a (2*j+1) (lengthCap m q j) K := by
+    induction j, hj using Nat.le_induction with
+    | base =>
+      exact advance h hg ho lab five (later space (by decide : 3 ≤ 3))
+        (by decide) (by omega) (by unfold lengthCap; split <;> omega)
+        (by unfold lengthCap; split <;> omega) (by unfold lengthCap; split <;> omega)
+    | succ j hj ih =>
+      exact advance h hg ho lab (ih (by omega)) (later space (by omega : 3 ≤ j+1))
+        (by omega) (by omega) (by unfold lengthCap; split_ifs <;> omega)
+        (by unfold lengthCap; split <;> omega) (by unfold lengthCap; split <;> omega)
+  have finish := stages (m/8+1) (by omega) (by omega)
+  rw [show lengthCap m q (m/8+1) = m by unfold lengthCap; split <;> omega] at finish
+  exact finish U use (by omega)
+\end{lstlisting}
+
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/NearCycle.lean}{\texttt{NearCycle.lean}}, the lemma \texttt{capped\_select} uses both
+bounds in~\eqref{eq:total}. The lemma \texttt{priced\_sweep} applies
+it to the colorings constructed above.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 lemma capped_deficit {D t a b E : ℝ} (hd : 0 < D) (ht : 0 ≤ t)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 ≤ E) (cap : t^2+E ≤ D^2)
@@ -3746,31 +3913,54 @@ lemma capped_select (w e : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (he : ∀ i, 0
   linarith only [strict,allow,congrArg (fun z => (D+t)*z) total]
 \end{lstlisting}
 
-The two choices of $q$ are verified in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/CyclePatches.lean}{\texttt{CyclePatches.lean}}.
+\clearpage
+\subsection{Iterating the estimate on the remainder}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/RepeatedSweep.lean}{\texttt{RepeatedSweep.lean}}, \texttt{scaled\_sweep} takes
+$t=45D/53$. The theorem \texttt{repeated\_sweep} proves the
+iteration in Theorem~\ref{thm:free}. The final two applications
+are in \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/CyclePatches.lean}{\texttt{CyclePatches.lean}}.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-lemma first_margin (hm : 41 ≤ m) : Margin m 1 := by
-  apply margin_of_sq (by omega)
-  have eq : m = (m-8)+8 := by omega
-  have le : 33 ≤ m-8 := by omega
-  linarith only [le,eq,Nat.mul_le_mul_left (m-8) le]
+theorem repeated_sweep (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (steps : ∀ i < L, Room m (q+i) 35) (last : Room m (q+L) 40)
+    (few : 53*m*leftOver G C m q*8^L + 7*Fintype.card V ≤ 56*Fintype.card V*8^L) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  induction L generalizing q with
+  | zero =>
+    simp only [pow_zero,mul_one] at few
+    exact scaled_sweep (q:=q) h hg ho hm last (by omega) (by linarith only [few])
+  | succ L ih =>
+    have size : 53*m*leftOver G C m q ≤ 56*Fintype.card V :=
+      le_of_mul_le_mul_right (le_trans (Nat.le_add_right _ _) few) (by positivity)
+    by_cases test : 424*m*leftOver G C m q ≤ 53*m*leftOver G C m (q+1) + 392*Fintype.card V
+    · exact scaled_sweep (q:=q) h hg ho hm (steps 0 (by omega)) size (by linarith only [test])
+    apply ih (q:=q+1)
+    · intro i hi
+      rw [show q+1+i = q+(i+1) by omega]
+      exact steps _ (by omega)
+    · rwa [show q+1+L = q+(L+1) by omega]
+    · rw [pow_succ] at few
+      linarith only [few,Nat.mul_lt_mul_of_pos_right (not_le.mp test) (by positivity : 0 < 8^L)]
 
-lemma sixth_margin (hm : 221 ≤ m) : Margin m (m/6) := by
-  apply margin_of_sq (by omega)
-  let d := m-4*(m/6+1)
-  have large : 69 ≤ d := by unfold d; omega
-  have span : m ≤ 3*d+12 := by unfold d; omega
-  change 128*m ≤ 7*d^2
-  linarith only [large,span,Nat.mul_le_mul_left d large]
-
-theorem first_band (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
-    (hm : 41 ≤ m) (few : 509*m*leftOver G C m 1 ≤ 440*Fintype.card V) :
+theorem long_sweep (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 221 ≤ m) (depth : q+L ≤ m/6+1)
+    (few : 53*m*leftOver G C m q*8^L + 7*Fintype.card V ≤ 56*Fintype.card V*8^L) :
     Covered G true (((Fintype.card V:ℝ)/m)^2) :=
-  unrestricted h hg ho hm (first_margin hm) few
+  repeated_sweep h hg ho (by omega) (fun _ hi => (sixth_room hm).1.lower (by omega))
+    ((sixth_room hm).2.lower depth) few
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+theorem first_wide (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (few : 3392*m*leftOver G C m 1 ≤ 3577*Fintype.card V) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  apply repeated_sweep (L:=2) h hg ho hm (fun _ hi => (early_room hm).1.lower (by omega))
+    (early_room hm).2
+  norm_num
+  linarith only [few]
 
-theorem sixth_band (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
-    (hm : 221 ≤ m) (few : 509*m*leftOver G C m (m/6) ≤ 440*Fintype.card V) :
+theorem sixth_wide (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 221 ≤ m) (few : 424*m*leftOver G C m (m/6) ≤ 441*Fintype.card V) :
     Covered G true (((Fintype.card V:ℝ)/m)^2) :=
-  unrestricted h hg ho (by omega) (sixth_margin hm) few
+  two_depths h hg ho (by omega) (sixth_room hm) few
 \end{lstlisting}
 
 \clearpage
@@ -3816,26 +4006,26 @@ lemma pooled_pin (h : Circuit G m C) (hm : 0 < m) {x : V} (pool : Pooled G m C q
   rw [eq,show i+1+(↑(q-1:ℕ):ℤ)=i+q by omega] at r
   exact index_pin h hm (i:=i) ⟨l,r⟩
 
-theorem pooling (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
-    (hm : 41 ≤ m) (margin : Margin m q)
-    (few : 509*m*#(univ.filter (fun x => ¬Pooled G m C q x)) ≤ 440*Fintype.card V) :
-    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
-  apply unrestricted h hg ho hm margin
-  apply le_trans _ few
-  apply Nat.mul_le_mul_left
+lemma pool_bound (h : Circuit G m C) :
+    leftOver G C m q ≤ #(univ.filter (fun x => ¬Pooled G m C q x)) := by
   apply card_le_card
   intro x hx
   exact mem_filter.mpr ⟨mem_univ _,fun p =>
-    mem_compl.mp hx (mem_band.mpr (pooled_pin h (by omega) p))⟩
+    mem_compl.mp hx (mem_band.mpr (pooled_pin h (NeZero.pos _) p))⟩
+
+theorem broad_pooling (h : Circuit G m C) (hg : OddGirthAtLeast G m) (ho : Odd m)
+    (hm : 41 ≤ m) (space : Room m q 35 ∧ Room m (q+1) 40)
+    (few : 424*m*#(univ.filter (fun x => ¬Pooled G m C q x)) ≤ 441*Fintype.card V) :
+    Covered G true (((Fintype.card V:ℝ)/m)^2) := by
+  apply two_depths h hg ho hm space
+  exact (Nat.mul_le_mul_left _ (pool_bound h)).trans few
 \end{lstlisting}
 
 \clearpage
 \subsection{Choosing the vertices of a cut}
 In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/Fringe.lean}{\texttt{Fringe.lean}}, subtraction in $\mathbb N$ implements the
-positive part in $\lambda$. The lemma \texttt{selected\_cut}
-gives the boundary bound in Lemma~\ref{lem:select}.
-Only the high minimum degree case of Corollary~\ref{cor:local}
-uses \texttt{DenseInput}.
+positive part in $\lambda$ and in $Q(U)$. The sum of internal
+degrees is twice the number of edges in $H[U]$.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 def fringe (G : SimpleGraph V) (A : Finset V) := Aᶜ.filter (Contact G A)
 
@@ -3849,34 +4039,90 @@ def selected (G : SimpleGraph V) (A : Finset V) (m n : ℕ) :=
 def score (G : SimpleGraph V) (A : Finset V) (m n : ℕ) :=
   ∑ x ∈ fringe G A, min (m^2 * #(row G A x)) (m^2 * #(row G Aᶜ x) + surcharge G A n)
 
-theorem forced_score (h : Circuit G (2*k+1) C) (hg : OddGirthAtLeast G (2*k+1))
+omit [Fintype V] in
+def volume (G : SimpleGraph V) (U : Finset V) := ∑ x ∈ U, #(row G U x)
+
+def extra (G : SimpleGraph V) (A U : Finset V) (m n : ℕ) :=
+  ∑ x ∈ U, (m^2 * #(row G Aᶜ x) + surcharge G A n - m^2 * #(row G A x))
+
+def saved (G : SimpleGraph V) (A U : Finset V) (n : ℕ) :=
+  (surcharge G A n + 2*n - 2*(2*#A+#U))*#U
+
+def Affordable (G : SimpleGraph V) (A U : Finset V) (m n : ℕ) :=
+  score G A m n + extra G A U m n ≤ 2*#A*(n-#A) + saved G A U n + m^2*volume G U
+
+lemma affordable_cut (G : SimpleGraph V) (A U : Finset V) (m n : ℕ)
+    (hn : Fintype.card V ≤ n) (start : selected G A m n ⊆ U) (stop : U ⊆ fringe G A)
+    (le : Affordable G A U m n) :
+    let S : Set V := ↑(A ∪ U)
+    ∃ r, Cut G S r ∧ (m:ℝ)^2*r ≤ 2*(Fintype.card ↥S:ℝ)*(n-Fintype.card ↥S) := by
+  intro S
+  obtain ⟨r,cut,paid⟩ := grouped_cut G A U m n start stop
+  have dis : Disjoint A U := by
+    exact disjoint_left.mpr fun x ha hu => mem_compl.mp
+      (mem_filter.mp (stop hu)).1 ha
+  have size : Fintype.card ↥S = #A + #U := by
+    exact (Fintype.card_coe (A ∪ U)).trans (card_union_of_disjoint dis)
+  have bound : #U ≤ #(fringe G A) := card_le_card stop
+  have offset : 2*(2*#A+#U) ≤ surcharge G A n + 2*n := by unfold surcharge; omega
+  have refund : saved G A U n + 2*(2*#A+#U)*#U = (surcharge G A n + 2*n)*#U := by
+    unfold saved
+    rw [← add_mul,Nat.sub_add_cancel offset]
+  have side : #A ≤ n := (card_le_univ _).trans hn
+  have eq := Nat.sub_add_cancel side
+  have num : m^2*r + 2*(#A+#U)*(#A+#U) ≤ 2*(#A+#U)*n := by
+    linarith only [paid.trans le,refund,
+      congrArg (fun z => 2*#A*z) eq]
+  refine ⟨r,cut,?_⟩
+  rw [size,mul_sub,le_sub_iff_add_le]
+  exact_mod_cast num
+\end{lstlisting}
+
+\clearpage
+\subsection{Using the packing in the cut}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/NearlyBipartiteGraphs/anc/ChapterTwo/PackedFringe.lean}{\texttt{PackedFringe.lean}}, \texttt{packing\_volume} uses the
+same predicate \texttt{TwoPacking} as in Section~\ref{sec:bicliques}.
+The assumption \texttt{DenseInput} enters only in the high minimum
+degree case of Corollary~\ref{cor:local}.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+lemma packed_affordable {A U : Finset V} (pack : TwoPacking G t p U)
+    (le : score G A m n + extra G A U m n ≤
+      2*#A*(n-#A) + saved G A U n + 4*m^2*t*p) : Affordable G A U m n := by
+  unfold Affordable
+  linarith only [le,Nat.mul_le_mul_left (m^2) (packing_volume pack)]
+
+theorem forced_group (h : Circuit G (2*k+1) C) (hg : OddGirthAtLeast G (2*k+1))
     (hm : 41 ≤ 2*k+1) (he : Expands G k n) (hn : Fintype.card V ≤ n)
     (few : 10*(2*k+1)*leftOver G C (2*k+1) 1 ≤ 13*Fintype.card V) :
     let A := band G C (2*k+1) 1
-    2*#A*(n-#A) < score G A (2*k+1) n := by
-  intro A
-  by_contra! le
-  obtain ⟨r,cut,lim⟩ := selected_cut G A hn le
-  apply (forced_cut h hg hm he few (selected_side G C _ _) cut).not_ge
+    ∀ U, selected G A (2*k+1) n ⊆ U → U ⊆ fringe G A → ¬Affordable G A U (2*k+1) n := by
+  intro A U start stop le
+  obtain ⟨r,cut,lim⟩ := affordable_cut G A U _ n hn start stop le
+  have side : Side G (2*k+1) C (↑(A ∪ U) : Set V) := by
+    refine ⟨fun x hx => mem_union_left _ hx,?_⟩
+    intro x hx out
+    exact (mem_filter.mp (stop ((mem_union.mp hx).resolve_left out))).2
+  apply (forced_cut h hg hm he few side cut).not_ge
   convert lim using 1
   congr 5 <;> apply Subsingleton.elim
 
-theorem local_split (hm : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
+theorem grouped_split (hm : 41 ≤ 2*k+1) (hg : OddGirthAtLeast G (2*k+1)) (hd : DenseInput k)
     (test : ∀ {W : Type} [Fintype W] [Nonempty W] (H : SimpleGraph W), (H ↪g G) →
       (∃ v, (6*k-1)*H.degree v ≤ 4*Fintype.card W) →
       (∃ v, ¬Fast H v k (Fintype.card V)) ∨
       ∃ D : ℤ → W, Circuit H (2*k+1) D ∧
         10*(2*k+1)*leftOver H D (2*k+1) 1 ≤ 13*Fintype.card W ∧
         let A := band H D (2*k+1) 1
-        score H A (2*k+1) (Fintype.card V) ≤ 2*#A*(Fintype.card V-#A)) : Sharp G k := by
+        ∃ U, selected H A (2*k+1) (Fintype.card V) ⊆ U ∧ U ⊆ fringe H A ∧
+          Affordable H A U (2*k+1) (Fintype.card V)) : Sharp G k := by
   by_contra bad
   unfold Sharp budget at bad
   rw [div_pow,sq (Fintype.card V:ℝ)] at bad
   obtain ⟨W,i,H,ne,⟨e⟩,hh,fail,he⟩ := linear_witness hg le_rfl bad
   by_cases small : ∃ v, (6*k-1)*H.degree v ≤ 4*Fintype.card W
-  · rcases test H e small with ⟨v,no⟩|⟨D,h,few,le⟩
+  · rcases test H e small with ⟨v,no⟩|⟨D,h,few,U,start,stop,le⟩
     · exact no (expand_fast he hh v)
-    exact (forced_score h hh hm he (Fintype.card_le_of_injective e e.injective) few).not_ge le
+    exact forced_group h hh hm he (Fintype.card_le_of_injective e e.injective) few U start stop le
   push Not at small
   obtain ⟨f,valid⟩ := hd H hh small
   exact fail (mapped (by omega) valid)
