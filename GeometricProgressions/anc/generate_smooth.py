@@ -24,21 +24,32 @@ def generate(p, t, m, pair_weight=8):
             y = isqrt(x*z)
             if y*y == x*z:
                 edges[sum(1 << index[u] for u in (x,y,z))] = x,y,z
-    jumps = defaultdict(int)
-    yes = [0]*len(vs)
-    no = [0]*len(vs)
-    chosen = defaultdict(int)
+    # Accumulate columns by byte. Updating a Python int for every visited
+    # row would copy the entire prefix on each bit change.
+    jumps = defaultdict(bytearray)
+    yes = [bytearray() for _ in vs]
+    no = [bytearray() for _ in vs]
+    chosen = defaultdict(bytearray)
+
+    def mark(column, row):
+        offset = row >> 3
+        if offset >= len(column):
+            column.extend(bytes(offset + 1 - len(column)))
+        column[offset] |= 1 << (row & 7)
+
+    def number(column):
+        return int.from_bytes(column, 'little')
+
     nodes = 0
 
     def visit(present, absent, forced_edges, constraints):
         nonlocal nodes
         row = nodes
         nodes += 1
-        mask = 1 << row
         for word, output in ((present,yes),(absent,no)):
             while word:
                 bit = word & -word
-                output[bit.bit_length()-1] |= mask
+                mark(output[bit.bit_length()-1], row)
                 word ^= bit
 
         forced = {}
@@ -80,16 +91,18 @@ def generate(p, t, m, pair_weight=8):
 
         if len(packed) >= need:
             for e in packed[:need]:
-                chosen[e] |= mask
+                mark(chosen[e], row)
         else:
             assert freq, (p,t,m,present,absent)
             branch = max(freq, key=freq.get)
             visit(present|branch, absent, forced_edges, live)
-            jumps[nodes-row] |= mask
+            mark(jumps[nodes-row], row)
             visit(present, absent|branch, forced_edges, [e for e in live if not e&branch])
 
     visit(0,0,[],list(edges))
-    return nodes, list(jumps.items()), list(zip(vs,yes,no)), [(*edges[e],m) for e,m in chosen.items()]
+    return (nodes, [(i, number(bits)) for i, bits in jumps.items()],
+            list(zip(vs, map(number, yes), map(number, no))),
+            [(*edges[e], number(bits)) for e, bits in chosen.items()])
 
 
 def packed(n):
@@ -102,8 +115,10 @@ def packed(n):
     chars = []
     run = 0
     digits = (n.bit_length()+5)//6
+    raw = n.to_bytes((digits*6+7)//8 + 1, 'little')
     for x in range(digits-1,-1,-1):
-        digit = (n>>(6*x))&63
+        offset, shift = divmod(6*x, 8)
+        digit = ((raw[offset] | raw[offset+1] << 8) >> shift) & 63
         if not digit:
             run += 1
         else:
@@ -150,6 +165,11 @@ THRESHOLDS = {
 EXTRA = [
     (5, 400, 31, 2), (5, 432, 32, 2), (5, 480, 33, 2), (5, 500, 34, 3),
     (7, 200, 31, 2), (7, 225, 32, 2),
+    (3, 3072, 31, 2), (3, 3888, 32, 2), (3, 4096, 33, 2), (3, 4608, 34, 2),
+    (7, 240, 33, 2), (7, 245, 34, 2), (7, 252, 35, 3),
+    (5, 512, 35, 3), (5, 576, 36, 3), (5, 625, 37, 2), (7, 256, 36, 3),
+    (5, 648, 38, 3), (5, 729, 39, 3), (5, 768, 40, 3),
+    (7, 294, 37, 3), (7, 315, 38, 3),
 ]
 
 

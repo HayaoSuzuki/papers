@@ -7,7 +7,7 @@ public import ChapterOne.Smooth.Rank7At225
 namespace MasterThesis.Simplex.Tail
 open SmoothProof
 
-private theorem append_table {D j : ℕ} {l t : List ℕ} (h : Table D j l)
+theorem append_table {D j : ℕ} {l t : List ℕ} (h : Table D j l)
     (hn : Table D (j+l.length) t) : Table D j (l ++ t) := by
   induction l generalizing j with
   | nil => simpa using hn

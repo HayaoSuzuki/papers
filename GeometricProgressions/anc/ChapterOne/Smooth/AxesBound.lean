@@ -38,12 +38,11 @@ private lemma augmented_axes (hf : GPFree A (d+1)) (n : ℕ) :
   obtain ⟨i,hi,miss⟩ := free_augment hf n a 1 r ha (by decide) (by omega) su sr
   exact ⟨i,hi,by simpa only [one_pow,one_mul,mul_one,mul_comm] using miss⟩
 
-theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
-    (∑ u ∈ seeds 6 0 n, F d (index d) (n/u)) +
-      ∑ m ∈ range M, #(S n d (m+1)) ≤ #(holes (A ∪ Rescale.zone n d) n) := by
+theorem restored_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
+    #(holes (augment 6 A d n) n) + ∑ m ∈ range M, #(S n d (m+1)) ≤
+      #(holes (A ∪ Rescale.zone n d) n) := by
   classical
   let C := augment 6 A d n
-  have haxes := packing_holes_axes hd (index_spec d).1 (index_spec d).2 (augmented_axes hf n) n
   let P := (range M).sigma fun m => S n d (m+1)
   have mem (x : ↥P) : x.val.2 ∈ S n d (x.val.1+1) := (mem_sigma.mp x.property).2
   have pick (x : ↥P) : ∃ i ≤ d, y d (x.val.1+1) x.val.2 i ∉ A :=
@@ -78,9 +77,15 @@ theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
       ha.imp_right (fun hx => ⟨hx.1,hx.2.1⟩)⟩)⟩
   have h : #P ≤ #(holes (A ∪ Rescale.zone n d) n \ holes C n) := by simpa using Fintype.card_le_of_injective g inj
   rw [card_sdiff_of_subset sub,show #P = _ from card_sigma _ _] at h
-  change _ ≤ #(holes C n) at haxes
   have := card_le_card sub
+  change #(holes C n) + _ ≤ _
   omega
+
+theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
+    (∑ u ∈ seeds 6 0 n, F d (index d) (n/u)) +
+      ∑ m ∈ range M, #(S n d (m+1)) ≤ #(holes (A ∪ Rescale.zone n d) n) :=
+  (Nat.add_le_add_right (packing_holes_axes hd (index_spec d).1 (index_spec d).2
+    (augmented_axes hf n) n) _).trans (restored_rows hd hf n M)
 
 def axesBound (d : ℕ) := 1 - (defect d (index d) + ∑' i, row d (i+1))
 

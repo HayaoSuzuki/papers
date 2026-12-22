@@ -1,6 +1,7 @@
 """Check the short-length bounds and optionally the general table against main.tex."""
 
 from argparse import ArgumentParser
+from bisect import bisect_right
 from fractions import Fraction
 from math import floor, gcd, isqrt
 from pathlib import Path
@@ -69,7 +70,9 @@ def column(k, primes):
     second = 1 - axes - tail
     assert first < mixed and second < 1 - axes
     assert scaled > 0
-    return nathanson, extra, cover, mixed, first - scaled, second - scaled
+    ternary = sum(Fraction(2, 3**u) for u in best[1:])
+    assert ternary > 0
+    return nathanson, extra, cover, mixed, first - scaled, second - scaled, second - scaled - ternary
 
 
 def ceiling(x):
@@ -96,33 +99,20 @@ def first_endpoint(d, v):
     return best
 
 
-def tail(k, cutoff):
-    """Greedily pack geometric progressions in the unused part of the divisor box."""
-    power = 16 if k == 3 else 12
-    box = {2**i * 3**j for i in range(power + 1) for j in range(power + 1)}
-    d = k - 1
-    ratios = [r for r in box if r**d <= 200000]
-    candidates = sorted((a*r**d, a, q, r)
-                        for q in ratios for r in ratios if q < r and gcd(q, r) == 1
-                        for a in box if cutoff < a*q**d and a*r**d <= 200000)
-    available = {x for x in box if x > cutoff}
-    chosen = []
-    for _, a, q, r in candidates:
-        edge = {a * q**(d-i) * r**i for i in range(k)}
-        if edge <= available:
-            available -= edge
-            chosen.append((a, q, r))
-    file = Path(__file__).parent / "anc/ChapterOne/Simplex/TailTables.lean"
-    cert = file.read_text().split(f"def lines{k} : List Line := [", 1)[1].split("]", 1)[0]
-    assert chosen == [tuple(map(int, m)) for m in re.findall(r"⟨(\d+),(\d+),(\d+)⟩", cert)]
-    return [a*r**d for a, q, r in chosen]
+def value(seq):
+    return sum(Fraction(1, t) for t in seq)
 
 
-def extend_table(tex, k, prefix):
-    ends = tail(k, prefix[-1])
-    source = tex.split(f"B_{k}&=(", 1)[1].split(")", 1)[0]
-    assert ends == list(map(int, re.findall(r"\d+", source)))
-    return prefix + ends
+def replacement(p, cutoff, previous, current):
+    """Check both parts of the split, keeping repeated thresholds."""
+    assert previous == sorted(previous) and current == sorted(current)
+    assert 0 < previous[0] and 0 < current[0] <= current[-1] <= cutoff
+    a = bisect_right(previous, cutoff)
+    b = bisect_right(current, cutoff // p)
+    removed = previous[:a] + [p*t for t in current[:b]]
+    assert a + b == len(current)
+    assert max(removed) == cutoff
+    return a, b, value(current) - value(removed)
 
 
 def check_chains(tex, primes, k, within):
@@ -194,69 +184,54 @@ def check_short(tex, primes):
         start = list(map(int, row.split(",")))
         assert len(start) == b
         q = next(p for p in primes if k % p == 0)
-        _, w = lengths(k, q, b)
+        row = tex.split(f"U_{k}'&=(", 1)[1].split(")", 1)[0]
+        w = list(map(int, row.split(",")))
+        assert w == lengths(k, q, len(w))[1]
         c = 768 if k == 4 else thresholds[-1]
-        assert 2**(w[-1]-1) <= 3*c <= 3*min(start)
+        assert 2**(w[b-1]-1) <= 3*c <= 3*min(start)
         if k == 4:
-            first = tail(k, thresholds[-1])[0]
-            expected = [first, max(2*thresholds[-1], 3**(w[1]-1))]
+            edge = [2 * 8**(3-i) * 9**i for i in range(4)]
+            assert thresholds[-1] < edge[0] and all(6**12 % x == 0 for x in edge)
+            expected = [edge[-1], max(2*thresholds[-1], 3**(w[1]-1))]
         else:
             expected = [max(2*thresholds[-1], 3**(w[0]-1))]
-        # Each remaining rank i+b uses the old rank i and b omissions on the face.
         for i in range(size + len(expected) - b, size):
-            expected.append(max(3*thresholds[i], 2**(w[-1]-1)))
+            expected.append(max(3*thresholds[i], 2**(w[b-1]-1)))
         assert expected == start
-        within = sum(Fraction(1, 3*t) for t in thresholds)
-        within += sum(Fraction(1, 2*t) for t in start)
+        dyadic = [2**(u-1) for u in w]
+        faces, copies, gain = replacement(3, 3*thresholds[-1], dyadic, thresholds + start)
+        assert (faces, copies) == (b, size)
+        within = (value(dyadic) + gain) / 2
+        previous = value(thresholds)/3 + value(start)/2
+        assert within == previous + sum(Fraction(1, 2**u) for u in w[b:])
+        assert within > previous
         check_chains(tex, primes, k, within)
 
 
 def check_triples(tex, primes):
-    """Check the arithmetic of the triples theorem using the printed lists."""
-    lists = {}
-    for p, size in ((3, 30), (5, 34), (7, 32)):
-        row = tex.split(f"L_{p}={{}}&(", 1)[1].split(")", 1)[0]
-        lists[p] = list(map(int, re.findall(r"\d+", row)))
-        assert len(lists[p]) == size
-    extended3 = extend_table(tex, 3, lists[3])
-
-    def combine(start, refined):
-        thresholds = start
-        for p, r, cutoff in ((5, 7, 640 if refined else 486), (7, 6, 240 if refined else 224)):
-            prefix = lists[p] if refined else lists[p][:30]
-            extended = sorted(t*p**j for t in thresholds for j in range(r))
-            remaining = [t for t in extended if t > cutoff]
-            assert len(extended) - len(remaining) == len(prefix)
-            assert max(prefix) <= cutoff
-            if refined:
-                assert extended[30:len(prefix)] == ([500, 512, 576, 640] if p == 5 else [225, 240])
-            thresholds = prefix + remaining
-        return sorted(thresholds)
-
-    original = combine(lists[3], False)
-    coarse = combine(extended3, False)
-    thresholds = combine(extended3, True)
-    added = [t*5**i*7**j for t in extended3[30:] for i in range(7) for j in range(6)]
-    assert coarse == sorted(original + added)
-    assert thresholds == sorted(combine(lists[3], True) + added)
-    assert len(thresholds) == len(coarse) == 2058
-    scale = 10**14
-    within = sum(scale // t for t in thresholds)
-    assert within == 99903635838987
-    assert rf"\frac{{8\cdot{within}}}{{35\cdot10^{{14}}}}" in tex
-    across = check_chains(tex, primes, 3, Fraction(8*within, 35*scale))
-    old = sum(scale // t for t in original)
-    assert len(original) == 1260 and old == 99451299586354
-    pairs_only = 1 - Fraction(8*old, 35*scale) - across
-    gain = sum(Fraction(8, 35*t) for t in added)
-    assert ceiling(pairs_only) == "0.768863577" and ceiling(pairs_only) in tex
-    assert gain > Fraction("0.00040439") and ">0.00040439" in tex
-    previous = sum(scale // t for t in coarse)
-    assert previous == 99628222734001 and f"{within}-{previous}" in tex
-    refinement = Fraction(8*(within-previous), 35*scale)
-    assert refinement > Fraction("0.00062951") and ">0.00062951" in tex
-    print(f"Triple table extension: {len(added)} thresholds, gain {gain}")
-    print(f"Six refined ranks: rounded gain {refinement}")
+    """Recompute all three propagated gains directly from the printed tables."""
+    axis = list(map(int, tex.split("K_0=(", 1)[1].split(")", 1)[0].split(",")))
+    assert axis == [3**(u-1) for u in lengths(3, 3, 9)[1]]
+    previous = axis
+    previous_cutoff = None
+    weight = Fraction(2, 3)
+    within = weight * value(axis)
+    for p, label, cutoff, size in ((2, 3, 5184, 34), (5, 5, 800, 40), (7, 7, 324, 38)):
+        row = tex.split(f"L_{label}={{}}&(", 1)[1].split(")", 1)[0]
+        current = list(map(int, re.findall(r"\d+", row)))
+        assert len(current) == size
+        assert previous_cutoff is None or cutoff <= previous_cutoff
+        a, b, gain = replacement(p, cutoff, previous, current)
+        assert f"&{cutoff}&{a}+{b}={size}&{gain}" in tex
+        assert gain > 0
+        print(f"p={p}  cutoff={cutoff}  {a}+{b}={size}  gain={gain}  weight={weight}")
+        within += weight * gain
+        weight *= Fraction(p-1, p)
+        previous, previous_cutoff = current, cutoff
+    assert weight == Fraction(8, 35)
+    base = 1 - within
+    assert tex.count(rf"\frac{{{base.numerator}}}{{{base.denominator}}}") == 2
+    check_chains(tex, primes, 3, within)
 
 
 if __name__ == "__main__":
