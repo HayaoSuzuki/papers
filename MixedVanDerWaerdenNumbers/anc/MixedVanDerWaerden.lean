@@ -1,6 +1,7 @@
 module
 public import MixedVanDerWaerden.Scan
 public import MixedVanDerWaerden.Strips
+public import MixedVanDerWaerden.Four
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 

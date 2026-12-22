@@ -61,7 +61,9 @@ the minimum cover size for horizontal and vertical progressions
 to within three points. On the $385\times22$ grid the bounds are
 $439$ and $442$ for length $22$. Each additional axis of length $k$
 multiplies the minimum for axis-parallel $k$-term progressions by $k$.
-We also apply the rectangular bounds to a weighted simplex.
+For all integer directions in a cube of side $2^m$, the axis bound
+is sharp exactly in dimensions at most $m$. The next dimension
+requires between $1$ and $2^m-1$ additional points.
 The proofs are formalized in Lean~4.
 \end{abstract}
 
@@ -656,6 +658,133 @@ The lower bound still holds when all integer directions are allowed.
 
 
 \clearpage
+\section{All directions in a cube}\label{sec:cube}
+
+Let $T_d(k)$ be the minimum size of a cover of all $k$-term arithmetic
+progressions in $[0,k-1]^d$, with $d\geq1$ and $k\geq2$.
+Every nonconstant coordinate must traverse the whole alphabet in unit
+steps. Thus on a \emph{geometric line} each coordinate is constant,
+$t$, or $\bar t=k-1-t$, with at least one varying coordinate.
+Call a line with no constant coordinates a \emph{main diagonal}.
+The $k^{d-1}$ parallel lines in any one axis give a lower bound.
+In dimension three, Kulikov~\cite{li2023} credits joint work with
+Bochkov for a modular construction attaining this bound when $k$
+is coprime to $30$. Here we consider even side lengths.
+
+\begin{theorem}\label{dyadic}
+If $k$ is even and $T_d(k)=k^{d-1}$, then $2^d\leq k$.
+For $k=2^m$, $m\geq1$, we have
+\[
+ T_d(k)=k^{d-1}\quad\Longleftrightarrow\quad d\leq m.
+\]
+In this range the cube splits into $k$ covers, each meeting every
+geometric line exactly once.
+\end{theorem}
+
+\begin{proof}
+Suppose $|C|=k^{d-1}$ for a cover $C$. Each axis line contains exactly
+one point of $C$. In fact, so does every line with a constant coordinate
+$j$. Vary that constant to obtain $k$ disjoint copies of the line.
+Their union also splits into $k$ lines parallel to axis $j$, so contains
+just $k$ points of $C$. Each copy must contain one.
+
+Assume $k$ is even. The $2^{d-1}$ main diagonals are disjoint, since
+$t\ne\bar t$ and the first coordinate can be taken to be $t$.
+Choose one hit on each. A hit with first coordinate $a$ belongs to
+$\{a,\bar a\}^d$. Two hits in the same such cube would be distinct
+and could not be opposite, since opposite points lie on the same main
+diagonal. Keep the coordinates where the two agree fixed. In the
+remaining coordinates use $t$ or $\bar t$ so as to visit both points
+at $t=a,\bar a$. This contradicts uniqueness on a line with a constant
+coordinate. Thus the $k/2$ reflection pairs must number at least
+$2^{d-1}$.
+
+Now let $k=2^m$ and $d\leq m$. Label the alphabet bijectively by
+$\mathbb F_k$ so that $e(\bar t)=e(t)+1$. Such a labelling exists
+because both involutions are fixed-point-free. Choose $a_1,\ldots,a_d$
+linearly independent over $\mathbb F_2$ and colour $x$ by
+\[
+ F(x)=\sum_{i=1}^d a_i e(x_i).
+\]
+On a line with varying coordinates $S$ this is an affine function of
+$e(t)$ with nonzero slope $\sum_{i\in S}a_i$, regardless of which
+coordinates are reversed. Each colour therefore occurs once, and
+counting along one axis gives $k^{d-1}$ points of each colour.
+\end{proof}
+
+For odd $k<2^d$ the same counting argument forces every cover of
+size $k^{d-1}$ to contain the centre. Otherwise all chosen hits
+would again use distinct nontrivial reflection pairs.
+
+\paragraph{Mixed colourings.}
+With $k^{d-1}$ singleton colours and one further colour, an avoiding
+colouring would have to use every singleton colour to meet the axis
+lines. Thus for $k=2^m$ such a colouring exists exactly when $d\leq m$.
+Give the points of one fibre of $F$ distinct singleton colours and
+use the last colour elsewhere.
+
+\clearpage
+\section{The first extra cost of geometric lines}
+
+In O'Bryant's notation~\cite[Section~3.4]{obryant2015}, the generalized
+Moser number $c'_{d,k}=k^d-T_d(k)$ is the maximum size of a set
+containing no geometric line. In an exponent cube on distinct primes,
+a decreasing coordinate puts its prime in the denominator of the
+common ratio. This explains the appearance of geometric lines in the
+bound for rational ratios. For $d\geq2$ the term for dimension $d$
+in the sum of \cite[Corollary~4]{obryant2015} contains the factor
+\[
+ J_d(k)=k c'_{d-1,k}-c'_{d,k}=T_d(k)-kT_{d-1}(k).
+\]
+Thus $J_d(k)$ counts the extra points needed to cover lines crossing
+the $k$ slices, over the cost of covering the slices independently.
+
+\begin{theorem}\label{jump}
+Let $k=2^m$ with $m\geq1$. Then
+\[
+ J_d(k)=0\quad(2\leq d\leq m),\qquad
+ 1\leq J_{m+1}(k)\leq k-1.
+\]
+In particular $T_3(8)=64$ and $513\leq T_4(8)\leq519$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{dyadic} gives the vanishing and the strict lower bound.
+To colour $m+1$ coordinates, extend a basis $a_1,\ldots,a_m$ by
+$a_{m+1}=\sum_{i=1}^m a_i$. The only nonempty subset of coefficients
+with sum zero is the full set. Thus every line with a constant
+coordinate still sees each colour once. Take the colour class
+containing the origin. It has $k^m$ points and meets at least one
+of the $2^m=k$ main diagonals. Add one point on each missed diagonal.
+\end{proof}
+
+\begin{theorem}\label{four}
+We have $T_3(4)=19$, or equivalently $c'_{3,4}=45$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{jump} gives the upper bound. A cover of size at most
+$18$ would have two parallel layers of size four, since every layer
+needs at least four points. In each of these two layers select one
+point per row and retain the choices meeting all columns and both
+diagonals. This leaves ten choices per layer.
+
+For each of the six pairs of layers and each pair of choices,
+discard the lines already met and restrict the others to the two
+remaining layers. The following finite check gives a lower bound of
+eleven further points in every case. Scan the lines, keeping each
+line disjoint from those already kept. If the count reaches the
+target, stop. Otherwise take the first remaining line and branch on
+which layer contains a hit. In each branch discard all lines meeting
+that part of the line and reduce the target by one. A target of zero
+succeeds and an empty list with positive target fails. The scan puts
+lines crossing the layers first. The Lean kernel checks all cases.
+\end{proof}
+
+Pratt reported $19$ by integer programming in response to Li's
+question~\cite{li2023}. The proof above independently verifies this
+value and shows that the upper bound in Theorem~\ref{jump} is sharp
+at $m=2$.
+
+\clearpage
 \section{Rectangles in a weighted simplex}\label{sec:stair}
 
 Put $d=k-1$ and let $S(X)$ consist of nonnegative integer pairs
@@ -771,6 +900,7 @@ impose further constraints, as discussed in the
 
 \begingroup
 \raggedright
+\small
 \bibliographystyle{abbrv}
 \bibliography{references}
 \endgroup
@@ -804,6 +934,13 @@ Theorem~\ref{both} uses \texttt{rectangle\_both}, with the example
 in \texttt{rectangle\_385} and \texttt{mixed\_rectangle}.
 Theorem~\ref{boxes} is \texttt{box\_minimum} in \texttt{Boxes.lean}.
 The numerical bounds are \texttt{box\_385}.
+In \texttt{Lines.lean}, \texttt{cube\_obstruction}, \texttt{rainbow\_cube}
+and \texttt{dyadic\_cube} prove Theorem~\ref{dyadic}.
+The colouring criterion is \texttt{mixed\_dyadic}.
+Theorem~\ref{jump} and its example are \texttt{moser\_first\_jump}
+and \texttt{moser\_eight}.
+In \texttt{Four.lean}, \texttt{cube\_four\_lower} and
+\texttt{moser\_four} prove Theorem~\ref{four}.
 Theorem~\ref{stair} uses \texttt{strip\_lower} in \texttt{Strips.lean},
 \texttt{adaptive\_22}, \texttt{layered\_22} and \texttt{simplex\_2684}.
 The translation of the upper grid is also verified in
