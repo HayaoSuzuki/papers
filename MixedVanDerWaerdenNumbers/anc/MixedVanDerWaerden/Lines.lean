@@ -25,7 +25,7 @@ variable {C : Finset (Fin d → Fin k)}
 private def sweep (C : Finset (Fin d → Fin k)) (j : Fin d)
     (p : C × Fin k) := update p.1.val j p.2
 
-private lemma axis_line (x : Fin d → Fin k) (j : Fin d) (t : Fin k) :
+lemma axis_line (x : Fin d → Fin k) (j : Fin d) (t : Fin k) :
     cubeLine x {j} (fun _ => false) t = update x j t := by
   funext i
   by_cases e : i = j <;> simp [cubeLine,e]
@@ -72,12 +72,25 @@ theorem face_unique (h : CubeCover C) (size : #C = k^(d-1))
     exact congrArg f e.symm
   exact (one ha).symm.trans (one hb)
 
-private def diagonal (s : Fin d → Bool) (t : Fin k) (i : Fin d) :=
+def diagonal (s : Fin d → Bool) (t : Fin k) (i : Fin d) :=
   if s i then t.rev else t
 
-private def flipSigns (s : Fin d → Bool) (i : Fin d) := !(s i)
+def flipSigns (s : Fin d → Bool) (i : Fin d) := !(s i)
 
-private lemma diagonal_choice (h : CubeCover C) (hd : 0 < d) (hk : 0 < k) :
+/-- Two sign words in the same reflection pair give a line by keeping
+their common coordinates fixed. -/
+lemma join_signs {s w : Fin d → Bool} (ne : s ≠ w) (a : Fin k) :
+    let S := univ.filter fun i => s i ≠ w i
+    S.Nonempty ∧ cubeLine (diagonal s a) S s a = diagonal s a ∧
+      cubeLine (diagonal s a) S s a.rev = diagonal w a := by
+  obtain ⟨i,hi⟩ := Function.ne_iff.mp ne
+  refine ⟨⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩,?_,?_⟩
+  · funext j
+    simp [cubeLine,diagonal]
+  · funext j
+    cases h₁ : s j <;> cases h₂ : w j <;> simp [cubeLine,diagonal,h₁,h₂]
+
+lemma diagonal_choice (h : CubeCover C) (hd : 0 < d) (hk : 0 < k) :
     ∃ f : (Fin d → Bool) → Fin k, (∀ s, diagonal s (f s) ∈ C) ∧
       ∀ s, f (flipSigns s) = (f s).rev := by
   let j : Fin d := ⟨0,hd⟩
@@ -126,21 +139,14 @@ theorem cube_obstruction (h : CubeCover C) (size : #C = k^(d-1))
       exact free _ eq.symm
     obtain ⟨j,hj⟩ := common
     let S := univ.filter fun i => s i ≠ w i
-    have hs : S.Nonempty := by
-      obtain ⟨i,hi⟩ := Function.ne_iff.mp ne
-      exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
-    have first : cubeLine (diagonal s (f s)) S s (f s) = diagonal s (f s) := by
-      funext i
-      simp [cubeLine,diagonal]
-    have second : cubeLine (diagonal s (f s)) S s (f s).rev = diagonal w (f w) := by
-      funext i
-      cases h₁ : s i <;> cases h₂ : w i <;> simp [cubeLine,diagonal,S,h₁,h₂,eq]
+    obtain ⟨hs,first,second⟩ := join_signs ne (f s)
+    have hw : diagonal w (f s) ∈ C := by rw [eq]; exact hf w
     exact free s (face_unique h size _ S s hs j (by simp [S,hj])
-      (second.symm ▸ hf w) (first.symm ▸ hf s))
+      (second.symm ▸ hw) (first.symm ▸ hf s))
   simpa only [Fintype.card_fun,Fintype.card_fin,Fintype.card_bool] using
     Fintype.card_le_of_injective f inj
 
-private lemma reflection_free (even : Even k) (t : Fin k) : t.rev ≠ t := by
+lemma reflection_free (even : Even k) (t : Fin k) : t.rev ≠ t := by
   intro e
   obtain ⟨m,hm⟩ := even
   have := congrArg Fin.val e

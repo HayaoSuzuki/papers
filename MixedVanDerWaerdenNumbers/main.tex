@@ -62,8 +62,11 @@ to within three points. On the $385\times22$ grid the bounds are
 $439$ and $442$ for length $22$. Each additional axis of length $k$
 multiplies the minimum for axis-parallel $k$-term progressions by $k$.
 For all integer directions in a cube of side $2^m$, the axis bound
-is sharp exactly in dimensions at most $m$. The next dimension
-requires between $1$ and $2^m-1$ additional points.
+is sharp exactly in dimensions at most $m$. In dimension $m+1$ we
+prove a lower bound of $2^m/(4(m+1))$ on the number of extra points.
+For side eight in four dimensions we obtain bounds of $515$ and $519$.
+We show that any improvement on $519$ must omit at least eight
+points of the initial $512$-point additive construction.
 The proofs are formalized in Lean~4.
 \end{abstract}
 
@@ -745,7 +748,7 @@ Let $k=2^m$ with $m\geq1$. Then
  J_d(k)=0\quad(2\leq d\leq m),\qquad
  1\leq J_{m+1}(k)\leq k-1.
 \]
-In particular $T_3(8)=64$ and $513\leq T_4(8)\leq519$.
+For instance $T_3(8)=64$. Corollary~\ref{jumpgain} sharpens the lower bound for $T_4(8)$.
 \end{theorem}
 \begin{proof}
 Theorem~\ref{dyadic} gives the vanishing and the strict lower bound.
@@ -783,6 +786,277 @@ Pratt reported $19$ by integer programming in response to Li's
 question~\cite{li2023}. The proof above independently verifies this
 value and shows that the upper bound in Theorem~\ref{jump} is sharp
 at $m=2$.
+
+\clearpage
+\section{Surplus points and sign words}\label{sec:surplus}
+
+Assume $k$ is even. Let $C$ cover the cube and put
+$E=|C|-k^{d-1}$. For each coordinate $j$ retain one point of $C$
+on every line parallel to axis $j$ and let $D_j$ consist of the $E$
+remaining points. Write $\pi_j$ for deletion of coordinate $j$.
+If $i\ne j$, the projections of $D_i$ and $D_j$ obtained by deleting
+both coordinates agree as multisets. Indeed, in each two-dimensional
+slice with $i,j$ free, either choice retains exactly $k$ points.
+
+Suppose a line $L$ has constant coordinate $j$ and meets $C$ twice
+or more. Varying that constant gives $k$ disjoint lines, so their
+union contains at least $k+1$ points of $C$. Only $k$ are retained
+in direction $j$. Thus
+\begin{equation}\label{witness}
+  \pi_j(y)\in\pi_j(L)\quad\text{for some }y\in D_j.
+\end{equation}
+
+Write $\bar s$ for the bitwise complement of a binary word $s$. Put $X_s(t)_i=t$ if $s_i=0$ and $\bar t$
+otherwise. The two orientations $s,\bar s$ describe the same main
+diagonal. Choose a hit $X_s(f(s))$ on each, using the same hit for
+both orientations, so $f(\bar s)=\overline{f(s)}$.
+Let $\sigma(y)$ record the upper-half bits $[y_i\ge k/2]$.
+
+\begin{lemma}\label{collision}
+Suppose $s\ne w$ and $f(s)=f(w)=a$. The set $J=\{j:s_j=w_j\}$ is
+nonempty. For each $j\in J$ there is a $y\in D_j$ such that, off $j$,
+$\sigma(y)$ agrees with $s$ or $w$ if $a<k/2$, and with $\bar s$ or
+$\bar w$ otherwise.
+\end{lemma}
+\begin{proof}
+Opposite orientations give different parameters. Join the two hits
+by keeping $J$ fixed and varying all other coordinates as in $X_s(t)$.
+The hits occur at $a,\bar a$. On this line the upper-half bits take
+only the two patterns at these hits. Apply \eqref{witness}.
+\end{proof}
+
+\begin{theorem}\label{signbound}
+For $d\geq1$ we have $2^d\leq k+4dE$. If $d\geq2$ and $E=1$, then
+$2^d\leq k+2$.
+\end{theorem}
+\begin{proof}
+For $y\in D_j$ delete the sign words agreeing off $j$ with $\sigma(y)$
+or its complement. This removes at most four words per point per axis.
+By Lemma~\ref{collision}, $f$ is injective on the remaining words.
+
+If $E=1$, the common projections give one word $p$ agreeing off $j$
+with the sign of the unique point of $D_j$, for every $j$.
+Delete only $p,\bar p$. In a surviving collision, complement $p$ if
+necessary. For each $j\in J$ it differs from one endpoint only at $j$.
+This is impossible for two distinct $j$ since the endpoints agree on
+$J$. For $|J|=1$ the marker is the complement of the other endpoint,
+which was also deleted.
+\end{proof}
+
+\clearpage
+\section{Two surplus points}
+
+\begin{theorem}\label{double}
+If $k$ is even, $d\geq4$ and $E=2$, then $2^d\leq k+d+2$.
+\end{theorem}
+\begin{proof}
+First we show that there are two points $P,Q$ in the cube such that
+each $\pi_j(D_j)$ is supported on $\pi_j(P),\pi_j(Q)$.
+If no coordinate distinguishes the two entries of any projection,
+the single-point argument suffices. Otherwise let coordinate $r$
+distinguish them in one projection. By the common projections, the
+same two distinct values occur at $r$ in every projection retaining it.
+Order each such pair by these values. The ordered pairs now agree
+wherever their coordinates overlap. They define $P,Q$ since each
+coordinate occurs in a projection retaining $r$.
+
+For the omitted projection, suppose $y\in D_r$ differs off $r$
+from $P$ at $i$ and from $Q$ at $l$. Choose $j$ outside $\{r,i,l\}$.
+Some point of $D_j$ agrees with $y$ at both $i,l$, a contradiction.
+
+Put $p=\sigma(P)$, $q=\sigma(Q)$ and denote toggling bit $i$ by
+a superscript $(i)$. Delete $p,q$ and their complements. For a
+surviving collision, use Lemma~\ref{collision}, complementing both
+markers $p,q$ together if the common parameter is in the upper half.
+For each $i\in J$ a marker is $s^{(i)}$ or $w^{(i)}$. A marker
+cannot serve two indices in $J$, and $|J|=1$ would make it the
+complement of the other endpoint. Thus $J=\{i,j\}$, one index per
+marker.
+
+If the two markers serve different endpoints, they are complementary.
+If they serve the same endpoint, they differ precisely on $J$.
+These alternatives are disjoint since $d\geq4$.
+For complementary markers delete also the $d$ neighbours of the
+original $p$. One endpoint of every surviving collision is such a
+neighbour, since complementing both markers merely interchanges them.
+The total number of deletions is at most $d+2$.
+
+For distinct noncomplementary markers fix any $r$ with $p_r\ne q_r$.
+Delete $p^{(r)}$ and its complement. Indeed, after possibly interchanging
+endpoints and indices, the adjusted markers are $s^{(i)},s^{(j)}$.
+Toggling the first marker at $r$ gives $s$ or $\bar w$.
+Thus six deletions suffice. Equal markers admit no surviving collision.
+In all cases $f$ is injective on the remaining words.
+\end{proof}
+
+\begin{corollary}\label{jumpgain}
+For $k=2^m$, $m\geq3$, we have
+\[
+ \max\left\{3,\left\lceil\frac{k}{4(m+1)}\right\rceil\right\}
+ \leq J_{m+1}(k)\leq k-1.
+ \qquad 515\leq T_4(8)\leq519.
+\]
+\end{corollary}
+\begin{proof}
+Here $E=J_{m+1}(k)$ for a minimum cover. Since $m+3<2^m$,
+Theorems~\ref{jump}, \ref{signbound} and \ref{double} give the bounds.
+\end{proof}
+
+\clearpage
+\section{Counting diagonals in parallel layers}
+
+For higher dimensions we can use all the main diagonals in a family
+of $k$ parallel layers. We will associate each surplus point with at most
+two layers and two orientations in each layer.
+
+\begin{theorem}\label{layers}
+For even $k$ and $d\geq2$,
+\[
+ k(2^{d-1}-k)\leq 4\bigl(T_d(k)-k^{d-1}\bigr).
+\]
+In particular, for $k=2^m$, $m\geq1$,
+\[
+ T_{m+2}(k)\geq k^{m+1}+k^2/4.
+\]
+For instance $T_6(16)\geq1\,048\,640$.
+\end{theorem}
+\begin{proof}
+Write a point as $(t,x)$, with $t$ the layer index and $x$ a word
+of length $d-1$. Retain one hit $(b(x),x)$ for each $x$, putting
+all other hits in $D$. Thus $|D|=E$.
+In each layer choose hits $(t,X_s(a))$ on its main diagonals as
+in Section~\ref{sec:surplus}. Map $(s,t)$ to $(a,t)$.
+There are $2^{d-1}k$ inputs and only $k^2$ possible outputs.
+
+For each $(u,y)\in D$ mark some inputs as follows. Use only the
+orientations $\sigma(y)$ and $\overline{\sigma(y)}$. Let $R(y)$
+be the set of reflection pairs occurring in $y$. If $|R(y)|>2$
+mark nothing. Otherwise, for each $B\in R(y)$ let $y_B$ be the
+unique word over $B$ with upper-half bits $\sigma(y)$. Mark both
+orientations in layer $b(y_B)$. When $|R(y)|=1$ also mark them in
+layer $u$. Each point marks at most four inputs.
+
+Every input whose chosen hit belongs to $D$ has been marked by that
+hit. Suppose two unmarked inputs $(s,t),(w,t)$ with $s\ne w$ give
+the same output $(a,t)$. Their hits are retained and $s,w$ agree
+somewhere, since opposite orientations give opposite parameters.
+Join the hits as in Lemma~\ref{collision}, keeping the layer index fixed.
+By \eqref{witness} there is a point $(u,y)\in D$ with $y$ on the
+projected line.
+
+The agreeing coordinates use the pair $B=\{a,\bar a\}$, and all
+varying coordinates together use at most one further pair.
+Consequently $B\in R(y)$ and $|R(y)|\leq2$. Moreover $y_B$ is one
+of $X_s(a),X_w(a)$, since the bit pattern on the line is always that
+of an endpoint. The corresponding hit was retained in layer $t$, so
+$b(y_B)=t$. Hence the corresponding input was marked after all.
+This proves injectivity on the unmarked inputs and gives
+$2^{d-1}k\leq k^2+4E$.
+\end{proof}
+
+\clearpage
+\section{A limitation of additive constructions}
+
+The upper bound in Theorem~\ref{jump} starts with a level set of a
+linear form and adds points on the missed main diagonals. We now
+allow arbitrary functions of the individual coordinates. The number
+of points that must be added still has the same lower bound.
+
+\begin{theorem}\label{additive}
+Let $d\geq2$ and let $k$ be even. Let $G$ be a finite abelian group
+with $2v=0$ for all $v\in G$ and $|G|<2^d$. For any functions
+$g_i:[0,k-1]\to G$, put
+\[
+ F(x)=\sum_{i=1}^d g_i(x_i),\qquad A=\{x:F(x)=z\}
+\]
+for a fixed $z\in G$. Suppose $|A|=k^{d-1}$ and $A$ meets every
+geometric line with a constant coordinate. Then $F$ is constant on
+each main diagonal and every cover $C\supseteq A$ satisfies
+\[
+ |C|\geq k^{d-1}+2^{d-1}-1.
+\]
+\end{theorem}
+\begin{proof}
+On a line with a constant coordinate $j$, the set $A$ has exactly one
+hit by the counting argument of Theorem~\ref{dyadic}. In fact $F$ is
+injective on that line. If two points had the same value, replacing
+their common coordinate $j$ by the same letter would preserve equality.
+One can move the first point into $A$ along axis $j$. This would give
+two hits on the translated line.
+
+Take two distinct points $x,y$ on a main diagonal. Among the $2^d$
+words obtained by choosing $x_i$ or $y_i$ independently, two distinct
+words have equal values of $F$. Let $S$ be the coordinates on which
+they differ. Adding their two values gives
+\[
+ \sum_{i\in S}\bigl(g_i(x_i)+g_i(y_i)\bigr)=0.
+\]
+Thus replacing the coordinates of $x$ on $S$ by those of $y$ preserves
+$F$. If $S$ were proper, this replacement would give two equal values
+on a line with a constant coordinate. Therefore $S$ is the full set
+and $F(x)=F(y)$.
+
+At most one main diagonal can lie in $A$. Indeed, orient two distinct
+ones with first coordinate $t$ and take the same parameter on each.
+The two resulting points lie on a line with a constant coordinate.
+The remaining main diagonals are disjoint and each needs a new point.
+\end{proof}
+
+For $d=m+1$ and $k=2^m$, the construction of Theorem~\ref{jump} attains
+this bound with $G$ the additive group of $\mathbb F_k$. In particular,
+a cover of $[0,7]^4$ with at most $518$ points cannot contain any
+such $512$-point level set.
+
+\clearpage
+\section{Distance from an additive construction}
+
+The obstruction persists even if we allow deletions. For a strict
+improvement we can bound both the number of new points and the
+number of points that must be removed from the original level set.
+
+\begin{theorem}\label{distance}
+Let $A$ satisfy the hypotheses of Theorem~\ref{additive}, with $d\geq3$,
+and write $M=2^{d-1}$. If a cover $C$ has $|C|<|A|+M-1$, then
+\[
+ |C\setminus A|\geq 2M-2,\qquad
+ |A\setminus C|\geq |A|+2M-2-|C|\geq M.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $R=A\setminus C$ and $U=C\setminus A$. Let $B$ consist of the
+points of $U$ lying on no main diagonal. The union of $A$ and
+$U\setminus B$ is a cover. By Theorem~\ref{additive},
+$|U|-|B|\geq M-1$. Since $|U|-|R|<M-1$, we have $|B|<|R|$.
+
+Suppose $|U|<2M-2$, so $|B|\leq M-2$. Each line with a constant
+coordinate through a point $x\in R$ must contain a point of $U$, since
+$x$ was its only hit in $A$. Lines through $x$ with different sets of
+varying coordinates require distinct replacements. Indeed those
+coordinates are exactly where a replacement differs from $x$.
+If $x$ lies on a main diagonal, varying any nonempty proper subset of
+its coordinates gives such a line. This would require $2^d-2=2M-2$
+new points. Thus no point of $R$ lies on a main diagonal.
+
+Fix an axis $j$. The $j$-lines through the points of $R$ are distinct,
+so at least one misses $B$. Let $x\in R$ lie on this line. Its
+replacement belongs to a main diagonal, so the $d-1$ coordinates of
+$x$ off $j$ all belong to one reflection pair, while $x_j$ lies outside it.
+Vary any nonempty proper subset of those $d-1$ coordinates, using $t$
+or $\bar t$ to pass through $x$. Two fixed coordinates from different
+reflection pairs remain. Hence the line misses every main diagonal,
+and its replacement lies in $B$.
+
+This gives $M-2$ distinct points of $B$ with the same $j$th coordinate.
+They exhaust $B$. As $j$ was arbitrary, $B$ is constant in each
+coordinate, contradicting $|B|=M-2\geq2$. This proves the first
+inequality. The rest follows by counting $A\cup C$ in two ways.
+\end{proof}
+
+For $k=8$ and $d=4$, any improvement on $519$ needs at least $14$
+points outside the original $512$-point set. A cover of size $515$,
+$516$, $517$ or $518$ would have to omit at least $11$, $10$, $9$ or
+$8$ original points, respectively. The new cover may be arbitrary.
 
 \clearpage
 \section{Rectangles in a weighted simplex}\label{sec:stair}
@@ -908,15 +1182,13 @@ impose further constraints, as discussed in the
 \clearpage
 \appendix
 \section{Lean formalization}
-The \href{https://github.com/HayaoSuzuki/papers/tree/main/MixedVanDerWaerdenNumbers/anc}{ancillary project}
-uses Lean and Mathlib v4.36.0. In \texttt{MixedVanDerWaerden/Cover.lean},
-\texttt{colouring\_iff} identifies avoiding colourings with the existence
-of a cover of size at most $b$. The formal interval is $[0,n)$.
-The theorem \texttt{least\_uncolourable} verifies that the definition
-via covers gives the least length in the colouring problem.
-
+\small
 \begingroup
 \raggedright
+The \href{https://github.com/HayaoSuzuki/papers/tree/main/MixedVanDerWaerdenNumbers/anc}{ancillary project}
+uses Lean and Mathlib v4.36.0. In \texttt{Cover.lean}, \texttt{colouring\_iff}
+and \texttt{least\_uncolourable} justify the cover formulation on $[0,n)$.
+
 In \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Local.lean}{\texttt{Local.lean}},
 \texttt{gap\_bound} and \texttt{gap\_lower} prove Theorem~\ref{criterion}
 and Lemma~\ref{lower}. The induction \eqref{prefix} is
@@ -937,10 +1209,18 @@ The numerical bounds are \texttt{box\_385}.
 In \texttt{Lines.lean}, \texttt{cube\_obstruction}, \texttt{rainbow\_cube}
 and \texttt{dyadic\_cube} prove Theorem~\ref{dyadic}.
 The colouring criterion is \texttt{mixed\_dyadic}.
-Theorem~\ref{jump} and its example are \texttt{moser\_first\_jump}
-and \texttt{moser\_eight}.
+Theorem~\ref{jump} uses \texttt{moser\_first\_jump} and \texttt{moser\_eight}.
 In \texttt{Four.lean}, \texttt{cube\_four\_lower} and
 \texttt{moser\_four} prove Theorem~\ref{four}.
+In \texttt{Defect.lean}, Theorems~\ref{signbound} and \ref{double} use
+\texttt{cube\_surplus\_bound}, \texttt{single\_surplus} and
+\texttt{double\_surplus}. Corollary~\ref{jumpgain} uses
+\texttt{moser\_jump\_bounds} and \texttt{moser\_eight\_refined}.
+Theorem~\ref{layers} uses \texttt{layer\_surplus\_bound} and
+\texttt{dyadic\_second\_surplus}.
+In \texttt{Additive.lean}, Theorems~\ref{additive} and \ref{distance}
+use \texttt{additive\_completion} and \texttt{additive\_distance}.
+The example is \texttt{eight\_distance}.
 Theorem~\ref{stair} uses \texttt{strip\_lower} in \texttt{Strips.lean},
 \texttt{adaptive\_22}, \texttt{layered\_22} and \texttt{simplex\_2684}.
 The translation of the upper grid is also verified in
@@ -950,7 +1230,7 @@ Theorem~\ref{rows} is \texttt{Run.evaluate} in \texttt{Rows.lean}.
 In \texttt{Scan.lean}, \texttt{example\_206} checks the example and
 \texttt{rows\_to\_10000} verifies the range by kernel reduction.
 
-The following excerpt from
+The excerpt from
 \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Classification.lean}{\texttt{Classification.lean}}
 combines the four cases of Theorem~\ref{class}. The table for $k=15$ is verified by \texttt{fifteen}.
 \par\endgroup
@@ -977,7 +1257,7 @@ theorem prime_plus_two (hp : p.Prime) (hl : 11 ≤ p) (hr : 2 ≤ r) (hu : r ≤
   exact boundary (k := p+2) (e := 2) lo (by unfold charge at size; omega)
     rfl le_rfl size hp (by have := hp.eq_two_or_odd; omega) div
 \end{lstlisting}
-The two directions of Theorem~\ref{boxes} combine as follows.
+Theorem~\ref{boxes} combines the two bounds on boxes.
 \begin{lstlisting}
 theorem box_minimum [NeZero k] (d : ℕ) (h : IsLeast (RectCosts k n) t) :
     IsLeast (BoxCosts k n d) (k^d*t) :=
