@@ -65,7 +65,7 @@ For all integer directions in a cube of side $2^m$, the axis bound
 is sharp exactly in dimensions at most $m$. In dimension $m+1$ we
 prove a lower bound of $2^m/(4(m+1))$ on the number of extra points.
 For side eight in four dimensions we obtain bounds of $515$ and $519$.
-We show that any improvement on $519$ must omit at least eight
+We show that any improvement on $519$ must omit at least eleven
 points of the initial $512$-point additive construction.
 The proofs are formalized in Lean~4.
 \end{abstract}
@@ -1010,53 +1010,99 @@ such $512$-point level set.
 \clearpage
 \section{Distance from an additive construction}
 
-The obstruction persists even if we allow deletions. For a strict
-improvement we can bound both the number of new points and the
-number of points that must be removed from the original level set.
-
-\begin{theorem}\label{distance}
-Let $A$ satisfy the hypotheses of Theorem~\ref{additive}, with $d\geq3$,
-and write $M=2^{d-1}$. If a cover $C$ has $|C|<|A|+M-1$, then
+Let $A$ have size $k^{d-1}$ and meet every line with a constant
+coordinate, where $d\geq2$. For any cover $C$, put
 \[
- |C\setminus A|\geq 2M-2,\qquad
- |A\setminus C|\geq |A|+2M-2-|C|\geq M.
+ R=A\setminus C,\qquad U=C\setminus A,\qquad E=|C|-|A|=|U|-|R|.
 \]
-\end{theorem}
+Each line with a constant coordinate through $x\in R$ needs a point
+of $U$, since $x$ was its only hit in $A$. In particular, for each
+axis $i$ we can match each $z\in R$ to a point $\phi_i(z)\in U$ agreeing
+with $z$ off $i$. The $i$-lines through $R$ are distinct, so $\phi_i$
+is injective and misses exactly $E$ points of $U$.
 
+\begin{lemma}\label{remove-main}
+If $R$ contains a point on a main diagonal, then
+\[
+ |R|\geq 1+d\max\{0,2^d-d-3-E\}.
+\]
+\end{lemma}
 \begin{proof}
-Write $R=A\setminus C$ and $U=C\setminus A$. Let $B$ consist of the
-points of $U$ lying on no main diagonal. The union of $A$ and
-$U\setminus B$ is a cover. By Theorem~\ref{additive},
-$|U|-|B|\geq M-1$. Since $|U|-|R|<M-1$, we have $|B|<|R|$.
+Let $x=X_s(a)\in R$. For each nonempty proper subset $S$ of the
+coordinates, vary the coordinates in $S$ as in $X_s(t)$ while fixing
+the rest at $x$. Choose a replacement $y_S\in U$ on this line.
+The coordinates where $y_S$ differs from $x$ are exactly $S$, so
+these $2^d-2$ points are distinct.
 
-Suppose $|U|<2M-2$, so $|B|\leq M-2$. Each line with a constant
-coordinate through a point $x\in R$ must contain a point of $U$, since
-$x$ was its only hit in $A$. Lines through $x$ with different sets of
-varying coordinates require distinct replacements. Indeed those
-coordinates are exactly where a replacement differs from $x$.
-If $x$ lies on a main diagonal, varying any nonempty proper subset of
-its coordinates gives such a line. This would require $2^d-2=2M-2$
-new points. Thus no point of $R$ lies on a main diagonal.
+For axis $i$ retain only sets $S$ with $|S|\geq2$ that omit some
+coordinate other than $i$. We discarded at most $d$ singletons and
+the complement of $\{i\}$. Thus at least $2^d-d-3-E$ retained points
+are matched by $\phi_i$. None is matched to $x$.
 
-Fix an axis $j$. The $j$-lines through the points of $R$ are distinct,
-so at least one misses $B$. Let $x\in R$ lie on this line. Its
-replacement belongs to a main diagonal, so the $d-1$ coordinates of
-$x$ off $j$ all belong to one reflection pair, while $x_j$ lies outside it.
-Vary any nonempty proper subset of those $d-1$ coordinates, using $t$
-or $\bar t$ to pass through $x$. Two fixed coordinates from different
-reflection pairs remain. Hence the line misses every main diagonal,
-and its replacement lies in $B$.
+We claim that no $z\in R$ can be matched to retained points on two
+axes $i\ne j$. Suppose $\phi_i(z)=y_S$ and $\phi_j(z)=y_T$. If $S=T$, then
+$z=y_S$, which is impossible. The two points agree off $i,j$, so
+$S,T$ agree there as well. They have a common moving coordinate
+outside $i,j$, since otherwise both would equal $\{i,j\}$. At this
+coordinate the value determines the parameter, so the two replacements
+use the same parameter $b$.
 
-This gives $M-2$ distinct points of $B$ with the same $j$th coordinate.
-They exhaust $B$. As $j$ was arbitrary, $B$ is constant in each
-coordinate, contradicting $|B|=M-2\geq2$. This proves the first
-inequality. The rest follows by counting $A\cup C$ in two ways.
+Consequently each coordinate of $z$ is taken from $x$ or $X_s(b)$.
+Off $i$ there is both a moving and a fixed coordinate of $y_S$.
+Thus $z$ differs from $x$ on a nonempty proper set. Varying just
+that set as in $X_s(t)$ gives a line with a constant coordinate
+containing both $x$ and $z$ in $A$, a contradiction. Counting the
+distinct matched points of $R$ and $x$ proves the bound.
 \end{proof}
 
-For $k=8$ and $d=4$, any improvement on $519$ needs at least $14$
-points outside the original $512$-point set. A cover of size $515$,
-$516$, $517$ or $518$ would have to omit at least $11$, $10$, $9$ or
-$8$ original points, respectively. The new cover may be arbitrary.
+\clearpage
+\begin{theorem}\label{distance}
+Let $A$ satisfy the hypotheses of Theorem~\ref{additive}, with $d\geq3$,
+and put $M=2^{d-1}$. If $C$ is a cover with $E<M-1$, then
+\[
+ |U|\geq 3M-d-3,\qquad |R|\geq 3M-d-3-E.
+\]
+\end{theorem}
+\begin{proof}
+If $R$ meets a main diagonal, the proof of Lemma~\ref{remove-main}
+already gives $|U|\geq 2M-2$, enough for $d=3$. For $d\geq4$ we have
+$M\geq2d$ by induction. The lemma and $E\leq M-2$ give
+\[
+ |U|\geq 1+4(2M-d-3-E)+E\geq5M-4d-5\geq3M-d-3.
+\]
+
+Now assume $R$ misses all main diagonals. Let $B$ consist of the
+points of $U$ on no main diagonal. Then $A\cup(U\setminus B)$ is a
+cover, so Theorem~\ref{additive} gives $|U|-|B|\geq M-1$. In particular
+$|B|<|R|$. For each axis $j$ choose $x^{(j)}\in R$ whose match under
+$\phi_j$ lies outside $B$. The coordinates of $x^{(j)}$ off $j$ all
+belong to one reflection pair. Its $j$th coordinate $a_j$ lies
+outside this pair.
+
+For every nonempty proper subset $S$ of the other $d-1$ coordinates,
+vary just $S$ along a line through $x^{(j)}$. Two fixed coordinates
+from different reflection pairs remain. Thus the replacement belongs
+to $B$ and lies in $H_j=\{y:y_j=a_j\}$. Again it differs from
+$x^{(j)}$ exactly on $S$.
+
+Count these points one hyperplane at a time. The first gives $M-2$.
+If the axes already used form a nonempty set $J$, require
+\[
+ S\cap J=\{i\in J:x^{(j)}_i=a_i\}.
+\]
+This keeps the new points outside every $H_i$ with $i\in J$.
+Of the $2^{d-1-|J|}$ choices at most one is excluded, since the
+empty and full sets have different intersections with $J$. Hence
+\[
+ |B|\geq M-2+\sum_{r=1}^{d-1}(2^{d-1-r}-1)=2M-d-2.
+\]
+Adding the $M-1$ required diagonal points proves the result.
+\end{proof}
+
+For $k=8$ and $d=4$, improving on $519$ requires at least $17$
+points outside $A$. For $|C|=515,516,517,518$ the respective lower
+bounds on $|R|$ are $14,13,12,11$. If even one deleted point lies on
+a main diagonal, Lemma~\ref{remove-main} raises them to $25,21,17,13$.
 
 \clearpage
 \section{Rectangles in a weighted simplex}\label{sec:stair}
@@ -1218,9 +1264,10 @@ In \texttt{Defect.lean}, Theorems~\ref{signbound} and \ref{double} use
 \texttt{moser\_jump\_bounds} and \texttt{moser\_eight\_refined}.
 Theorem~\ref{layers} uses \texttt{layer\_surplus\_bound} and
 \texttt{dyadic\_second\_surplus}.
-In \texttt{Additive.lean}, Theorems~\ref{additive} and \ref{distance}
-use \texttt{additive\_completion} and \texttt{additive\_distance}.
-The example is \texttt{eight\_distance}.
+In \texttt{Additive.lean}, Theorem~\ref{additive}, Lemma~\ref{remove-main}
+and Theorem~\ref{distance} use \texttt{additive\_completion},
+\texttt{main\_deletion\_bound} and \texttt{additive\_distance\_refined}.
+The examples use \texttt{eight\_distance\_refined} and \texttt{eight\_main\_deletion}.
 Theorem~\ref{stair} uses \texttt{strip\_lower} in \texttt{Strips.lean},
 \texttt{adaptive\_22}, \texttt{layered\_22} and \texttt{simplex\_2684}.
 The translation of the upper grid is also verified in

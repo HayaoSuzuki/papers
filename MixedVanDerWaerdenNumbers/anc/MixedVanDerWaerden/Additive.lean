@@ -1,5 +1,6 @@
 module
 public import MixedVanDerWaerden.Defect
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! Rigidity of a level set of a sum of arbitrary coordinate functions
 with values in an abelian group of exponent two. -/
@@ -139,7 +140,6 @@ theorem additive_completion [Fintype K] (two : ∀ v : K, v + v = 0)
   have := card_le_card sub
   omega
 
-
 /-! ### Stability under deletion of points -/
 
 private def OnMain (x : Fin d → Fin k) : Prop :=
@@ -183,11 +183,12 @@ private lemma through_deleted (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
     (cover : FaceCover A) (size : #A = k^(d-1))
     {x : Fin d → Fin k} (hx : x ∈ A \ C) (V : Finset (Fin d))
     (s : Fin d → Bool) (a : Fin k) (aligned : ∀ i ∈ V, x i = diagonal s a i) :
-    ∃ Y ⊆ C \ A, #Y = 2^#V - 2 ∧ ∀ y ∈ Y,
-      (∀ i, i ∉ V → y i = x i) ∧ (∃ i ∈ V, y i = x i) := by
+    ∃ f : Finset (Fin d) → Fin d → Fin k, Set.InjOn f ↑(strictParts V) ∧
+      ∀ S ∈ strictParts V, f S ∈ C \ A ∧ (∀ i, f S i ≠ x i ↔ i ∈ S) ∧
+        ∃ t, f S = cubeLine x S s t := by
   obtain ⟨xa,xc⟩ := mem_sdiff.mp hx
   have hit (S) (hs : S ∈ strictParts V) :
-      ∃ y ∈ C \ A, (univ.filter fun i => y i ≠ x i) = S := by
+      ∃ y ∈ C \ A, (∀ i, y i ≠ x i ↔ i ∈ S) ∧ ∃ t, y = cubeLine x S s t := by
     obtain ⟨nonempty,hs⟩ := mem_erase.mp hs
     obtain ⟨ne,hs⟩ := mem_erase.mp hs
     have sub := mem_powerset.mp hs
@@ -201,8 +202,8 @@ private lemma through_deleted (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
     obtain ⟨t,ht⟩ := h x S s moving
     have diff : t ≠ a := fun e => xc (by rwa [e,start] at ht)
     refine ⟨_,mem_sdiff.mpr ⟨ht,fun ha => diff (tight_face hk hd cover size x S s moving
-      j hj ha (start.symm ▸ xa))⟩,?_⟩
-    ext i
+      j hj ha (start.symm ▸ xa))⟩,?_,t,rfl⟩
+    intro i
     by_cases hi : i ∈ S
     · have rev : t.rev ≠ a.rev := by
         intro e
@@ -210,27 +211,16 @@ private lemma through_deleted (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
       cases e : s i <;> simp [cubeLine,hi,aligned i (sub hi),diagonal,e,diff,rev]
     · simp [cubeLine,hi]
   let _ : NeZero k := ⟨hk.ne'⟩
-  choose! g hg he using hit
-  have inj : Set.InjOn g ↑(strictParts V) := by
-    intro S hS T hT eq
-    rw [← he S hS,eq,he T hT]
-  refine ⟨(strictParts V).image g,image_subset_iff.mpr hg,?_,?_⟩
-  · rw [card_image_of_injOn inj,parts_card]
-  · intro y hy
-    obtain ⟨S,hs,rfl⟩ := mem_image.mp hy
-    obtain ⟨ne,sub⟩ := mem_erase.mp (mem_erase.mp hs).2
-    have sv := mem_powerset.mp sub
-    have same (i) (hi : i ∉ S) : g S i = x i := by
-      by_contra e
-      exact hi ((he S hs) ▸ (mem_filter.mpr ⟨mem_univ i,e⟩))
-    obtain ⟨i,hi,ni⟩ := exists_of_ssubset (Finset.ssubset_iff_subset_ne.mpr ⟨sv,ne⟩)
-    exact ⟨fun l hl => same l (fun hl' => hl (sv hl')),i,hi,same i ni⟩
+  choose! f hf he ht using hit
+  refine ⟨f,?_,fun S hs => ⟨hf S hs,he S hs,ht S hs⟩⟩
+  intro S hS T hT eq
+  ext i
+  rw [← he S hS,eq,he T hT]
 
-
-private lemma axis_gap (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
-    (cover : FaceCover A) (size : #A = k^(d-1)) (B : Finset (Fin d → Fin k))
-    (small : #B < #(A \ C)) (j : Fin d) :
-    ∃ x ∈ A \ C, ∃ y ∈ C \ A, y ∉ B ∧ ∀ i, i ≠ j → x i = y i := by
+private lemma axis_replacements (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
+    (cover : FaceCover A) (size : #A = k^(d-1)) (j : Fin d) :
+    ∃ g : (Fin d → Fin k) → Fin d → Fin k, Set.InjOn g ↑(A \ C) ∧
+      ∀ x ∈ A \ C, g x ∈ C \ A ∧ ∀ i, i ≠ j → x i = g x i := by
   let _ : NeZero k := ⟨hk.ne'⟩
   obtain ⟨l,_,hl⟩ := exists_mem_notMem_of_card_lt_card
     (show #({j} : Finset (Fin d)) < #(univ : Finset (Fin d)) by simp; omega)
@@ -253,53 +243,358 @@ private lemma axis_gap (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
     intro x hx y hy e
     exact unique x y (mem_sdiff.mp hx).1 (mem_sdiff.mp hy).1 (fun i hi => by
       rw [fix x i hi,e,← fix y i hi])
-  have larger : #B < #((A \ C).image g) := by rwa [card_image_of_injOn inj]
-  obtain ⟨y,hy,out⟩ := exists_mem_notMem_of_card_lt_card larger
-  obtain ⟨x,hx,rfl⟩ := mem_image.mp hy
-  refine ⟨x,hx,_,mem_sdiff.mpr ⟨ht x,?_⟩,out,fix x⟩
+  refine ⟨g,inj,fun x hx => ⟨mem_sdiff.mpr ⟨ht x,?_⟩,fix x⟩⟩
   intro bad
   have e := unique _ _ (mem_sdiff.mp hx).1 bad (fix x)
   exact (mem_sdiff.mp hx).2 (e.symm ▸ ht x)
 
-private lemma off_main_replacements (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
+/-- Prescribing membership on a nonempty set J rules out at least one
+of the two forbidden supports, the empty set and the whole set. -/
+private lemma prescribed_parts (V J P : Finset (Fin d)) (hj : J ⊆ V)
+    (ne : J.Nonempty) (hp : P ⊆ J) :
+    2^(#V-#J) ≤ #((strictParts V).filter fun S => S ∩ J = P) + 1 := by
+  let F := (V \ J).powerset.image fun T => T ∪ P
+  have inside (S) (hs : S ∈ F) : S ⊆ V ∧ S ∩ J = P := by
+    obtain ⟨T,ht,rfl⟩ := mem_image.mp hs
+    have sub := mem_powerset.mp ht
+    refine ⟨union_subset (sub.trans sdiff_subset) (hp.trans hj),?_⟩
+    ext i
+    simp only [mem_inter,mem_union]
+    exact ⟨fun h => h.1.resolve_left (fun u => (mem_sdiff.mp (sub u)).2 h.2),
+      fun h => ⟨Or.inr h,hp h⟩⟩
+  have card : #F = 2^(#V-#J) := by
+    have undo (T) (ht : T ∈ (V \ J).powerset) : (T ∪ P) \ J = T := by
+      ext i
+      simp only [mem_sdiff,mem_union]
+      exact ⟨fun h => h.1.resolve_right (fun u => h.2 (hp u)),
+        fun h => ⟨Or.inl h,(mem_sdiff.mp (mem_powerset.mp ht h)).2⟩⟩
+    have inj : Set.InjOn (fun T => T ∪ P) ↑(V \ J).powerset := by
+      intro T ht U hu eq
+      exact (undo T ht).symm.trans ((congrArg (· \ J) eq).trans (undo U hu))
+    unfold F
+    rw [card_image_of_injOn inj,card_powerset,card_sdiff_of_subset hj]
+  let L := (strictParts V).filter fun S => S ∩ J = P
+  have bad (S) (hs : S ∈ F \ L) : S = if P = ∅ then ∅ else V := by
+    obtain ⟨hs,miss⟩ := mem_sdiff.mp hs
+    obtain ⟨sub,eq⟩ := inside S hs
+    by_cases e : S = ∅
+    · simp [← eq,e]
+    have full : S = V := by
+      by_contra further
+      exact miss (mem_filter.mpr ⟨mem_erase.mpr ⟨e,mem_erase.mpr
+        ⟨further,mem_powerset.mpr sub⟩⟩,eq⟩)
+    rw [full,inter_eq_right.mpr hj] at eq
+    simp [← eq,ne.ne_empty,full]
+  have few : #(F \ L) ≤ 1 := card_le_one.mpr fun S hs T ht => (bad S hs).trans (bad T ht).symm
+  have total : #F ≤ #(F \ L) + #L := card_le_card_sdiff_add_card
+  change _ ≤ #L + 1
+  omega
+
+/-- For each axis there is a coordinate hyperplane containing all
+the replacements indexed by the proper supports on the other axes. -/
+private lemma off_main_family (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
     (cover : FaceCover A) (size : #A = k^(d-1))
     (B : Finset (Fin d → Fin k)) (memB : ∀ y, y ∈ B ↔ y ∈ C \ A ∧ ¬OnMain y)
-    (small : #B < #(A \ C)) (few : #(C \ A) < 2^d-2) (j : Fin d) :
-    ∃ Y ⊆ B, #Y = 2^(d-1)-2 ∧ ∃ t, ∀ u ∈ Y, u j = t := by
-  obtain ⟨x,hx,y,hy,out,fix⟩ := axis_gap hk hd h cover size B small j
-  have main : OnMain y := by
+    (small : #B < #(A \ C)) (none : ∀ x ∈ A \ C, ¬OnMain x) (j : Fin d) :
+    ∃ (x : Fin d → Fin k) (f : Finset (Fin d) → Fin d → Fin k),
+      Set.InjOn f ↑(strictParts (univ.erase j)) ∧
+      ∀ S ∈ strictParts (univ.erase j), f S ∈ B ∧ ∀ i, f S i ≠ x i ↔ i ∈ S := by
+  obtain ⟨g,inj,fix⟩ := axis_replacements hk hd h cover size j
+  have larger : #B < #((A \ C).image g) := by rwa [card_image_of_injOn inj]
+  obtain ⟨y,hy,out⟩ := exists_mem_notMem_of_card_lt_card larger
+  obtain ⟨x,hx,rfl⟩ := mem_image.mp hy
+  have main : OnMain (g x) := by
     by_contra no
-    exact out ((memB y).mpr ⟨hy,no⟩)
-  have non : ¬ OnMain x := by
-    intro yes
-    obtain ⟨s,a,e⟩ := main_word (by omega) yes
-    obtain ⟨Y,sub,card,_⟩ := through_deleted hk hd h cover size hx univ s a
-      (fun i _ => congrFun e i)
-    rw [card_fin] at card
-    exact (Nat.not_le.mpr few) (card.symm.le.trans (card_le_card sub))
+    exact out ((memB _).mpr ⟨(fix x hx).1,no⟩)
   obtain ⟨s,a,e⟩ := main_word (by omega) main
-  obtain ⟨Y,sub,card,info⟩ := through_deleted hk hd h cover size hx (univ.erase j) s a
-    (fun i hi => (fix i (mem_erase.mp hi).1).trans (congrFun e i))
-  rw [card_erase_of_mem (mem_univ _),card_fin] at card
-  have same (u) (hu : u ∈ Y) : u j = x j := (info u hu).1 j (by simp)
-  refine ⟨Y,?_,card,x j,same⟩
-  intro u hu
-  obtain ⟨l,hl,eq⟩ := (info u hu).2
-  refine (memB _).mpr ⟨sub hu,fun yes =>
-    non (main_glue main yes l (eq.trans (fix _ (mem_erase.mp hl).1)) ?_)⟩
+  obtain ⟨f,hf,info⟩ := through_deleted hk hd h cover size hx (univ.erase j) s a
+    (fun i hi => ((fix x hx).2 i (mem_erase.mp hi).1).trans (congrFun e i))
+  refine ⟨x,f,hf,fun S hs => ⟨(memB _).mpr ⟨(info S hs).1,?_⟩,(info S hs).2.1⟩⟩
+  intro yes
+  obtain ⟨ne,sub⟩ := mem_erase.mp (mem_erase.mp hs).2
+  have sv := mem_powerset.mp sub
+  obtain ⟨l,hl,nl⟩ := exists_of_ssubset (Finset.ssubset_iff_subset_ne.mpr ⟨sv,ne⟩)
+  have same (i) (hi : i ∉ S) : f S i = x i := not_ne_iff.mp (mt ((info S hs).2.1 i).mp hi)
+  apply none x hx
+  apply main_glue main yes l ((same l nl).trans ((fix x hx).2 l (mem_erase.mp hl).1))
   intro i
   by_cases hi : i = j
-  · right; rw [hi,same u hu]
-  · exact Or.inl (fix _ hi)
+  · subst i
+    exact Or.inr (same j (fun hj => (mem_erase.mp (sv hj)).1 rfl)).symm
+  · exact Or.inl ((fix x hx).2 i hi)
 
+/-- Add the hyperplanes in any order and count only points outside the
+previous ones. The geometric sum loses at most one support per step
+after the first. -/
+private lemma off_main_count (hd : 2 ≤ d) (B : Finset (Fin d → Fin k))
+    (families : ∀ j : Fin d, ∃ (x : Fin d → Fin k) (f : Finset (Fin d) → Fin d → Fin k),
+      Set.InjOn f ↑(strictParts (univ.erase j)) ∧
+      ∀ S ∈ strictParts (univ.erase j), f S ∈ B ∧ ∀ i, f S i ≠ x i ↔ i ∈ S) :
+    2^d ≤ #B + d + 2 := by
+  choose x f inj info using families
+  let H (J : Finset (Fin d)) := B.filter fun y => ∃ i ∈ J, y i = x i i
+  have count (J : Finset (Fin d)) : 2^d ≤ #(H J) + 2^(d-#J) + #J + 1 := by
+    induction J using Finset.induction_on with
+    | empty => simp; omega
+    | @insert j J hj ih =>
+      let V := (univ : Finset (Fin d)).erase j
+      have sub : J ⊆ V := fun i hi => mem_erase.mpr ⟨fun e => hj (e ▸ hi),mem_univ _⟩
+      have cv : #V = d-1 := by simp [V]
+      have le := card_le_card sub
+      have plane (S) (hs : S ∈ strictParts V) : f j S ∈ H (insert j J) := by
+        refine mem_filter.mpr ⟨(info j S hs).1,j,mem_insert_self _ _,?_⟩
+        have sj := mem_powerset.mp (mem_erase.mp (mem_erase.mp hs).2).2
+        exact not_ne_iff.mp (fun h => (mem_erase.mp (sj (((info j S hs).2 j).mp h))).1 rfl)
+      rw [card_insert_of_notMem hj,show d-(#J+1) = #V-#J by omega]
+      have pow : 2^(d-#J) = 2^(#V-#J)*2 := by
+        rw [← pow_succ,show #V-#J+1 = d-#J by omega]
+      rcases J.eq_empty_or_nonempty with e | ne
+      · subst J
+        have c := card_le_card_of_injOn (s := strictParts V) (t := H (insert j ∅)) (f j)
+          (fun S hs => plane S hs) (inj j)
+        rw [parts_card] at c
+        simp only [card_empty,Nat.sub_zero] at pow ⊢
+        omega
+      let P := J.filter fun i => x j i = x i i
+      let L := (strictParts V).filter fun S => S ∩ J = P
+      have gain : 2^(#V-#J) ≤ #L + 1 := prescribed_parts V J P sub ne (filter_subset _ _)
+      have maps : Set.MapsTo (f j) ↑L ↑(H (insert j J) \ H J) := by
+        intro S hs
+        obtain ⟨hs,eq⟩ := mem_filter.mp hs
+        refine mem_sdiff.mpr ⟨plane S hs,?_⟩
+        intro bad
+        obtain ⟨i,hi,same⟩ := (mem_filter.mp bad).2
+        have iff : i ∈ S ↔ x j i = x i i := by
+          have mem := Finset.ext_iff.mp eq i
+          simpa only [mem_inter,hi,and_true,P,mem_filter,true_and] using mem
+        have diff := (info j S hs).2 i
+        rw [same,iff] at diff
+        by_cases e : x j i = x i i
+        · exact diff.mpr e e.symm
+        · exact e (diff.mp (Ne.symm e))
+      have c := card_le_card_of_injOn (f j) maps ((inj j).mono
+        (fun _ h => (mem_filter.mp h).1))
+      have mono : H J ⊆ H (insert j J) := by
+        intro y hy
+        obtain ⟨hy,i,hi,eq⟩ := mem_filter.mp hy
+        exact mem_filter.mpr ⟨hy,i,mem_insert_of_mem hi,eq⟩
+      have m := card_le_card mono
+      rw [card_sdiff_of_subset mono] at c
+      omega
+  have total := count univ
+  rw [card_fin,Nat.sub_self,pow_zero] at total
+  have le : #(H univ) ≤ #B := card_le_card (filter_subset _ _)
+  omega
 
-/-- A strict improvement requires two new points per originally missed
-diagonal in total. The new cover need not be additive. -/
-theorem additive_distance [Fintype K] (two : ∀ v : K, v + v = 0)
+/-- At an axis-tight face cover, mixing two diagonal points on
+a nonempty proper support cannot give a second point of the cover. -/
+private lemma no_mixture (hk : 0 < k) (hd : 2 ≤ d) (cover : FaceCover A)
+    (size : #A = k^(d-1)) {x z : Fin d → Fin k} (hx : x ∈ A) (hz : z ∈ A)
+    {s : Fin d → Bool} {a b : Fin k} (main : x = diagonal s a)
+    (mix : ∀ l, z l = x l ∨ z l = diagonal s b l)
+    (same : ∃ l, z l = x l) (diff : ∃ l, z l ≠ x l) : False := by
+  let T := univ.filter fun l => z l ≠ x l
+  obtain ⟨i,hi⟩ := same
+  obtain ⟨j,hj⟩ := diff
+  have start : cubeLine x T s a = x := by
+    funext l
+    simp [cubeLine,main,diagonal]
+  have stop : cubeLine x T s b = z := by
+    funext l
+    by_cases h : z l = x l
+    · simp [cubeLine,T,h]
+    · simpa [cubeLine,T,h,diagonal] using ((mix l).resolve_left h).symm
+  have eq := tight_face hk hd cover size x T s ⟨j,by simp [T,hj]⟩ i (by simp [T,hi])
+    (start.symm ▸ hx) (stop.symm ▸ hz)
+  exact hj (congrFun (stop.symm.trans (by rwa [← eq])) j)
+
+private def wideParts (i : Fin d) :=
+  (strictParts univ \ univ.image (fun l : Fin d => ({l} : Finset (Fin d)))).erase
+    (univ.erase i)
+
+private lemma wide_count (i : Fin d) : 2^d ≤ #(wideParts i) + d + 3 := by
+  let F := univ.image (fun l : Fin d => ({l} : Finset (Fin d)))
+  have small : #F ≤ d := card_image_le.trans (card_fin d).le
+  have le := le_card_sdiff F (strictParts univ)
+  rw [parts_card,card_fin] at le
+  unfold wideParts
+  change _ ≤ #((strictParts univ \ F).erase (univ.erase i)) + d + 3
+  by_cases h : univ.erase i ∈ strictParts univ \ F
+  · have := card_erase_add_one h
+    omega
+  · rw [erase_eq_of_notMem h]
+    omega
+
+private lemma wide_info {i : Fin d} {S : Finset (Fin d)} (hs : S ∈ wideParts i) :
+    S ∈ strictParts univ ∧ 2 ≤ #S ∧ ∃ l, l ≠ i ∧ l ∉ S := by
+  obtain ⟨ne,hs⟩ := mem_erase.mp hs
+  obtain ⟨hs,miss⟩ := mem_sdiff.mp hs
+  have ns := mem_erase.mp hs
+  refine ⟨hs,?_,?_⟩
+  · have pos := card_pos.mpr (nonempty_iff_ne_empty.mpr ns.1)
+    by_contra! lt
+    obtain ⟨l,eq⟩ := card_eq_one.mp (show #S = 1 by omega)
+    exact miss (mem_image.mpr ⟨l,mem_univ _,eq.symm⟩)
+  · by_contra! all
+    by_cases hi : i ∈ S
+    · apply (mem_erase.mp ns.2).1
+      exact eq_univ_of_forall (fun l => by by_cases h : l = i; exact h.symm ▸ hi; exact all l h)
+    · apply ne
+      ext l
+      by_cases e : l = i
+      · simp [e,hi]
+      · simp [e,all l e]
+
+private lemma wide_diff {i : Fin d} {S : Finset (Fin d)} (hs : S ∈ wideParts i) :
+    ∃ l ∈ S, l ≠ i := by
+  obtain ⟨l,hl,out⟩ := exists_mem_notMem_of_card_lt_card
+    (show #({i} : Finset _) < #S by rw [card_singleton]; exact (wide_info hs).2.1)
+  exact ⟨l,hl,by simpa using out⟩
+
+/-- Two different wide supports have a moving coordinate outside the
+two axes whenever their replacements agree away from those axes. -/
+private lemma wide_common {i j : Fin d} {S T : Finset (Fin d)}
+    (hs : S ∈ wideParts i) (ht : T ∈ wideParts j) (ne : S ≠ T)
+    (eq : ∀ l, l ≠ i → l ≠ j → (l ∈ S ↔ l ∈ T)) :
+    ∃ l ∈ S, l ≠ i ∧ l ≠ j := by
+  by_contra! small
+  have left : S ⊆ {i,j} := by
+    intro l hl
+    by_cases h : l = i
+    · simp [h]
+    · simp [small l hl h]
+  have right : T ⊆ {i,j} := by
+    intro l hl
+    by_cases h : l = i
+    · simp [h]
+    by_cases u : l = j
+    · simp [u]
+    exact (u (small l ((eq l h u).mpr hl) h)).elim
+  have le : #({i,j} : Finset _) ≤ 2 := (card_insert_le _ _).trans (by simp)
+  exact ne ((eq_of_subset_of_card_le left (le.trans (wide_info hs).2.1)).trans
+    (eq_of_subset_of_card_le right (le.trans (wide_info ht).2.1)).symm)
+
+private lemma wide_separation (hk : 0 < k) (hd : 2 ≤ d) (cover : FaceCover A)
+    (size : #A = k^(d-1)) {x z : Fin d → Fin k} (hx : x ∈ A) (hz : z ∈ A)
+    {s : Fin d → Bool} {a : Fin k} (main : x = diagonal s a)
+    {f : Finset (Fin d) → Fin d → Fin k}
+    (info : ∀ S ∈ strictParts univ, f S ∈ C \ A ∧ (∀ i, f S i ≠ x i ↔ i ∈ S) ∧
+        ∃ t, f S = cubeLine x S s t)
+    {i j : Fin d} (ij : i ≠ j) {S T : Finset (Fin d)}
+    (hs : S ∈ wideParts i) (ht : T ∈ wideParts j)
+    (hsz : ∀ l, l ≠ i → z l = f S l) (htz : ∀ l, l ≠ j → z l = f T l) : False := by
+  obtain ⟨hy,ms,b,ys⟩ := info S (wide_info hs).1
+  obtain ⟨_,mt,c,yt⟩ := info T (wide_info ht).1
+  have ne : S ≠ T := by
+    intro e
+    subst T
+    have ez : z = f S := by
+      funext l
+      by_cases h : l = i
+      · exact htz l (h ▸ ij)
+      · exact hsz l h
+    exact (mem_sdiff.mp hy).2 (ez ▸ hz)
+  have eq (l) (li : l ≠ i) (lj : l ≠ j) : l ∈ S ↔ l ∈ T := by
+    rw [← ms l,← mt l,← hsz l li,← htz l lj]
+  obtain ⟨l,hl,li,lj⟩ := wide_common hs ht ne eq
+  have bc := (hsz l li).symm.trans (htz l lj)
+  rw [ys,yt] at bc
+  have eb : b = c := by
+    cases u : s l <;> simp [cubeLine,u,hl,(eq l li lj).mp hl] at bc
+    · exact bc
+    · simpa using congrArg Fin.rev bc
+  subst c
+  have mix (r) : z r = x r ∨ z r = diagonal s b r := by
+    by_cases h : r = i
+    · rw [htz r (h ▸ ij),yt]
+      by_cases e : r ∈ T <;> simp [cubeLine,diagonal,e]
+    · rw [hsz r h,ys]
+      by_cases e : r ∈ S <;> simp [cubeLine,diagonal,e]
+  obtain ⟨p,pi,out⟩ := (wide_info hs).2.2
+  have same : z p = x p := (hsz p pi).trans (not_ne_iff.mp fun e => out ((ms p).mp e))
+  exact no_mixture hk hd cover size hx hz main mix ⟨p,same⟩
+    ⟨l,by rw [hsz l li]; exact (ms l).mpr hl⟩
+
+private lemma balance_card (A C : Finset (Fin d → Fin k)) :
+    #(C \ A) + #A = #(A \ C) + #C := by
+  have total : #(A ∪ C) = #(A \ C) + #C := by
+    rw [← sdiff_union_self_eq_union,card_union_of_disjoint sdiff_disjoint]
+  have balance : #(A ∪ C) = #(C \ A) + #A := by
+    rw [union_comm,← sdiff_union_self_eq_union,card_union_of_disjoint sdiff_disjoint]
+  exact balance.symm.trans total
+
+/-- Removing even one diagonal point forces many other removals.
+Only tightness on the faces is required of the reference set. -/
+theorem main_deletion_bound (hk : 0 < k) (hd : 2 ≤ d) (h : CubeCover C)
+    (cover : FaceCover A) (size : #A = k^(d-1)) {s : Fin d → Bool} {a : Fin k}
+    (hx : diagonal s a ∈ A \ C) :
+    d * (2^d - (d + 3 + (#C - #A))) + 1 ≤ #(A \ C) := by
+  let x := diagonal s a
+  obtain ⟨f,inj,info⟩ := through_deleted hk hd h cover size hx univ s a (fun _ _ => rfl)
+  choose g gi fix using axis_replacements hk hd h cover size
+  let W (i : Fin d) := (wideParts i).image f
+  let D (i : Fin d) := (A \ C).filter fun z => g i z ∈ W i
+  have matchAt (i) (z) (hz : z ∈ D i) :
+      z ∈ A \ C ∧ ∃ S ∈ wideParts i, ∀ l, l ≠ i → z l = f S l := by
+    obtain ⟨hz,hit⟩ := mem_filter.mp hz
+    obtain ⟨S,hs,eq⟩ := mem_image.mp hit
+    exact ⟨hz,S,hs,fun l hl => (fix i z hz).2 l hl |>.trans (congrFun eq.symm l)⟩
+  have disj : (↑(univ : Finset (Fin d)) : Set (Fin d)).PairwiseDisjoint D := by
+    intro i _ j _ ij
+    apply Finset.disjoint_left.mpr
+    intro z hi hj
+    obtain ⟨hz,S,hs,es⟩ := matchAt i z hi
+    obtain ⟨_,T,ht,et⟩ := matchAt j z hj
+    exact wide_separation hk hd cover size (mem_sdiff.mp hx).1 (mem_sdiff.mp hz).1
+      rfl info ij hs ht es et
+  have sub : univ.biUnion D ⊆ (A \ C).erase x := by
+    intro z hz
+    obtain ⟨i,_,hi⟩ := mem_biUnion.mp hz
+    obtain ⟨hz,S,hs,es⟩ := matchAt i z hi
+    obtain ⟨l,hl,li⟩ := wide_diff hs
+    refine mem_erase.mpr ⟨fun e => ?_,hz⟩
+    exact ((info S (wide_info hs).1).2.1 l).mpr hl ((es l li).symm.trans (congrFun e l))
+  have lower (i : Fin d) (_ : i ∈ univ) : 2^d - (d + 3 + (#C - #A)) ≤ #(D i) := by
+    have wi : #(W i) = #(wideParts i) := card_image_of_injOn
+      (inj.mono (fun _ h => (wide_info h).1))
+    let G := (A \ C).image (g i)
+    have gc : #G = #(A \ C) := card_image_of_injOn (gi i)
+    have union : G ∪ W i ⊆ C \ A := by
+      apply union_subset
+      · exact image_subset_iff.mpr fun z hz => (fix i z hz).1
+      · exact image_subset_iff.mpr fun S hs => (info S (wide_info hs).1).1
+    have inter : G ∩ W i ⊆ (D i).image (g i) := by
+      intro y hy
+      obtain ⟨hg,hw⟩ := mem_inter.mp hy
+      obtain ⟨z,hz,rfl⟩ := mem_image.mp hg
+      exact mem_image.mpr ⟨z,mem_filter.mpr ⟨hz,hw⟩,rfl⟩
+    have card : #(G ∩ W i) ≤ #(D i) := (card_le_card inter).trans card_image_le
+    have := card_union_add_card_inter G (W i)
+    have := card_le_card union
+    have := balance_card A C
+    have := wide_count i
+    omega
+  have le := card_le_card sub
+  rw [card_biUnion disj] at le
+  have total := (sum_le_sum lower).trans le
+  rw [sum_const,card_fin,smul_eq_mul] at total
+  have add : #((A \ C).erase x) + 1 = #(A \ C) := card_erase_add_one hx
+  omega
+
+private lemma many_directions (hd : 4 ≤ d) : 2*d ≤ 2^(d-1) := by
+  induction d, hd using Nat.le_induction with
+  | base => decide
+  | succ n hn ih =>
+    rw [Nat.succ_sub_one,show 2^n = 2^(n-1)*2 by rw [← pow_succ,Nat.sub_add_cancel (by omega)]]
+    omega
+
+/-- Adding the off-diagonal replacements one coordinate hyperplane
+at a time gives nearly three times the number of main diagonals. -/
+theorem additive_distance_refined [Fintype K] (two : ∀ v : K, v + v = 0)
     (few : Fintype.card K < 2^d) (even : Even k) (hk : 0 < k) (hd : 3 ≤ d)
     (cover : FaceCover A) (size : #A = k^(d-1)) (level : ∀ x, x ∈ A ↔ cubeSum g x = z)
     (h : CubeCover C) (better : #C < k^(d-1) + (2^(d-1)-1)) :
-    2^d-2 ≤ #(C \ A) ∧ 2^(d-1) ≤ #(A \ C) := by
+    3*2^(d-1) ≤ #(C \ A) + d + 3 := by
   classical
   let B := (C \ A).filter fun y => ¬OnMain y
   have memB (y) : y ∈ B ↔ y ∈ C \ A ∧ ¬OnMain y := mem_filter
@@ -330,21 +625,58 @@ theorem additive_distance [Fintype K] (two : ∀ v : K, v + v = 0)
     rw [union_comm,← sdiff_union_self_eq_union,card_union_of_disjoint sdiff_disjoint]
   have small : #B < #(A \ C) := by omega
   have pow : 2^d = 2^(d-1)*2 := by rw [← pow_succ,Nat.sub_add_cancel (by omega)]
-  suffices grow : 2^d-2 ≤ #(C \ A) from ⟨grow,by omega⟩
-  by_contra! bound
-  have many : 4 ≤ 2^(d-1) := Nat.pow_le_pow_right (by decide : 0 < 2)
-    (show 2 ≤ d-1 by omega)
-  have fixed (j : Fin d) : 2^(d-1)-2 ≤ #B ∧ ∃ t, ∀ y ∈ B, y j = t := by
-    obtain ⟨Y,sy,card,eq⟩ := off_main_replacements hk (by omega) h cover size B memB
-      small bound j
-    have e := eq_of_subset_of_card_le sy (by omega)
-    exact ⟨card.symm.le.trans (card_le_card sy),e ▸ eq⟩
-  have tiny : #B ≤ 1 := card_le_one.mpr (by
-    intro x hx y hy
-    funext j
-    obtain ⟨t,ht⟩ := (fixed j).2
-    exact (ht x hx).trans (ht y hy).symm)
-  have := (fixed ⟨0,by omega⟩).1
+  by_cases none : ∀ x ∈ A \ C, ¬OnMain x
+  · have := off_main_count (by omega) B
+      (off_main_family hk (by omega) h cover size B memB small none)
+    omega
+  push Not at none
+  obtain ⟨x,hx,main⟩ := none
+  obtain ⟨s,a,rfl⟩ := main_word (by omega) main
+  by_cases high : 4 ≤ d
+  · have count := main_deletion_bound hk (by omega) h cover size hx
+    have factor := Nat.mul_le_mul_right (2^d - (d + 3 + (#C - #A))) high
+    have := many_directions high
+    have := cube_lower h (by omega) hk
+    omega
+  obtain ⟨f,inj,info⟩ := through_deleted hk (by omega) h cover size hx univ s a (fun _ _ => rfl)
+  have le := card_le_card_of_injOn (s := strictParts univ) (t := C \ A)
+    f (fun S hs => (info S hs).1) inj
+  rw [parts_card,card_fin] at le
+  have eq : d = 3 := by omega
+  subst d
+  omega
+
+theorem additive_distance [Fintype K] (two : ∀ v : K, v + v = 0)
+    (few : Fintype.card K < 2^d) (even : Even k) (hk : 0 < k) (hd : 3 ≤ d)
+    (cover : FaceCover A) (size : #A = k^(d-1)) (level : ∀ x, x ∈ A ↔ cubeSum g x = z)
+    (h : CubeCover C) (better : #C < k^(d-1) + (2^(d-1)-1)) :
+    2^d-2 ≤ #(C \ A) ∧ 2^(d-1) ≤ #(A \ C) := by
+  have le := additive_distance_refined two few even hk hd cover size level h better
+  have pow : 2^d = 2^(d-1)*2 := by rw [← pow_succ,Nat.sub_add_cancel (by omega)]
+  have := balance_card A C
+  by_cases high : 4 ≤ d
+  · have := many_directions high
+    omega
+  have eq : d = 3 := by omega
+  subst d
+  omega
+
+theorem eight_distance_refined [Fintype K] (two : ∀ v : K, v + v = 0)
+    (few : Fintype.card K < 16) {A C : Finset (Fin 4 → Fin 8)} {g : Fin 4 → Fin 8 → K}
+    (cover : FaceCover A) (size : #A = 512) (level : ∀ x, x ∈ A ↔ cubeSum g x = z)
+    (h : CubeCover C) (better : #C ≤ 518) :
+    17 ≤ #(C \ A) ∧ 529 - #C ≤ #(A \ C) := by
+  have grow := additive_distance_refined two few (by decide) (by decide) (by decide)
+    cover size level h (Nat.lt_succ_of_le better)
+  have := balance_card A C
+  omega
+
+theorem eight_main_deletion {A C : Finset (Fin 4 → Fin 8)}
+    (cover : FaceCover A) (size : #A = 512) (h : CubeCover C)
+    {s : Fin 4 → Bool} {a : Fin 8} (hx : diagonal s a ∈ A \ C) :
+    2085 - 4 * #C ≤ #(A \ C) := by
+  have bound := main_deletion_bound (by decide) (by decide) h cover size hx
+  have := cube_lower h (by decide) (by decide)
   omega
 
 theorem eight_distance [Fintype K] (two : ∀ v : K, v + v = 0)
@@ -352,13 +684,7 @@ theorem eight_distance [Fintype K] (two : ∀ v : K, v + v = 0)
     (cover : FaceCover A) (size : #A = 512) (level : ∀ x, x ∈ A ↔ cubeSum g x = z)
     (h : CubeCover C) (better : #C ≤ 518) :
     14 ≤ #(C \ A) ∧ 526 - #C ≤ #(A \ C) := by
-  have grow := (additive_distance two few (by decide) (by decide) (by decide)
-    cover size level h (Nat.lt_succ_of_le better)).1
-  change 14 ≤ #(C \ A) at grow
-  have total : #(A ∪ C) = #(A \ C) + #C := by
-    rw [← sdiff_union_self_eq_union,card_union_of_disjoint sdiff_disjoint]
-  have balance : #(A ∪ C) = #(C \ A) + #A := by
-    rw [union_comm,← sdiff_union_self_eq_union,card_union_of_disjoint sdiff_disjoint]
+  obtain ⟨grow,drop⟩ := eight_distance_refined two few cover size level h better
   omega
 
 end MixedVanDerWaerden
