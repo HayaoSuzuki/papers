@@ -1,5 +1,5 @@
 module
-public import ChapterOne.Section1_3.«1_4».Direct
+public import ChapterOne.Section1_3.«1_4».Rescale
 public import ChapterOne.Simplex.Basic
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
@@ -169,43 +169,66 @@ lemma dyadic (hd : 2 ≤ d) (hf : GPFree A (d+1)) (ha : a ∈ X n d l) :
     | zero => simpa using h
     | succ i => exact even (Nat.succ_pos _)
 
-lemma hole_mem : a ∈ holes A n ↔ (0 < a ∧ a ≤ n) ∧ a ∉ A := by
+lemma hole_mem : a ∈ holes A n ↔ (0 < a ∧ a ≤ n) ∧ a ∉ A := Rescale.hole_mem
+
+private lemma omitted (h : i ∈ omissions A n a) :
+    i < n ∧ 2^i*a ≤ n ∧ 2^i*a ∉ A := by
   classical
-  simp only [holes,mem_filter,mem_Ioc]
+  exact ⟨mem_range.mp (mem_filter.mp h).1,(mem_filter.mp h).2⟩
+
+lemma avoidColumn (h : a ∈ column n d B) : a ∉ Rescale.zone n d := by
+  obtain ⟨b,hb,i,_,rfl⟩ := h
+  intro hx
+  apply hx.2.2.2.1
+  simpa using valuation hb i Nat.prime_five (by decide)
 
 lemma packingPlus (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n B L M : ℕ) :
     (∑ l ∈ range L, #(X n d l)) + ((∑ m ∈ range M, #(S n d m)) + #(Z n d)) +
-      #(bases n d B) ≤ #(holes A n) := by
+      #(bases n d B) ≤ #(holes (A ∪ Rescale.zone n d) n) := by
   classical
+  let R := A ∪ Rescale.zone n d
+  change _ ≤ #(holes R n)
   have hpack : (∑ l ∈ range L, #(X n d l)) +
-      ((∑ m ∈ range M, #(S n d m)) + #(Z n d)) ≤ #(holes (A ∪ column n d B) n) := by
-    apply packingCore hd L M (fun ha => dyadic hd hf ha)
+      ((∑ m ∈ range M, #(S n d m)) + #(Z n d)) ≤ #(holes (R ∪ column n d B) n) := by
+    apply packingCore hd L M
+    · intro l a ha
+      refine (dyadic (B := B) hd hf ha).trans_le (card_le_card ?_)
+      intro i hi
+      obtain ⟨hr,ht,miss⟩ := omitted hi
+      refine omission hr ht ?_
+      rintro ((h|h)|h)
+      · exact miss (Or.inl h)
+      · have h2 := Nat.factorization_eq_zero_of_not_dvd (Nat.prime_two.coprime_iff_not_dvd.mp
+          (Nat.Coprime.of_dvd_left (by decide : 2 ∣ 6) h.1))
+        exact separateOdd ha h2 h.2.1 rfl
+      · exact miss (Or.inr h)
     · intro m b hb
       obtain ⟨j,hj,miss⟩ := missingRatio hf (spos hb) (prime m).pos (inc (Nat.lt_succ_self m))
-      refine ⟨j,hj,fun h => h.elim miss ?_⟩
+      refine ⟨j,hj,fun h => h.elim (fun v => v.elim miss (Rescale.avoidS hb hj)) ?_⟩
       rintro ⟨a,ha,i,hi,eq⟩
       exact avoidS ha hi hb hj eq
     · intro b hb
       obtain ⟨j,hj,miss⟩ := missingRatio hf (zmem hb).1 (by decide : 0 < 7) (by decide : 7 < 9)
-      refine ⟨j,hj,fun h => h.elim miss ?_⟩
+      refine ⟨j,hj,fun h => h.elim (fun v => v.elim miss (Rescale.avoidZ hb j)) ?_⟩
       rintro ⟨a,ha,i,hi,eq⟩
       exact avoidZ hd ha hi hb hj eq
-  have sub : holes (A ∪ column n d B) n ⊆ holes A n := by
+  have sub : holes (R ∪ column n d B) n ⊆ holes R n := by
     intro t ht
     obtain ⟨h,miss⟩ := hole_mem.mp ht
     exact hole_mem.mpr ⟨h,fun e => miss (Or.inl e)⟩
-  have hcol : #(bases n d B) ≤ #(holes A n \ holes (A ∪ column n d B) n) := by
+  have hcol : #(bases n d B) ≤ #(holes R n \ holes (R ∪ column n d B) n) := by
     have pick (a : ↥(bases n d B)) : ∃ i ≤ d, 3^i*a.val ∉ A := by
       simpa only [one_pow,one_mul] using
         missingRatio hf (data a.property).1 (by decide : 0 < 1) (by decide : 1 < 3)
     choose f hi hm using pick
     have out (a : ↥(bases n d B)) :
-        3^(f a)*a.val ∈ holes A n \ holes (A ∪ column n d B) n := by
+        3^(f a)*a.val ∈ holes R n \ holes (R ∪ column n d B) n := by
       have hu := (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide : 0 < 3)
         (hi a))).trans (data a.property).2.2.2.2.1
-      exact mem_sdiff.mpr ⟨hole_mem.mpr ⟨⟨mul_pos (by positivity) (data a.property).1,hu⟩,hm a⟩,
+      exact mem_sdiff.mpr ⟨hole_mem.mpr ⟨⟨mul_pos (by positivity) (data a.property).1,hu⟩,
+        fun h => h.elim (hm a) (avoidColumn ⟨_,a.property,_,hi a,rfl⟩)⟩,
         fun h => (hole_mem.mp h).2 (Or.inr ⟨_,a.property,_,hi a,rfl⟩)⟩
-    let g : ↥(bases n d B) → ↥(holes A n \ holes (A ∪ column n d B) n) := fun a => ⟨_,out a⟩
+    let g : ↥(bases n d B) → ↥(holes R n \ holes (R ∪ column n d B) n) := fun a => ⟨_,out a⟩
     have inj : Function.Injective g := by
       intro a b eq
       have he : 3^(f a)*a.val = 3^(f b)*b.val := congrArg Subtype.val eq
@@ -232,11 +255,19 @@ lemma bases_limit (hw : T d B < stopAt d B) :
     massLimit 210 1 _ _ (by decide) (tpos d B) hw.le
 
 theorem density (hd : 2 ≤ d) (hw : T d B < stopAt d B) (hf : GPFree A (d+1)) :
-    upperDensity A + saving d B ≤
+    upperDensity A + Rescale.gain d + saving d B ≤
       1 - ((∑' l, mixedDyadic (d+1) l) + ((∑' m, row d m) + extra d)) := by
   apply density_limit hd
   intro m
   rw [← le_sub_iff_add_le, sub_sub]
-  exact finiteBoundWith m m (bases_limit hw) (fun n => packingPlus hd hf n B m m)
+  have hx : Tendsto (fun n : ℕ => ∑ l ∈ range m, (#(X n d l) : ℝ) / n)
+      atTop (𝓝 (∑ l ∈ range m, mixedDyadic (d+1) l)) :=
+    tendsto_finsetSum _ (fun l _ => initialLimit 2 (2^(Exponents.mixed (d+1) l)) (by decide) (by positivity))
+  have hy : Tendsto (fun n : ℕ => ∑ i ∈ range m, (#(S n d i) : ℝ) / n)
+      atTop (𝓝 (∑ i ∈ range m, row d i)) :=
+    tendsto_finsetSum _ (fun i _ => rowLimit d i)
+  refine Rescale.transfer hd hf ?_ (fun n => packingPlus hd hf n B m m)
+  simpa only [Nat.cast_add,Nat.cast_sum,div_eq_mul_inv,add_mul,sum_mul] using
+    (hx.add (hy.add (extraLimit d))).add (bases_limit hw)
 
 end MasterThesis.Density.Vertical

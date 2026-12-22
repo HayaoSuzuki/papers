@@ -28,7 +28,7 @@ noncomputable def gridBound (k : ℕ) :=
   densityBound k - Vertical.saving (k-1) (index (k-1))
 
 theorem vertical_upper (k : ℕ) (hk : 3 ≤ k) :
-    alpha k ≤ gridBound k ∧ gridBound k < densityBound k ∧ densityBound k < nathanson k := by
+    alpha k ≤ gridBound k - Rescale.gain (k-1) ∧ gridBound k < densityBound k ∧ densityBound k < nathanson k := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   have hd : 2 ≤ d := by omega
   have hw := Vertical.window hd (index_spec d).1 (index_spec d).2
@@ -48,14 +48,18 @@ theorem vertical_upper (k : ℕ) (hk : 3 ≤ k) :
 
 /-- The two counts can overlap. Take the smaller upper bound. -/
 theorem upper_bound (k : ℕ) (hk : 3 ≤ k) :
-    alpha k ≤ min (gridBound k) (axesBound (k-1)) ∧
+    alpha k ≤ min (gridBound k) (axesBound (k-1)) - Rescale.gain (k-1) ∧
+    min (gridBound k) (axesBound (k-1)) - Rescale.gain (k-1) <
+      min (gridBound k) (axesBound (k-1)) ∧
     min (gridBound k) (axesBound (k-1)) <
       min (densityBound k) (1 - defect (k-1) (index (k-1))) ∧
     densityBound k < nathanson k := by
   obtain ⟨hv,sv,old⟩ := vertical_upper k hk
   have ha := axes_upper (show 2 ≤ k-1 by omega)
   rw [Nat.sub_add_cancel (by omega : 1 ≤ k)] at ha
-  exact ⟨le_min hv ha.1, lt_min ((min_le_left _ _).trans_lt sv)
+  exact ⟨le_sub_iff_add_le.mpr (le_min (le_sub_iff_add_le.mp hv) (le_sub_iff_add_le.mp ha.1)),
+    sub_lt_self _ (Rescale.gain_pos (by omega)),
+    lt_min ((min_le_left _ _).trans_lt sv)
     ((min_le_right _ _).trans_lt ha.2), old⟩
 
 end MasterThesis.Simplex

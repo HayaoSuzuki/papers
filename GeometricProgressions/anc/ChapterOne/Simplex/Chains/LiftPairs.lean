@@ -22,7 +22,7 @@ theorem large_primes (i : Fin 21) : (large i).1.Prime ∧ (large i).2.Prime := p
 abbrev allR := plan 6 pairs
 abbrev bigR := plan 210 large
 
-private theorem schedule_of {K M : ℕ} {R : Fin K → Ratio}
+theorem schedule_of {K M : ℕ} {R : Fin K → Ratio}
     (h : ∀ i, 1 < (R i).p ∧ (R i).p < (R i).q ∧
       (R i).p.Coprime (R i).q ∧ (R i).m.Coprime (R i).p ∧
       (R i).m.Coprime (R i).q ∧ 0 < (R i).m ∧ M ∣ (R i).m)

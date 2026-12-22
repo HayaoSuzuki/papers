@@ -53,10 +53,13 @@
 For every $k\geq3$ we improve the upper density bound of Nathanson
 and O'Bryant for sets of positive integers avoiding $k$-term geometric
 progressions. For triples we lower McNew's bound from $0.772059$ to
-$0.768932912$. For general $k$ we combine the exponent grid for $2$ and $3$
-with disjoint progressions of odd integers. For triples we find disjoint
-progressions crossing blocks, using only points that occur in no
-triple within their own block. Lean~4 verifies both proofs.
+$0.767829666$. For general $k$ we combine the exponent grid for $2$ and $3$
+with disjoint progressions of odd integers and their dilates by
+powers of $5$. For triples we certify additional omissions within
+each block and use isolated points to form progressions crossing blocks.
+For lengths four through six we use mixed van der Waerden numbers
+to extend a finite table of omissions to an infinite series.
+Lean~4 verifies the bounds.
 \end{abstract}
 
 \section{Upper density bounds}
@@ -81,16 +84,17 @@ the contributions $H_m$ from consecutive prime ratios, $E_k$ from
 $9/7$, $\Delta_k$ from powers of two, and $I_d,\mathcal D_d$ from
 the exponent grid for $2$ and $3$. Put
 \[
- R_k=U_k-\sum_{m\geq5}H_m-E_k-\Delta_k .
+ R_k=U_k-\sum_{m\geq5}H_m-E_k-\Delta_k,\qquad
+ C_d=\left(\frac14-5^{-d}\right)\sum_{m\geq6}H_m .
 \]
 \begin{theorem}\label{thm:refinement}
 For every integer $k\geq3$,
 \[
  \boxed{\displaystyle
  \alpha_k\leq\min\left\{R_k-I_d,\quad
-             1-\mathcal D_d-\sum_{m\geq4}H_m\right\}
-       <\min\{R_k,1-\mathcal D_d\}\leq R_k<U_k.}
+             1-\mathcal D_d-\sum_{m\geq4}H_m\right\}-C_d.}
 \]
+Here $C_d>0$, $I_d>0$ and $R_k<U_k$.
 \end{theorem}
 
 For $k=3$ the next theorem improves McNew's bound of $0.772059$~\cite[Theorem~4.3]{mcnew}.
@@ -99,8 +103,8 @@ For $k=3$ the next theorem improves McNew's bound of $0.772059$~\cite[Theorem~4.
 For lengths three through six we have
 \[
 \begin{aligned}
- \alpha_3&<0.768932912, & \alpha_4&<0.917404225,\\
- \alpha_5&<0.964369817, & \alpha_6&<0.982942381 .
+ \alpha_3&<0.767829666, & \alpha_4&<0.916415177,\\
+ \alpha_5&<0.963827280, & \alpha_6&<0.982806748 .
 \end{aligned}
 \]
 \end{theorem}
@@ -172,7 +176,7 @@ from every other omission counted this way. We obtain
  \sum_{r=1}^L N_2(n/2^{w_r-1})=n\sum_{r=1}^L2^{-w_r}+O(L).
 \]
 Since $w_r\geq k$, any odd term counted here is at most $n/2^d$.
-All progressions below consist of odd integers above that cutoff.
+The next two families consist of odd integers above that cutoff.
 
 \emph{Consecutive prime ratios.}
 For $3\leq m\leq M$ take the progressions
@@ -253,15 +257,41 @@ except for the last, which is divisible by $3^{2d}$. Neither is
 possible in a column. By \eqref{eq:periods} the columns force
 $nI_d+O(1)$ additional omissions.
 
+\emph{Dilating the rows starting at $11$.}
+For each $e\geq1$, $e\ne d$, take $S_m$ with $m\geq6$ constructed
+at $\lfloor n/5^e\rfloor$ and multiply every term by $5^e$.
+Before dilation the terms are coprime to $210$. Afterwards they are
+coprime to $6$, exceed $n/2^d$ and have
+$\nu_5=e$, $\nu_7=0$, where $\nu_p$ denotes the exponent of $p$.
+Thus $e$ is recoverable and disjointness for each fixed $e$ follows
+by division. No new point can be a dyadic omission counted above.
+The columns and the progressions of ratio $9/7$ avoid multiples of $5$,
+as do all original rows with $m\geq5$. In $S_3$ a point coprime to $3$
+can only be the last term, and in $S_4$ a point coprime to $7$ can
+only be the first. Both have $\nu_5=d$. This explains the exclusion
+of the single positive exponent $d$.
+
+Both restrictions prevent actual collisions. When $d=2$ and $n=4225$,
+the first term of $25S_6(1)$ is $3025$, the last term of $S_3(121)$.
+When $d=2$ and $n=605$, the middle terms of $5S_5(1)$ and $S_4(11)$
+are both $385$. Each dilated row here uses the corresponding reduced
+cutoff.
+
+For fixed $e,m$ the additional density of omissions is $5^{-e}H_m$.
+We first use finite ranges for both indices. All contributions are
+nonnegative and their finite sums are bounded by one by disjointness.
+Taking limits gives $C_d$, since $\sum_{e\geq1,\,e\ne d}5^{-e}=1/4-5^{-d}$.
+This is positive for $d\geq2$, and $H_6>0$.
+
 \emph{The first bound.}
 Dividing by $n$ and taking the upper limit gives
 \begin{equation}\label{eq:direct}
- d_U(A)\leq U_k-\sum_{m=5}^M H_m-E_k-I_d
+ d_U(A)\leq U_k-\sum_{m=5}^M H_m-E_k-I_d-C_d
              -\left(\sum_{r=1}^L2^{-w_r}-\frac1{2^k-1}\right).
 \end{equation}
 Both sums have nonnegative terms and bounded partial sums by
 \eqref{eq:direct}. Let $L,M\to\infty$ and take the supremum over $A$.
-This gives $\alpha_k\leq R_k-I_d<R_k$. Since $r$ disjoint intervals
+This gives $\alpha_k\leq R_k-I_d-C_d<R_k$. Since $r$ disjoint intervals
 of length $k$ force $r$ omissions, $w_r\leq rk$. Thus
 $\Delta_k\geq0$, and $E_k>0$ gives $R_k<U_k$.
 
@@ -288,7 +318,9 @@ coprime to $6$ and exceed $n/2^d$, so their grids contain no
 progression. Each threshold $t$ in \eqref{eq:grid-list} contributes
 $N_6(n/t)$ omissions. Applying \eqref{eq:periods} to a finite prefix
 and then letting its length tend to infinity gives $\mathcal D_d$.
-Keeping the disjoint families $S_m$ for $4\leq m\leq M$ and letting
+The dilated rows also lie in grids with no progression, by the same
+coprimality and size conditions. Keeping them together with $S_m$
+for $4\leq m\leq M$ and letting
 $M\to\infty$ proves the second bound. It is strictly less than
 $1-\mathcal D_d$ since $H_4>0$.
 \end{proof}
@@ -306,7 +338,7 @@ In Theorem~\ref{thm:refinement} we keep $m\leq1000$ and use the
 lower estimate for $\Delta_k$ below. All entries are rounded upwards
 to nine decimal places. The first bound of Theorem~\ref{thm:refinement}
 is stronger for $k=3,4$ in this table, and the second for $k=5,6$.
-The row for $R_k-I_d$ uses the same estimate for $\Delta_k$ as the
+The row for $R_k-I_d-C_d$ uses the same estimate for $\Delta_k$ as the
 preceding row.
 
 \begin{table}[htbp]
@@ -320,9 +352,9 @@ Nathanson and O'Bryant & 0.849478459 & 0.931474399 & 0.967326180 & 0.984037225 \
 Adding $H_m$ and $E_k$ & 0.847171831 & 0.931227632 & 0.967300347 & 0.984034549 \\
 Adding $G_k$ & 0.840475403 & 0.927060965 & 0.967299885 & 0.983786533 \\
 $R_k$ ($r\leq16$) & 0.837087798 & 0.926832027 & 0.967299655 & 0.983786408 \\
-$R_k-I_d$ & 0.830738591 & 0.925641551 & 0.966506004 & 0.983639435 \\
-Full grid and $H_m$ & 0.838105497 & 0.929883265 & 0.965178415 & 0.983353051 \\
-Theorem~\ref{thm:triples} & 0.768932912 & 0.917404225 & 0.964369817 & 0.982942381 \\\hline
+$R_k-I_d-C_d$ & 0.830495386 & 0.925619305 & 0.966504223 & 0.983639297 \\
+Full grid with dilates & 0.837862291 & 0.929861019 & 0.965176634 & 0.983352913 \\
+Theorem~\ref{thm:triples} & 0.767829666 & 0.916415177 & 0.963827280 & 0.982806748 \\\hline
 \end{tabular}
 \end{table}
 
@@ -502,7 +534,7 @@ since $q<2p$, and such a pair exists by Bertrand's postulate.
 \subsection{Combining ratios and multipliers}\label{sec:across}
 For the numerical bounds let $\mathcal S$ consist of the first
 four primes for triples and the first two for $k=4,5,6$.
-Pair the remaining primes through $199$ consecutively without reuse.
+Pair the remaining primes through $397$ consecutively without reuse.
 We process the pairs in an order specified below. For each length
 we use pairs $(v,h)$ with distinct $v$, listed in $\mathcal V_k$.
 
@@ -566,13 +598,16 @@ adjacent inversions proves optimality for these fixed pairs,
 multipliers and distances. The order used for $k=4,5,6$ is
 \[
 \begin{aligned}
- \mathcal O&=\{(197,199),(191,193),(179,181),(149,151),(137,139),\\
- &\quad (127,131),(59,61),(167,173),(109,113),(157,163),(103,107),\\
- &\quad (97,101),(41,43),(67,71),(83,89),(73,79),(17,19),\\
- &\quad (47,53),(11,13),(31,37),(23,29),(5,7)\}.
+ \mathcal O&=\{(347,349),(269,271),(227,229),(197,199),(379,383),\\
+ &\quad(191,193),(179,181),(313,317),(307,311),(149,151),\\
+ &\quad(277,281),(137,139),(367,373),(353,359),(331,337),\\
+ &\quad(389,397),(257,263),(233,239),(127,131),(59,61),\\
+ &\quad(283,293),(167,173),(109,113),(157,163),(103,107),\\
+ &\quad(241,251),(97,101),(41,43),(211,223),(67,71),\\
+ &\quad(83,89),(73,79),(17,19),(47,53),(11,13),(31,37),(23,29),(5,7)\}.
 \end{aligned}
 \]
-For $k=3$ omit the final pair $(5,7)$.
+For $k=3$ omit $(5,7)$ and interchange $(59,61)$ and $(283,293)$.
 
 \section{Improving McNew's bound for triples}\label{sec:triples}
 A geometric triple is a sequence $x<y<z$ with $xz=y^2$.
@@ -600,9 +635,9 @@ $v^2/x$. This gives the following list of pairs $(v,h(v))$.
  &\qquad (15,25),(21,49),(30,36),(35,49),(42,49),(70,98),(105,147),(210,225)\}.
 \end{aligned}
 \]
-For these multipliers and the first $21$ pairs of $\mathcal O$,
+For these multipliers and the $37$ pairs in the order for triples,
 direct substitution in \eqref{eq:credit} gives
-$\lfloor10^{14}J_3\rfloor=374983267309$.
+$\lfloor10^{14}J_3\rfloor=381916714910$.
 
 \subsection{Counting omissions within blocks}
 Put $D=210^{16}$. For positive integers $E$ and real $t\geq0$
@@ -647,21 +682,45 @@ The lists below are valid for $6^{16},30^{16},210^{16}$, respectively.
        &\quad384,486,512,576,729,864,972,1024,1296,1458,\\
        &\quad1728,1944,2048,2304,2592),\\
  L_5={}&(4,9,16,18,20,25,32,36,50,60,64,75,80,96,100,108,\\
-       &\quad128,144,150,160,192,200,225,240,243,256,300,320,324,384),\\
+       &\quad128,144,150,160,192,200,225,240,243,256,300,320,324,384,\\
+       &\quad400,432,480,500),\\
  L_7={}&(4,9,16,18,20,25,28,32,36,49,50,60,64,72,75,81,\\
-       &\quad96,98,100,108,112,126,128,144,147,150,160,175,192,196).
+       &\quad96,98,100,108,112,126,128,144,147,150,160,175,192,196,200,225).
 \end{aligned}
 \]
 \endgroup
 \end{lemma}
 
-The first two lists and the first 26 entries of $L_7$ are taken from
-McNew~\cite[Table~1 and lists (3), (5)]{mcnew}. The four further
-entries give at least $27,28,29,30$ omissions at $160,175,192,196$,
-respectively. Appendix~\ref{app:lean} proves Lemma~\ref{lem:tables}
-by finite certificates for all 90 entries.
+The list $L_3$, the first 30 entries of $L_5$ and the first 26 of
+$L_7$ are taken from McNew~\cite[Table~1 and lists (3), (5)]{mcnew}.
+For $L_5$ we certify omissions 31 through 34 at $400,432,480,500$.
+For $L_7$ we certify omissions 27 through 32 at $160,175,192,196,200,225$.
+Appendix~\ref{app:lean} proves Lemma~\ref{lem:tables} by finite
+certificates for all 96 entries.
 
-We combine the lists using two operations from McNew's argument.
+\emph{Extending a table above its last entry.}
+Suppose a list valid for $E$ ends at its largest entry $c$.
+For any family of disjoint progressions of divisors of $E$ above $c$,
+append their last terms in increasing order. The resulting list
+is valid. Indeed, at level $t$ the original list applies up to
+$\min(t,c)$, and each new progression ending by $t$ forces a distinct
+omission above $c$. This argument works for every length $k$.
+
+Here is a reproducible choice for $E=6^{16}$ and $c=2592$.
+Enumerate progressions $a q^{d-i}r^i$, $0\leq i\leq d$, with
+$\gcd(q,r)=1$, $1\leq q<r$, all terms divisors of $E$, and
+$c<aq^d<ar^d\leq200000$. In increasing lexicographic order of
+$(ar^d,a,q,r)$, accept a progression if it avoids all points previously
+accepted. For instance, $(3072,3456,3888)$ has ratio $9/8$ and
+contributes the first new entry. The resulting list of last terms is
+\[
+\begin{aligned}
+ B_3&=(3888,5184,6561,7776,10368,13122,15552,20736,26244,\\
+ &\quad27648,39366,41472,59049,62208,82944,110592,139968,147456,196608).
+\end{aligned}
+\]
+Only disjointness and the listed endpoints are needed for the bound.
+We now combine the lists using two operations from McNew's argument.
 For a prime $p\nmid E$ and $1\leq r\leq16$, set
 \[
  E_{p,r}(K)=\biguplus_{j=0}^{r-1}p^jK,
@@ -678,12 +737,15 @@ For $t\leq s$ the new count follows from $K$. For $t>s$ the count
 is unchanged. Writing $J_{>s}$ for the sublist of entries exceeding
 $s$, we obtain
 \[
- F=L_5\uplus E_{5,7}(L_3)_{>486},\qquad
- L=L_7\uplus E_{7,6}(F)_{>224}.
+ F=L_5\uplus E_{5,7}(L_3\uplus B_3)_{>640},\qquad
+ L=L_7\uplus E_{7,6}(F)_{>240}.
 \]
-The cutoffs $486$ and $224$ each remove exactly 30 entries.
+The cutoffs $640$ and $240$ remove exactly 34 and 32 entries,
+respectively. In the first replacement the last four removed entries
+are $500,512,576,640$. In the second the last two are $225,240$.
+All six replacements lower the corresponding thresholds.
 Thus $F$ is valid for $30^{16}$ and $L$ is valid for $210^{16}$.
-The latter list has $30\cdot7\cdot6=1260$ entries.
+The latter list has $49\cdot7\cdot6=2058$ entries.
 
 \subsection{The bound for triples}
 Apply Lemma~\ref{lem:count} with this $L$ and the triples selected
@@ -692,14 +754,28 @@ and \eqref{eq:credit}. Since $\varphi(210)/210=8/35$, we get
 \[
  d_U(A)\leq 1-\frac{8}{35}\sum_{t\in L}\frac1t-J_3.
 \]
-Rounding down gives $\sum_{t\in L}\lfloor 10^{14}/t\rfloor=99451299586354$.
+Rounding down gives $\sum_{t\in L}\lfloor 10^{14}/t\rfloor=99903635838987$.
 Taking the supremum in the uniform bound gives
 \[
- \alpha_3\leq 1-\frac{8\cdot99451299586354}{35\cdot10^{14}}
-                 -\frac{374983267309}{10^{14}}
- <0.768932912 .
+ \alpha_3\leq 1-\frac{8\cdot99903635838987}{35\cdot10^{14}}
+                 -\frac{381916714910}{10^{14}}
+ <0.767829666 .
 \]
-This proves the first inequality of Theorem~\ref{thm:triples}.\hfill$\square$
+This proves the first inequality of Theorem~\ref{thm:triples}.
+To separate the two gains, keep the same $37$ pairs and first take
+only the first 30 entries of each $L_p$, omitting $B_3$ and using
+cutoffs $486,224$. This gives $0.768863577$. Adding $B_3$ saves
+\[
+ \frac8{35}\sum_{t\in B_3}\frac1t
+      \sum_{i=0}^6 5^{-i}\sum_{j=0}^5 7^{-j}>0.00040439,
+\]
+since none of its copies is removed by either cutoff. The rounded
+sum is then $99628222734001$. Using the six additional entries of
+$L_5,L_7$ and the larger cutoffs saves a further
+\[
+ \frac{8(99903635838987-99628222734001)}{35\cdot10^{14}}>0.00062951
+\]
+in the rounded bound.\hfill$\square$
 
 \section{Upper bounds for lengths four through six}\label{sec:finite}
 Only two primes are needed within the blocks for the remaining
@@ -769,6 +845,33 @@ Now $N_Q(n/W_r)/n\leq 1/W_r$ and its limit is $\varphi(Q)/(QW_r)$.
 Dominated convergence in \eqref{eq:cost} proves the lemma.
 \end{proof}
 
+\subsection{Extending a finite table to an infinite series}
+
+Fix $p\in\mathcal S$ with $\mathcal R=\mathcal S\setminus\{p\}$
+nonempty. The points with $p$-coordinate zero form
+$\mathcal L_{\mathcal R}(X)$. Subtracting one from the $p$-coordinate
+of every other point gives $\mathcal L_{\mathcal S}(X/p)$.
+Every cover must meet the progressions in each part separately, so
+\[
+ \tau_{\mathcal S,k}(X)\geq
+ \tau_{\mathcal S,k}(X/p)+\tau_{\mathcal R,k}(X).
+\]
+Write $W_i=W_{\mathcal S,k}(i)$. Taking $X$ large enough to force
+$i$ omissions in the translated part and $b$ on the face gives
+\begin{equation}\label{eq:split}
+ W_{i+b}\leq\max\{pW_i,W_{\mathcal R,k}(b)\}\qquad(i,b\geq1).
+\end{equation}
+This turns a finite computation into a bound for the whole tail.
+Indeed, choose $c$ with $W_{\mathcal R,k}(b)\leq pc$ and set
+$U_i=\max\{W_i,c\}$. Then $U_{i+b}\leq pU_i$. If
+$U_{n+j}\leq a_j$ for $1\leq j\leq b$, we have
+$W_{n+j+mb}\leq p^m a_j$ for all $m\geq0$. Summing the reciprocals
+over the $b$ residue classes yields
+\begin{equation}\label{eq:repeat}
+ \sum_{i>n}\frac1{W_i}\geq\frac p{p-1}\sum_{j=1}^b\frac1{a_j}.
+\end{equation}
+Only upper bounds on the initial thresholds are needed.
+
 \subsection{The numerical estimates}\label{sec:short}
 Take $\mathcal S=\{2,3\}$. The following lists
 $T_k$ satisfy $W_{\mathcal S,k}(j)\leq T_{k,j}$ for every displayed
@@ -780,6 +883,36 @@ entry, as verified in Appendix~\ref{app:lean}.
  T_6&=(32,96,243,486,972,1024,1944,2592,3072).
 \end{aligned}
 \]
+Use \eqref{eq:repeat} with $p=3$, $n=|T_k|$ and $b=|A_k|$, where
+\[
+\begin{aligned}
+ A_4&=(1458,1944,2304,2916),\\
+ A_5&=(1536,2304),\\
+ A_6&=(6144,9216).
+\end{aligned}
+\]
+We verify these starting values. On the face the threshold for $b$
+omissions is $2^{w_b-1}$. For $k=4$, the gap estimate in
+Section~\ref{sec:length} with three covering points and $g=1$
+gives $w_4\leq12$. Thus $2^{w_4-1}\leq2048\leq3\cdot768$.
+We may take $c=768$. The progression
+$1024,1152,1296,1458$ lies entirely above $972$, so $W_{14}\leq1458$.
+Using \eqref{eq:split} with $p=2$ and $w_2\leq7$ gives
+\[
+ W_{15}\leq\max\{2W_{13},3^{w_2-1}\}\leq1944 .
+\]
+With $p=3$ and $b=4$, the bounds $W_{12}\leq768$ and $W_{13}\leq972$
+give $W_{16}\leq2304$ and $W_{17}\leq2916$.
+
+For $k=5,6$ take $c$ to be the last entry of $T_k$. Here $w_2\leq10,11$,
+respectively, so $2^{w_2-1}\leq3c$. Applying \eqref{eq:split} first
+with $(p,b)=(2,1)$ and then with $(3,2)$ gives
+\[
+ W_{n+1}\leq\max\{2c,3^{k-1}\}=2c,\qquad
+ W_{n+2}\leq\max\{3c,2^{w_2-1}\}=3c .
+\]
+This proves the hypotheses of \eqref{eq:repeat} for all three lists.
+
 To determine $\mathcal V_k$, observe that a multiplier divisible by
 $r^d$ for some $r>1$ ends a progression of ratio $r$. Thus we need
 only $v\mid6^{d-1}$. For each such $v$ let $h(v)$ be the smallest
@@ -795,19 +928,19 @@ $(v,h(v))$. For example, $h(4)=8$ for $k=4$, as witnessed by
 $1,2,4,8$. This multiplier contributes nothing for $(5,7)$ but
 does contribute for $(11,13)$.
 
-For all $22$ prime pairs in $\mathcal O$, \eqref{eq:credit} gives
+For all $38$ prime pairs in $\mathcal O$, \eqref{eq:credit} gives
 \[
 \begin{array}{c|c|r}
  k & |\mathcal V_k| & \lfloor10^{14}J_k\rfloor\\\hline
- 4 & 9  & 130755236820\\
- 5 & 16 & 20869448428\\
- 6 & 25 & 3408529089
+ 4 & 9  & 130798117534\\
+ 5 & 16 & 20869646549\\
+ 6 & 25 & 3408529937
 \end{array}
 \]
 Restore the isolated points before applying the block count of
 Lemma~\ref{lem:series}. Since $\varphi(6)/6=1/3$, we obtain
 \[
- \alpha_k\leq 1-\frac13\sum_{t\in T_k}\frac1t-J_k .
+ \alpha_k\leq 1-\frac13\sum_{t\in T_k}\frac1t-\frac12\sum_{a\in A_k}\frac1a-J_k .
 \]
 Substitution proves the last three inequalities of
 Theorem~\ref{thm:triples}. We count the omissions in this construction
@@ -900,7 +1033,7 @@ For each list and each index $m$ starting at one, let $t$ be the
 $m$th entry and $E$ the corresponding power in the lemma.
 It suffices to show that every subset $S$ of $\mathcal B_E(t)$ avoiding
 geometric triples omits at least $m$ vertices. For a larger argument
-we can restrict to this prefix. We verify the 90 assertions by the
+we can restrict to this prefix. We verify the 96 assertions by the
 following certificates.
 
 Each row of a certificate specifies vertices required to be in $S$
@@ -954,7 +1087,9 @@ allows the dyadic omissions to be chosen after reserving a column.
 In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4/Vertical.lean}{\texttt{Vertical.lean}},
 \texttt{second} proves $w_2\geq2d+1$, \texttt{dyadic} shifts the first
 omission, and \texttt{packingPlus} counts the extra columns. The
-limits are \texttt{finiteBoundWith} and \texttt{density\_limit}.
+dilates are counted separately by \texttt{Rescale.pack} in
+\texttt{Rescale.lean}. Theorems \texttt{Rescale.transfer} and
+\texttt{density\_limit} pass to the limits.
 The identities \texttt{row\_formula} and \texttt{mixedValue} in
 \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Section1_3/1_4/Direct.lean}{\texttt{Direct.lean}}
 give $H_{i+5}$ and $2^{-w_{l+1}}$.
@@ -967,14 +1102,18 @@ In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/a
 \texttt{densityBound k} is $R_k$ and \texttt{gridBound k} is $R_k-I_d$.
 \begin{lstlisting}
 theorem upper_bound (k : ℕ) (hk : 3 ≤ k) :
-    alpha k ≤ min (gridBound k) (axesBound (k-1)) ∧
+    alpha k ≤ min (gridBound k) (axesBound (k-1)) - Rescale.gain (k-1) ∧
+    min (gridBound k) (axesBound (k-1)) - Rescale.gain (k-1) <
+      min (gridBound k) (axesBound (k-1)) ∧
     min (gridBound k) (axesBound (k-1)) <
       min (densityBound k) (1 - defect (k-1) (index (k-1))) ∧
     densityBound k < nathanson k := by
   obtain ⟨hv,sv,old⟩ := vertical_upper k hk
   have ha := axes_upper (show 2 ≤ k-1 by omega)
   rw [Nat.sub_add_cancel (by omega : 1 ≤ k)] at ha
-  exact ⟨le_min hv ha.1, lt_min ((min_le_left _ _).trans_lt sv)
+  exact ⟨le_sub_iff_add_le.mpr (le_min (le_sub_iff_add_le.mp hv) (le_sub_iff_add_le.mp ha.1)),
+    sub_lt_self _ (Rescale.gain_pos (by omega)),
+    lt_min ((min_le_left _ _).trans_lt sv)
     ((min_le_right _ _).trans_lt ha.2), old⟩
 \end{lstlisting}
 
@@ -995,27 +1134,41 @@ and the density for any $T$. For the corollary, \texttt{unit\_case} in
 uses the single multiplier $1$, and \texttt{strict\_extension} in
 \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Support.lean}{\texttt{Support.lean}} chooses the primes.
 
+\clearpage
 \paragraph{Theorem~\ref{thm:triples}.}
 The selection with \eqref{eq:lift} is proved in \texttt{LiftCount.lean}.
 Theorem \texttt{product\_formula} in \texttt{Lift.lean} sums $1/z$,
 and \texttt{identify} in \texttt{LiftOrder.lean} gives \eqref{eq:credit}.
 The exchange argument in \texttt{Priority.lean} gives \texttt{maximal} in
 \texttt{Optimal.lean}, which compares permutations of the fixed pairs.
-The four order checks in \texttt{OrderCheck.lean} and the four bounds in
-\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Simplex/Chains/LiftBounds.lean}{\texttt{LiftBounds.lean}}
-use exact rationals with \texttt{decide +kernel}. The decimal estimates
+The disjoint extensions are proved in \texttt{Tail.lean} and
+\texttt{TailTables.lean}. The schedules in \texttt{Extended.lean} and
+the bounds in \texttt{ExtendedBounds.lean} use \texttt{decide +kernel}.
+The comparison with the same pairs and the shorter table is in
+\texttt{Comparison.lean}. The Python calculation checks the order
+and reconstructs the disjoint extension for triples independently.
+The larger prefixes are checked in \texttt{Refined.lean}.
+For \eqref{eq:split} and \eqref{eq:repeat} see \texttt{Split.lean}
+and \texttt{GeometricTail.lean}. The files \texttt{Repeat.lean} and
+\texttt{RepeatTables.lean} give the finite starting values and their
+contribution. Theorem \texttt{full\_reward} in \texttt{FullReward.lean}
+adds the external contribution to the full series.
+The decimal estimates
 use $J_k$ directly in Lean. The displayed floors in the text allow
 an independent arithmetic check. The bounds are collected in
 \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/UpperDensity.lean}{\texttt{UpperDensity.lean}}.
 \begin{lstlisting}
 theorem small_lengths :
-    alpha 3 < 0.768932912 ∧ alpha 4 < 0.917404225 ∧
-    alpha 5 < 0.964369817 ∧ alpha 6 < 0.982942381 :=
-  ⟨Chains.Lift.alpha3, Chains.Lift.alpha4, Chains.Lift.alpha5, Chains.Lift.alpha6⟩
+    alpha 3 < 0.767829666 ∧ alpha 4 < 0.916415177 ∧
+    alpha 5 < 0.963827280 ∧ alpha 6 < 0.982806748 :=
+  ⟨Chains.Lift.Extended.alpha3, Chains.Lift.Extended.alpha4,
+   Chains.Lift.Extended.alpha5, Chains.Lift.Extended.alpha6⟩
 \end{lstlisting}
 Run \texttt{python3 check\_bounds.py} in the article directory to
-verify the arithmetic independently. To regenerate the 90 certificates
-for triples run \texttt{python3 generate\_smooth.py} in \texttt{anc}.
+verify the arithmetic independently. In \texttt{anc}, run
+\texttt{python3 generate\_smooth.py} for the first 90 certificates
+and repeat with \texttt{-{}-extra} for the remaining six.
+Add \texttt{-{}-check} to compare with the saved files.
 
 \paragraph{Theorem~\ref{thm:limit} and Lemma~\ref{lem:series}.}
 In \texttt{MasterThesis.PrimeSupport.Limit},

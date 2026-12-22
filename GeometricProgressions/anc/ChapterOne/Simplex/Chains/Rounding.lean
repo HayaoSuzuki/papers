@@ -73,11 +73,12 @@ lemma rounded (hs : Schedule M R) (he : ∀ i, (R i).m.totient = F i)
   simp only [Nat.add_zero,Nat.cast_add,Nat.cast_one,pay,price,sub_mul]
   exact sub_le_sub (h 0).1 (h 1).2
 
-lemma triples_available {A : Set ℕ} (hv : Points 210 2 V) (hf : GPFree A 3) (n : ℕ) :
-    SmoothProof.total n SmoothProof.seven ≤ #(rest 210 V A n) := by
+lemma triples_available_of {l : List ℕ} (ok : SmoothProof.Valid (210^16) l)
+    (pos : ∀ t ∈ l, 0 < t) {A : Set ℕ} (hv : Points 210 2 V) (hf : GPFree A 3) (n : ℕ) :
+    SmoothProof.total n l ≤ #(rest 210 V A n) := by
   classical
-  have hb := SmoothProof.block_bound hf n
-  rw [SmoothProof.interchange SmoothProof.positive_steps] at hb
+  have hb := SmoothProof.block_bound_of ok hf n
+  rw [SmoothProof.interchange pos] at hb
   refine hb.trans (card_le_card ?_)
   intro z hz
   obtain ⟨hh,hn⟩ := mem_filter.mp hz
@@ -103,6 +104,10 @@ lemma triples_available {A : Set ℕ} (hv : Points 210 2 V) (hf : GPFree A 3) (n
     have le := hv.quiet l hl a q r i ha hq hr hi ((he i hi).symm.trans e.symm)
     omega
   exact ⟨ne 0 (by decide),ne 1 (by decide),ne 2 le_rfl⟩
+
+lemma triples_available {A : Set ℕ} (hv : Points 210 2 V) (hf : GPFree A 3) (n : ℕ) :
+    SmoothProof.total n SmoothProof.seven ≤ #(rest 210 V A n) :=
+  triples_available_of SmoothProof.valid_seven SmoothProof.positive_steps hv hf n
 
 theorem uniform {k : ℕ} (hk : 0 < k) {b : ℝ}
     (h : ∀ {A : Set ℕ}, GPFree A k → upperDensity A ≤ b) : alpha k ≤ b := by

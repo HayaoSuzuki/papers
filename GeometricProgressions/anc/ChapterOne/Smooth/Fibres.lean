@@ -77,8 +77,8 @@ def regular (A : Set ℕ) (n : ℕ) : Finset ℕ := by
   classical
   exact (Density.holes A n).filter (fun x => ¬ Spare n x)
 
-theorem block_bound (hf : GPFree A 3) (n : ℕ) :
-    (∑ a ∈ seeds 210 0 n, cost seven (n/a)) ≤ #(regular A n) := by
+theorem block_bound_of {l : List ℕ} (hl : Valid (210^16) l) (hf : GPFree A 3) (n : ℕ) :
+    (∑ a ∈ seeds 210 0 n, cost l (n/a)) ≤ #(regular A n) := by
   classical
   have dis : (↑(seeds 210 0 n) : Set ℕ).PairwiseDisjoint (fibre A n) := by
     intro a ha b hb ne
@@ -93,7 +93,7 @@ theorem block_bound (hf : GPFree A 3) (n : ℕ) :
     unfold fibre
     rw [card_image_of_injective _ (show Function.Injective (a * ·) from
       fun _ _ e => Nat.eq_of_mul_eq_mul_left pos e)]
-    exact valid_seven _ _ (avoid_filled hf pos)
+    exact hl _ _ (avoid_filled hf pos)
   rw [← card_biUnion dis]
   apply card_le_card
   intro w hw
@@ -105,6 +105,10 @@ theorem block_bound (hf : GPFree A 3) (n : ℕ) :
   rintro ⟨b,y,_,cb,dy,ey,quiet⟩
   obtain ⟨rfl,rfl⟩ := unique_parts pa ca cb dx dy ey.symm
   exact hq quiet
+
+theorem block_bound (hf : GPFree A 3) (n : ℕ) :
+    (∑ a ∈ seeds 210 0 n, cost seven (n/a)) ≤ #(regular A n) :=
+  block_bound_of valid_seven hf n
 
 def total (n : ℕ) (l : List ℕ) := (l.map fun t => #(seeds 210 0 (n/t))).sum
 

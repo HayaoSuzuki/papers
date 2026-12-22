@@ -1,6 +1,6 @@
 # 等比数列を含まない集合の上密度と先行研究
 
-[現在の原稿](main.tex) の主題は、長さ $k$ の等比数列を含まない自然数の部分集合の上密度である。定理1は任意の $k\ge3$ で Nathanson と O'Bryant の上界を厳密に改善する。[指数格子の研究ノート](../MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md) の第2節の構成を使い、混合数から得る上界と第4節の格子の上界をともに下げた。定理2は三項で [McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の $0.772059$ を $0.768932912$ に下げ、四項から六項にも個別の評価を与える。[上密度の Lean 証明](anc/ChapterOne/Smooth/UpperDensity.lean) と [計算の内訳](IDEAS.md) を参照。
+[現在の原稿](main.tex) の主題は、長さ $k$ の等比数列を含まない自然数の部分集合の上密度である。定理1は任意の $k\ge3$ で Nathanson と O'Bryant の上界を厳密に改善する。[指数格子の研究ノート](../MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md) の第2節の構成を使い、混合数から得る上界と第4節の格子の上界をともに下げた。定理2は三項で [McNew の定理4.3](https://www.nathanmcnew.com/GPFsets.pdf#page=11) の $0.772059$ を $0.767829666$ に下げ、四項から六項にも個別の評価を与える。[上密度の Lean 証明](anc/ChapterOne/Smooth/UpperDensity.lean) と [計算の内訳](IDEAS.md) を参照。
 
 [McNew の定理5.1](https://www.nathanmcnew.com/GPFsets.pdf#page=12) は三項で小さい素数から順に加えた場合の収束を扱う。第6節の定理8は $k\ge3$ と任意の素数集合に対する収束を扱い、全素数の場合の誤差を未採用の素数の $-(k-1)$ 乗の和で抑える。[混合数と極限の Lean 証明](anc/ChapterOne/Smooth/MixedLimit.lean) を参照。
 

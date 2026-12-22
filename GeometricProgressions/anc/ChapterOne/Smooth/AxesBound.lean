@@ -40,7 +40,7 @@ private lemma augmented_axes (hf : GPFree A (d+1)) (n : ℕ) :
 
 theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
     (∑ u ∈ seeds 6 0 n, F d (index d) (n/u)) +
-      ∑ m ∈ range M, #(S n d (m+1)) ≤ #(holes A n) := by
+      ∑ m ∈ range M, #(S n d (m+1)) ≤ #(holes (A ∪ Rescale.zone n d) n) := by
   classical
   let C := augment 6 A d n
   have haxes := packing_holes_axes hd (index_spec d).1 (index_spec d).2 (augmented_axes hf n) n
@@ -50,7 +50,7 @@ theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
     missingRatio hf (spos (mem x)) (prime _).pos (inc (Nat.lt_succ_self _))
   choose f hi hm using pick
   let v (x : ↥P) := y d (x.val.1+1) x.val.2 (f x)
-  have out (x : ↥P) : v x ∈ holes A n \ holes C n := by
+  have out (x : ↥P) : v x ∈ holes (A ∪ Rescale.zone n d) n \ holes C n := by
     obtain ⟨lo,up⟩ := bounds (mem x) (hi x)
     have hv : 0 < v x := Nat.pos_of_ne_zero fun e => by
       change n < 2^d*v x at lo
@@ -58,8 +58,8 @@ theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
       omega
     have hr : v x ∈ Ioc 0 n := mem_Ioc.mpr ⟨hv,up⟩
     have hc : v x ∈ C := mem_filter.mpr ⟨hr,Or.inr ⟨coprime_six (mem x) _,lo⟩⟩
-    exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨hr,hm x⟩,fun h => (Vertical.hole_mem.mp h).2 hc⟩
-  let g : ↥P → ↥(holes A n \ holes C n) := fun x => ⟨_,out x⟩
+    exact mem_sdiff.mpr ⟨Vertical.hole_mem.mpr ⟨⟨hv,up⟩,fun h => h.elim (hm x) (Rescale.avoidS (mem x) (hi x))⟩,fun h => (Vertical.hole_mem.mp h).2 hc⟩
+  let g : ↥P → ↥(holes (A ∪ Rescale.zone n d) n \ holes C n) := fun x => ⟨_,out x⟩
   have inj : Function.Injective g := by
     intro x z h
     have e : v x = v z := congrArg Subtype.val h
@@ -71,11 +71,12 @@ theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
     · rw [eq] at hx e
       exact Subtype.ext (Sigma.ext eq (heq_of_eq (same hx hz (hi x) (hi z) e)))
     · exact (different (by omega) (Nat.succ_lt_succ gt) hz hx (hi z) (hi x) e.symm).elim
-  have sub : holes C n ⊆ holes A n := by
+  have sub : holes C n ⊆ holes (A ∪ Rescale.zone n d) n := by
     intro x hx
     obtain ⟨h,miss⟩ := Vertical.hole_mem.mp hx
-    exact Vertical.hole_mem.mpr ⟨h,fun ha => miss (mem_filter.mpr ⟨mem_Ioc.mpr h,Or.inl ha⟩)⟩
-  have h : #P ≤ #(holes A n \ holes C n) := by simpa using Fintype.card_le_of_injective g inj
+    exact Vertical.hole_mem.mpr ⟨h,fun ha => miss (mem_filter.mpr ⟨mem_Ioc.mpr h,
+      ha.imp_right (fun hx => ⟨hx.1,hx.2.1⟩)⟩)⟩
+  have h : #P ≤ #(holes (A ∪ Rescale.zone n d) n \ holes C n) := by simpa using Fintype.card_le_of_injective g inj
   rw [card_sdiff_of_subset sub,show #P = _ from card_sigma _ _] at h
   change _ ≤ #(holes C n) at haxes
   have := card_le_card sub
@@ -84,11 +85,12 @@ theorem axes_and_rows (hd : 2 ≤ d) (hf : GPFree A (d+1)) (n M : ℕ) :
 def axesBound (d : ℕ) := 1 - (defect d (index d) + ∑' i, row d (i+1))
 
 theorem axes_upper (hd : 2 ≤ d) :
-    alpha (d+1) ≤ axesBound d ∧ axesBound d < 1 - defect d (index d) := by
+    alpha (d+1) ≤ axesBound d - Rescale.gain d ∧ axesBound d < 1 - defect d (index d) := by
   have hs := (summable_nat_add_iff 1).mpr (row_summable hd)
   constructor
   · apply alpha_le_of_forall (Nat.succ_pos d)
     intro A hf
+    rw [le_sub_iff_add_le]
     have limit := hs.hasSum.tendsto_sum_nat
     refine ge_of_tendsto' ((tendsto_const_nhds (x := (1:ℝ))).sub
       (limit.const_add (defect d (index d)))) ?_
@@ -96,21 +98,9 @@ theorem axes_upper (hd : 2 ≤ d) :
     have hy : Tendsto (fun n : ℕ => ∑ i ∈ range M, (#(S n d (i+1)) : ℝ) / n)
         atTop (𝓝 (∑ i ∈ range M, row d (i+1))) :=
       tendsto_finsetSum _ (fun i _ => rowLimit d _)
-    have h := (tendsto_const_nhds (x := (1:ℝ))).sub ((packingLimit d (index d)).add hy)
-    rw [← h.limsup_eq]
-    apply limsup_le_limsup _ (isCoboundedUnder_le_of_eventually_le (x := (0 : ℝ))
-      _ (Eventually.of_forall fun n => by positivity)) h.isBoundedUnder_le
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hc : countA A n + #(holes A n) = n := by
-      classical
-      unfold countA holes
-      rw [card_filter_add_card_filter_not, Nat.card_Ioc, Nat.sub_zero]
-    have hp := Nat.add_le_add_left (axes_and_rows hd hf n M) (countA A n)
-    rw [hc] at hp
-    simp only [div_eq_mul_inv, ← Finset.sum_mul]
-    simp only [← div_eq_mul_inv]
-    rw [le_sub_iff_add_le, ← add_div, ← add_div, div_le_iff₀ (by positivity), one_mul]
-    exact_mod_cast hp
+    refine Rescale.transfer hd hf ?_ (fun n => axes_and_rows hd hf n M)
+    simpa only [Nat.cast_add,Nat.cast_sum,div_eq_mul_inv,add_mul,sum_mul] using
+      (packingLimit d (index d)).add hy
   · rw [axesBound,← sub_sub]
     apply sub_lt_self
     apply hs.tsum_pos (fun i => row_nonneg d _) 0
