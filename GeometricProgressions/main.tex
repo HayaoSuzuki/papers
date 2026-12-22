@@ -53,13 +53,14 @@
 For every $k\geq3$ we improve the upper density bound of Nathanson
 and O'Bryant for sets of positive integers avoiding $k$-term geometric
 progressions. For triples we lower McNew's bound from $0.772059$ to
-$0.764844850$. For general $k$ we combine the exponent grid for $2$ and $3$
+$0.764790213$. For general $k$ we combine the exponent grid for $2$ and $3$
 with disjoint progressions of odd integers and their dilates by
 powers of $5$. The mixed van der Waerden numbers for the powers of
-$3$ give an additional saving. For any finite prime set we show how
+$3$ and the rows above the first $k$ rows give two further savings. For any finite prime set we show how
 to propagate a finite improvement through every power of a new prime.
 For lengths three through six we combine this rule with disjoint
-progressions of isolated points from different blocks. Lean~4 verifies the bounds.
+progressions of isolated points from different blocks. We choose the
+ratios separately for different classes of points. Lean~4 verifies the bounds.
 \end{abstract}
 
 \section{Upper density bounds}
@@ -105,8 +106,8 @@ For $k=3$ the next theorem improves McNew's bound of $0.772059$~\cite[Theorem~4.
 For lengths three through six we have
 \[
 \begin{aligned}
- \alpha_3&<0.764844850, & \alpha_4&<0.916397828,\\
- \alpha_5&<0.963795086, & \alpha_6&<0.982798871 .
+ \alpha_3&<0.764790213, & \alpha_4&<0.916396370,\\
+ \alpha_5&<0.963795053, & \alpha_6&<0.982798870 .
 \end{aligned}
 \]
 \end{theorem}
@@ -119,7 +120,9 @@ For Theorem~\ref{thm:triples} we first separate integers
 into blocks using their prime factors. We can restore certain points
 without creating a progression inside a block. Progressions consisting
 entirely of these points force omissions in addition to those counted
-within blocks. For each ratio we arrange the candidates in chains and take
+within blocks. The prime factors of each point identify its multiplier,
+so different multipliers can use different ratios without sharing a point.
+For each ratio we arrange the candidates in chains and take
 every $k$th progression up to a cutoff. Section~\ref{sec:limit} shows that the upper bounds
 obtained by restricting the primes in the ratio converge to $\alpha_k$
 and gives a uniform estimate for the error.
@@ -353,6 +356,53 @@ progression, so the omissions just counted are disjoint from both
 families. Letting $M\to\infty$ gives the second bound.
 \end{proof}
 
+\subsection{Using the rows above the first strip}\label{sec:strips}
+
+All progressions used for $F(X)$ lie in the first $k$ rows
+$0\leq y\leq d$. Indeed, if a horizontal progression starting to
+the right of the chosen columns were possible at height $d$, the
+next column would fit as well. The remaining rows form a translated
+copy of the grid at $X/3^k$. Thus
+\begin{equation}\label{eq:strip-rec}
+ \tau(X)\geq F(X)+\tau(X/3^k).
+\end{equation}
+We use part of this extra grid while retaining all of $\Gamma_k$.
+
+Put $P(j)=2^d3^{k+j}$ and $H=3^{w_2-1}=3^{2d+(k\bmod 2)}$.
+To see the last equality, a single point covering the exponents
+$0,\ldots,2d$ must be $d$, by the first and last intervals of length
+$k$. The progression of step two hits $d$ exactly when $k$ is odd.
+The first $2d$ positions admit a one-point cover and $2k$ positions
+force two points.
+
+\begin{corollary}\label{cor:strips}
+Let $L$ count the indices $j\geq0$ with $2P(j)\leq H$, and $M$ those
+with $P(j)<H$. In the second bound of Theorem~\ref{thm:refinement}
+one can subtract the additional quantity
+\[
+ \Lambda_k=\frac13\left(\sum_{j=0}^{M-1}\frac1{P(j)}-\frac{M-L}{H}\right)>0 .
+\]
+\end{corollary}
+\begin{proof}
+For $X<H$ use one horizontal progression in each row $k+j$ with
+$P(j)\leq X$. By \eqref{eq:strip-rec} these hits are additional to $F(X)$,
+and no column yet requires a second hit.
+For $X\geq H$ iterate the inequality for $\tau-F$ in the preceding
+proof until the first argument $Y=X/2^s<H$. This retains every
+later ternary threshold. Since $Y\geq H/2$, the final grid still
+supplies all $L$ additional hits. Thus $j<L$ contributes for every
+$X\geq P(j)$, and $L\leq j<M$ contributes on $P(j)\leq X<H$.
+Counting bases coprime to six by \eqref{eq:periods} gives $\Lambda_k$.
+These contributions come only from grids with $X\geq 2^d$, so
+disjointness from the odd progressions and their dilates is unchanged.
+
+For $k=3,4,5$ the corrections are $1/324$, $1/17496$ and
+$23/236196$, respectively. For $k\geq6$, we have
+$6\cdot2^d\leq3^d$ and hence $2P(0)\leq H$. In particular
+$\Lambda_k\geq 1/(3\cdot 2^d3^k)$. For $k=22$ we have $L=M=7$ and
+$\Lambda_{22}=1093/143928333151519113216$.
+\end{proof}
+
 \subsection{Numerical bounds for general lengths}
 The threshold $w_r$ is the mixed van der Waerden number $w_2(k;r)$.
 In a coloring avoiding two points of the same color among the first
@@ -363,7 +413,8 @@ the last color elsewhere.
 
 Table~\ref{tab:allk} compares the bounds for $3\leq k\leq6$.
 In Theorem~\ref{thm:refinement} we keep $m\leq1000$ and use the
-lower estimates for $\Delta_k$ and $\Gamma_k$ below. All entries are rounded upwards
+lower estimates for $\Delta_k$ and $\Gamma_k$ below. We also give
+the value after subtracting $\Lambda_k$ in Corollary~\ref{cor:strips}. All entries are rounded upwards
 to nine decimal places. The first bound of Theorem~\ref{thm:refinement}
 is stronger for $k=3,4$ in this table, and the second for $k=5,6$.
 The row for $R_k-I_d-C_d$ uses the same estimate for $\Delta_k$ as the
@@ -383,7 +434,8 @@ $R_k$ ($r\leq16$) & 0.837087798 & 0.926832027 & 0.967299655 & 0.983786408 \\
 $R_k-I_d-C_d$ & 0.830495386 & 0.925619305 & 0.966504223 & 0.983639297 \\
 Grid with dilates & 0.837862291 & 0.929861019 & 0.965176634 & 0.983352913 \\
 Subtracting $\Gamma_k$ & 0.833887585 & 0.928931423 & 0.965142624 & 0.983341607 \\
-Theorem~\ref{thm:triples} & 0.764844850 & 0.916397828 & 0.963795086 & 0.982798871 \\\hline
+Subtracting $\Lambda_k$ as well & 0.830801165 & 0.928874267 & 0.965045247 & 0.983327318 \\
+Theorem~\ref{thm:triples} & 0.764790213 & 0.916396370 & 0.963795053 & 0.982798870 \\\hline
 \end{tabular}
 \end{table}
 
@@ -564,9 +616,18 @@ since $q<2p$, and such a pair exists by Bertrand's postulate.
 \subsection{Combining ratios and multipliers}\label{sec:across}
 For the numerical bounds let $\mathcal S$ consist of the first
 four primes for triples and the first two for $k=4,5,6$.
-Pair the remaining primes through $397$ consecutively without reuse.
-We process the pairs in an order specified below. For each length
-we use pairs $(v,h)$ with distinct $v$, listed in $\mathcal V_k$.
+For each length we use a set $\mathcal V_k$ of pairs $(v,h)$
+with distinct multipliers $v$. Partition $\mathcal V_k$ into any
+finite number of classes. For each class $C$ choose an ordered list
+of pairs $(p,q)$ of primes outside $\mathcal S$, with $p<q$.
+Within a list each prime occurs at most once. Different classes may
+reuse a prime with different partners.
+
+Indeed, any term $bv$ with $\gcd(b,Q)=1$ determines $v$ as its
+$\mathcal S$-smooth part. Thus terms from distinct classes are
+disjoint for every $n$. We can count omissions separately in the
+classes and add the counts before taking a limit. In the argument
+below, an earlier pair always means a pair earlier in the same list.
 
 \emph{Allowing small powers of earlier primes.}
 For each pair $(p,q)$ keep the interval of \eqref{eq:multi} and
@@ -599,45 +660,53 @@ $1/z$ times the density obtained with modulus $m$.
 
 \emph{The density and the order of the pairs.}
 We take $T=2$ in Lemma~\ref{lem:multi}, using distances $0$ and $k$.
-For a pair $P=(p,q)$ and $(v,h)\in\mathcal V_k$ put
+For a pair $P=(p,q)$ and $(v,h)\in C$ put
 \[
  b_j(P,v,h)=\max\left(0,\frac{1}{q^{d+j}v}-\frac{1}{p^{d+j}h}\right).
 \]
 Define
 \[
- g(P)=\sum_{(v,h)\in\mathcal V_k}\sum_{j\in\{0,k\}}
-          \bigl(b_j(P,v,h)-b_{j+1}(P,v,h)\bigr),\qquad
- c(P)=\frac{(p-1)(q-1)}{pq}
-       \sum_{\substack{x,y\geq0\\x+y<d}}p^{-x}q^{-y}.
-\]
-By \eqref{eq:periods}, $R_j(n)/n$ in Lemma~\ref{lem:multi} tends
-to $\varphi(m)b_j(P,v,h)/m$. Summing the copies over $z$ therefore
-gives the following additional proportion of forced omissions for
-an ordered list $P^{(1)},\ldots,P^{(t)}$.
-\begin{equation}\label{eq:credit}
-          J_k=\frac{\varphi(Q)}{Q}
-                \sum_{i=1}^t g(P^{(i)})\prod_{\ell<i}c(P^{(\ell)}).
-\end{equation}
-
-Since $0<c(P)<1$ by comparison with the full geometric series,
-we may order the pairs by decreasing $g(P)/(1-c(P))$.
-Indeed, placing $P$ immediately before $P'$ gives
-$g(P)+c(P)g(P')$ in place of $g(P')+c(P')g(P)$, up to the same
-positive factor. All later contributions are unchanged. Exchanging
-adjacent inversions proves optimality for these fixed pairs,
-multipliers and distances. The order used for $k=4,5,6$ is
-\[
 \begin{aligned}
- \mathcal O&=\{(347,349),(269,271),(227,229),(197,199),(379,383),\\
- &\quad(191,193),(179,181),(313,317),(307,311),(149,151),\\
- &\quad(277,281),(137,139),(367,373),(353,359),(331,337),\\
- &\quad(389,397),(257,263),(233,239),(127,131),(59,61),\\
- &\quad(283,293),(167,173),(109,113),(157,163),(103,107),\\
- &\quad(241,251),(97,101),(41,43),(211,223),(67,71),\\
- &\quad(83,89),(73,79),(17,19),(47,53),(11,13),(31,37),(23,29),(5,7)\}.
+ g_C(P)&=\sum_{(v,h)\in C}\sum_{j\in\{0,k\}}
+          \bigl(b_j(P,v,h)-b_{j+1}(P,v,h)\bigr),\\
+ c(P)&=\frac{(p-1)(q-1)}{pq}
+       \sum_{\substack{x,y\geq0\\x+y<d}}p^{-x}q^{-y}.
 \end{aligned}
 \]
-For $k=3$ omit $(5,7)$ and interchange $(59,61)$ and $(283,293)$.
+By \eqref{eq:periods}, $R_j(n)/n$ in Lemma~\ref{lem:multi} tends
+to $\varphi(m)b_j(P,v,h)/m$. Write $P_{C,1},\ldots,P_{C,t_C}$ for
+the list of class $C$. Summing over the copies $z$ and the classes
+gives the following additional proportion of forced omissions.
+\begin{equation}\label{eq:credit}
+          J_k=\frac{\varphi(Q)}{Q}\sum_C
+                \sum_{i=1}^{t_C} g_C(P_{C,i})\prod_{\ell<i}c(P_{C,\ell}).
+\end{equation}
+Using a common list recovers the formula for a single class,
+since $g_C$ is additive in $C$.
+
+Since $0<c(P)<1$ by comparison with the full geometric series,
+we order each list by decreasing $g_C(P)/(1-c(P))$, breaking ties
+by increasing $p$. Indeed, placing $P$ immediately before $P'$ gives
+$g_C(P)+c(P)g_C(P')$ in place of $g_C(P')+c(P')g_C(P)$, up to the
+same positive factor. All later contributions are unchanged.
+Exchanging adjacent inversions proves optimality of the order for
+each fixed choice of pairs, multipliers and distances.
+
+\emph{Choosing the pairs.}
+The interval in \eqref{eq:multi} is empty if $(q/p)^d\geq h/v$.
+For example, for triples and $(v,h)=(6,9)$ the pair $(23,29)$ gives
+no contribution since $(29/23)^2>3/2$, whereas $(29,31)$ gives a
+positive contribution. We therefore separate the two classes
+\[
+ C_-=\{(v,h)\in\mathcal V_k:h\leq\min(d,4)v\},\qquad
+ C_+=\mathcal V_k\setminus C_- .
+\]
+For $C_+$ take the primes outside $\mathcal S$ up to $811$ in
+increasing order. For $C_-$ first delete $23$ from this sequence.
+In each case pair consecutive entries starting with the first two,
+discard any unpaired last entry, and order the pairs as above.
+The cut between classes and the omission of $23$ are explicit
+choices. We make no claim of optimality for either.
 
 \subsection{The exact bound for a finite set of primes}
 
@@ -818,9 +887,9 @@ $v^2/x$. This gives the following list of pairs $(v,h(v))$.
  &\qquad (15,25),(21,49),(30,36),(35,49),(42,49),(70,98),(105,147),(210,225)\}.
 \end{aligned}
 \]
-For these multipliers and the $37$ pairs in the order for triples,
-direct substitution in \eqref{eq:credit} gives
-$\lfloor10^{14}J_3\rfloor=381916714910$.
+The classes $C_+$ and $C_-$ contain five and eleven multipliers,
+respectively. With $68$ prime pairs per class, \eqref{eq:credit} gives
+$\lfloor10^{14}J_3\rfloor=387380351919$.
 
 \subsection{Counting omissions within blocks}
 For a positive integer $E$ let $\mathcal B_E(t)$ consist of the
@@ -885,7 +954,7 @@ Equation~\eqref{eq:combined} gives
 \[
  \alpha_3\leq 1-B-J_3
  \leq\frac{14008332732870083}{18224259802560000}
-       -\frac{381916714910}{10^{14}}<0.764844850 .
+       -\frac{387380351919}{10^{14}}<0.764790213 .
 \]
 This proves the first inequality of Theorem~\ref{thm:triples}.
 
@@ -970,13 +1039,13 @@ $(v,h(v))$. For example, $h(4)=8$ for $k=4$, as witnessed by
 $1,2,4,8$. This multiplier contributes nothing for $(5,7)$ but
 does contribute for $(11,13)$.
 
-For all $38$ prime pairs in $\mathcal O$, \eqref{eq:credit} gives
+With $69$ prime pairs per class, \eqref{eq:credit} gives
 \[
 \begin{array}{c|c|r}
  k & |\mathcal V_k| & \lfloor10^{14}J_k\rfloor\\\hline
- 4 & 9  & 130798117534\\
- 5 & 16 & 20869646549\\
- 6 & 25 & 3408529937
+ 4 & 9  & 130943986814\\
+ 5 & 16 & 20873006873\\
+ 6 & 25 & 3408627612
 \end{array}
 \]
 Restoring the isolated points and applying \eqref{eq:combined} gives
@@ -1162,6 +1231,15 @@ theorem upper_bound (k : ℕ) (hk : 3 ≤ k) :
     ((min_le_right _ _).trans_lt ha.2), old⟩
 \end{lstlisting}
 
+\paragraph{Corollary~\ref{cor:strips}.}
+\begingroup\raggedright In \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Strips.lean}{\texttt{Strips.lean}},
+\texttt{strip\_recursion} proves \eqref{eq:strip-rec}.
+Theorems \texttt{strip\_series} and \texttt{strip\_upper} use
+\texttt{face\_tail\_splice} with growth restricted to $X\geq H$.
+They allow any $0\leq L\leq M$ with $2P(j)\leq H$ for $j<L$.
+The examples are \texttt{short\_rows}, \texttt{first\_row}
+and \texttt{length\_22}.\par\endgroup
+
 For Table~\ref{tab:allk} the auxiliary estimates are
 \texttt{mixed\_add}, \texttt{gap\_bound}, \texttt{odd\_next} and
 \texttt{density\_savings}. Theorem \texttt{five\_colour\_gain} in
@@ -1183,11 +1261,16 @@ uses the single multiplier $1$, and \texttt{strict\_extension} in
 \paragraph{Theorem~\ref{thm:triples}.}
 The selection with \eqref{eq:lift} is proved in \texttt{LiftCount.lean}.
 Theorem \texttt{product\_formula} in \texttt{Lift.lean} sums $1/z$,
-and \texttt{identify} in \texttt{LiftOrder.lean} gives \eqref{eq:credit}.
+and \texttt{identify} in \texttt{LiftOrder.lean} evaluates a single list.
+In \texttt{Partition.lean}, \texttt{rest\_partition} separates the
+omissions at each cutoff. Theorem \texttt{Credit.add} combines the
+counts for disjoint classes, giving \eqref{eq:credit}.
 The exchange argument in \texttt{Priority.lean} gives \texttt{maximal} in
 \texttt{Optimal.lean}, which compares permutations of the fixed pairs.
-Theorem \texttt{full\_reward} in \texttt{FullReward.lean} combines
-the external contribution with the entire internal series.
+Theorem \texttt{Credit.upper} combines the external contribution
+with the entire internal series. The files \texttt{Separate3.lean}
+through \texttt{Separate6.lean} verify the two lists for each length
+and lower bounds for their combined contribution.
 The split in \eqref{eq:split} is proved in \texttt{Split.lean}.
 For Lemma~\ref{lem:prop}, \texttt{pointwise} in \texttt{Propagation.lean}
 proves the finite inequality. Theorem \texttt{propagate} in
@@ -1198,17 +1281,17 @@ Theorems \texttt{exact\_internal} and \texttt{internal\_le} in
 \texttt{PropagationTables.lean} give the triple calculation.
 The other three lists are checked in \texttt{RepeatTables.lean} and
 \texttt{ShortPropagation.lean}. The decimal estimates are in
-\texttt{Propagated.lean} and \texttt{PropagatedShort.lean},
-and collected in
+\texttt{SeparateBounds.lean} and collected in
 \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/UpperDensity.lean}{\texttt{UpperDensity.lean}}.
 \begin{lstlisting}
 theorem small_lengths :
-    alpha 3 < 0.764844850 ∧ alpha 4 < 0.916397828 ∧
-    alpha 5 < 0.963795086 ∧ alpha 6 < 0.982798871 :=
-  ⟨Chains.Lift.Propagated.alpha3, Chains.Lift.Propagated.alpha4,
-   Chains.Lift.Propagated.alpha5, Chains.Lift.Propagated.alpha6⟩
+    alpha 3 < 0.764790213 ∧ alpha 4 < 0.916396370 ∧
+    alpha 5 < 0.963795053 ∧ alpha 6 < 0.982798870 :=
+  ⟨Chains.Lift.Separate.alpha3, Chains.Lift.Separate.alpha4,
+   Chains.Lift.Separate.alpha5, Chains.Lift.Separate.alpha6⟩
 \end{lstlisting}
 Run \texttt{python3 check\_bounds.py} in the article directory to
+reconstruct both lists, compare them with the Lean inputs and
 verify the arithmetic independently. In \texttt{anc}, run
 \texttt{python3 generate\_smooth.py} for the first 90 certificates
 and repeat with \texttt{-{}-extra} for the remaining 22.

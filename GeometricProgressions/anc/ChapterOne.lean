@@ -3,6 +3,7 @@ module
 -- 主定理 upper_bound と small_lengths、5色の場合の明示的な改善
 public import ChapterOne.Smooth.UpperDensity
 public import ChapterOne.Smooth.FiveColours
+public import ChapterOne.Smooth.Strips
 
 -- 公比の素因数を制限した密度公式と、その制限を外す極限
 public import ChapterOne.Smooth.MixedLimit

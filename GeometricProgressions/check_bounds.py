@@ -72,7 +72,18 @@ def column(k, primes):
     assert scaled > 0
     ternary = sum(Fraction(2, 3**u) for u in best[1:])
     assert ternary > 0
-    return nathanson, extra, cover, mixed, first - scaled, second - scaled, second - scaled - ternary
+    # A row starting by half the second ternary threshold propagates at full weight.
+    edge = 3**(2*d + k % 2)
+    assert best[1] == 2*d + 1 + k % 2
+    strips = Fraction()
+    start = 2**d * 3**k
+    while start < edge:
+        strips += Fraction(1, start) - (Fraction(1, edge) if 2*start > edge else 0)
+        start *= 3
+    strips /= 3
+    assert strips > 0
+    grid = second - scaled - ternary
+    return nathanson, extra, cover, mixed, first - scaled, second - scaled, grid, grid - strips
 
 
 def ceiling(x):
@@ -116,7 +127,7 @@ def replacement(p, cutoff, previous, current):
 
 
 def check_chains(tex, primes, k, within):
-    """Recompute the ordered gain using the two selected distances."""
+    """Reconstruct the two independent matchings and check their Lean certificates."""
     d = k - 1
     base = 210 if k == 3 else 6
     values = [v for v in range(1, base**(d-1)+1) if base**(d-1) % v == 0]
@@ -125,11 +136,6 @@ def check_chains(tex, primes, k, within):
         assert labels == pairs(tex, "V_3")
         for v, h in labels:
             assert h == min([4*v] + [v*v//x for x in range(1, v) if v*v % x == 0])
-
-    outside = [p for p in primes if base % p and p <= 397]
-    assert len(outside) == (74 if k == 3 else 76)
-    exact = Fraction()
-    pairs_in_use = list(zip(outside[::2], outside[1::2]))
 
     def volume(pair, label, j):
         p, q = pair
@@ -143,24 +149,37 @@ def check_chains(tex, primes, k, within):
         return Fraction(1, p**d) + sum(
             Fraction(p-1, p**(i+1) * q**(d-i)) for i in range(d))
 
-    def pair_gain(pair):
-        return sum(volume(pair, label, j) - volume(pair, label, j+1)
-                   for label in labels for j in (0, k))
-
-    order = sorted(pairs_in_use, key=lambda pair: pair_gain(pair) / excluded(pair), reverse=True)
-    printed = pairs(tex, "O")
-    assert len(printed) == 38
-    if k == 3:
-        assert printed[-1] == (5, 7)
-        printed.pop()
-        assert printed[19:21] == [(59, 61), (283, 293)]
-        printed[19], printed[20] = printed[20], printed[19]
-    assert order == printed
     weight = Fraction(8, 35) if k == 3 else Fraction(1, 3)
-    for pair in order:
-        exact += weight * pair_gain(pair)
-        weight *= 1 - excluded(pair)
+    source = Path(__file__).parent / f"anc/ChapterOne/Simplex/Chains/Separate{k}.lean"
+    lean = source.read_text()
+
+    def score(group, cap, omit=False, name=None):
+        outside = [p for p in primes if base % p and p <= cap and not (omit and p == 23)]
+        matching = list(zip(outside[::2], outside[1::2]))
+        gain = {pair: sum(volume(pair, label, j) - volume(pair, label, j+1)
+                          for label in group for j in (0, k)) for pair in matching}
+        order = sorted(matching, key=lambda pair: gain[pair] / excluded(pair), reverse=True)
+        if name:
+            block = lean.split(f"def {name}{k} ", 1)[1].split("].get i", 1)[0]
+            verified = [(int(p), int(q)) for p, q in re.findall(r"\((\d+),(\d+)\)", block)]
+            assert order == verified
+            assert len(order) == (68 if k == 3 else 69)
+        total = Fraction()
+        for pair in reversed(order):
+            total = gain[pair] + (1 - excluded(pair)) * total
+        return weight * total
+
+    wide = [(v, h) for v, h in labels if h > min(d, 4)*v]
+    narrow = [(v, h) for v, h in labels if h <= min(d, 4)*v]
+    old = score(labels, 397)
+    regrouped = score(wide, 397) + score(narrow, 397, True)
+    common = score(labels, 811)
+    exact = score(wide, 811, name="high") + score(narrow, 811, True, "low")
+    assert old < regrouped < exact and old < common < exact
+    print(f"k={k}  floor(10^14 J) common/split at 397 and 811:",
+          *(floor(x * 10**14) for x in (old, regrouped, common, exact)))
     units = floor(exact * 10**14)
+    assert f"theorem units{k} : ({units} : ℚ)/10^14" in lean
     if k == 3:
         assert rf"\lfloor10^{{14}}J_3\rfloor={units}" in tex
         assert rf"\frac{{{units}}}{{10^{{14}}}}" in tex
@@ -241,7 +260,7 @@ if __name__ == "__main__":
     parser.add_argument("--general", action="store_true",
                         help="check the table for general lengths and print all comparison rows")
     args = parser.parse_args()
-    primes = [p for p in range(2, 8000 if args.general else 398)
+    primes = [p for p in range(2, 8000 if args.general else 812)
               if all(p % d for d in range(2, isqrt(p) + 1))][:1001]
     tex = Path(__file__).with_name("main.tex").read_text()
     check_triples(tex, primes)
