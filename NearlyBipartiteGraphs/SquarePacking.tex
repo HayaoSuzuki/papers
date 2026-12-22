@@ -1,0 +1,816 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks,allcolors=teal!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\cost}{\operatorname{cost}}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\color{teal!60!black}\textsc{Nearly bipartite graphs \quad / \quad Research note}}
+\section*{Fractional cycle packing with squared deletion costs}
+Let $G$ have $n$ vertices and odd girth at least $g$. Write $X_e(G)$ for
+the minimum number of edges left monochromatic by a two-coloring.
+The target is $X_e(G)\le n^2/g^2$. In this note we first compress
+entire paths, retaining the cost of a wrong parity at their endpoints.
+The following bound then applies to the resulting signed graph.
+Section~\ref{sec:entropy} gives a variational formulation for arbitrary
+graphs. Theorem~\ref{thm:sharp} proves the target for all blow-ups of
+subdivisions with every path of length at least 42.
+
+\paragraph{Two costs on the same graph.}
+On a finite simple graph assign each edge $e=uv$ a parity
+$\sigma_e\in\{0,1\}$ and a capacity $p_e>0$. The constraint is
+$c_u+c_v=\sigma_e$ modulo two. Call a cycle inconsistent if the sum
+of its parities is odd. Let $\mathcal C$ be the family of these cycles.
+Put
+\[
+ \bb=\min_c\sum_{e\text{ violated by }c}p_e^2,\qquad
+ P=\max\left\{\sum_{C\in\mathcal C} f_C:
+ f_C\ge0,\quad\sum_{C\ni e} f_C\le p_e\ \text{for all }e\right\}.
+\]
+For ordinary bipartization all parities are one. We use the standard
+cycle packing LP and its covering dual, as in the
+\href{https://doi.org/10.4230/LIPIcs.STACS.2012.206}{odd cycle packing literature}.
+The two optimization problems above use different powers of $p_e$.
+
+\begin{theorem}\label{thm:main}
+For every such signed graph, $\bb\le P^2$. A single inconsistent
+cycle gives equality, even with unequal capacities.
+\end{theorem}
+
+\begin{proof}
+We induct on the number of vertices. With no inconsistent cycle, colors
+propagate consistently along paths in each component. Otherwise scale
+all capacities so that $P=1$. By finite linear programming duality,
+there are lengths $l_e\ge0$ with
+\[
+ \sum_{e\in C}l_e\ge1\quad(C\in\mathcal C),\qquad
+ \sum_e p_e l_e=1 .
+\]
+Fix an optimal packing. Every cycle of positive flow has length one
+and every edge of positive length is saturated, by complementary
+slackness. Let $h$ be the largest capacity of an edge of positive
+length. Then $0<h\le1$. Root at an endpoint $o$ of such an edge
+of capacity $h$. Cycles of total flow at least $h$ pass through $o$.
+
+\paragraph{Volume.}
+Regard each edge as an interval of length $l_e$ with density $p_e$.
+Use shortest-path distance, allowing zero lengths and infinite
+distance between components. Let $V(t)$ be the mass within distance
+$t/2$ of $o$ for $0\le t\le1$. Then $V(0)=0$, $V(1)\le1$, and $V$ is
+continuous and piecewise linear. For each $0<t<1$ outside finitely
+many breakpoints, cut the intervals at distance $t/2$. Each cut
+point contributes $p_e/2$ to $v=V'(t)$. An interval can contribute
+twice. We also exclude radii hitting vertices.
+\newpage
+Every positive-flow cycle through $o$ contributes at least two cut
+points, counted with its flow. Indeed the two arcs from $o$ to its
+midpoint have length $1/2$. A shorter path to that point would give
+two closed walks of length less than one, one of them inconsistent.
+For a midpoint inside an edge, cancel any immediate reversal in
+that edge. An inconsistent closed walk contains an inconsistent
+simple cycle, which is impossible here. Thus the midpoint is at
+distance $1/2$. Summing the crossings and using the capacity
+constraints gives $v\ge h$.
+
+\paragraph{What a failed cut costs.}
+Color the interior vertices by the parities of shortest paths from
+$o$. All choices give the same color since the total length of two
+such paths is less than one. An edge fully inside the ball is
+satisfied. Indeed if the endpoint distances are $d_u,d_v$, the
+maximum distance along that interval is $(d_u+d_v+l_e)/2<t/2$.
+A violation would give an inconsistent closed walk of length less
+than one.
+
+On the exterior vertices the restricted dual lengths have cost at
+most $1-V(t)$. Every edge joining two exterior vertices lies entirely
+outside the ball. By induction the exterior admits a coloring of
+cost at most $(1-V(t))^2$. Keep this coloring fixed.
+
+Split the cut points into two groups for the two orientations of
+the interior coloring. An edge with just one cut point is charged
+to the orientation violating that edge. For an edge with two cut
+points, assign one point to each group. This pays for the edge in
+either orientation, even if both endpoints are inside and the edge
+is violated. Write $s_i$ for the sum of capacities and $b_i$ for
+the sum of their squares in group $i$. Thus
+\[
+ s_1+s_2=2v,\qquad b_i\le h s_i,\qquad
+ b_i\le h^2+(s_i-h)^2.
+\]
+For the last inequality add capacities successively. If the previous
+sum $s$ is at most $h$, use the previous bound $s^2$ and
+$2(h-s)(h-p)\ge0$ for the new term $p$. If $s\ge h$, the increase in
+$(s-h)^2$ is at least $p^2$.
+
+Suppose no coloring has cost at most one. Put $x=1-V(t)$, $y=1-x^2$.
+Both groups must have $b_i>y$. Taking the smaller $s_i\le v$ gives
+\begin{equation}\label{eq:rate}
+ v\ge h,\qquad hv>y,\qquad h^2+(v-h)^2>y .
+\end{equation}
+For the last inequality, if $y\ge h^2$ then both $s_i>h$ by the linear bound.
+If $h=1$, necessarily $V(t)=t$. Near $t=1$ the exterior vertex set
+is constant, so its optimum is zero by the bound $(1-t)^2$.
+The cheaper group costs at most $hv=1$, a contradiction.
+
+For $0<h<1$ change variables from $t$ to $x$. By~\eqref{eq:rate}
+and Lemma~\ref{lem:time} below,
+\[
+ 1=\int_{1-V(1)}^1\frac{dx}{v}
+ \le\int_0^1\frac{dx}{\max\{(1-x^2)/h,\ h+\sqrt{(1-h^2-x^2)_+}\}}<1 .
+\]
+Here $r_+=\max(0,r)$. This proves the bound. On one inconsistent
+cycle one may violate just its cheapest edge, and the packing value
+is the smallest capacity.
+\end{proof}
+
+\newpage
+\section*{The integral estimate}
+\begin{lemma}\label{lem:time}
+For $0<h<1$ put $a=\sqrt{1-h^2}$, $z(x)=\sqrt{(a^2-x^2)_+}$
+and $F(x)=\max\{(1-x^2)/h,h+z(x)\}$. Then
+$\int_0^1 F(x)^{-1}\,dx<1$.
+\end{lemma}
+\begin{proof}
+For $h\le1/2$, keep just the bounds $F\ge(1-x^2)/h$ and $F\ge h$.
+Splitting at $a$ gives
+\[
+ \int_0^1\frac{dx}{F(x)}
+ \le h\log\frac{1+a}{h}+\frac{1-a}{h}
+ \le \tfrac12\log 4+\frac{1}{2+\sqrt3}<1,
+\]
+since $h\log(2/h)$ is increasing up to $1/2$ and
+$(1-a)/h=h/(1+a)$.
+
+Take $1/2\le h<1$. It suffices to prove
+$\int_0^1(1-h/F)\,dx>1-h$. Using $F\ge h+z$ and Cauchy's inequality,
+\[
+ \int_0^a\frac{z}{h+z}\,dx
+ \ge\frac{(\int_0^a z\,dx)^2}{\int_0^a z(h+z)\,dx}
+ =\frac{a^2}{D},\qquad D=\frac{4h}{\pi}+\frac{32a}{3\pi^2}.
+\]
+We used the quarter-circle area $\pi a^2/4$ and
+$\int_0^a z^2\,dx=2a^3/3$.
+
+Where $z\ge h$, there is an additional gain from $F\ge(h^2+z^2)/h$.
+Indeed
+\[
+ \frac{h}{h+z}-\frac{h}{F}
+ \ge \frac{hz(z-h)}{(h+z)(h^2+z^2)}
+ \ge \frac{h}{3}(z^2-h^2)
+\]
+since $(h+z)^2(h^2+z^2)\le3z$ by $h+z\le3/2$ and $h\le z$.
+Integration up to $b=\sqrt{(1-2h^2)_+}$ gives a further
+$R=2hb^3/9$.
+
+We check that $a^2/D+R>1-h$. From $\pi>3.14$ and $3h+4a\le5$,
+\[
+ D\le1.275h+1.083a,\qquad
+ D-1-h<0.54(2/3-h).
+\]
+All decimal constants here are exact rationals. If $D<1+h$,
+the first term alone suffices. Otherwise $1/2\le h<2/3$ and
+\[
+ 1-h-\frac{a^2}{D}=\frac{1-h}{D}(D-1-h)
+ <0.18(2/3-h)<\frac{b^3}{9}\le R .
+\]
+For the middle inequality use $b^3\ge3b^2/4-1/16$, obtained by
+expanding $(b-1/2)^2(b+1/4)$. After substituting $b^2=1-2h^2$,
+the difference $(3b^2/4-1/16)/9-0.18(2/3-h)$ is concave in $h$
+and positive at both endpoints $1/2,2/3$.
+\end{proof}
+
+The linear estimate $hv>y$ alone loses information about the two
+possible orientations. For $h=4/5$ its integral bound is
+$1/2+(4/5)\log 2>1$. This explains the need for the second
+inequality on $b_i$.
+
+\newpage
+\section{Blow-ups of long subdivisions}\label{sec:subdivision}
+Start with any finite simple graph $H$. Replace each edge $e$ by a
+path of length $s_e\ge L\ge3$ with distinct new internal vertices.
+Replace each vertex $i$ of this subdivision by an independent set
+of positive size $w_i$ and each adjacency by a complete bipartite
+graph. Denote the resulting graph by $G$ and its order by $n$.
+The following estimate is uniform in the sizes of the sets and the
+order and degrees of $H$.
+
+\begin{corollary}\label{cor:long}
+If $G$ has odd girth at least $g$, then
+\[
+ X_e(G)\le R_L^2\,\frac{n^2}{g^2},\qquad
+ R_L=\begin{cases}
+ L/(L-1)&L\text{ odd},\\
+ \sqrt{L/(L-2)}&L\text{ even}.
+ \end{cases}
+\]
+In particular the coefficient is $9/4$ for $L=3$, $2$ for $L=4$,
+and tends to one as $L$ grows.
+\end{corollary}
+\begin{proof}
+An optimum may color each independent set uniformly. With all other
+colors fixed, moving the whole set to its cheaper color never increases
+the cost. On $H$ put
+\[
+ \sigma_e=s_e\bmod 2,\qquad p_e=\min_{ij\text{ on the path for }e}\sqrt{w_iw_j}.
+\]
+If the endpoint colors have the required parity, alternate along
+the path. Otherwise we must violate at least one adjacency and can
+choose just a cheapest one. The paths have disjoint interiors, so
+$X_e(G)=\bb$. Every inconsistent cycle expands to an odd cycle of
+length at least $g$. The lengths $s_e/g$ are dual feasible, giving
+\[
+ g\sqrt{X_e(G)}\le gP\le\sum_e s_ep_e .
+\]
+
+Write $m_e$ for the total size of the internal sets on one path.
+For $s_e=2t+1$ pair consecutive internal sets to obtain $m_e\ge2tp_e$.
+For $s_e=2t$ split the internal positions by parity, with $t$
+odd positions and $t-1$ even positions of total weights $A,B$.
+Remove a heaviest odd position. Both remaining segments can be
+paired consecutively. By Cauchy's inequality on the $t-1$ pairs,
+\[
+ (t-1)^2p_e^2\le (1-1/t)AB,\qquad
+ m_e=A+B\ge 2\sqrt{t(t-1)}\,p_e .
+\]
+Thus $s_ep_e/m_e\le R_{s_e}$. The sequence $R_s$ decreases, as
+one sees by squaring and comparing consecutive terms. Now sum over
+edges and use $\sum_e m_e\le n$.
+\end{proof}
+
+\paragraph{The remaining loss.}
+For $K_5$ with every edge subdivided into $s$ edges, $s$ odd,
+and all $w_i=1$, the compressed graph has $\bb=4$ and $P=10/3$.
+A balanced cut gives the optimum and placing flow $1/3$ on each
+triangle meets the dual bound. Here $g=3s$ and $n=10s-5$.
+Thus even after suppression $P>n/g$. This example separates the
+proposed sufficient condition from the conjecture for arbitrarily
+large odd girth.
+
+\newpage
+\section{A common distribution for all colorings}\label{sec:entropy}
+The packing bound can lose a factor depending on the sizes of the
+independent sets. For the balanced blow-up $C_g[t]$ of an odd cycle,
+$X_e=t^2$ and the unit-capacity packing has value $t^2$ too.
+Give each of the $t^g$ cycles selecting one vertex per part flow
+$t^{2-g}$, and use dual lengths $1/g$. The resulting upper bound
+$t^4$ becomes $t^2$ after compressing the parts. This motivates a
+formulation invariant under duplicating vertices.
+
+For a finite nonbipartite graph $F$, let $M_c$ be the unordered
+monochromatic edges of a two-coloring $c$. Write $\Delta(S)$ for
+probability vectors on $S$ and $\HH$ for entropy with natural logarithms,
+using $0\log 0=0$. Put
+\[
+ T(F)=\max_{w\in\Delta(V)}\min_c \sum_{ij\in M_c} w_iw_j .
+\]
+Splitting weights among independent twins preserves $T$ by the
+uniform-color argument above. Rational weights give blow-ups,
+so $T(F)\le g^{-2}$ is precisely the target for all blow-ups of $F$,
+by continuity. Even an assertion restricted to orders divisible by
+$g$ suffices, by multiplying all part sizes by $g$.
+
+\begin{theorem}\label{thm:entropy}
+Choose a probability vector $q_c$ on $M_c$ for every coloring.
+Given a law $\lambda$ on the colorings, draw $c$, draw an edge
+from $q_c$, then choose a uniform endpoint with resulting law $m$.
+Then
+\[
+ -\log T(F)=\min_{(q_c)}\max_\lambda
+ \left(2\HH(m)-\sum_c\lambda_c\HH(q_c)\right).
+\]
+\end{theorem}
+\begin{proof}
+For fixed $q$ let $m_c$ be its endpoint laws and set
+$L_c(w)=\HH(q_c)+2\sum_i m_c(i)\log w_i$, omitting unused terms.
+For every $\lambda$,
+\[
+ \max_w\sum_c\lambda_c L_c(w)
+ =\sum_c\lambda_c\HH(q_c)-2\HH(m)
+\]
+by nonnegativity of relative entropy, with maximum at $w=m$.
+This expression has minimum over $\lambda$ equal to
+$\max_w\min_c L_c(w)$. To see this, restrict to vertices used by
+some $q_c$. A maximizing $w$ is interior since the minimum tends
+to $-\infty$ on the boundary. Project the gradients of the minimizing
+$L_c$ at $w$ to the tangent space of the simplex. Their convex hull
+contains zero, since a strict separating direction would increase
+all active functions at once. A convex combination with zero projection
+gives $\lambda$ for which $w$ maximizes the concave average, proving
+the equality.
+
+Finally maximize over $q$ and interchange the two maxima.
+For fixed positive $w$ the choices are independent, and
+$\max_{q_c}L_c(w)=\log\sum_{ij\in M_c}w_iw_j$ by taking probabilities
+proportional to the products. The same identity holds at the boundary
+with $\log 0=-\infty$. Negate the result.
+\end{proof}
+
+\newpage
+\section{What the reformulation leaves to prove}
+The target in Theorem~\ref{thm:entropy} is to find, for every family
+$(q_c)$, a single $\lambda$ with
+\[
+ 2\HH(m)-\sum_c\lambda_c\HH(q_c)\ \ge\ 2\log g .
+\]
+Writing $U,V$ for the two endpoints in random order and $C$ for
+the coloring, the left side equals
+$2I(U;C)+I(U;V\mid C)+\log 2$. This follows by expanding mutual
+information and observing that the order adds exactly $\log 2$
+to the conditional edge entropy.
+
+\paragraph{A case where one can choose the law.}
+If every $q_c$ is a point mass, the selected edges contain an odd
+cycle. Otherwise a proper coloring of their union would select a
+monochromatic edge in that very union. Pick one witnessing coloring
+for each edge of the cycle of length $r$ and average uniformly.
+Then $\HH(m)=\log r\ge\log g$ and the conditional term vanishes.
+
+More generally suppose one can choose $r\ge g$ colorings $c_i$ and
+vertex sets $A_i$ indexed cyclically, with each $q_{c_i}$ supported
+on edges from $A_i$ to $A_{i+1}$. Assume first that the sets are
+pairwise disjoint. For each edge draw, denote the endpoint laws in
+these sets by $a_i,b_i$. Average uniformly over the indices. Then
+\[
+ 2\HH(m)=2\log r+\frac2r\sum_i\HH((a_i+b_{i-1})/2)
+ \ge 2\log r+\frac1r\sum_i\HH(q_{c_i})
+\]
+by concavity and subadditivity of entropy. This includes distributions
+with large supports. If the sets overlap, fix an admissible orientation
+for each sampled edge. For a uniform endpoint $U$ let $J$ be the index
+of its assigned set. The same calculation gives the lower bound
+$2\log r-2\HH(J\mid U)$ on the objective. Thus a sufficient
+condition is $\HH(J\mid U)\le\log(r/g)$. Sections~\ref{sec:prices}--\ref{sec:sharp} instead obtain the
+required entropy on a class of graphs by choosing a law in a convex hull.
+
+\paragraph{What the incidence matrix forgets.}
+For any odd $g\ge3$, join two $g$-cycles at a single vertex.
+Alternatively, identify one edge of the two cycles and attach a
+pendant edge. Both graphs have $2g-1$ vertices, $2g$ edges and odd
+girth $g$. The first needs two deletions by edge disjointness.
+Deleting the shared edge suffices in the second.
+
+Their unsigned vertex-edge incidence matrices have the same Smith
+invariants. In any connected nonbipartite graph on $n$ vertices the
+first $n-1$ are ones, by deleting a row of a spanning tree matrix
+and expanding at leaves. The last is two. Every full minor is even
+by summing the rows modulo two, while an odd cycle extended to a
+connected spanning unicyclic subgraph gives determinant $\pm2$,
+again by leaf expansion and the two terms on the odd cycle.
+Thus even retaining all elementary divisors of this matrix loses
+the distinction between shared and disjoint obstructions.
+
+\paragraph{Why direct tensor powers lose the scale.}
+In the categorical power $C_g^{\times r}$, edges change each coordinate
+by $+1$ or $-1$ modulo $g$. Each direction up to sign partitions
+the vertices into $g$-cycles, and the directions partition the edges.
+Hence $X_e\ge 2^{r-1}g^{r-1}$, with equality by coloring according
+to the first coordinate. The odd girth remains $g$ by projection.
+The normalized cost $g^2X_e/|V|^2=(2/g)^{r-1}$ decreases even on
+this extremal example.
+
+\newpage
+\section{What one can mix unconditionally}
+There is a common distribution even for arbitrary edge laws $q_c$
+if we impose just the following linear constraint.
+
+\begin{lemma}\label{lem:mix}
+For every family $(q_c)$ there is a law $\lambda$ such that
+$\sum_c\lambda_c q_c$ is a mixture of uniform edge laws of simple
+odd cycles in $F$.
+\end{lemma}
+\begin{proof}
+If the two finite convex hulls were disjoint, strict separation
+would give edge prices whose mean under each $q_c$ was less than
+their mean on every odd cycle. Subtracting a constant, we could
+make all the former means negative and all the latter positive.
+The negative-price edges would then form a bipartite graph.
+Color them properly, obtaining a coloring $c$. Every edge eligible
+for $q_c$ now has nonnegative price, a contradiction.
+\end{proof}
+
+Let $R$ denote a random cycle in such a mixture. Given $R$, draw a
+uniform edge $E$ and then a uniform endpoint $U$. Couple the coloring
+$C$ to $E$ by the conditional probabilities from $\lambda_c q_c(e)$.
+This preserves the joint law of $(C,E)$ used in
+Theorem~\ref{thm:entropy}. Given $R$, the endpoint is uniform on
+its vertices, so $m_i\le 1/g$ and
+\[
+ 2\HH(m)-\HH(E\mid C)
+ =2\log g+2\mathbb E\log(|R|/g)+2I(U;R)-\HH(E\mid C).
+\]
+Consequently a sufficient condition is to find a mixture with
+\[
+ \HH(E\mid C)\le 2I(U;R)+2\mathbb E\log(|R|/g).
+\]
+This extra inequality does not follow for an arbitrary mixture.
+On $C_g$, use a constant coloring with the uniform edge law and give
+it all the mass. Then $R$ is fixed and the two sides are $\log g$
+and zero. The single-defect colorings instead give equality at zero.
+The additional mixture requirement is only a proposed sufficient
+condition. Theorem~\ref{thm:entropy} does not require it.
+
+\paragraph{Related ideas and scope.}
+The inspiration from
+\href{https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026}{arithmetic tensor geometry}
+is the use of a common distribution for many tests in the companion work on
+\href{https://github.com/openai/math/tree/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026}{adelic comparison for tensors}.
+No arithmetic comparison theorem is assumed. A related
+\href{https://erdosproblems.ai/wiki/research/triangle_free_bipartization/proof_sketch}{weighted extremal argument for the triangle-free case}
+uses mixtures of active maximum cuts. For background on metric
+rounding see
+\href{https://doi.org/10.1016/j.ipl.2010.02.002}{Kenkre and Vishwanathan}.
+No priority claim is intended.
+
+\paragraph{Verification.}
+The companion module \texttt{ChapterTwo.SquarePacking} checks the
+two boundary estimates, the pointwise gain, the final scalar inequalities,
+path coloring, the disjoint-pair estimate and the conditional transfer
+of a squared bound. LP duality, the metric induction, integration,
+the sharper even-length path estimate and the entropy argument above
+are hand proofs. The script \texttt{check\_square\_packing.py} checks
+Theorems~\ref{thm:main} and~\ref{thm:power} on all $3^{10}$ signed graphs on five labeled
+vertices at two capacity vectors. Switching colors at vertices leaves
+3,969 representatives. The check compares all cuts with rational primal and dual LP certificates.
+For the second exponent, it bounds $(p_e/P)^{41/21}$ from above on
+a grid of step $2^{-24}$ whenever $0<p_e\le P$. A coloring violating
+an edge with $p_e>P$ cannot qualify.
+The two new Lean modules are described at the end of the note.
+\newpage
+\section{Eliminating the family of conditional edge laws}\label{sec:prices}
+
+For a finite nonbipartite graph $F$, let $K$ be the convex hull of the
+uniform edge laws on its simple odd cycles. For any edge law $f$, write
+$m(f)$ for its random endpoint law. Call positive costs $d_e$ admissible
+if $\sum_{e\in M_c}d_e\ge1$ for every two-coloring $c$.
+
+\begin{theorem}\label{thm:prices}
+Fix a real number $A$. The following statements are equivalent.
+\begin{enumerate}
+\item For each family of laws $q_c$ on $M_c$, some law $\lambda$ satisfies
+\[
+ f=\sum_c\lambda_c q_c\in K,\qquad
+ 2\HH(m(f))-\sum_c\lambda_c\HH(q_c)\ge A .
+\]
+\item For every admissible $d$ there exists $f\in K$ with
+\begin{equation}\label{eq:priced}
+ 2\HH(m(f))+\sum_e f_e\log d_e\ge A .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Given $d$, set $Z_c=\sum_{e\in M_c}d_e$ and take
+$q_c(e)=d_e/Z_c$ on $M_c$. Then
+$\HH(q_c)+\sum_e q_c(e)\log d_e=\log Z_c\ge0$.
+Averaging proves the second statement from the first.
+
+Conversely, suppose the first assertion fails for some family $q_c$.
+Then the compact set $D=\operatorname{conv}\{(q_c,\HH(q_c)):c\}$
+is disjoint from the closed convex set
+\[
+ B=\{(f,t):f\in K,\ t\le 2\HH(m(f))-A\}.
+\]
+Here convexity uses concavity of entropy. Strictly separate these sets
+with the functional larger on $D$. The coefficient of $t$ is nonnegative
+since $B$ extends downwards. It cannot be zero since the projections
+intersect by Lemma~\ref{lem:mix}. Normalize it to one and write the
+remaining coefficients as $\log d_e$. Subtract a common constant from
+these logarithms so that $\min_c Z_c=1$. Separation is unchanged since
+all edge laws have mass one. We obtain
+\[
+ \max_{f\in K}\Big(2\HH(m(f))-A+\sum_e f_e\log d_e\Big)
+ < \min_c\Big(\HH(q_c)+\sum_e q_c(e)\log d_e\Big)
+ \le \min_c\log Z_c=0 ,
+\]
+where the last inequality is the entropy bound for the law $d_e/Z_c$.
+This contradicts the second statement.
+\end{proof}
+
+\paragraph{How the certificate gives a cut.}
+Take $A=2\log g$. For positive vertex weights $x_i$ summing to one,
+write $B_x=\min_c\sum_{ij\in M_c}x_ix_j$. Use $d_{ij}=x_ix_j/B_x$.
+The left side of~\eqref{eq:priced} becomes
+$-\log B_x-2D_{\rm KL}(m(f)\Vert x)\le-\log B_x$.
+Thus $B_x\le g^{-2}$. Allow zero weights by continuity.
+The restriction $f\in K$ is an extra condition compared with
+Theorem~\ref{thm:entropy}. The equivalence above retains that condition
+on both sides.
+
+\newpage
+\section{The sharp coefficient for long subdivisions}\label{sec:sharp}
+
+For a signed graph with capacities $p_e$ and packing value $P$ as
+on page one, let $\bb_b$ be the minimum sum of $p_e^b$ over violated
+edges. The proof below uses the following estimate, proved in
+Section~\ref{sec:power} with an integer computation.
+\begin{theorem}\label{thm:power}
+For $b=41/21$ every finite signed graph as above satisfies
+$\bb_b\le P^b$.
+\end{theorem}
+
+\begin{theorem}\label{thm:sharp}
+Replace every edge $e$ of any finite simple graph by a path of
+length $s_e\ge42$, with distinct new internal vertices. Let $F$ be
+the resulting graph, of odd girth at least $g$. If $F$ is nonbipartite,
+both assertions of Theorem~\ref{thm:prices} hold for $A=2\log g$.
+In particular every blow-up $G$ of $F$ of order $n$ satisfies
+$X_e(G)\le n^2/g^2$.
+\end{theorem}
+\begin{proof}
+The bipartite case is immediate. Take admissible costs $d_j$ on the
+edges of $F$. On the original graph give edge $e$ parity $s_e\bmod 2$
+and capacity $p_e=(\min_{j\text{ on }e}d_j)^{1/b}$.
+By the path coloring in Corollary~\ref{cor:long}, $\bb_b\ge1$.
+By Theorem~\ref{thm:power} there is a fractional packing of total
+mass one. Draw a simple inconsistent cycle with these probabilities.
+Write $u_e$ for the probability that it uses $e$ and $r_v$ for the
+probability that it visits original vertex $v$. In particular
+$u_e\le p_e$ and $r_v\le1$.
+
+Expand each sampled cycle to an odd cycle of $F$. Its mean length is
+$S=\sum_e s_eu_e\ge g$. Reweight the law of each cycle by its expanded
+length divided by $S$, and choose a uniform edge on it. This gives
+$f\in K$. Every edge of path $e$ now has probability $u_e/S$.
+Each internal vertex of the path has endpoint probability $u_e/S$,
+and each original vertex $v$ has endpoint probability $r_v/S$.
+
+Put $\eta(t)=-t\log t$ with $\eta(0)=0$. Since $d_j\ge u_e^b$
+on path $e$, direct expansion gives
+\begin{align}
+ S\Big(2\HH(m(f))+\sum_j f_j\log d_j-2\log S\Big)
+ &\ge 2\sum_v\eta(r_v)
+   +\sum_e\big((2-b)s_e-2\big)\eta(u_e). \label{eq:balance}
+\end{align}
+Indeed $\sum_v r_v+\sum_e(s_e-1)u_e=S$. The internal vertices
+contribute $2(s_e-1)\eta(u_e)$ and the cost term contributes at
+least $-bs_e\eta(u_e)$. Since $2-b=2/42$, every term on the right
+is nonnegative. Apply Theorem~\ref{thm:prices} and its consequence
+for vertex weights proportional to the part sizes.
+\end{proof}
+
+\paragraph{Allowing short paths.}
+For arbitrary positive path lengths put
+$D=\sum_e(1-s_e/42)_+$. Equation~\eqref{eq:balance} still holds.
+Using $\eta(u)\le1/\mathrm e$ and $S\ge g$, the certificate
+\eqref{eq:priced} holds with $A=2\log g-2D/(\mathrm e g)$. Hence
+\[
+ X_e(G)\le \exp\!\left(\frac{2D}{\mathrm e g}\right)\frac{n^2}{g^2}.
+\]
+Here $\mathrm e=\exp(1)$. In particular the coefficient tends to
+one if the number of paths shorter than 42 is $o(g)$.
+For the exact coefficient, the visit probabilities at the original
+vertices in~\eqref{eq:balance} can offset negative terms.
+
+\newpage
+\section{Rounding below exponent two}\label{sec:power}
+
+\begin{proof}[Proof of Theorem~\ref{thm:power}]
+Repeat the induction of Theorem~\ref{thm:main} with cost $p_e^b$
+and $P=1$. Keep the dual lengths, the root $o$, and the definitions
+of $h,V(t),v=V'(t)$. In particular $h\le v$ at every regular $t$.
+All statements about cycles of length one here refer to the dual
+lengths. Such a cycle is isometric in the ambient metric. Indeed a
+strict shortcut between any two of its points gives two closed walks
+of length less than one, one inconsistent. To discuss points inside
+edges one may split an edge, assigning the two pieces parities adding
+to its original parity. This preserves the lengths and parities of
+all simple cycles.
+
+\paragraph{Boundary costs.}
+For numbers $p_i\in[0,h]$ of sum $s$ we have
+\begin{equation}\label{eq:cap}
+ \sum_i p_i^b\le h^{b-1}s,\qquad
+ \sum_i p_i^b\le k h^b+(s-kh)_+^b\quad(k=1,2).
+\end{equation}
+The first bound holds termwise. For $k=1$, if $s\le h$ use
+$\sum_i p_i^b\le s^b$. Otherwise, transfer mass from a smaller
+positive entry to a larger one until the smaller vanishes or the
+larger reaches $h$. Convexity prevents a decrease in the sum of
+powers. Once one entry reaches $h$, the others contribute at most
+$(s-h)^b$. Applying the same bound to these remaining entries gives
+$k=2$ as well.
+
+After coloring the exterior by induction, choose the group of cut
+points with smaller sum of capacities, at most $v$. Suppose that
+every coloring costs more than one. Since the exterior costs at
+most $(1-V(t))^b$, all three bounds in~\eqref{eq:cap} must exceed
+$1-x^b$ for $x=1-V(t)$. Hence
+\[
+ v\ge F_b(x):=\max\left\{\frac{1-x^b}{h^{b-1}},\
+ h+(1-h^b-x^b)_+^{1/b},\ T_b(x)\right\},
+\]
+where $T_b(x)=2h+(1-x^b-2h^b)^{1/b}$ if $1-x^b\ge2h^b$, and
+$T_b(x)=0$ otherwise. Indeed, in the first case the failed bound
+for $k=2$ forces $v>2h$.
+If $h\le511/512$, the change of variable in Theorem~\ref{thm:main}
+gives $1\le\int_0^1 dx/F_b(x)$, contradicting
+Lemma~\ref{lem:power-integral} below.
+
+\paragraph{Concentrated flow.}
+For $h>511/512$ put $\epsilon=1-h$. Since
+$\int_0^1(v-h)\,dt\le\epsilon$ and $v\ge h$, we can choose
+a regular $4/5<t<9/10$ with $v\le h+10\epsilon$.
+Put $\delta=1-t$. Let $z$ be a cut point whose edge has largest
+capacity among the cut points, say $r=1-y$. We will give the
+exterior a cheaper coloring before deciding how to orient the
+interior. This step is needed because the integral test deteriorates
+when $h$ tends to one.
+
+\newpage
+\paragraph{A second ball on the exterior.}
+Use the original metric for the closed ball of radius $\delta$
+about $z$. On the exterior induced graph, change the length of
+an edge to zero if its entire interval lies in this second ball.
+Divide the remaining lengths by $1-2\delta$.
+
+These lengths are dual feasible. To see this, label the vertices
+in the second ball by parities along shortest paths from $z$.
+Every edge wholly in the ball respects these labels since
+$2\delta<1$. If an inconsistent cycle visits the ball, split it
+at the vertices there. Some segment has parity different from the
+sum of its endpoint labels. This also covers a cycle visiting just
+one such vertex. None of the segment's edges was shortened, and its
+old length is at least $1-2\delta$, by closing it through $z$.
+A cycle avoiding the ball keeps at least its old length.
+
+The new dual cost on the exterior is at most
+\begin{equation}\label{eq:outside}
+ W=\frac{\delta y+\epsilon}{1-2\delta}.
+\end{equation}
+Indeed, before division we can calculate the cost by adding the
+retained lengths on each packed cycle, weighted by its flow. This
+uses saturation on every positive-length edge. Cycles using the
+chosen root edge have total flow $h$. By isometry their portion
+outside the first ball has length $\delta$ and is a single arc up
+to its endpoints. If such a cycle also uses the edge of $z$, the
+closure of this arc contains $z$ and lies in the second ball.
+Every exterior edge on that cycle therefore received length zero.
+The flow avoiding the edge of $z$ is $1-r=y$ by saturation.
+Cycles avoiding the root edge have total flow $\epsilon$ and each
+contributes at most its full length one. This proves~\eqref{eq:outside}.
+
+By induction the exterior now costs at most $W^b$. Choose the group
+with smaller capacity sum for this new coloring. We still have the
+same $v$ and $r$. There are two cases.
+
+\begin{itemize}
+\item If $y\ge24\epsilon$, then $W\le(1/5+1/24)y/(3/5)<0.41y$
+for $y>0$, with $W=0$ for $y=0$. The first bound
+in~\eqref{eq:cap} with cap $r$ gives a total cost at most
+\[
+ (1-y)^{b-1}(1+9\epsilon)+W^b
+ \le 1-0.9y+9\epsilon+0.41y\le1 ,
+\]
+by concavity since $0.9\le b-1\le1$.
+\item If $y<24\epsilon$, then $W\le10\epsilon$. The bound for $k=1$
+in~\eqref{eq:cap} gives total cost at most
+\[
+ h^b+2(10\epsilon)^b\le1-\epsilon+\epsilon=1 .
+\]
+Here $(10\epsilon)^{b-1}\le(10/512)^{4/5}\le1/20$.
+\end{itemize}
+Both cases contradict failure of all colorings.
+\end{proof}
+
+\newpage
+\section{An integer certificate for the integral}\label{sec:integer}
+
+\begin{lemma}\label{lem:power-integral}
+For $b=41/21$ and $0<h\le511/512$,
+$\int_0^1 F_b(x)^{-1}\,dx<1$.
+\end{lemma}
+\begin{proof}
+For $h\le1/4$ use $1-x^b\ge (b/2)(1-x^2)$ by concavity of
+$t^{b/2}$ at $t=1$. Splitting at $a=\sqrt{1-h^2}$ gives
+\[
+ \int_0^1\frac{dx}{F_b(x)}
+ \le \frac{2}{b} h^{b-1}\log\frac{1+a}{h}+\frac{h}{1+a}
+ \le \frac{2}{b}\cdot\frac{\log 8}{3}+\frac{1}{7}<1.
+\]
+Indeed $h^{b-1}\log(2/h)$ increases on this interval and
+$(1/4)^{b-1}\le(1/4)^{9/10}<1/3$.
+
+For $1/4\le h\le511/512$ put $A(u)=1-u^b$ and $a(u)=A(u)^{1/b}$.
+The desired inequality is equivalent to $J(h)>1-h$, where the
+substitution $x=a(h)u$ gives
+\begin{align*}
+ J(h)&=\int_0^1\left(1-\frac{h}{F_b(x)}\right)\,dx\\
+ &= a(h)\int_0^1\max\left\{
+ \frac{A(h)A(u)}{h^b+A(h)A(u)},\
+ \frac{a(h)a(u)}{h+a(h)a(u)},\ W(h,u)
+ \right\}\,du .
+\end{align*}
+Here $W=0$ when $A(h)A(u)<h^b$. Otherwise set
+$w=(A(h)A(u)-h^b)^{1/b}$ and $W=1-h/(2h+w)$.
+All three terms are nonincreasing in both arguments. At the transition
+to zero the other two already give $1/2$. For a closed interval
+$[l,r]$ we therefore test a lower bound for $J(r)$ against $1-l$.
+
+\paragraph{Reproducible finite check.}
+The accompanying \texttt{check\_power\_integral.py} uses $N=4096$
+right endpoints $u=j/N$ and denominator $D=2^{22}$. The check is as
+follows, with all rounded quantities on the grid $D^{-1}\mathbb Z$.
+\begin{enumerate}
+\item For each argument $t$ round $t^b$ upwards. Subtract from one
+to bound $A(t)$ below and round the $1/b$ power of that result down
+to bound $a(t)$ below. To round $(k/D)^{p/q}$ down, find the largest
+integer $j$ with $j^qD^p\le k^pD^q$ and return $j/D$. To round up
+add $1/D$ only for strict inequality.
+\item Use these lower bounds in the numerators, the same values
+in the matching denominator terms, and the upper bound for $r^b$.
+Round each fraction down. For $W$, round $A(r)A(u)-r^b$ down
+before taking the root, and round that root down as well. Sum the
+pointwise maxima, multiply by
+the lower bound for $a(r)$ and round down once more. The result
+divided by $N$ is a lower bound for $J(r)$.
+\item Start with $[1/4,511/512]$. Accept only if this bound exceeds
+$1-l$. First omit $W$, then retry with $W$ if needed and the width is
+below $1/256$. Bisect any unproved interval, failing at width $1/D$.
+\end{enumerate}
+The 172 accepted intervals cover the range. The least certified gap is
+$60835/(DN)>0$.
+\end{proof}
+
+\newpage
+\section{Equality and the remaining gap}
+
+\begin{corollary}\label{cor:equal}
+Under the hypotheses of Theorem~\ref{thm:sharp}, with all parts
+nonempty, equality $X_e(G)=n^2/g^2$ holds precisely when $F$ is a
+$g$-cycle and all parts have equal size.
+\end{corollary}
+\begin{proof}
+Let $x$ be the vector of part sizes divided by $n$. By uniform
+coloring of each part, $B_x=X_e(G)/n^2$. Suppose $B_x=g^{-2}$.
+Use $d_{ij}=g^2 x_ix_j$ in the proof of Theorem~\ref{thm:sharp}.
+The resulting law $f$ and its endpoint law $m$ satisfy
+\[
+ 2\log g \ \le\ 2\log S\ \le\
+ 2\HH(m)+\sum_j f_j\log d_j
+ = 2\log g-2D_{\rm KL}(m\Vert x).
+\]
+Thus $S=g$ and $m=x$. Choose an edge between two internal vertices
+of each path $e$. Both endpoints have weight $u_e/g>0$, so the cost
+of that edge is $u_e^2$. But every cost on the path is at least
+$u_e^b$ with $b<2$. Hence $u_e=1$ for every path. A sampled cycle
+therefore contains every edge almost surely. No isolated vertex is
+possible since $m=x$ is positive. The cycle has length $g$ and $x$
+is uniform. The converse follows from the cost of one violated
+adjacency on the cycle.
+\end{proof}
+
+\paragraph{What a shorter path would require.}
+Writing $x$ for any positive normalized part sizes and using
+$d_{ij}=x_ix_j/B_x$, the same argument before discarding terms gives
+\[
+ \log\frac{1}{g^2B_x}\ \ge\
+ 2\log\frac{S}{g}+2D_{\rm KL}(m\Vert x)
+ +\frac{2}{S}\left(\sum_v\eta(r_v)
+       +\sum_e(s_e/42-1)\eta(u_e)\right).
+\]
+This inequality holds for arbitrary positive path lengths, including
+one. In particular a counterexample would require the negative
+contributions from paths shorter than 42 to outweigh every other
+term, for every admissible choice of unit packing in the proof.
+We do not know how to exclude this. The number 42 is sufficient,
+with no optimality claim.
+
+\paragraph{Testing the threshold.}
+The integral check fails without $W$ at $b=41/21$, $h=708/1024$.
+Even with $W$ it fails at $b=80/41$, $h=718/1024$, the exponent
+for paths of length 41. Using left endpoints and reversing all rounding
+directions, the script gives $1-h-J(h)$ at least $2261661/(DN)$
+and $1286670/(DN)$, respectively. Neither failure rules out a sharper
+rounding argument.
+
+\paragraph{Dependence on the finite check.}
+Even without the computation, some absolute length threshold follows.
+On $1/4\le h\le511/512$, the integral in Lemma~\ref{lem:power-integral}
+is jointly continuous in $(b,h)$ near $b=2$ since $F_b\ge1/4$.
+The extra term $T_b$ preserves continuity since
+$h+(1-x^b-h^b)^{1/b}=2h$ at the transition.
+Lemma~\ref{lem:time} and compactness give a uniform strict bound
+below one for all $b$ sufficiently close to two. The small-$h$
+argument and the second-ball argument apply unchanged for
+$41/21\le b<2$. Equation~\eqref{eq:balance} then suffices for
+$s_e\ge 2/(2-b)$.
+
+\paragraph{Scope of formalization.}
+\texttt{ChapterTwo.PowerCut} proves the boundary estimates
+\eqref{eq:cap}, the summation in~\eqref{eq:outside} and the final
+two-case bound given the geometric estimates. \texttt{ChapterTwo.CycleEntropy} verifies
+the entropy bound for one edge law, the logarithmic path estimates,
+the weighted implication of~\eqref{eq:priced} and \eqref{eq:balance}
+given the visit probabilities and load bounds, including the loss
+estimate for short paths.
+The separation, packing and metric arguments are hand proofs.
+Section~\ref{sec:integer} uses a separate integer computation outside Lean.
+The general conjecture is unresolved by these arguments.
+\end{document}

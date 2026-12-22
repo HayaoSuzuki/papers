@@ -1,0 +1,33 @@
+\begin{thebibliography}{1}
+
+\bibitem{balogh2021max}
+J{\'o}zsef Balogh, Felix~Christian Clemen, and Bernard Lidick{\'y}.
+\newblock Max cuts in triangle-free graphs.
+\newblock \href{https://arxiv.org/abs/2103.14179}{arXiv:2103.14179}, 2021.
+
+\bibitem{erdos1988make}
+Paul Erd{\H{o}}s, Ralph Faudree, J{\'a}nos Pach, and Joel Spencer.
+\newblock How to make a graph bipartite.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 45(1):86--98, 1988.
+
+\bibitem{furedi2013history}
+Zolt{\'a}n F{\"u}redi and Mikl{\'o}s Simonovits.
+\newblock The history of degenerate (bipartite) extremal graph problems.
+\newblock \href{https://arxiv.org/abs/1306.5167}{arXiv:1306.5167}, 2013.
+
+\bibitem{garg1996approximate}
+Naveen Garg, Vijay~V. Vazirani, and Mihalis Yannakakis.
+\newblock Approximate max-flow min-(multi)cut theorems and their applications.
+\newblock {\em SIAM Journal on Computing}, 25(2):235--251, 1996.
+
+\bibitem{komlos1997covering}
+J{\'a}nos Koml{\'o}s.
+\newblock Covering odd cycles.
+\newblock {\em Combinatorica}, 17(3):393--400, 1997.
+
+\bibitem{messuti2016structure}
+Silvia Messuti and Mathias Schacht.
+\newblock On the structure of graphs with given odd girth and large minimum degree.
+\newblock \href{https://arxiv.org/abs/1602.03904}{arXiv:1602.03904}, 2016.
+
+\end{thebibliography}

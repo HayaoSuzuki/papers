@@ -61,6 +61,9 @@ public import ChapterTwo.LayerPositions
 public import ChapterTwo.PositionPacking
 public import ChapterTwo.InsidePacking
 public import ChapterTwo.RadialLabels
+public import ChapterTwo.SquarePacking
+public import ChapterTwo.PowerCut
+public import ChapterTwo.CycleEntropy
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

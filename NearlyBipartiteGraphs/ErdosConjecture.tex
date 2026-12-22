@@ -1,0 +1,722 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\definecolor{linkink}{RGB}{16,80,90}
+\usepackage[colorlinks,allcolors=linkink,
+  pdftitle={Erdős's bipartization conjecture for blow-ups of long subdivisions},
+  pdfauthor={Hayao Suzuki}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title{Erd\H{o}s's bipartization conjecture\\for blow-ups of long subdivisions}
+\author{Hayao Suzuki}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Erd\H{o}s conjectured that an $n$-vertex graph of odd girth at least
+$g$, for odd $g\ge5$, can be made bipartite by deleting at most
+$n^2/g^2$ edges. We prove this bound for every blow-up of a graph
+obtained by replacing each edge of an arbitrary simple graph by a path
+of length at least $42$. The bound extends to graphs admitting a
+homomorphism to such a subdivision of odd girth at least $g$. Equality
+holds precisely for balanced blow-ups of the $g$-cycle. Near equality, the normalized part sizes are close
+in $\ell^1$ to the uniform distribution on a single odd cycle of length
+$(1+o(1))g$. The proof combines an entropy inequality for a random
+odd cycle with a fractional packing bound on a signed graph. An
+integer computation in the packing argument gives the explicit
+threshold $42$.
+\end{abstract}
+
+\section{The conjecture and the result}\label{sec:intro}
+
+All graphs are finite and simple. Write $X_e(G)$ for the least
+number of edges whose deletion makes $G$ bipartite. Equivalently,
+$X_e(G)$ is the least number of monochromatic edges in a two-coloring.
+The odd girth of a graph is the length of a shortest odd cycle, with
+value $\infty$ for a bipartite graph.
+
+\begin{conjecture}[Erd\H{o}s, {\cite[Conjecture~14.12]{furedi2013history}}]
+\label{conj:erdos}
+Let $g\ge5$ be odd. Every graph $G$ on $n$ vertices with odd girth at
+least $g$ satisfies
+\begin{equation}\label{eq:target}
+ X_e(G)\le n^2/g^2.
+\end{equation}
+\end{conjecture}
+
+A \emph{blow-up} of $F$ replaces each vertex $i$ by a nonempty
+independent set $A_i$ and each edge $ij$ by all edges between $A_i$
+and $A_j$. In a \emph{subdivision} of $H$, each edge $e$ is replaced
+by a path $Q_e$ of length $s_e$ measured in edges. All internal
+vertices are new and the paths are internally disjoint.
+
+\begin{theorem}\label{thm:main}
+Let $F$ be a subdivision of a simple graph $H$ with $s_e\ge42$ for
+every $e$. If $F$ has odd girth at least $g$, where $g\ge5$ is odd,
+then every blow-up $G$ of $F$ of order $n>0$ satisfies \eqref{eq:target}.
+Equality holds if and only if $F=C_g$ and all $g$ parts have equal size.
+\end{theorem}
+
+The coefficient is sharp for every odd $g\ge127$. Subdivide a
+triangle into paths of lengths $42,42,g-84$ and take equal parts.
+In fact, $127$ is the smallest possible finite odd girth under the
+path hypothesis, since any cycle uses at least three whole paths.
+
+\paragraph{Relation to previous results.}
+Koml\'os~\cite{komlos1997covering} proved an upper bound of order
+$n^2/g^2$ for general graphs. For $g=5$ the conjecture asks for
+$n^2/25$ in triangle-free graphs. This case was studied by
+Erd\H{o}s, Faudree, Pach and Spencer~\cite{erdos1988make}.
+Balogh, Clemen and Lidick\'y~\cite{balogh2021max} proved a bound
+of $n^2/23.5$ for sufficiently large $n$ and obtained the conjectured
+bound in two ranges of edge density.
+
+Another sufficient condition for \eqref{eq:target} is a homomorphism
+to $C_g$. If the fiber sizes are $a_1,\ldots,a_g$, deleting the edges
+between a cheapest consecutive pair suffices, and
+\[
+ \min_i a_i a_{i+1}\le \Big(\prod_i a_i\Big)^{2/g}\le(n/g)^2
+\]
+with cyclic indices. For $g=2k+1$, Messuti and
+Schacht~\cite{messuti2016structure} obtained such a homomorphism
+for graphs of odd girth $g$ and minimum degree greater than $3n/(4k)$.
+
+Theorem~\ref{thm:main} applies even when this homomorphism does not
+exist. Replace every edge of $K_4$ by a path of the same odd length
+$s\ge43$. The odd girth is $g=3s$. A homomorphism to $C_g$ would
+send each subdivided triangle once around $C_g$, since a closed
+walk of odd length $g$ in $C_g$ must do so. At a fixed original
+vertex, the first steps along any two incident paths would then
+have to use different neighbors on $C_g$. There are three paths and
+only two neighbors.
+
+\paragraph{Proof strategy.}
+We give the vertices of $F$ weights proportional to their part sizes.
+The product of adjacent weights gives the cost of leaving an edge
+monochromatic. Compressing each path reduces the coloring problem to
+parity constraints on $H$. Section~\ref{sec:entropy} gives an equivalent
+entropy formulation of the conjecture for general graphs. For a
+subdivision we use a fractional packing on $H$ to sample an odd
+cycle in $F$. The law of a random endpoint on this cycle gives the
+bound and the equality case. Section~\ref{sec:stability} treats near equality.
+Sections~\ref{sec:power} and~\ref{sec:integer} prove the packing
+estimate and explain the threshold. We return to shorter paths in
+Section~\ref{sec:gap}.
+
+\section{From a cycle packing to a cut}\label{sec:entropy}
+
+\subsection{Weights and edge costs}
+Let $x_i>0$ for $i\in V(F)$, with $\sum_i x_i=1$. For a two-coloring
+$c$ of $F$ write $M_c$ for its monochromatic edges and put
+\[
+ B_x=\min_c\sum_{ij\in M_c} x_i x_j.
+\]
+For a blow-up with $x_i=|A_i|/n$ we have $X_e(G)=n^2B_x$.
+Indeed, with all other parts fixed, each vertex in $A_i$ faces the
+same choice of two costs. Starting at an optimum, color one whole
+part at a time with a minimizing color. This preserves optimality
+and ends with a coloring of $F$.
+
+Blow-ups preserve odd girth. Each cycle of $F$ lifts, and each odd
+cycle of $G$ projects to an odd closed walk containing an odd cycle.
+In particular, replacing every vertex of any graph by $t$ copies
+multiplies $X_e$ by $t^2$ without changing the odd girth. Taking
+$t=g$ shows that Conjecture~\ref{conj:erdos} is equivalent to the
+formulation for orders divisible by $g$ in~\cite{furedi2013history}.
+
+\subsection{An entropy formulation for arbitrary graphs}
+Suppose $F$ is nonbipartite. Call positive edge costs $d$ admissible
+if $\sum_{j\in M_c}d_j\ge1$ for every coloring $c$ of $F$. For
+example, $d_{ij}=x_i x_j/B_x$ is admissible, since $B_x>0$.
+For a probability distribution $f$ on $E(F)$ let $m$ be the law of a
+uniformly chosen endpoint of an edge drawn from $f$. Write
+$\eta(t)=-t\log t$ with $\eta(0)=0$ and
+$\HH(m)=\sum_i\eta(m_i)$, using natural logarithms. Consider
+\[
+ \Phi_d(f)=2\HH(m)+\sum_{ij\in E(F)} f_{ij}\log d_{ij}.
+\]
+For the particular costs $d_{ij}=x_i x_j/B_x$, the relation
+$2m_i=\sum_{j:ij\in E(F)}f_{ij}$ gives
+\begin{equation}\label{eq:identity}
+ \Phi_d(f)=-\log B_x-2\KL(m\Vert x),\qquad
+ \KL(m\Vert x)=\sum_{i:m_i>0}m_i\log(m_i/x_i).
+\end{equation}
+By concavity of the logarithm the divergence is nonnegative, with
+equality only when $m=x$. Thus to prove $B_x\le g^{-2}$ it suffices
+to find an edge law with $\Phi_d(f)\ge2\log g$. The next proposition explains
+why allowing arbitrary admissible costs gives an equivalent problem.
+
+\begin{proposition}\label{prop:entropy}
+Let $T(F)=\max_x B_x$, where the maximum is over all probability
+vectors on $V(F)$, including those with zero coordinates. Then
+\[
+ -\log T(F)=\inf_{d\ {\rm admissible}}\ \max_{f}\Phi_d(f),
+\]
+where the maximum runs over all probability laws on $E(F)$.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:identity} gives the upper bound on the right-hand
+side by taking positive vectors $x$ approaching a maximizer of the
+continuous function $B_x$.
+
+Conversely, fix admissible $d$ and maximize $\Phi_d$ on the compact
+edge simplex. At a maximizer $f$, every nonisolated vertex has
+$m_i>0$. Otherwise mixing in mass $t$ on an incident edge gains a
+term of order $t\log(1/t)$ at a zero coordinate, while losses at
+positive coordinates and in the cost term are $O(t)$. For each edge
+$ij$, let $\delta_{ij}$ be its point mass. Differentiation gives
+\[
+ 0\ge\left.\frac{d}{dt}\Phi_d((1-t)f+t\delta_{ij})\right|_{t=0+}
+ =\log\frac{d_{ij}}{m_i m_j}-\Phi_d(f).
+\]
+Thus $d_{ij}\le\exp(\Phi_d(f))m_i m_j$. Summing over the
+monochromatic edges of a coloring attaining $B_m$ gives
+$1\le\exp(\Phi_d(f))B_m\le\exp(\Phi_d(f))T(F)$, as required.
+\end{proof}
+
+Positive rational weights are realized by blow-ups and are dense in
+the vertex simplex. Thus \eqref{eq:target} holds for every blow-up of
+$F$ if and only if for each admissible $d$ some $f$ satisfies
+$\Phi_d(f)\ge2\log g$. In the proof below we find such an $f$ among
+mixtures of uniform edge laws on odd cycles.
+
+\subsection{Compressing paths}
+A signed graph here is a graph $H$ with a parity
+$\sigma_e\in\{0,1\}$ on each edge. A coloring $c$ violates $e=vw$
+if $c_v+c_w\ne\sigma_e$ modulo two. Let $\mathcal C$ be the set of
+simple cycles on which the parities sum to one modulo two.
+We call these cycles \emph{inconsistent}. For positive capacities
+$p_e$ and an exponent $b>1$ define
+\begin{align*}
+ \bb_b &=\min_c\sum_{e\text{ violated by }c}p_e^b,\\
+ P&=\max\left\{\sum_{C\in\mathcal C}\lambda_C:
+ \lambda_C\ge0,\quad \sum_{C\ni e}\lambda_C\le p_e
+ \quad(e\in E(H))\right\}.
+\end{align*}
+The next bound uses the capacities themselves in the packing and
+their powers in the coloring cost.
+
+\begin{theorem}\label{thm:power}
+For $b=41/21$, every signed graph with positive capacities satisfies
+$\bb_b\le P^b$.
+\end{theorem}
+
+We defer the proof to Section~\ref{sec:power}. For a single inconsistent
+cycle the two sides are both the $b$th power of its minimum capacity.
+The strict inequality $b<2$ will allow us to pay for the ends of each
+path in the entropy calculation.
+
+Return to the subdivision $F$ of $H$, allowing any $s_e\ge1$ for now.
+Fix admissible $d$ and give $H$ the data
+\[
+ \sigma_e=s_e\bmod 2,\qquad
+ p_e=\left(\min_{j\in E(Q_e)}d_j\right)^{1/b},
+ \qquad b=41/21 .
+\]
+With the colors on $V(H)$ fixed, a path whose endpoint constraint
+holds can be colored alternately. Otherwise at least one edge is
+monochromatic, and one can choose a cheapest such edge and alternate
+everywhere else. Since internal vertices belong to just one path,
+\[
+ \bb_b=\min_c\sum_{j\in M_c} d_j\ge1
+\]
+where the minimum on the right is over colorings of $F$.
+By Theorem~\ref{thm:power}, $P\ge1$. Scaling an optimal packing down
+to mass one gives a probability law on $\mathcal C$.
+
+\subsection{The entropy calculation}
+Draw a cycle according to this law. Write $u_e$ for the probability
+that it uses edge $e$ of $H$ and $r_v$ for the probability that it
+visits $v\in V(H)$. In particular $0\le u_e\le\min(1,p_e)$.
+Expanding the paths gives a random simple odd cycle $C$ of $F$.
+Its mean length is
+\[
+ S=\EE |C|=\sum_e s_e u_e=\sum_v r_v+\sum_e(s_e-1)u_e\ge g.
+\]
+Here $|C|$ denotes the number of edges, or equivalently of vertices.
+To construct $f$, multiply each cycle probability by $|C|/S$ and
+then draw a uniform edge of the chosen cycle. The factor $|C|$ cancels.
+Thus every edge of $Q_e$ has probability $u_e/S$, and the endpoint
+law satisfies
+\begin{equation}\label{eq:visits}
+ m_i=\frac{\Pr(i\in C)}{S}
+ =\begin{cases}
+ r_i/S & i\in V(H),\\
+ u_e/S & i\text{ internal to }Q_e.
+ \end{cases}
+\end{equation}
+The probabilities in \eqref{eq:visits} use the original cycle law.
+
+Every edge $j$ on $Q_e$ satisfies $d_j\ge u_e^b$. Hence
+\begin{align*}
+ S\big(\HH(m)-\log S\big)
+ &=\sum_v\eta(r_v)+\sum_e(s_e-1)\eta(u_e),\\
+ S\sum_j f_j\log d_j
+ &=\sum_{e:u_e>0} u_e\sum_{j\in E(Q_e)}\log d_j
+ \ \ge\ -b\sum_e s_e\eta(u_e).
+\end{align*}
+Adding twice the first line to the second gives the coefficient
+$(2-b)s_e-2=2(s_e/42-1)$ on $\eta(u_e)$. Thus
+\[
+ \frac S2\big(\Phi_d(f)-2\log S\big)\ge
+ \sum_v\eta(r_v)+\sum_e(s_e/42-1)\eta(u_e).
+\]
+For $s_e\ge42$ this proves $\Phi_d(f)\ge2\log S\ge2\log g$ for all
+admissible $d$. To keep track of equality, specialize to
+$d_{ij}=x_i x_j/B_x$ and put $\rho=g\sqrt{B_x}$. By
+\eqref{eq:identity} we obtain
+\begin{equation}\label{eq:balance}
+ -\log\rho\ \ge\ \log\frac Sg+\KL(m\Vert x)
+ +\frac1S\left(\sum_v\eta(r_v)+
+       \sum_e\left(\frac{s_e}{42}-1\right)\eta(u_e)\right).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} assuming Theorem~\ref{thm:power}]
+The bipartite case is immediate. For $s_e\ge42$ all terms on the
+right of \eqref{eq:balance} are nonnegative. Thus $\rho\le1$, proving
+\eqref{eq:target}.
+
+If $\rho=1$, then $S=g$ and $m=x$. Take two consecutive internal
+vertices $i,j$ of $Q_e$. Both have weight $u_e/g>0$. Consequently
+\[
+ u_e^2=d_{ij}\ge u_e^b.
+\]
+Since $b<2$ and $u_e\le1$, we have $u_e=1$ for every edge of $H$.
+Almost surely the expanded cycle uses all edges of $F$. There are
+no isolated vertices since $m=x$ is positive. Thus $F=C_g$ and
+$x$ is uniform. Conversely a two-coloring of $C_g$ must leave at
+least one monochromatic edge, and one suffices. Equal parts then
+give $X_e(G)=n^2/g^2$.
+\end{proof}
+
+\section{Stability of the part sizes}\label{sec:stability}
+
+The coefficient of $\eta(u_e)$ in \eqref{eq:balance} vanishes at
+$s_e=42$. To control these paths as well, we use the costs of edges
+between internal vertices. We measure the mass of a part as a fraction
+of the order of the entire graph.
+
+\begin{corollary}\label{cor:stable}
+Under the hypotheses of Theorem~\ref{thm:main}, suppose $F$ is
+nonbipartite and let $x_i=|A_i|/n$. Put
+$\rho=g\sqrt{X_e(G)}/n$ and $\tau=-\log\rho$. Some simple odd
+cycle $C$ of $F$ satisfies
+\begin{equation}\label{eq:stability}
+ \left\|x-\frac{\one_C}{g}\right\|_1
+ \le 2\sqrt{\tau}+2\tau+
+ \frac{2\cdot42\cdot41}{40}\,\frac{\sqrt{\tau}+1-\rho}{\rho}
+ +\frac1\rho-1 .
+\end{equation}
+Here $\one_C$ is the indicator of the vertices of $C$. In particular,
+as $\rho\to1$, we have $|C|/g\to1$, the total mass outside $C$ tends
+to zero, and $\|x-\one_C/|C|\|_1\to0$, uniformly in $H$ and $g$.
+\end{corollary}
+
+\begin{proof}
+Use the original cycle law of Section~\ref{sec:entropy} and put
+$q_i=\Pr(i\in C)=Sm_i$. From \eqref{eq:balance},
+\[
+ S/g\le1/\rho,\qquad \KL(m\Vert x)\le\tau,\qquad
+ \sum_v\eta(r_v)\le S\tau.
+\]
+Write $\Delta=\frac12\|x-m\|_1=\sum_i(x_i-m_i)_+$, where
+$t_+=\max(t,0)$. We have $\Delta\le\sqrt{\tau}$. Indeed
+$-\log t\ge2(1-\sqrt t)$ gives
+$\sum_i(\sqrt{m_i}-\sqrt{x_i})^2\le\KL(m\Vert x)$,
+and Cauchy--Schwarz applies to the differences of squares.
+
+For each of the $s_e-2$ edges $ij$ between internal vertices of
+$Q_e$, the inequality $x_i x_j\ge B_x u_e^b$ gives
+\[
+ \frac{(x_i-m_i)_++(x_j-m_j)_+}{2}
+ \ge \sqrt{B_x}\,u_e^{41/42}-\frac{u_e}{S}
+ \ge \frac{\rho u_e^{41/42}-u_e}{S}.
+\]
+Each internal vertex occurs in at most two such edges. Summing and
+using $\sum_e(s_e-2)u_e\le S$ yields
+\[
+ \frac{\rho}{S}\sum_e(s_e-2)(u_e^{41/42}-u_e)
+ \le\Delta+1-\rho .
+\]
+For $0\le u\le1$ we have $u^{41/42}-u\ge u(1-u)/42$ by the
+tangent line bound for $u^{-1/42}$ at one and continuity at zero.
+Also $(s_e-1)/(s_e-2)\le41/40$. For the original vertices use
+$r_v(1-r_v)\le\eta(r_v)$. Together these estimates give
+\[
+ \frac1S\sum_i q_i(1-q_i)
+ \le\tau+\frac{42\cdot41}{40}\frac{\Delta+1-\rho}{\rho}.
+\]
+Finally $\EE|\one_C(i)-q_i|=2q_i(1-q_i)$ for every $i$. Thus
+\[
+ \EE\left\|x-\frac{\one_C}{g}\right\|_1
+ \le 2\Delta+\frac2S\sum_i q_i(1-q_i)+\frac Sg-1 .
+\]
+Some cycle attains at most this expectation. The left side of
+\eqref{eq:stability} for that cycle dominates both $|C|/g-1$ and
+the mass outside $C$. Normalizing $\one_C$ by $|C|$ changes the
+vector by $|C|/g-1$ in $\ell^1$, proving the final assertion.
+\end{proof}
+
+\begin{corollary}\label{cor:hom}
+Let $F$ and $g$ satisfy the hypotheses of Theorem~\ref{thm:main}.
+If an $n$-vertex graph $G$ with $n>0$ admits a homomorphism to $F$,
+then $X_e(G)\le n^2/g^2$. Equality holds precisely when $G$ is a
+balanced blow-up of $C_g$.
+\end{corollary}
+\begin{proof}
+Let $x_i$ be the fraction of vertices mapped to $i$. Pulling back
+colorings gives $X_e(G)/n^2\le B_x\le g^{-2}$, where the last
+inequality extends to zero weights by continuity.
+
+If equality holds, approximate $x$ by positive rational vectors.
+For their blow-ups $\rho\to1$, so Corollary~\ref{cor:stable} and
+finiteness of the set of cycles give $x=\one_C/g$ for some odd
+cycle $C$. Thus $|C|=g$. A chord would give a shorter odd cycle,
+so $C$ is induced. All edges of $G$ join consecutive fibers of this
+cycle. If a single possible edge were missing, deleting the edges
+between that pair of fibers would suffice and cost less than
+$n^2/g^2$. The converse follows by coloring the cycle as in
+Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Rounding a fractional cycle packing}\label{sec:power}
+
+We prove Theorem~\ref{thm:power} by growing a ball in the dual
+metric. For the region-growing method in multicut problems see
+Garg, Vazirani and Yannakakis~\cite{garg1996approximate}.
+Here a cycle packing controls the rate of growth from below. We
+choose a root edge of large capacity and use a second ball when
+almost all the packed cycles pass through it.
+
+\subsection{A ball in the dual metric}
+
+We induct on the number of vertices. If there is no inconsistent
+cycle, propagate colors along a spanning tree of each component.
+Every remaining edge is satisfied by consistency of its fundamental
+cycle. Otherwise $P>0$. Scaling all capacities by $1/P$ scales
+$\bb_b$ by $1/P^b$, so assume $P=1$. By linear programming duality
+there are lengths $l_e\ge0$ with
+\[
+ \sum_{e\in C}l_e\ge1\quad(C\in\mathcal C),\qquad
+ \sum_e p_e l_e=1 .
+\]
+Fix a packing of value one. By complementary slackness, each cycle of
+positive flow has length one and each edge of positive length is
+saturated. Let $h$ be the largest capacity on an edge of positive
+length. Then $0<h\le1$. Fix such an edge of capacity $h$ and call it
+the root edge. Let $o$ be one of its endpoints.
+
+Regard each edge as an interval of length $l_e$ with constant density
+$p_e$. Use shortest-path distance, allowing distinct vertices at
+distance zero and distance $\infty$ between components. We can
+split an edge at any interior point and give its pieces parities
+summing to the original parity modulo two. This preserves all simple
+cycles with their lengths and parities. Every inconsistent closed
+walk has length at least one, since splitting at repeated vertices
+and discarding reversals gives at least one inconsistent simple cycle.
+
+Each positive-flow cycle is isometric in this metric. If a path
+between two of its points were shorter than the shorter of the two
+arcs, joining it to either arc would give a closed walk of length
+less than one. The two walks have different parities, which is
+impossible.
+
+Let $V(t)$ be the mass within distance $t/2$ of $o$, for $0\le t\le1$.
+Then $V(0)=0$, $V(1)\le1$, and $V$ is continuous and piecewise linear.
+Call $t\in(0,1)$ regular if the sphere avoids all vertices and all
+interior maxima of distance along the positive-length edges in the
+component of $o$. This excludes only finitely many values. At a
+regular $t$ each cut point on the sphere contributes $p_e/2$ to
+$v=V'(t)$. One edge can contribute twice, since distance along a
+reachable interval is the minimum of the distances through its two ends.
+
+Every positive-flow cycle through the root edge meets this sphere in
+two points by isometry. Its flow is counted at both points, and the
+total flow through the root edge is $h$. The capacity constraints give
+\begin{equation}\label{eq:rate}
+ v\ge h .
+\end{equation}
+
+\subsection{The two orientations of the interior}
+
+Fix a regular $t$. Color each interior vertex by the parity of a
+shortest path from $o$. Any two choices give the same color since
+their total length is less than one. Every edge wholly inside the
+ball is satisfied. Indeed, for endpoint distances $d_u,d_v$, the
+maximum distance along that interval is $(d_u+d_v+l_e)/2<t/2$.
+A violation would give an inconsistent closed walk of length less
+than one.
+
+Every edge joining two exterior vertices lies entirely outside the
+ball. Restricting the dual lengths to the induced exterior graph
+therefore gives a feasible cover of cost at most $1-V(t)$. The
+exterior has fewer vertices since $o$ is interior. By induction and
+weak duality it admits a coloring of cost at most $(1-V(t))^b$.
+
+For any fixed exterior coloring there are two ways to orient the
+interior coloring, by keeping it or reversing all its colors. Divide
+the cut points into two groups, one for each orientation. If an edge
+has one cut point, it joins an interior vertex to an exterior vertex.
+Assign the point to the orientation that violates that edge. If an
+edge has two cut points, assign one to each group. This accounts for
+the edge even if both endpoints are interior and both orientations
+violate it. Thus each group pays for all violations outside the
+induced exterior graph in its orientation by charging $p_e^b$ per
+point. The two groups have combined capacity $2v$. One has capacity
+at most $v$, and every cut point has capacity at most $h$.
+
+\subsection{The cost of a boundary}
+For numbers $p_i\in[0,h]$ of sum $s$ we have
+\begin{equation}\label{eq:cap}
+ \sum_i p_i^b\le h^{b-1}s,\qquad
+ \sum_i p_i^b\le k h^b+(s-kh)_+^b\quad(k=1,2).
+\end{equation}
+The first bound holds termwise. For $k=1$, if $s\le h$ use
+$\sum_i p_i^b\le s^b$. Otherwise, transfer mass from a smaller
+positive entry to a larger one until the smaller vanishes or the
+larger reaches $h$. Convexity prevents a decrease in the sum of
+powers. Once one entry reaches $h$, the others contribute at most
+$(s-h)^b$. Applying the same bound to these remaining entries gives
+$k=2$ as well.
+
+After coloring the exterior by induction, choose the group of cut
+points with smaller sum of capacities, at most $v$. Suppose that
+every coloring costs more than one. Since the exterior costs at
+most $(1-V(t))^b$, all three bounds in~\eqref{eq:cap} must exceed
+$1-x^b$ for $x=1-V(t)$. Hence
+\[
+ v\ge F_b(x):=\max\left\{\frac{1-x^b}{h^{b-1}},\
+ h+(1-h^b-x^b)_+^{1/b},\ T_b(x)\right\},
+\]
+where $T_b(x)=2h+(1-x^b-2h^b)^{1/b}$ if $1-x^b\ge2h^b$, and
+$T_b(x)=0$ otherwise. Indeed, in the first case the failed bound
+for $k=2$ forces $v>2h$.
+Here \eqref{eq:rate} supplies the lower bound $h$ when the
+positive part in the second term vanishes.
+
+Since $V$ is piecewise linear with strictly positive slopes, we can
+change variables from $t$ to $x=1-V(t)$. If $h\le511/512$, we obtain
+\[
+ 1\le \int_0^1\frac{V'(t)}{F_b(1-V(t))}\,dt
+   =\int_{1-V(1)}^1\frac{dx}{F_b(x)}
+   \le\int_0^1\frac{dx}{F_b(x)}<1
+\]
+by Lemma~\ref{lem:power-integral} below. This contradiction finishes
+the induction in this range.
+
+\subsection{Concentrated flow}
+For $h>511/512$ put $\epsilon=1-h$. Since
+$\int_0^1(v-h)\,dt\le\epsilon$ and $v\ge h$, we can choose
+a regular $4/5<t<9/10$ with $v\le h+10\epsilon$.
+Put $\delta=1-t$. Let $z$ be a cut point whose edge has largest
+capacity among the cut points, say $r=1-y$. We will give the
+exterior a cheaper coloring before deciding how to orient the
+interior. This step is needed because the integral test deteriorates
+when $h$ tends to one.
+
+\paragraph{A second ball on the exterior.}
+Use the original metric for the closed ball of radius $\delta$
+about $z$. On the exterior induced graph, change the length of
+an edge to zero if its entire interval lies in this second ball.
+Divide the remaining lengths by $1-2\delta$.
+
+These lengths are dual feasible. To see this, label the vertices
+in the second ball by parities along shortest paths from $z$.
+Every edge wholly in the ball respects these labels by the
+same maximum-distance formula as before, since $2\delta<1$.
+For an interval containing $z$, split it there first. If an inconsistent
+cycle visits the ball, split it at successive vertices there. Some segment has parity different from the
+sum of its endpoint labels. This also covers a cycle visiting just
+one such vertex. None of the segment's edges was shortened, and its
+old length is at least $1-2\delta$, by closing it through $z$.
+A cycle avoiding the ball keeps at least its old length.
+
+The new dual cost on the exterior is at most
+\begin{equation}\label{eq:outside}
+ W=\frac{\delta y+\epsilon}{1-2\delta}.
+\end{equation}
+Indeed, before division we can calculate the cost by adding the
+retained lengths on each packed cycle, weighted by its flow. This
+uses saturation on every positive-length edge. Cycles using the
+chosen root edge have total flow $h$. By isometry their portion
+outside the first ball has length $\delta$ and is a single arc up
+to its endpoints. If such a cycle also uses the edge of $z$, the
+closure of this arc contains $z$ and lies in the second ball.
+Every exterior edge on that cycle therefore received length zero.
+The flow avoiding the edge of $z$ is $1-r=y$ by saturation.
+Cycles avoiding the root edge have total flow $\epsilon$ and each
+contributes at most its full length one. This proves~\eqref{eq:outside}.
+
+By induction the exterior now costs at most $W^b$. Choose the group
+with smaller capacity sum for this new coloring. We still have the
+same $v$ and $r$. There are two cases.
+
+\begin{itemize}
+\item If $y\ge24\epsilon$, then $W\le(1/5+1/24)y/(3/5)<0.41y$
+for $y>0$, with $W=0$ for $y=0$. The first bound
+in~\eqref{eq:cap} with cap $r$ gives a total cost at most
+\[
+ (1-y)^{b-1}(1+9\epsilon)+W^b
+ \le 1-0.9y+9\epsilon+0.41y\le1 ,
+\]
+by concavity since $0.9\le b-1\le1$.
+\item If $y<24\epsilon$, then $W\le10\epsilon$. The bound for $k=1$
+in~\eqref{eq:cap} gives total cost at most
+\[
+ h^b+2(10\epsilon)^b\le1-\epsilon+\epsilon=1 .
+\]
+Here $(10\epsilon)^{b-1}\le(10/512)^{4/5}\le1/20$.
+\end{itemize}
+This completes the induction and proves Theorem~\ref{thm:power}.\hfill$\square$
+
+\section{An integer certificate for the integral}\label{sec:integer}
+
+\begin{lemma}\label{lem:power-integral}
+For $b=41/21$ and $0<h\le511/512$,
+$\int_0^1 F_b(x)^{-1}\,dx<1$.
+\end{lemma}
+\begin{proof}
+For $h\le1/4$ use $1-x^b\ge (b/2)(1-x^2)$ by concavity of
+$t^{b/2}$ at $t=1$. Splitting at $a=\sqrt{1-h^2}$ gives
+\[
+ \int_0^1\frac{dx}{F_b(x)}
+ \le \frac{2}{b} h^{b-1}\log\frac{1+a}{h}+\frac{h}{1+a}
+ \le \frac{2}{b}\cdot\frac{\log 8}{3}+\frac{1}{7}<1.
+\]
+Indeed $h^{b-1}\log(2/h)$ increases on this interval and
+$(1/4)^{b-1}\le(1/4)^{9/10}<1/3$.
+
+For $1/4\le h\le511/512$ put $A(u)=1-u^b$ and $a(u)=A(u)^{1/b}$.
+Since $F_b(x)=h$ for $x\ge a(h)$, the integrand $1-h/F_b(x)$
+vanishes there. The desired inequality is equivalent to $J(h)>1-h$,
+where the substitution $x=a(h)u$ on $[0,a(h)]$ gives
+\begin{align*}
+ J(h)&=\int_0^1\left(1-\frac{h}{F_b(x)}\right)\,dx\\
+ &= a(h)\int_0^1\max\left\{
+ \frac{A(h)A(u)}{h^b+A(h)A(u)},\
+ \frac{a(h)a(u)}{h+a(h)a(u)},\ W(h,u)
+ \right\}\,du .
+\end{align*}
+Here $W=0$ when $A(h)A(u)<h^b$. Otherwise set
+$w=(A(h)A(u)-h^b)^{1/b}$ and $W=1-h/(2h+w)$.
+All three terms are nonincreasing in both arguments. At the transition
+to zero the other two already give $1/2$. For a closed interval
+$[l,r]$ we therefore test a lower bound for $J(r)$ against $1-l$.
+
+\paragraph{Reproducible finite check.}
+The accompanying \texttt{check\_power\_integral.py} uses $N=4096$
+right endpoints $u=j/N$ and denominator $D=2^{22}$. The check is as
+follows, with all rounded quantities on the grid $D^{-1}\mathbb Z$.
+\begin{enumerate}
+\item For each argument $t$ round $t^b$ upwards. Subtract from one
+to bound $A(t)$ below and round the $1/b$ power of that result down
+to bound $a(t)$ below. To round $(k/D)^{p/q}$ down, find the largest
+integer $j$ with $j^qD^p\le k^pD^q$ and return $j/D$. To round up
+add $1/D$ only for strict inequality.
+\item Use these lower bounds in the numerators, the same values
+in the matching denominator terms, and the upper bound for $r^b$.
+Round each fraction down. For $W$, round $A(r)A(u)-r^b$ down
+before taking the root, and round that root down as well. Sum the
+pointwise maxima, multiply by
+the lower bound for $a(r)$ and round down once more. The result
+divided by $N$ is a lower bound for $J(r)$.
+\item Start with $[1/4,511/512]$. Accept only if this bound exceeds
+$1-l$. First omit $W$, then retry with $W$ if needed and the width is
+below $1/256$. Bisect any unproved interval, rounding the midpoint
+down to the grid. Fail if an interval of width $1/D$ remains unproved.
+\end{enumerate}
+The 172 accepted intervals cover the range. The least certified gap is
+$60835/(DN)>0$.
+\end{proof}
+
+\section{Shorter paths and the general conjecture}\label{sec:gap}
+
+For a general subdivision put
+\[
+ L=\sum_{e\in E(H)}(1-s_e/42)_+ .
+\]
+The terms of \eqref{eq:balance} that may be negative are precisely
+those associated with short paths. Bounding $\eta(u_e)$ by
+$1/\mathrm e$, where $\mathrm e=\exp(1)$, gives a quantitative
+version of Theorem~\ref{thm:main}.
+
+\begin{corollary}\label{cor:short}
+Let $G$ be a blow-up of a subdivision $F$ of odd girth at least $g$,
+with arbitrary positive path lengths. Then
+\[
+ X_e(G)\le \exp\!\left(\frac{2L}{\mathrm e g}\right)\frac{n^2}{g^2}.
+\]
+In particular the coefficient tends to one along any sequence for
+which the number of paths of length less than $42$ is $o(g)$.
+\end{corollary}
+\begin{proof}
+When $B_x>0$, inequality \eqref{eq:balance} gives
+$\log\rho\le L/(\mathrm e S)\le L/(\mathrm e g)$. Square the resulting
+bound on $\rho$ and use $X_e(G)=n^2B_x$. The case $B_x=0$ is immediate.
+\end{proof}
+
+\paragraph{Where the argument stops.}
+Every graph occurs when $s_e=1$ for all $e$. In this case the two
+entropy sums in \eqref{eq:balance} combine to give
+\[
+ \sum_v\eta(r_v)-\frac{41}{42}\sum_e\eta(u_e).
+\]
+A sufficient condition for \eqref{eq:target} is the existence of a
+unit packing, with the capacities of Section~\ref{sec:entropy}, satisfying
+\[
+ \frac{41}{42}\sum_e\eta(u_e)
+ \le \sum_v\eta(r_v)+ S\left(\log(S/g)+\KL(m\Vert x)\right).
+\]
+The packing theorem guarantees unit mass but gives no such comparison
+between edge and vertex probabilities. Proposition~\ref{prop:entropy} allows more
+freedom in the choice of $f$ than this construction uses. We do
+not resolve the general conjecture.
+
+\paragraph{The numerical threshold.}
+In the entropy calculation an exponent $b<2$ suffices for lengths
+at least $2/(2-b)$. To reach $41$ by the same calculation one
+would need $b\le80/41$. At $b=80/41$ and $h=718/1024$ the integral
+test in Section~\ref{sec:integer} fails. Using left endpoints and
+reversing the rounding directions gives
+$1-h-J(h)\ge1286670/(DN)>0$ with $D=2^{22}$ and $N=4096$.
+This rules out that integral estimate at the stated parameters.
+It leaves open whether the packing theorem extends to this exponent
+or the length hypothesis can be weakened by other means.
+
+\section*{Verification and supplementary material}
+Section~\ref{sec:integer} uses a finite computation in the proof.
+Run \texttt{python3 check\_power\_integral.py} to reproduce it with
+integer arithmetic. The separate test
+\texttt{check\_square\_packing.py} checks the packing inequality on
+five-vertex signed graphs with two prescribed capacity vectors.
+The proof does not rely on this test.
+
+The accompanying Lean~4 files verify selected inequalities.
+In \texttt{ChapterTwo.PowerCut} these include the bounds
+\eqref{eq:cap}, the summation leading to \eqref{eq:outside} given
+the bounds on individual cycles, and the last two cases of the
+rounding proof. In \texttt{ChapterTwo.CycleEntropy} they include
+the logarithmic path estimates, the entropy calculation given the
+visit and load bounds, the implication from the entropy inequality
+to the weighted cut bound, and the short-path loss.
+Proposition~\ref{prop:entropy}, the packing construction, the metric
+arguments and the stability proof are given here by hand. The integer
+computation is independent of Lean.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

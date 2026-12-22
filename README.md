@@ -7,8 +7,9 @@
 | Improved Upper Density Bounds for Sets Avoiding *k*-Term Geometric Progressions | [PDF](GeometricProgressions/main.pdf) · [LaTeX](GeometricProgressions/main.tex) | [BibTeX](GeometricProgressions/references.bib) | [Density bounds](GeometricProgressions/anc/ChapterOne/Smooth/UpperDensity.lean) · [Prime extension](GeometricProgressions/anc/ChapterOne/Smooth/Support.lean) · [Limits](GeometricProgressions/anc/ChapterOne/Smooth/MixedLimit.lean) |
 | A Divisor Criterion for Mixed van der Waerden Numbers | [PDF](MixedVanDerWaerdenNumbers/main.pdf) · [LaTeX](MixedVanDerWaerdenNumbers/main.tex) | [BibTeX](MixedVanDerWaerdenNumbers/references.bib) | [MixedVanDerWaerden](MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean) |
 | Making Graphs without Short Odd Cycles Bipartite | [PDF](NearlyBipartiteGraphs/main.pdf) · [LaTeX](NearlyBipartiteGraphs/main.tex) | [BibTeX](NearlyBipartiteGraphs/references.bib) | [ChapterTwo](NearlyBipartiteGraphs/anc/ChapterTwo.lean) |
+| Erdős’s bipartization conjecture for blow-ups of long subdivisions | [PDF](NearlyBipartiteGraphs/ErdosConjecture.pdf) · [LaTeX](NearlyBipartiteGraphs/ErdosConjecture.tex) | [BibTeX](NearlyBipartiteGraphs/references.bib) | [Entropy](NearlyBipartiteGraphs/anc/ChapterTwo/CycleEntropy.lean) · [Rounding](NearlyBipartiteGraphs/anc/ChapterTwo/PowerCut.lean) |
 
-Each directory is self-contained. The appendix prints the principal Lean proofs using
+Each directory is self-contained. The manuscripts named `main.tex` print the principal Lean proofs using
 [Lean's listings approach](https://lean-lang.org/documentation/latex-syntax-highlighting/).
 The full project in `anc/` includes the supporting lemmas. The two thesis chapters
 retain their theorem numbering. If a proof changes, update the corresponding listing in
@@ -24,6 +25,16 @@ pdflatex -no-shell-escape -halt-on-error main.tex
 bibtex main
 pdflatex -no-shell-escape -halt-on-error main.tex
 pdflatex -no-shell-escape -halt-on-error main.tex
+```
+
+For the Erdős article, run the same commands in `NearlyBipartiteGraphs/` with
+`ErdosConjecture` in place of `main`. Section 5 uses the integer calculation in
+[`check_power_integral.py`](NearlyBipartiteGraphs/check_power_integral.py).
+The second command runs a separate test on five-vertex signed graphs.
+
+```sh
+python3 check_power_integral.py
+python3 check_square_packing.py
 ```
 
 To check the proofs with Git and elan installed, run these commands from the same directory.
