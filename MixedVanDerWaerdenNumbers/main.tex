@@ -18,7 +18,7 @@
 \definecolor{sort}{HTML}{11634E}
 \lstdefinelanguage{Lean}{
   alsoletter={_},
-  morekeywords={def,theorem,by,let,have,obtain,show,at,using,fun,only},
+  morekeywords={def,theorem,if,then,else,by,let,have,obtain,show,at,using,fun,only},
   morekeywords=[2]{apply,change,constructor,convert,exact,field_simp,
     intro,linarith,nlinarith,norm_num,omega,positivity,push_cast,refine,
     rw,rwa,simp,simpa,unfold},
@@ -28,7 +28,7 @@
   keywordstyle=[3]\color{sort},
   literate=
     {ℕ}{{\(\mathbb N\)}}1 {ℝ}{{\(\mathbb R\)}}1
-    {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
+    {¬}{{\(\neg\)}}1 {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
     {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
     {∨}{{\(\lor\)}}1 {∈}{{\(\in\)}}1 {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
     {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
@@ -49,15 +49,18 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $2\leq D\leq b$ and suppose that every integer in $(k-e,k]$
-has a divisor between $2$ and $D$. For $e\geq1$ and $k\geq2De$ we
-prove $w_2(k;b+1)\leq(b+1)k-(b-1)e$. The size condition on $k$
-is independent of $b$ for fixed $D$ and $e$. The proof bounds the
-span of consecutive cover points around a gap divisible by a small
-integer. For primes $p\geq19$ with $p\equiv1\pmod6$ we obtain
-$w_2(p+3;r)=rp+6$ throughout $4\leq r\leq p+1$.
-Uniqueness of the extremal cover gives a further bound for
-rectangular grids. The proofs are formalized in Lean~4.
+We give a sufficient condition on the least prime factors of consecutive
+integers ending at $k$ that determines $w_2(k;r)$ for every $2\leq r<k$.
+The resulting formula covers every $1693\leq k\leq10000$ and every
+$k=p+2$ with $p\geq11$ prime. Our main tool is a bound on
+the span of consecutive cover points around a gap divisible by a
+small integer. Near the extremal length, the cover points have
+ordered displacements from an arithmetic progression. Their parity
+settles the boundary case $r=k-1$. For a family of rectangles we
+bound the minimum size of a cover of
+horizontal and vertical progressions to within four points. For
+length $22$ on the $385\times22$ grid the bounds are $438$ and $442$.
+The proofs are formalized in Lean~4.
 \end{abstract}
 
 \section{From colourings to covers}
@@ -157,58 +160,107 @@ in $[1,b]$, under the divisor hypothesis of Theorem~\ref{criterion}.
 \clearpage
 \section{A local bound for many colours}
 
-The term $bk$ in Theorem~\ref{criterion} can dominate $N$ when $b$
-is large. We now use only the points around a gap that exceeds $g$.
+Write $e=k-g$, $N=2k+(b-1)g$ and $L_D=\max(4,2D-1)$.
+The next estimate remains useful when $bk>N$.
 
 \begin{theorem}\label{local}
-Let $2\leq D\leq b$, $1\leq g<k$ and $e=k-g$. Suppose every integer
-in $(g,k]$ has a divisor in $[2,D]$. If $k\geq 2De$, then
+Let $2\leq D\leq b$ and $1\leq g<k$. Suppose every integer in
+$(g,k]$ has a divisor in $[2,D]$. If $k\geq L_De$, then
 \[
- w_2(k;b+1)\leq N=2k+(b-1)g .
+ w_2(k;b+1)\leq N .
 \]
-Equality holds if every positive integer $s$ with $1+s(k-1)<N$
-satisfies $s\leq b$ and $\gcd(s,g)=1$.
+Equality holds under the step condition of Lemma~\ref{lower}.
 \end{theorem}
 
 \begin{proof}
-Suppose a cover of $[1,N]$ has $c\leq b$ points. Since
-$N\geq2k+(D-1)g\geq Dk$, there are at least $D$ points. Write
-\[
- 0=x_0<x_1<\cdots<x_c<x_{c+1}=N+1
-\]
-with the cover points between the two endpoints. All gaps are at most
-$k$. We claim that
+Consider a cover of $[1,n]$ with $n\geq Dk$. Write
+$0=x_0<x_1<\cdots<x_c<x_{c+1}=n+1$ with the cover points between
+the two endpoints. Then $c\geq D$ and all gaps are at most $k$.
+Call an internal gap \emph{bad} if it exceeds $g$ or is even.
+In either case it has a divisor in $[2,D]$. We prove
 \begin{equation}\label{prefix}
- x_j\leq jg+2e\qquad(D<j\leq c+1).
+ x_j\leq jg+2e\qquad(D<j\leq c+1)
 \end{equation}
-Use strong induction on $j$. If the internal gaps
-$x_{i+1}-x_i$ for $1\leq i\leq j-2$ are all at most $g$, then
-$x_j\leq 2k+(j-2)g$, as required.
+by strong induction. If none of the gaps $x_{i+1}-x_i$ with
+$1\leq i\leq j-2$ is bad, then $x_j\leq2k+(j-2)g$, as desired.
 
-Otherwise take the \emph{last} such $i$ with $x_{i+1}-x_i>g$ and
-choose $d\in[2,D]$ dividing this gap. Among $x_1,\ldots,x_{j-1}$
-take $d$ consecutive points $x_{a+1},\ldots,x_{a+d}$ containing
-the pair. This is possible since $d\leq j-1$. We have
+Otherwise take the last bad gap in this range and a divisor
+$d\in[2,D]$ of it. Take $d$ consecutive points
+$x_{a+1},\ldots,x_{a+d}$ containing $x_i,x_{i+1}$, with $a+d+1\leq j$.
+Start with $a=\min(i-1,j-1-d)$. If $a=d=D\geq3$ and $a+d+1<j$,
+decrease $a$ by one. In that case $i=D+1$ and both points remain
+among the chosen $D$ points. We have
 \begin{equation}\label{window}
  x_{a+d+1}-x_a\leq dk .
 \end{equation}
-Indeed, if the open interval between these endpoints contained $dk$
-integers, its first $dk$ positions would need a cover point in every
-residue class modulo $d$. There are only $d$ available points, two
-of which have the same residue.
+Otherwise the first $dk$ integers strictly between these endpoints
+would need a cover point in every residue class modulo $d$. Only $d$
+points are available and two have the same residue.
 
-For $a\leq D$ we have $x_a\leq ak\leq ag+De$. For $a>D$ the same
-estimate follows from \eqref{prefix} by induction. Beyond $x_{a+d+1}$
-all remaining gaps up to $x_j$ are at most $g$ except possibly the
-last one. Combining these bounds with \eqref{window} gives
+Put $u=a$ if $a\leq D$ and $u=2$ otherwise. Then $x_a\leq ag+ue$
+by $x_a\leq ak$ in the first case and induction in the second.
+Put $v=0$ if $a+d+1=j$ and $v=1$ otherwise. The remaining gaps
+are at most $g$ except possibly the final gap. Hence
+\begin{equation}\label{saving}
+\begin{aligned}
+ x_j&\leq ag+ue+dk+(j-a-d-1)g+ve\\
+    &=jg+2e+(u+d+v-1)e-k\leq jg+2e+L_De-k .
+\end{aligned}
+\end{equation}
+Indeed $u,d\leq D$ and $v\leq1$. For $D\geq3$ equality in all
+three bounds would require the choice of $a$ that we excluded.
+
+Take $n=N\geq Dk$. If $c\leq b$, \eqref{prefix} gives
+$N+1\leq(c+1)g+2e\leq N$. This proves the upper bound.
+For equality apply Lemma~\ref{lower}, since $k\geq4e$.
+\end{proof}
+
+\clearpage
+\section{Covers just below the threshold}
+
+\begin{theorem}\label{stable}
+Assume the hypotheses of Theorem~\ref{local} and let
+$0\leq t<k-L_De$. Every cover of $[1,N-1-t]$ with at most $b$
+points has exactly $b$ points. In increasing order they have the form
 \[
- \begin{aligned}
- x_j&\leq ag+De+dk+(j-a-d-1)g+e\\
-    &=jg+2e+(D+d)e-k\leq jg+2e .
- \end{aligned}
+ x_i=k+(i-1)g-f_i,\qquad 0\leq f_1\leq\cdots\leq f_b\leq t .
 \]
-Now $N+1=x_{c+1}\leq(c+1)g+2e\leq N$, a contradiction. For equality
-use Lemma~\ref{lower}, since $k\geq 2De$ implies $e\leq g$.
+All successive gaps are odd. If $g$ is odd, the $f_i$ have the
+same parity.
+\end{theorem}
+\begin{proof}
+We have $N-1-t\geq Dk$ since $N-Dk\geq k-(D-1)e>t$.
+By \eqref{prefix}, $N-t\leq(c+1)g+2e$, so $c=b$ as $t<g$.
+A bad internal gap would give $N-t\leq N+L_De-k$ by \eqref{saving}.
+Thus all internal gaps are odd and at most $g$. The two end gaps
+are at most $k$, giving $f_1\geq0$ and $f_b\leq t$.
+Now $f_{i+1}-f_i=g-(x_{i+1}-x_i)$ proves the remaining assertions.
+\end{proof}
+
+When $b=k-2$, the progression of step $g$ can obstruct the
+construction in Lemma~\ref{lower}. Two translates suffice.
+
+\begin{theorem}\label{boundary}
+Let $g$ be an odd prime, $k=g+e$ with $e\geq2$, and $2\leq D\leq k-2$.
+Suppose every integer in $(g,k]$ has a divisor in $[2,D]$. If
+$k>L_De+2e-3$, then
+\[
+ \boxed{w_2(k;k-1)=(k-1)g+2.}
+\]
+\end{theorem}
+\begin{proof}
+For the lower bound use $[0,(k-1)g]$. The $k-2$ interior multiples
+of $g$ meet the unique progression of step $g$. For smaller steps
+the $g$ terms at indices $1,\ldots,g$ of a progression indexed from
+zero are internal and represent every residue modulo $g$.
+
+For the upper bound suppose $[1,(k-1)g+2]$ has a cover of at most
+$b=k-2$ points. Since $N=(k-1)g+2e$, take $t=2e-3$ in
+Theorem~\ref{stable}. The two progressions of step $g$ starting at
+$1$ and $2$ require points of both residues. Each point is congruent
+to $e-f_i$ modulo $g$. Since $0\leq f_i\leq 2e-3<g-1$ and $e<g$,
+the two required offsets are $e-1$ and $e-2$. Their parities differ,
+a contradiction.
 \end{proof}
 
 \clearpage
@@ -239,17 +291,20 @@ Primality gives $\gcd(s,g)=1$, as required by Theorem~\ref{local}.
 \end{proof}
 
 \begin{corollary}\label{family}
-Let $p\geq19$ be a prime with $p\equiv1\pmod6$. For every
+Let $p\geq13$ be a prime with $p\equiv1\pmod6$. For every
 $4\leq r\leq p+1$,
 \[
  \boxed{w_2(p+3;r)=rp+6.}
 \]
-In particular $w_2(22;20)=386$.
+If $p\geq19$ then $w_2(p+3;p+2)=(p+2)p+2$.
+In particular $w_2(22;20)=386$ and $w_2(22;21)=401$.
 \end{corollary}
 \begin{proof}
 Take $k=p+3$, $b=r-1$, $g=p$ and $D=3$. The three integers
 $p+1,p+2,p+3$ are divisible by $2,3,2$, respectively. We have
-$2De=18\leq k$ and $3\leq b\leq k-3$. Apply Corollary~\ref{prime}.
+$L_De=15\leq k$ and $3\leq b\leq k-3$ for the first range.
+Apply Corollary~\ref{prime}. At $r=p+2$, Theorem~\ref{boundary}
+applies since $L_De+2e-3=18<p+3$ for $p\geq19$.
 \end{proof}
 
 At $r=p+1$ the difference between the two upper bounds is
@@ -264,11 +319,118 @@ Thus the cover works even though $19$ is itself among the integers
 in $[1,b]$.
 
 \clearpage
+\section{All smaller colour counts when \texorpdfstring{$k-2$}{k-2} is prime}
+
+\begin{theorem}\label{class}
+Let $p\geq11$ be prime, $k=p+2$, and let $D$ be the least prime
+factor of $k$. For $2\leq r<k$,
+\[
+ w_2(k;r)=
+ \begin{cases}
+ rk & r<D,\\
+ r(k-1)+1 & r=D,\\
+ rp+4 & D<r\leq p,\\
+ (p+1)p+2 & D<r=p+1 .
+ \end{cases}
+\]
+In particular $w_2(p+2;p+1)$ equals $(p+1)(p+2)$ if $p+2$ is
+prime and $(p+1)p+2$ otherwise.
+\end{theorem}
+\begin{proof}
+The first two cases are parts I and II(ii) of
+\cite[Section~3]{landman2005}. We include the argument to show
+where the change at $D$ occurs. The points $k,2k,\ldots,(r-1)k$
+cover the interval starting at $1$ of length $\min(rk-1,D(k-1))$. Indeed, each
+possible step is smaller than $D$ and hence coprime to $k$,
+so one term is a multiple of $k$. For $r<D$ this gives $rk-1$ positions and $r$ disjoint blocks
+give the upper bound.
+
+For $r=D$, a cover of $[0,r(k-1)]$ must meet the progression of
+step $r$ at some $x=ak+v$, $0\leq v<k$. Then $r\mid v$ and
+$v\leq k-r$. There are $a$ full blocks of length $k$ before $x$
+and room for $r-1-a$ after it. Thus at least $r$ points are needed.
+
+For $D<r$, $k$ is composite and $D^2\leq k$. The integers $p+1,p+2$
+are divisible by $2,D$, respectively. We have $2L_D+1<k$.
+Indeed for $D\leq3$ the left side is at most $11$, and for
+$D\geq4$ it is $4D-1<D^2$. Corollary~\ref{prime} with $g=p$ and
+$e=2$ applies up to $r=p$. Theorem~\ref{boundary} gives the last case.
+\end{proof}
+
+\paragraph{Example.}
+For $k=15$ the least prime factor is $3$. The values split into
+four ranges, including a change in the increment at the last step.
+\[
+\begin{array}{c|cccc}
+r&2&3&4\leq r\leq13&14\\ \hline
+w_2(15;r)&30&43&13r+4&184
+\end{array}
+\]
+
+\clearpage
+\section{One test for all smaller colour counts}
+
+Write $F(u)$ for the least prime factor of $u>1$. Let $k\geq5$ and
+let $p$ be the largest prime at most $k$. For each $2\leq r<k$ put
+\[
+ g=\max\bigl(\{p\}\cup\{u:p<u\leq k,\ F(u)\geq r\}\bigr).
+\]
+The spacing $g$ can change several times as $r$ increases.
+
+\begin{theorem}\label{rows}
+If $k$ is prime, or if $E=k-p>0$ and $D=\max_{p<u\leq k}F(u)$ satisfy
+\begin{equation}\label{test}
+ L_D E+\max(0,2E-3)<k,
+\end{equation}
+then for $2\leq r<k$ the first applicable line gives
+\[
+ w_2(k;r)=
+ \begin{cases}
+ rk & r<F(k),\\
+ r(k-1)+1 & r=F(k),\\
+ rg+2 & g=k-1,\ r=F(g),\\
+ rg+1 & g=k-1,\\
+ (k-1)p+2 & r=k-1,\\
+ 2k+(r-2)g & \text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+The proof of Theorem~\ref{class} gives the first two cases for general $k$. Henceforth
+$r>F(k)$, so $g<k$ and $r\geq3$. Every $u\in(g,k]$ has
+$F(u)\leq m=\min(D,r-1)$ and $L_m(k-g)\leq L_DE<k$.
+
+If $g=k-1$, then $r\leq F(g)$ even when $g=p$. Theorem~\ref{local}
+with $b=r-1$ and divisor bound $m$ gives $w_2(k;r)\leq rg+2$.
+By Theorem~\ref{stable} at $t=0$, the only possible cover with
+at most $b$ points on $[0,rg]$ is $g,2g,\ldots,(r-1)g$.
+For steps $s<r$ any $g$ consecutive terms represent all residues
+modulo $g$. Of the $g+1$ terms we can choose $g$ avoiding both
+endpoints, since their span is $sg<rg$. Thus the cover works on
+$[0,rg-1]$. On $[0,rg]$ the only extra step is $r$, starting at zero.
+It hits $g$ if $r=F(g)$. If $r<F(g)$, then $r$ is coprime to $g$ and divides no $jg$ with $1\leq j<r$.
+
+Now $g\leq k-2$. For $r=k-1$ use Theorem~\ref{boundary} at $p$
+with $D\leq k-2$ by \eqref{test}. Otherwise if $g=p$, apply
+Corollary~\ref{prime} with $m$. If $g>p$, put $N=2k+(r-2)g$.
+Since $1+r(k-1)-N=(r-2)(k-g)+1-r\geq0$, every step fitting
+in $[1,N-1]$ is less than $r\leq F(g)$. Theorem~\ref{local} gives equality.
+\end{proof}
+
+\paragraph{Example and range.}
+For $k=206$ the factors from $200$ to $206$ are $2,3,2,7,2,5,2$.
+At $r=5,6,8$ the spacings are $205,203,199$, giving $1027,1224,1606$.
+Starting at the prime $1693$, reset $D$ to $2$ at each prime and
+replace it by $\max(D,F(k))$ at each composite. Lean verifies
+\eqref{test} at every composite through $10000$. The formula thus
+covers $\sum_{k=1693}^{10000}(k-2)=48{,}556{,}106$ pairs.
+
+\clearpage
 \section{Uniqueness and a rectangular grid}
 
 \begin{theorem}\label{rigidity}
 Assume the divisor and size hypotheses of Theorem~\ref{local} with
-the strict inequality $k>2De$, and put $n=N-1$. Every cover of
+the strict inequality $k>L_De$, and put $n=N-1$. Every cover of
 $[1,n]$ with at most $b$ points equals
 \[
  A=\{k+jg:0\leq j<b\}.
@@ -280,12 +442,7 @@ arithmetic progression in $[1,n]\times[1,k]$ has size at least
 \]
 \end{theorem}
 \begin{proof}
-Since $n\geq Dk$, the proof of \eqref{prefix} applies with
-$x_{c+1}=N$. The inequalities $N\leq(c+1)g+2e\leq N$ force $c=b$.
-If an internal gap exceeds $g$, the estimate using \eqref{window}
-gives $x_{b+1}\leq N+2De-k<N$. Hence every internal gap is at most
-$g$. To attain $N$, both end gaps must equal $k$ and every internal
-gap must equal $g$. This gives $A$.
+The first assertion follows from Theorem~\ref{stable} with $t=0$.
 
 For the rectangle, let $R_y$ be the set of columns occupied in row
 $y$ and put $t_y=|R_y|-b$. Each row is a cover, so $t_y\geq0$.
@@ -303,21 +460,85 @@ must cover the $n-b$ columns outside $A$, giving
 This proves the stated bound.
 \end{proof}
 
-\paragraph{A mixed colouring on a grid.}
-Take $k=22$, $g=b=19$, $D=e=3$ and $n=385$.
-Corollary~\ref{family} gives the exact row minimum of $19$.
-Counting rows alone gives $418$ points. Theorem~\ref{rigidity}
-requires at least
+\paragraph{The two coordinate directions.}
+Let $\tau_k(n)$ be the minimum number of points meeting all horizontal
+and vertical $k$-term progressions in $[1,n]\times[1,k]$. The lower
+bounds for $\tau_k(n)$ remain valid if all nonzero integer directions
+are allowed. The construction below uses the restriction to the two
+coordinate directions.
+
+\begin{theorem}\label{weighted}
+Let $p\geq19$, $p\equiv1\pmod6$, $b\geq3$, $k=p+3$ and
+$n=(b+1)p+5$. Then
 \[
- 418+\lceil366/20\rceil=437.
+ \tau_k(n)\geq kb+p+1 .
 \]
-Thus in any colouring of the $385\times22$ rectangle with $437$
-colours, either one of the first $436$ colours occurs twice or the
-last colour contains a horizontal or vertical progression of length
-$22$. Indeed, avoiding both events would give a cover of at most
-$436$ points. This implication also holds when all nonzero integer
-directions are allowed. We do not assert that $437$ is the minimum
-cover size.
+If $p$ is prime and $b\leq p$, then $\tau_k(n)\leq kb+p+5$.
+In particular $438\leq\tau_{22}(385)\leq442$.
+\end{theorem}
+
+\begin{proof}[Proof of the upper bound]
+In the first $p$ rows assign one residue class modulo $p$ to each
+row, selecting every point in that class. This covers every column
+once. Since $n-1\leq (p+1)p+4<p(k-1)$, every horizontal step is
+less than $p$ and is coprime to $p$. Thus the first $p$ terms visit
+all classes. Use the cover $A$ from Theorem~\ref{rigidity} in each
+of the last three rows. It is a cover by Corollary~\ref{family}
+and uniqueness. The total is $n+3b=kb+p+5$.
+\end{proof}
+
+\clearpage
+\section{Using the first four columns}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{weighted}]
+Suppose there are at most $kb+p$ points. Take $D=e=3$ and $g=p$.
+The integers $p+1,p+2,p+3$ are divisible by $2,3,2$, respectively,
+whether or not $p$ is prime. Use $R_y,t_y$ as in the proof of
+Theorem~\ref{rigidity}. We have $\sum_y t_y\leq p$.
+
+Every row has size $b$ or $b+1$. Indeed a row with $t_y\geq2$
+contributes at most $b+t_y\leq(b+1)t_y-b$ points outside $A$.
+Together the rows would then cover at most $(b+1)p-b$ of the
+$n-b=(b+1)p+5-b$ columns outside $A$.
+
+Put $F=[1,4]$ and
+\[
+ B=\{k+4\}\cup\{a+j:a\in A,\ 0\leq j\leq3\}.
+\]
+We claim that a row meeting $F$ has exactly one point there and
+all its other points in $B$. Such a row has size $b+1$ since $A$
+misses $F$. Delete the first four positions. The remaining points
+cover an interval of length $n-4$ with at most $b$ points. Apply
+Theorem~\ref{stable} with $t=4$, using $L_De+4=19<k$.
+Translating back gives exactly $b$ points
+\[
+ k+jp+h_j \quad(0\leq j<b),\qquad
+ 4\geq h_0\geq h_1\geq\cdots\geq h_{b-1}\geq0 .
+\]
+Only $h_j=4$ can take a point outside $B$, and then $j\geq1$.
+This would force $h_0=h_1=4$. The first two points after $F$ would
+be $k+4$ and $k+p+4=2k+1$. The point in $F$ must be $4$, as the
+next gap cannot exceed $k$. Since $k$ is even, the progression
+$1,3,\ldots,2k-1$ is missed. This proves the claim.
+
+It follows that every row satisfies
+\[
+ |R_y\setminus B|+b|R_y\cap F|\leq(b+1)t_y .
+\]
+For a row meeting $F$, the left side is at most $1+b$ by the claim.
+A row missing $F$ is either $A$ itself or has size $b+1$. Summing,
+the left side is at least $n-(4b+1)+4b=(b+1)p+4$ since every
+column is met. The right side is at most $(b+1)p$, a contradiction.
+\end{proof}
+
+\paragraph{Mixed colourings.}
+On the $385\times22$ grid, Theorem~\ref{rigidity} gives
+$418+\lceil366/20\rceil=437$ points. The extra point in
+Theorem~\ref{weighted} implies that in any colouring with $438$
+colours, either one of the first $437$ colours occurs twice or the
+last colour contains a horizontal or vertical $22$-term progression.
+Otherwise the points outside the last colour would form a cover
+of size at most $437$.
 
 \clearpage
 \section{Five colours}
@@ -381,54 +602,59 @@ via covers gives the least length in the colouring problem.
 
 \begingroup
 \raggedright
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean}{\texttt{MixedVanDerWaerden.lean}},
-\texttt{gap\_bound} proves Theorem~\ref{criterion} and
-\texttt{gap\_lower} proves Lemma~\ref{lower}. Their combination
-\texttt{gap\_exact} gives the five-colour result below.
-The induction in \eqref{prefix} is \texttt{local\_span}.
-The theorems \texttt{local\_bound} and \texttt{local\_exact}
-prove Theorem~\ref{local}. The prime case is \texttt{prime\_gap}.
-Theorem~\ref{rigidity} is proved by \texttt{rigid} and
-\texttt{rectangle}. The example uses \texttt{rectangle\_385} and
-\texttt{mixed\_rectangle}. The cutoff in the exponent variable is
-verified by \texttt{prime\_chain}. Below, $b=r-1$.
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Local.lean}{\texttt{Local.lean}},
+\texttt{gap\_bound} and \texttt{gap\_lower} prove Theorem~\ref{criterion}
+and Lemma~\ref{lower}. The induction \eqref{prefix} is
+\texttt{local\_span}. Theorems~\ref{local}, \ref{stable} and
+\ref{boundary} use \texttt{local\_bound}, \texttt{local\_exact},
+\texttt{stability} and \texttt{boundary}. The applications include
+\texttt{prime\_gap}, \texttt{prime\_six\_one}, \texttt{prime\_next},
+\texttt{rectangle}, \texttt{five\_colours} and \texttt{prime\_chain}.
+
+Theorem~\ref{weighted} uses \texttt{rectangle\_lower} and
+\texttt{rectangle\_upper} in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean}{\texttt{MixedVanDerWaerden.lean}}.
+The example uses \texttt{rectangle\_385}, \texttt{rectangle\_upper\_385} and
+\texttt{mixed\_rectangle}.
+Theorem~\ref{rows} is \texttt{Run.evaluate} in \texttt{Rows.lean}.
+In \texttt{Scan.lean}, \texttt{example\_206} checks the example and
+\texttt{rows\_to\_10000} verifies the range by kernel reduction.
+
+The following excerpt from
+\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Classification.lean}{\texttt{Classification.lean}}
+combines the four cases of Theorem~\ref{class}. The table for $k=15$ is verified by \texttt{fifteen}.
 \par\endgroup
 \begin{lstlisting}
-theorem prime_six_one {p : ℕ} (hp : p.Prime) (hl : 19 ≤ p) (hr : p % 6 = 1)
-    (hb : 3 ≤ b) (hu : b ≤ p) :
-    w₂ (p+3) (b+1) = 2*(p+3)+(b-1)*p := by
-  apply prime_gap (D := 3) (e := 3) (by decide) hb (by omega) rfl (by decide) (by omega) hp
-  intro u hg hk
-  by_cases mid : u = p+2
-  · exact ⟨3,by decide,by decide,by omega⟩
-  · exact ⟨2,by decide,by decide,by omega⟩
+theorem prime_plus_two (hp : p.Prime) (hl : 11 ≤ p) (hr : 2 ≤ r) (hu : r ≤ p+1) :
+    w₂ (p+2) r =
+      if r < (p+2).minFac then r*(p+2)
+      else if r = (p+2).minFac then r*(p+1)+1
+      else if r ≤ p then r*p+4
+      else (p+1)*p+2 := by
+  split
+  · exact below_factor (by omega) hr (by omega)
+  split
+  · exact at_factor (by omega) (by omega)
+  have np : ¬ (p+2).Prime := fun h => by have := h.minFac_eq; omega
+  obtain ⟨lo,size,div⟩ := composite_data hp hl np
+  split
+  · have h := prime_gap (k := p+2) (b := r-1) lo (by omega) (by omega) rfl
+      (by decide : 2 ≤ 2) (by omega) hp div
+    rw [Nat.sub_add_cancel (by omega),Nat.sub_sub,Nat.sub_mul,Nat.two_mul] at h
+    have := Nat.mul_le_mul_right p hr
+    omega
+  rw [show r = p+1 by omega]
+  exact boundary (k := p+2) (e := 2) lo (by unfold charge at size; omega)
+    rfl le_rfl size hp (by have := hp.eq_two_or_odd; omega) div
 
-theorem twenty_colours : w₂ 22 20 = 386 :=
-  prime_six_one (p := 19) (b := 19) (by decide) le_rfl (by decide) (by decide) le_rfl
-
-theorem five_colours (t : ℕ) : w₂ (6*t+10) 5 = 5*(6*t+10)-9 := by
-  have two : (6*t+7).Coprime 2 := by
-    rw [show 6*t+7 = 7+2*(3*t) by omega, Nat.coprime_add_mul_left_left]
-    decide
-  have three : (6*t+7).Coprime 3 := by
-    rw [show 6*t+7 = 7+3*(2*t) by omega, Nat.coprime_add_mul_left_left]
-    decide
-  rw [show 5*(6*t+10)-9 = 2*(6*t+10)+(4-1)*(6*t+7) by omega]
-  apply gap_exact (g := 6*t+7) (e := 3) (by omega) (by decide) (by omega)
-    (by decide) (by omega) (by omega) (by omega)
-  · intro s hs sb
-    have : s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 := by omega
-    rcases this with rfl | rfl | rfl | rfl
-    · simp
-    · exact two
-    · exact three
-    · change (6*t+7).Coprime (2*2)
-      exact Nat.coprime_mul_iff_right.mpr ⟨two,two⟩
-  · intro u hu hl
-    by_cases h : u = 6*t+9
-    · exact ⟨3,by decide,by decide,by omega⟩
-    · exact ⟨2,by decide,by decide,by omega⟩
-
-theorem ten_five : w₂ 10 5 = 41 := five_colours 0
+theorem prime_pair_test (hp : p.Prime) (hl : 11 ≤ p) :
+    w₂ (p+2) (p+1) = if (p+2).Prime then (p+1)*(p+2) else (p+1)*p+2 := by
+  rw [prime_plus_two hp hl (by omega) le_rfl]
+  by_cases h : (p+2).Prime
+  · rw [ite_eq_left h,h.minFac_eq,ite_eq_left (by omega)]
+  have := Nat.minFac_sq_le_self (by omega : 0 < p+2) h
+  rw [pow_two] at this
+  have := Nat.mul_le_mul_right (p+2).minFac (Nat.minFac_prime (show p+2 ≠ 1 by omega)).two_le
+  rw [ite_eq_right h,ite_eq_right (by omega),ite_eq_right (by omega),ite_eq_right (by omega)]
 \end{lstlisting}
 \end{document}
