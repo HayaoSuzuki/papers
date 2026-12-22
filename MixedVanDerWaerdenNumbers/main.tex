@@ -56,10 +56,12 @@ $k=p+2$ with $p\geq11$ prime. Our main tool is a bound on
 the span of consecutive cover points around a gap divisible by a
 small integer. Near the extremal length, the cover points have
 ordered displacements from an arithmetic progression. Their parity
-settles the boundary case $r=k-1$. For a family of rectangles we
-bound the minimum size of a cover of
-horizontal and vertical progressions to within four points. For
-length $22$ on the $385\times22$ grid the bounds are $438$ and $442$.
+settles the boundary case $r=k-1$. For a family of rectangles we bound
+the minimum cover size for horizontal and vertical progressions
+to within three points. On the $385\times22$ grid the bounds are
+$439$ and $442$ for length $22$. Each additional axis of length $k$
+multiplies the minimum for axis-parallel $k$-term progressions by $k$.
+We also apply the rectangular bounds to a weighted simplex.
 The proofs are formalized in Lean~4.
 \end{abstract}
 
@@ -474,7 +476,7 @@ $n=(b+1)p+5$. Then
  \tau_k(n)\geq kb+p+1 .
 \]
 If $p$ is prime and $b\leq p$, then $\tau_k(n)\leq kb+p+5$.
-In particular $438\leq\tau_{22}(385)\leq442$.
+Theorem~\ref{both} strengthens the lower bound for $b\geq7$.
 \end{theorem}
 
 \begin{proof}[Proof of the upper bound]
@@ -531,14 +533,188 @@ the left side is at least $n-(4b+1)+4b=(b+1)p+4$ since every
 column is met. The right side is at most $(b+1)p$, a contradiction.
 \end{proof}
 
+\paragraph{A row with two extra points.}
+Allow one more point in the budget, so $\sum t_y\leq p+1$.
+The bound outside $A$ now gives
+\[
+ b\sum_y\max(0,t_y-1)
+ \leq (b+1)(p+1)-(n-b)=2b-4 .
+\]
+Thus at most one row has $t_y\geq2$, and then $t_y=2$.
+It must meet $F$. Otherwise its contribution to the weighted
+inequality is at most $b+2=2(b+1)-b$, while the other rows
+still satisfy that inequality. This would give
+$(b+1)p+4\leq(b+1)(p+1)-b$. Reflection shows that this row must
+also meet the last four columns.
+
+\clearpage
+\section{Overlapping intervals at the last bad gap}
+
+To use both ends we need stability after deleting eight columns.
+At $p=19$ the usual condition would read $15+8<22$.
+
+\begin{lemma}\label{eight}
+Under the hypotheses of Theorem~\ref{weighted}, assume $b\geq7$.
+Every cover of $[1,n-8]$ with at most $b$ points has exactly $b$
+points and satisfies the conclusion of Theorem~\ref{stable} with
+$g=p$ and $t=8$.
+\end{lemma}
+\begin{proof}
+There are at least three points since $n-8\geq3k$. With $c$ points,
+\eqref{prefix} gives $(b+1)p-2\leq(c+1)p+6$, hence $c=b$.
+Write $m=b+1$ and use the notation of Theorem~\ref{local}, with
+$x_m=mp-2$. Suppose the last bad internal gap is $x_{i+1}-x_i$,
+and let $d\in\{2,3\}$ divide it. Put $u_j=x_j-jp$. Going backwards
+from $u_m=-2$, we have $u_j\geq-5$ for $i<j<m$ since only the
+final gap can exceed $p$ after this bad gap.
+
+For \emph{every} $a<i$ with $i+1<a+d+1\leq m$, the same residue
+argument as in \eqref{window} gives
+$u_{a+d+1}\leq u_a+3d-p$. As $p\geq19$, we get a contradiction
+as soon as we find such an $a$ with
+\[
+ u_a+3d\leq
+ \begin{cases}15 & a+d+1=m,\\12 & a+d+1<m.\end{cases}
+\]
+We have $u_j\leq3j$ for all $j$, and $u_j\leq6$ for $j\geq4$
+by \eqref{prefix}.
+
+\emph{If $i\leq3$}, take $a=0$ for $i=1$, $a=1$ for $2\leq i\leq d$,
+and $a=2$ for $i=3,d=2$. In every case $u_a+3d\leq12$.
+
+\emph{If $i=4$}, first suppose $u_2\leq3$. Then $u_3\leq6$.
+Take $a=3$ for $d=2$ or $a=2$ for $d=3$. If instead $u_2>3$,
+the gap $x_2-x_1$ exceeds $p$. Applying \eqref{window} there
+starting at $x_0$ gives $x_3\leq2k$ or $x_4\leq3k$.
+Either way $x_5\leq4k$, so $u_5\leq12-p<-5$, a contradiction.
+
+\emph{If $i\geq5$}, take $a=m-4$ when $d=3$ and $i=m-2$.
+Here $a\geq4$ and $u_a+9\leq15$. In all other cases start with
+$a=i-1\geq4$. This works unless $d=3$ and $u_a>3$.
+In that event no internal gap of the prefix ending at $x_a$
+can be bad, since \eqref{saving} would give $u_a\leq6+15-k<3$.
+Thus $u_{a-1}\leq3$, and moving the start back to $a-1$ keeps
+both points in the window and gives the required bound.
+
+This excludes every bad internal gap. The two end gaps and the
+ordering of the offsets now give the claim as in Theorem~\ref{stable}.
+\end{proof}
+
+\clearpage
+\section{Both ends of a rectangle and higher dimensions}
+
+\begin{theorem}\label{both}
+For $p\geq19$, $p\equiv1\pmod6$, $k=p+3$, $b\geq7$ and
+$n=(b+1)p+5$, we have $\tau_k(n)\geq kb+p+2$.
+In particular $439\leq\tau_{22}(385)\leq442$.
+\end{theorem}
+\begin{proof}
+Suppose $\sum t_y\leq p+1$. Let $H$ consist of the first and last
+four columns and put
+\[
+ W=\{a+j:a\in A,\ -3\leq j\leq3\}\cup\{k+4,n+1-(k+4)\}.
+\]
+For a row $R=R_y$, put $h=|R\cap H|$. We claim
+\[
+ |R\setminus W|+bh\leq(b+1)t_y .
+\]
+If $|R\setminus H|>b$ then $h\leq t_y-1$ and $|R|=b+t_y$ suffices.
+Otherwise apply Lemma~\ref{eight} to the middle interval.
+It contains exactly $b$ points, so $h=t_y\leq2$. By the preceding
+count for a row with two extra points, at most one point lies at
+each end. The middle points have the form $k+jp+h_j$ with
+$4\geq h_0\geq\cdots\geq h_{b-1}\geq-4$.
+If $h_j=4$ for some $j\geq1$, the first two middle points are
+$k+4,2k+1$. The first gap forces a point in the first four columns,
+which must be $4$. Again the odd progression is missed.
+Reflection deals with $h_j=-4$, so all middle points lie in $W$.
+This proves the claim. Summing it gives the contradiction
+\[
+ (b+1)p+b+3=n-(7b+2)+8b\leq(b+1)(p+1).
+\]
+\end{proof}
+
+\begin{theorem}\label{boxes}
+For $d\geq0$, the minimum size of a cover of axis-parallel $k$-term
+progressions in $[1,n]\times[1,k]^{d+1}$ is $k^d\tau_k(n)$.
+\end{theorem}
+\begin{proof}
+Fix the last $d$ coordinates to get $k^d$ disjoint rectangles.
+Conversely, index the rows of an optimal rectangle by residues
+modulo $k$. At short coordinates $(y_0,\ldots,y_d)$ use the row
+indexed by $y_0+\cdots+y_d\pmod k$. Each long line carries a cover.
+Varying any one short coordinate visits every row once, so every
+short line is met. Each rectangle has the original cost.
+\end{proof}
+
 \paragraph{Mixed colourings.}
-On the $385\times22$ grid, Theorem~\ref{rigidity} gives
-$418+\lceil366/20\rceil=437$ points. The extra point in
-Theorem~\ref{weighted} implies that in any colouring with $438$
-colours, either one of the first $437$ colours occurs twice or the
-last colour contains a horizontal or vertical $22$-term progression.
-Otherwise the points outside the last colour would form a cover
-of size at most $437$.
+For $k=22$ and $n=385$, the minimum lies between $439\cdot22^d$
+and $442\cdot22^d$. In particular, on the rectangle any colouring
+with $439$ colours repeats one of the first $438$ colours or has
+a horizontal or vertical progression in the last colour.
+The lower bound still holds when all integer directions are allowed.
+
+
+\clearpage
+\section{Rectangles in a weighted simplex}\label{sec:stair}
+
+Put $d=k-1$ and let $S(X)$ consist of nonnegative integer pairs
+with $2^x3^y\leq X$. Write $U_k(X)$ for the minimum size of a set
+meeting all $k$-term progressions in $S(X)$, with every nonzero
+integer direction allowed. Define
+\[
+ m=\#\{x\geq0:2^x3^d\leq X\},\qquad
+ a=\#\{0\leq y\leq d:2^{m+d}3^y\leq X\}.
+\]
+The first $k$ rows contain an $m\times k$ rectangle. We take
+$\tau_k(0)=0$.
+
+\begin{theorem}\label{stair}
+For every $X\geq0$,
+\[
+ U_k(X)\geq \tau_k(m)+a+U_k(X/3^k).
+\]
+For $k=22$ put $b=\max(0,\lfloor(m-24)/19\rfloor)$. In the
+inequality above one can use
+\[
+ \tau_{22}(m)\geq m+
+ \begin{cases}
+ 3b-3 & b\geq7,\\
+ 3b-4 & 3\leq b\leq6,\\
+ 0 & b<3 .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+The first $m$ columns of the strip require a rectangular cover.
+To their right there are $a$ disjoint horizontal progressions
+starting at $x=m$. Translating the remaining rows by $(0,-k)$
+gives $S(X/3^k)$. All three regions are disjoint.
+
+Cutting a rectangle into two rectangles gives
+$\tau_k(u+v)\geq\tau_k(u)+\tau_k(v)$. For $b\geq3$, cut at width
+$19b+24$ and count each remaining column once. Apply
+Theorem~\ref{both} or Theorem~\ref{weighted} to the first rectangle.
+For $b<3$ use the columns alone.
+\end{proof}
+
+\paragraph{A finite example.}
+For $X=2^{384}3^{21}$, successive divisions by $3^{22}$ give
+the following widths. The last line counts hits beyond the $m+a$
+obtained from columns and horizontal progressions alone.
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+m&385&350&315&280&245&210&175&140&106&71&36&1\\
+a&8&8&8&8&8&8&8&8&8&8&8&8\\ \hline
+\text{extra}&54&48&42&36&30&24&18&14&8&0&0&0
+\end{array}
+\]
+Thus $U_{22}(2^{384}3^{21})\geq2410+274=2684$. This uses only
+horizontal progressions and consecutive vertical progressions.
+The \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/main.pdf}{companion paper}
+uses the rows above the first strip to improve the density bound
+for every length. The finite gain of $274$ here cannot simply be
+added to the separate count on powers of three.
 
 \clearpage
 \section{Five colours}
@@ -579,10 +755,19 @@ The least $X$ for which every cover of the $k$-term geometric
 progressions among the powers up to $X$ has at least $r$ points is $q^{w_2(k;r)-1}$, since
 the exponents form an interval starting at zero. In particular,
 Corollary~\ref{family} gives the cutoff $q^{rp+5}$ for $k=p+3$.
-With several primes, progressions can also change more than one
-exponent at a time. The
-\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md}{note on multidimensional mixed numbers}
-treats these additional directions.
+More generally, let $c\geq1$ and let $u,v>1$ be coprime integers.
+In the grid
+\[
+ G=\{cu^xv^y:0\leq x<n,\ 0\leq y<k\},
+\]
+at least $\tau_k(n)$ integers must be omitted by any set avoiding
+$k$-term geometric progressions of integer ratio greater than one.
+Indeed the parametrization is injective by coprimality, and the
+omitted pairs meet all horizontal and vertical progressions, of
+ratios $u^s$ and $v$, respectively. For $n=385$ and $k=22$ this
+forces at least $439$ omissions. Allowing all rational ratios can
+impose further constraints, as discussed in the
+\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md}{note on multidimensional mixed numbers}.
 
 \begingroup
 \raggedright
@@ -614,8 +799,16 @@ and Lemma~\ref{lower}. The induction \eqref{prefix} is
 Theorem~\ref{weighted} uses \texttt{rectangle\_lower} and
 \texttt{rectangle\_upper} in
 \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean}{\texttt{MixedVanDerWaerden.lean}}.
-The example uses \texttt{rectangle\_385}, \texttt{rectangle\_upper\_385} and
-\texttt{mixed\_rectangle}.
+Lemma~\ref{eight} is \texttt{stability\_eight} in \texttt{Local.lean}.
+Theorem~\ref{both} uses \texttt{rectangle\_both}, with the example
+in \texttt{rectangle\_385} and \texttt{mixed\_rectangle}.
+Theorem~\ref{boxes} is \texttt{box\_minimum} in \texttt{Boxes.lean}.
+The numerical bounds are \texttt{box\_385}.
+Theorem~\ref{stair} uses \texttt{strip\_lower} in \texttt{Strips.lean},
+\texttt{adaptive\_22}, \texttt{layered\_22} and \texttt{simplex\_2684}.
+The translation of the upper grid is also verified in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Strips.lean}{\texttt{Smooth/Strips.lean}}.
+The exponent grid argument uses \texttt{grid\_cost} and \texttt{grid\_385}.
 Theorem~\ref{rows} is \texttt{Run.evaluate} in \texttt{Rows.lean}.
 In \texttt{Scan.lean}, \texttt{example\_206} checks the example and
 \texttt{rows\_to\_10000} verifies the range by kernel reduction.
@@ -646,15 +839,11 @@ theorem prime_plus_two (hp : p.Prime) (hl : 11 ≤ p) (hr : 2 ≤ r) (hu : r ≤
   rw [show r = p+1 by omega]
   exact boundary (k := p+2) (e := 2) lo (by unfold charge at size; omega)
     rfl le_rfl size hp (by have := hp.eq_two_or_odd; omega) div
-
-theorem prime_pair_test (hp : p.Prime) (hl : 11 ≤ p) :
-    w₂ (p+2) (p+1) = if (p+2).Prime then (p+1)*(p+2) else (p+1)*p+2 := by
-  rw [prime_plus_two hp hl (by omega) le_rfl]
-  by_cases h : (p+2).Prime
-  · rw [ite_eq_left h,h.minFac_eq,ite_eq_left (by omega)]
-  have := Nat.minFac_sq_le_self (by omega : 0 < p+2) h
-  rw [pow_two] at this
-  have := Nat.mul_le_mul_right (p+2).minFac (Nat.minFac_prime (show p+2 ≠ 1 by omega)).two_le
-  rw [ite_eq_right h,ite_eq_right (by omega),ite_eq_right (by omega),ite_eq_right (by omega)]
+\end{lstlisting}
+The two directions of Theorem~\ref{boxes} combine as follows.
+\begin{lstlisting}
+theorem box_minimum [NeZero k] (d : ℕ) (h : IsLeast (RectCosts k n) t) :
+    IsLeast (BoxCosts k n d) (k^d*t) :=
+  ⟨box_lift d h.1, fun _ hv => box_lower d (fun _ hs => h.2 hs) _ hv⟩
 \end{lstlisting}
 \end{document}

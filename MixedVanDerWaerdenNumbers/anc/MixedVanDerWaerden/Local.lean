@@ -461,12 +461,97 @@ private lemma profile_of_steps {g e t : ℕ} (hke : k = g+e) (hk : 3 ≤ k)
     have := up i lt
     exact ⟨i,lt,by unfold f; omega⟩
 
+/-- When D = e = 3, overlapping windows exclude a bad gap even
+after deleting eight positions, as soon as there are seven hits. -/
+private lemma overlapping {p m : ℕ} (x : ℕ → ℕ) (hp : 19 ≤ p) (hm : 8 ≤ m)
+    (zero : x 0 = 0) (step : ∀ i < m, x (i+1) ≤ x i + (p+3))
+    (prefixBound : ∀ j, 3 < j → j ≤ m → x j ≤ j*p + 6 ∧
+      (j*p+3 < x j → ∀ i, 0 < i → i+1 < j → ¬ Bad p x i))
+    (window : ∀ i, 0 < i → i+1 < m → Bad p x i →
+      ∃ d, 2 ≤ d ∧ d ≤ 3 ∧ ∀ a, a < i → i+1 < a+d+1 → a+d+1 ≤ m →
+        x (a+d+1) ≤ x a + d*(p+3))
+    (near : m*p ≤ x m + 2) : ∀ i, 0 < i → i+1 < m → ¬ Bad p x i := by
+  classical
+  intro u hu um bu
+  let bad := fun i => 0 < i ∧ i+1 < m ∧ Bad p x i
+  let i := Nat.findGreatest bad m
+  have hi : bad i := Nat.findGreatest_spec (by omega : u ≤ m) ⟨hu,um,bu⟩
+  obtain ⟨ip,im,bi⟩ := hi
+  have tail (a : ℕ) (ia : i < a) (am : a ≤ m) : a*p ≤ x a + (if a = m then 2 else 5) := by
+    induction am using Nat.decreasingInduction with
+    | self => simpa using near
+    | of_succ a ha ih =>
+      have lower := ih (by omega)
+      rw [Nat.succ_mul] at lower
+      by_cases endpt : a+1 = m
+      · have := step a ha
+        split_ifs at * <;> omega
+      have good : x (a+1) ≤ x a + p := by
+        by_contra! h
+        have : a ≤ i := Nat.le_findGreatest (P := bad) ha.le ⟨by omega,by omega,Or.inl h⟩
+        omega
+      split_ifs at * <;> omega
+  have x1 := step 0 (by omega)
+  rw [zero,zero_add] at x1
+  have x2 := step 1 (by omega)
+  have x3 := step 2 (by omega)
+  simp only [Nat.reduceAdd] at x2 x3
+  obtain ⟨d,lo,up,w⟩ := window i ip im bi
+  have forbid (a : ℕ) (ai : a < i) (ia : i+1 < a+d+1) (am : a+d+1 ≤ m)
+      (pre : x a + (d*3) ≤ a*p + (if a+d+1 = m then 15 else 12)) : False := by
+    have h := tail (a+d+1) (by omega) am
+    rw [Nat.succ_mul,Nat.add_mul] at h
+    have v := w a ai ia am
+    rw [Nat.mul_add] at v
+    split_ifs at * <;> omega
+  by_cases small : i ≤ 4
+  · by_cases first : i = 1
+    · exact forbid 0 (by omega) (by omega) (by omega) (by rw [zero,zero_mul]; split <;> omega)
+    by_cases second : i ≤ 3 ∧ i ≤ d
+    · exact forbid 1 (by omega) (by omega) (by omega) (by rw [one_mul]; split <;> omega)
+    by_cases third : i = 3
+    · exact forbid 2 (by omega) (by omega) (by omega) (by rw [Nat.two_mul]; split <;> omega)
+    have fourth : i = 4 := by omega
+    by_cases early : 2*p+3 < x 2
+    · have b1 : Bad p x 1 := Or.inl (by change x 1 + p < x 2; omega)
+      obtain ⟨v,hv,uv,c⟩ := window 1 (by decide) (by omega) b1
+      have z := c 0 (by omega) (by omega) (by omega)
+      have l := tail 5 (by omega) (by omega)
+      have x4 := step 3 (by omega)
+      have x5 := step 4 (by omega)
+      simp only [Nat.reduceAdd] at x4 x5
+      rw [ite_eq_right (by omega)] at l
+      rcases (show v = 2 ∨ v = 3 by omega) with rfl | rfl <;> simp only [zero_add, zero, Nat.reduceAdd] at z <;> omega
+    by_cases two : d = 2
+    · exact forbid 3 (by omega) (by omega) (by omega) (by split <;> omega)
+    exact forbid 2 (by omega) (by omega) (by omega) (by split <;> omega)
+  by_cases last : i+1+1 = m ∧ d = 3
+  · have := (prefixBound (m-4) (by omega) (by omega)).1
+    exact forbid (m-4) (by omega) (by omega) (by omega) (by split <;> omega)
+  obtain ⟨a,eq⟩ : ∃ a, i = a+1 := ⟨i-1,by omega⟩
+  have pre := prefixBound a (by omega) (by omega)
+  by_cases enough : d = 2 ∨ x a ≤ a*p+3
+  · exact forbid a (by omega) (by omega) (by omega) (by split <;> omega)
+  have run (j : ℕ) (pos : 0 < j) (ja : j < a) : x j ≤ j*p+3 := by
+    induction j with
+    | zero => omega
+    | succ j ih =>
+      by_cases h : j = 0
+      · subst j; simpa using x1
+      have := ih (by omega) (by omega)
+      have good : x (j+1) ≤ x j+p := le_of_not_gt
+        (fun h => pre.2 (by omega) j (by omega) ja (Or.inl h))
+      rw [Nat.succ_mul]
+      omega
+  have := run (a-1) (by omega) (by omega)
+  exact forbid (a-1) (by omega) (by omega) (by omega) (by split <;> omega)
+
 private lemma local_cover {D g e : ℕ} (hk : 3 ≤ k) (hd : 2 ≤ D)
     (hke : k = g+e) (size : charge D * e ≤ k)
     (divisors : ∀ u, g < u → u ≤ k → ∃ d, 2 ≤ d ∧ d ≤ D ∧ d ∣ u)
     (hc : Covers k n C) (sub : ∀ z ∈ C, z < n) (big : D ≤ #C) :
     n+1 ≤ (#C+1)*g + 2*e ∧
-      (∀ t, charge D * e + t < k → n+1+t = (#C+1)*g + 2*e →
+      (∀ t, charge D * e + t < k ∨ (D = 3 ∧ e = 3 ∧ 19 ≤ g ∧ 7 ≤ #C ∧ t ≤ 8) → n+1+t = (#C+1)*g + 2*e →
         Profile C k g #C t) := by
   obtain ⟨x,zero,top,rank,prev,hit⟩ := ranks C sub
   have bound (i : ℕ) (hi : i ≤ #C) : x (i+1)-1 ≤ n := by
@@ -481,10 +566,10 @@ private lemma local_cover {D g e : ℕ} (hk : 3 ≤ k) (hd : 2 ≤ D)
     have := before_mono C (show x i + k ≤ x (i+1)-1 by omega)
     have := (prev i (by omega)).1
     omega
-  have window : ∀ i j, 0 < i → i+1 < j → j ≤ #C+1 → D < j → Bad g x i →
-      ∃ a d, a < i ∧ i+1 < a+d+1 ∧ a+d+1 ≤ j ∧ d ≤ D ∧ x (a+d+1) ≤ x a + d*k ∧
-        (a = D → d = D → D = 2 ∨ a+d+1 = j) := by
-    intro i j hi hij hj hdj bad
+  have windows : ∀ i, 0 < i → i+1 < #C+1 → Bad g x i →
+      ∃ d, 2 ≤ d ∧ d ≤ D ∧ ∀ a, a < i → i+1 < a+d+1 → a+d+1 ≤ #C+1 →
+        x (a+d+1) ≤ x a + d*k := by
+    intro i hi hij bad
     have lt : x i < x (i+1) := by
       by_contra! h
       have w := before_mono C h
@@ -494,8 +579,8 @@ private lemma local_cover {D g e : ℕ} (hk : 3 ≤ k) (hd : 2 ≤ D)
       rcases bad with large|even
       · exact divisors _ (by omega) (by have := step i (by omega); omega)
       · exact ⟨2,le_rfl,hd,even⟩
-    obtain ⟨a,ha,hu,hr,edge⟩ := choose_window hd' hdD hi hij hdj
-    refine ⟨a,d,ha,hu,hr,hdD,?_,edge⟩
+    refine ⟨d,hd',hdD,?_⟩
+    intro a ha hu hr
     by_contra! far
     have h := bound (a+d) (by omega)
     have fit : x a + d*k ≤ n := by omega
@@ -522,10 +607,27 @@ private lemma local_cover {D g e : ℕ} (hk : 3 ≤ k) (hd : 2 ≤ D)
     · rwa [show x (i+1)-1-(x i-1) = x (i+1)-x i by omega]
     · rw [rank a (by omega)]
       exact cnt
+  have window : ∀ i j, 0 < i → i+1 < j → j ≤ #C+1 → D < j → Bad g x i →
+      ∃ a d, a < i ∧ i+1 < a+d+1 ∧ a+d+1 ≤ j ∧ d ≤ D ∧ x (a+d+1) ≤ x a + d*k ∧
+        (a = D → d = D → D = 2 ∨ a+d+1 = j) := by
+    intro i j hi hij hj hdj bad
+    obtain ⟨d,hd',hdD,h⟩ := windows i hi (by omega) bad
+    obtain ⟨a,ha,hu,hr,edge⟩ := choose_window hd' hdD hi hij hdj
+    exact ⟨a,d,ha,hu,hr,hdD,h a ha hu (by omega),edge⟩
   obtain ⟨span,rigid⟩ := local_span x zero step window hke hd size (by omega)
   rw [top] at span rigid
   refine ⟨span,fun t strict eq => profile_of_steps hke hk x zero step hit rank
-    (by rw [top]; exact eq) (rigid t strict eq)⟩
+    (by rw [top]; exact eq) ?_⟩
+  rcases strict with lt | ⟨rfl,rfl,hg,large,ht⟩
+  · exact rigid t lt eq
+  subst k
+  apply overlapping x hg (by omega) zero step _ windows (by rw [top]; omega)
+  intro j hj jm
+  obtain ⟨lim,small⟩ := local_span (m := j) x zero (fun i hi => step i (by omega))
+    (fun i l hi hil hl => window i l hi hil (by omega)) rfl hd size hj
+  refine ⟨lim,fun h => small (j*g+6-x j) ?_ (by omega)⟩
+  change 15 + _ < _
+  omega
 
 /-- The size hypothesis for the local bound is independent of b once b ≥ D. -/
 theorem local_bound {D g e : ℕ} (hk : 3 ≤ k) (hd : 2 ≤ D) (hb : D ≤ b)
@@ -639,7 +741,27 @@ theorem stability {D g e t : ℕ} (hk : 3 ≤ k) (hd : 2 ≤ D) (hb : D ≤ b)
     rw [Nat.succ_mul] at hn
     omega
   rw [eq] at close
-  exact ⟨eq,close t strict hn⟩
+  exact ⟨eq,close t (Or.inl strict) hn⟩
+
+theorem stability_eight {p : ℕ} (hp : 19 ≤ p) (hb : 7 ≤ b)
+    (divisors : ∀ u, p < u → u ≤ p+3 → ∃ d, 2 ≤ d ∧ d ≤ 3 ∧ d ∣ u)
+    (hn : n+9 = (b+1)*p + 6) (hc : Covers (p+3) n C)
+    (sub : ∀ z ∈ C, z < n) (small : #C ≤ b) :
+    #C = b ∧ Profile C (p+3) p b 8 := by
+  have big : 3 ≤ #C := by
+    have := Nat.mul_le_mul_right p (show 8 ≤ b+1 by omega)
+    have jump := hc.jump (by omega : 0 < p+3) (a := 0) (r := 3) (by omega)
+    have := before_le C (0+3*(p+3))
+    omega
+  obtain ⟨span,close⟩ := local_cover (by omega) (by decide : 2 ≤ 3) rfl
+    (by change 15 ≤ p+3; omega) divisors hc sub big
+  have eq : #C = b := by
+    by_contra! h
+    have := Nat.mul_le_mul_right p (show #C+1 ≤ b by omega)
+    rw [Nat.succ_mul] at hn
+    omega
+  rw [eq] at close
+  exact ⟨eq,close 8 (Or.inr ⟨rfl,rfl,hp,hb,le_rfl⟩) (by omega)⟩
 
 /-- Rigidity on the last interval before the threshold. The conclusion
 also applies when the indicated set fails to cover and no small cover exists. -/
