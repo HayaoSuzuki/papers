@@ -1,5 +1,5 @@
 module
-public import MixedVanDerWaerden.Defect
+public import MixedVanDerWaerden.FaceEight
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! Rigidity of a level set of a sum of arbitrary coordinate functions
@@ -1314,11 +1314,126 @@ theorem face_distance_cases (even : Even k) (hk : 0 < k) (hd : 2 ≤ d)
     rw [Nat.add_comm]
     exact main_deletion_bound hk hd h cover size hx
 
+/-! ### All minimum face covers at side eight -/
+
+private lemma eight_main_count {A C : Finset (Fin 4 → Fin 8)}
+    (cover : FaceCover A) (size : #A = 512) (h : CubeCover C) :
+    7 + #((C \ A).filter fun y => ¬OnMain y) ≤ #(C \ A) := by
+  let W := (C \ A).filter OnMain
+  obtain ⟨s,_,unique⟩ := Eight.unique_diagonal cover size
+  obtain ⟨f,hf,_⟩ := diagonal_choice h (by decide) (by decide)
+  let pick (w) := diagonal w (f w)
+  let code (w) : Option ↥W :=
+    if ha : pick w ∈ A then none else some ⟨_,mem_filter.mpr
+      ⟨mem_sdiff.mpr ⟨hf w,ha⟩,diagonal_main _ _⟩⟩
+  have inj : Injective (fun w => (w 0,code w)) := by
+    intro w v e
+    obtain ⟨same,eq⟩ : w 0 = v 0 ∧ code w = code v := Prod.mk.inj e
+    unfold code at eq
+    split at eq <;> split at eq
+    · rename_i hw hv
+      have aw := unique w (f w) hw
+      have av := unique v (f v) hv
+      rcases aw with rfl|rfl <;> rcases av with rfl|rfl <;> simp [flipSigns] at same ⊢
+    · contradiction
+    · contradiction
+    · have p : diagonal w (f w) = diagonal v (f v) := congrArg Subtype.val (Option.some.inj eq)
+      have e : f w = f v := by
+        have u := congrFun p 0
+        cases b : v 0 <;> simpa [diagonal,same,b] using u
+      rw [← e] at p
+      funext i
+      have u := congrFun p i
+      have free := reflection_free (by decide : Even 8) (f w)
+      cases a : w i <;> cases b : v i <;> simp [diagonal,a,b,free,free.symm] at u ⊢
+  have bound := Fintype.card_le_of_injective _ inj
+  simp only [Fintype.card_fun,Fintype.card_fin,Fintype.card_bool,Fintype.card_prod,
+    Fintype.card_option,Fintype.card_coe] at bound
+  have split : #W + #((C \ A).filter fun y => ¬OnMain y) = #(C \ A) :=
+    card_filter_add_card_filter_not _
+  omega
+
+/-- Every minimum cover of the faces needs exactly seven additional
+points for a completion by inclusion. -/
+theorem eight_face_completion {A : Finset (Fin 4 → Fin 8)}
+    (cover : FaceCover A) (size : #A = 512) :
+    IsLeast {n : ℕ | ∃ C, CubeCover C ∧ A ⊆ C ∧ #C = n} 519 := by
+  have lower (C) (h : CubeCover C) (sub : A ⊆ C) : 519 ≤ #C := by
+    have bound := eight_main_count cover size h
+    rw [card_sdiff_of_subset sub] at bound
+    omega
+  refine ⟨?_,?_⟩
+  · obtain ⟨s,full,_⟩ := Eight.unique_diagonal cover size
+    let V := univ.filter fun w : Fin 4 → Bool => w 0 = s 0
+    let U := (V.erase s).image fun w => diagonal w (0 : Fin 8)
+    have card : #V = 8 := by
+      unfold V
+      cases b : s 0 <;> decide +kernel
+    have small : #(A ∪ U) ≤ 519 := by
+      have le : #U ≤ #(V.erase s) := card_image_le
+      rw [card_erase_of_mem (show s ∈ V by simp [V]),card] at le
+      have := card_union_le A U
+      omega
+    have hit (w) (same : w 0 = s 0) : diagonal w (0 : Fin 8) ∈ A ∪ U := by
+      by_cases e : w = s
+      · exact mem_union_left _ (e.symm ▸ full 0)
+      · exact mem_union_right _ (mem_image.mpr
+          ⟨w,mem_erase.mpr ⟨e,mem_filter.mpr ⟨mem_univ _,same⟩⟩,rfl⟩)
+    have h : CubeCover (A ∪ U) := by
+      intro x S w hs
+      by_cases all : S = univ
+      · subst S
+        have eq (a) : cubeLine x univ w a = diagonal w a := by funext i; simp [cubeLine,diagonal]
+        by_cases same : w 0 = s 0
+        · exact ⟨0,(eq 0).symm ▸ hit w same⟩
+        have opp : flipSigns w 0 = s 0 := by
+          cases a : w 0 <;> cases b : s 0 <;> simp_all [flipSigns]
+        have turn : diagonal w (Fin.rev (0 : Fin 8)) = diagonal (flipSigns w) 0 := by
+          funext i
+          cases u : w i <;> simp [diagonal,flipSigns,u]
+        exact ⟨_,((eq _).trans turn).symm ▸ hit _ opp⟩
+      · have proper : ∃ i, i ∉ S := by
+          by_contra! fail
+          exact all (by ext; simp [fail])
+        obtain ⟨t,ht⟩ := cover x S w hs proper
+        exact ⟨t,mem_union_left _ ht⟩
+    exact ⟨_,h,subset_union_left,le_antisymm small (lower _ h subset_union_left)⟩
+  · rintro _ ⟨C,h,sub,rfl⟩
+    exact lower C h sub
+
+/-- No additivity hypothesis is needed at side eight. -/
+theorem eight_face_distance_product {A C : Finset (Fin 4 → Fin 8)}
+    (cover : FaceCover A) (size : #A = 512) (h : CubeCover C) (better : #C ≤ 518) :
+    17 ≤ #(C \ A) ∧ max (529 - #C) (5 * (519 - #C)) ≤ #(A \ C) := by
+  let B := (C \ A).filter fun y => ¬OnMain y
+  have main := eight_main_count cover size h
+  change 7 + #B ≤ _ at main
+  have bal := balance_card A C
+  have base := cube_lower h (by decide) (by decide)
+  by_cases none : ∀ x ∈ A \ C, ¬OnMain x
+  · have less : #B < #(A \ C) := by omega
+    have count := off_main_count (by decide) B (off_main_family (by decide) (by decide)
+      h cover size B (fun _ => mem_filter) less none)
+    have keep (s a) (hx : diagonal s a ∈ A) : diagonal s a ∈ C := by
+      by_contra bad
+      exact none _ (mem_sdiff.mpr ⟨hx,bad⟩) (diagonal_main s a)
+    have src (j) : 519 - #C ≤ #(sources A C j) := by
+      have le := sources_retained (by decide) (by decide) h cover size keep j
+      change _ ≤ _ + #B at le
+      omega
+    have le := mismatch_bound (by decide) (by decide) h cover size _ src
+    change _ ≤ #B at le
+    omega
+  push Not at none
+  obtain ⟨x,hx,hm⟩ := none
+  obtain ⟨s,a,rfl⟩ := main_word (by decide) hm
+  have bound := eight_main_deletion cover size h hx
+  omega
+
 theorem eight_face_distance {A C : Finset (Fin 4 → Fin 8)}
     (cover : FaceCover A) (size : #A = 512) (h : CubeCover C) (small : #C ≤ 515) :
     11 ≤ #(A \ C) := by
-  have := face_distance_cases (by decide) (by decide) (by decide) cover size h (by omega)
-  dsimp only at this
+  have := eight_face_distance_product cover size h (by omega)
   omega
 
 theorem sixteen_face_distance {A C : Finset (Fin 5 → Fin 16)}

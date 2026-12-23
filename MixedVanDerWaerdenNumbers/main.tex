@@ -57,12 +57,12 @@ A test on least prime factors gives exact mixed van der Waerden
 numbers $w_2(k;r)$ for $2\leq r<k$, including every
 $1693\leq k\leq10000$. For axis-parallel $22$-term progressions
 in a $385\times22$ box the minimum cover size lies between $439$
-and $442$. For cubes of side $k=2^m$ in all directions, the minimum
-is $k^{d-1}$ exactly when $d\leq m$. In dimension $m+1$ the excess
-lies between $\lceil k/6\rceil$ and $k-1$. If $m\geq3$, a cover
-with excess at most $k/4$ omits at least $k^2/16$ points of every
-minimum cover of the lines with a constant coordinate.
-We formalize the proofs in Lean~4.
+and $442$. In cubes of side $k=2^m$ with all directions allowed, the
+minimum is $k^{d-1}$ exactly when $d\leq m$. In dimension $m+1$ the
+excess lies between $\lceil k/6\rceil$ and $k-1$. In $[0,7]^4$ every
+$512$-point cover of the lines in the faces contains exactly one
+main diagonal and misses the other seven. We formalize the proofs
+in Lean~4.
 \end{abstract}
 
 \section{Mixed colourings and covers}\label{sec:intro}
@@ -1125,11 +1125,86 @@ $2^{d-1}k\leq k^2+4E$.
 
 \section{Distance from minimum covers of the faces}\label{sec:additive}
 
-The construction in~\eqref{construction} first covers all lines with
-a constant coordinate, then adds points on missed main diagonals.
-We ask how many points of the initial set must be discarded to
-improve the bound. We first examine level sets of sums of coordinate functions.
-We then allow any minimum cover of the lines in the faces.
+Call a set meeting all lines with a constant coordinate a \emph{face
+cover}. The construction in~\eqref{construction} starts with a face
+cover of size $k^{d-1}$ and adds one point on each missed main
+diagonal. We first determine how many additions this requires at
+side eight. We then ask how many points one must discard to improve
+the construction.
+
+\subsection{Reflection pairs at the first positive increment}
+
+\begin{lemma}\label{pair-slice}
+Suppose $k=2^{d-1}$, $d\geq2$, and $A$ is a face cover of size $k^{d-1}$.
+For any reflection pair $[a]=\{a,\bar a\}$, coordinate $j$ and letter $u$,
+\[
+ \bigl|\{x\in A:x_j=u,\ x_i\in[a]\text{ for all }i\ne j\}\bigr|=1.
+\]
+In particular $A\cap[a]^d$ consists of two opposite points.
+\end{lemma}
+\begin{proof}
+Every line with a constant coordinate has exactly one hit by the
+counting argument of Theorem~\ref{dyadic}. There are $2^{d-1}=k$
+choices for the letters off $j$ in $[a]$. Each gives one hit on the
+corresponding axis line. Two such hits with the same $j$th letter
+would lie on a common line with $j$ fixed, obtained by varying just
+the coordinates in which they differ. Thus all $k$ letters occur.
+Taking $u=a,\bar a$ gives two hits in $[a]^d$. They disagree in
+every coordinate by the same uniqueness argument.
+\end{proof}
+
+\begin{theorem}\label{eight-face}
+Every $512$-point face cover $A$ of $[0,7]^4$ contains one entire
+main diagonal and meets no other. Consequently
+\[
+ \boxed{\min\{|C|: C\supseteq A,\ C\text{ covers all geometric lines}\}=519.}
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{pair-slice} there are two opposite hits in each of
+the four reflection cubes. Suppose two cubes contribute hits on
+different main diagonals. Permute the alphabet simultaneously in
+all coordinates, preserving reflection, and reverse individual
+coordinates to put the first hit at $(0,0,0,0)$ and the second in
+$\{1,\bar1\}^4$. The second hit uses both letters. By exchanging
+the two letters of this pair and permuting the coordinates, we
+reduce to
+\[
+ (\bar1,1,1,1)\qquad\text{or}\qquad(\bar1,\bar1,1,1).
+\]
+
+We exclude these cases by the following finite check. Use a Boolean
+variable for membership of each of the $4096$ points in $A$. Require
+exactly one hit in each of the following sets of eight points.
+\begin{enumerate}
+\item Every geometric line with a constant coordinate. With $r=1,2,3$
+varying coordinates there are $\binom4r 2^{r-1}8^{4-r}$ such lines,
+giving $2944$ in total.
+\item Every set in Lemma~\ref{pair-slice}, with $4$ choices for the
+coordinate, $8$ for its letter and $4$ for the pair, giving $128$ sets.
+\end{enumerate}
+Each set gives one clause requiring a hit and $\binom82$ clauses
+excluding pairs of hits. Including the two prescribed points gives
+$3072\cdot29+2=89\,090$ clauses in each case.
+
+The two certificates derive the empty clause in $2787$ and $2984$
+steps, respectively. At each step assume the negation of the
+proposed clause. Use the listed earlier clauses in order, forcing
+the last remaining literal of each until all literals of a clause
+are false. Lean checks the resulting proof terms and the reduction
+from face covers to these clauses. The appendix gives the files.
+
+Hence all eight hits lie on one main diagonal. The other seven
+diagonals are disjoint and each requires one additional point.
+\end{proof}
+
+In particular a cover with at most $518$ points cannot contain
+any minimum face cover. The existence of such a cover remains open here.
+
+\subsection{Level sets of sums of coordinate functions}
+
+The next argument gives the same restriction to one main diagonal
+in every dimension for a class of additive constructions.
 
 \begin{theorem}\label{additive}
 Let $d\geq2$ and let $k$ be even. Let $G$ be a finite abelian group
@@ -1225,13 +1300,13 @@ distinct matched points of $R$ and $x$ proves the bound.
 
 Keep $k$ even and let $M=2^{d-1}$. For a set $A$ of size $k^{d-1}$
 covering all lines with a constant coordinate, put $P=M-k/2$.
-If $A$ is a level set as in Theorem~\ref{additive}, we may take
-$P=M-1$ instead. In both cases $A$ misses at least $P$ main diagonals.
+If $(d,k)=(4,8)$ or $A$ is as in Theorem~\ref{additive},
+we may take $P=M-1$ instead. In both cases $A$ misses at least $P$ main diagonals.
 Indeed, within each reflection pair $[a]=\{a,\bar a\}$ the points of
 $A$ in $[a]^d$ lie on at most one main diagonal. Two points on
 different diagonals would agree somewhere and lie on a common line
-with a constant coordinate. Theorem~\ref{additive} gives the stronger
-count for level sets.
+with a constant coordinate. Theorems~\ref{eight-face}
+and~\ref{additive} give the two stronger counts.
 
 \begin{theorem}\label{distance}
 Let $d\geq3$, $E<P$ and $q=P-E$. Every cover $C$ satisfies
@@ -1242,8 +1317,8 @@ If $R$ misses every main diagonal, then
 \[
  |R|\geq q+\max\{2M-d-2,\ q(M-d)\}.
 \]
-For a level set as in Theorem~\ref{additive}, with $P=M-1$,
-whether or not $R$ meets a main diagonal,
+In the two cases allowing $P=M-1$, this choice gives the
+following bound even if $R$ meets a main diagonal.
 \[
  |R|\geq q+\max\{2M-d-2,\ (q-1)(M-d)\}.
 \]
@@ -1261,11 +1336,11 @@ The matching $\phi_j$ misses at most $E$ of the chosen points,
 so at least $q$ have preimages. Each preimage lies in $R_j$ or
 on a main diagonal. Hence $|R_j|\geq q-T$.
 
-In the additive case the preimages on main diagonals all belong
-to a single diagonal. Changing only coordinate $j$ to reach another
-main diagonal must reverse that coordinate. All these matches
-therefore lead to the same diagonal, on which we chose just one
-point. This gives $|R_j|\geq q-1$.
+If $A$ meets at most one main diagonal, all preimages on main
+diagonals, if any, lie on the same one. Changing only coordinate
+$j$ to reach another main diagonal must reverse that coordinate.
+All these matches therefore lead to the same diagonal, on which
+we chose just one point. This gives $|R_j|\geq q-1$.
 
 \emph{The first change of reflection pair.}
 Order the coordinates from $1$ to $d$. For $j\geq2$, $x\in R_j$
@@ -1309,7 +1384,7 @@ empty and full sets have different intersections with $J$. Hence
  |B|\geq M-2+\sum_{r=1}^{d-1}(2^{d-1-r}-1)=2M-d-2.
 \]
 
-In the additive case \eqref{mismatch} applies with $b=q-1$ even
+For $P=M-1$, \eqref{mismatch} applies with $b=q-1$ even
 when $T>0$. It remains to show $|U|\geq3M-d-3$ in that case.
 The proof of Lemma~\ref{remove-main} gives $|U|\geq2M-2$, enough
 for $d=3$. For $d\geq4$ we have $M\geq2d$ by induction. The lemma
@@ -1350,15 +1425,14 @@ Lemma~\ref{remove-main} gives at least $101$ otherwise.
 For additive $A$, even $65\,544$ points require $73$ deletions
 and $81$ additions.
 
-For $k=8$, a $515$-point cover requires at least $11$ deletions
-from any such $A$, using $P=4$ and $q=1$.
-For additive $A$, improving on $519$ requires at least $17$ additions.
+For $k=8$, Theorem~\ref{eight-face} allows $P=7$ for every minimum
+face cover. Improving on $519$ requires at least $17$ additions.
 Combining Theorem~\ref{distance} with Lemma~\ref{remove-main}
-gives the first row. The second holds for any $A$.
+gives the following lower bounds on deletions.
 \[
 \begin{array}{l|rrrr}
  |C| &515&516&517&518\\ \hline
- |R|\text{ for additive }A&20&15&12&11\\
+ |R|\text{ for any minimum face cover}&20&15&12&11\\
  |R|\text{ if a main diagonal hit is removed}&25&21&17&13
 \end{array}
 \]
@@ -1370,7 +1444,6 @@ gives the first row. The second holds for any $A$.
 \bibliography{references}
 \endgroup
 
-\clearpage
 \appendix
 \section{Lean formalization}
 \small
@@ -1422,7 +1495,23 @@ Lemma~\ref{small-surplus}. Theorem~\ref{linear} is
 \texttt{moser\_sixteen\_first} and \texttt{moser\_first\_refined}.
 Theorem~\ref{layers} is \texttt{layer\_surplus\_bound}.
 
-\paragraph{Distance bounds (Section~\ref{sec:additive}).}
+\paragraph{Face covers (Section~\ref{sec:additive}).}
+Lemma~\ref{pair-slice} uses \texttt{face\_pair\_slice} and
+\texttt{face\_pair\_opposites} in \texttt{FacePairs.lean}.
+Theorem~\ref{eight-face} uses \texttt{Eight.unique\_diagonal} in
+\texttt{FaceEight.lean} and \texttt{eight\_face\_completion} in
+\texttt{Additive.lean}. In the traces the letters $2a,2a+1$ encode
+the two members of a reflection pair. The two normalized second
+hits have base-eight indices $1171$ and $1179$, with the first
+coordinate least significant.
+
+\texttt{FaceTrace.lean} defines the clause rules. The tactic in
+\texttt{FaceReplay.lean} uses \texttt{Eight1.rup} and
+\texttt{Eight3.rup} to construct proofs in
+\texttt{FaceObstruction.lean}. The supplied traces suffice for
+\texttt{lake build}. To regenerate them with CaDiCaL, run
+\texttt{python3 eight\_traces.py} in \texttt{anc/}.
+
 In \texttt{Additive.lean}, \texttt{additive\_completion} and
 \texttt{main\_deletion\_bound} prove Theorem~\ref{additive} and
 Lemma~\ref{remove-main}. Theorem~\ref{distance} uses
@@ -1430,8 +1519,11 @@ Lemma~\ref{remove-main}. Theorem~\ref{distance} uses
 \texttt{additive\_distance\_refined}, \texttt{additive\_distance\_product}
 and \texttt{additive\_distance\_retained}.
 Corollary~\ref{quadratic} combines \texttt{dyadic\_face\_distance}
-and \texttt{dyadic\_distance\_quadratic}.
+and \texttt{dyadic\_distance\_quadratic}. The table follows from
+\texttt{eight\_face\_distance\_product} and \texttt{eight\_main\_deletion}.
 \par\endgroup
+
+\subsection*{Selected proofs for boxes and faces}
 
 Theorem~\ref{boxes} combines the two bounds on boxes.
 \begin{lstlisting}
@@ -1440,7 +1532,19 @@ theorem box_minimum [NeZero k] (d : ℕ) (h : IsLeast (RectCosts k n) t) :
   ⟨box_lift d h.1, fun _ hv => box_lower d (fun _ hs => h.2 hs) _ hv⟩
 \end{lstlisting}
 
-The bound depending on $q$ in Theorem~\ref{distance} follows from
+The two cases in the proof of Theorem~\ref{eight-face} are checked in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/FaceObstruction.lean}{\texttt{FaceObstruction.lean}}.
+\begin{lstlisting}
+public theorem obstructionOne (P : ℕ → Prop) (h : Rules P)
+    (p0 : P 0) (p1 : P 1171) : False := by
+  face_conflict "Eight1.rup"
+
+public theorem obstructionTwo (P : ℕ → Prop) (h : Rules P)
+    (p0 : P 0) (p1 : P 1179) : False := by
+  face_conflict "Eight3.rup"
+\end{lstlisting}
+
+The additive bound in Theorem~\ref{distance} follows from
 counting the first change of reflection pair in
 \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Additive.lean}{\texttt{Additive.lean}}.
 \begin{lstlisting}
