@@ -34,6 +34,7 @@
     {¬}{{\(\neg\)}}1 {≤}{{\(\leq\)}}1 {≠}{{\(\neq\)}}1 {∑}{{\(\textstyle\sum\)}}2
     {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
     {∨}{{\(\lor\)}}1 {∈}{{\(\in\)}}1 {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
+    {↔}{{\(\leftrightarrow\)}}2
     {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
     {⌈}{{\(\lceil\)}}1 {⌉}{{\(\rceil\)}}1
     {⌊}{{\(\lfloor\)}}1 {⌋}{{\(\rfloor\)}}1
@@ -52,17 +53,16 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study sets meeting every $k$-term arithmetic progression in an
-interval, a box or a cube. On intervals, a condition on least prime
-factors determines the mixed van der Waerden numbers $w_2(k;r)$ for
-all $2\leq r<k$. It holds for every $1693\leq k\leq10000$. A bound
-on the gaps between consecutive cover points also determines their
-positions near the threshold. For $k=22$, we show
-that the minimum size of a cover of the horizontal and vertical
-progressions in a $385\times22$ rectangle lies between $439$ and $442$.
-In a cube of side $k=2^m$ with all directions allowed, the lower
-bound $k^{d-1}$ is attained exactly when $d\leq m$. In dimension
-$m+1$ the excess lies between $\lceil k/6\rceil$ and $k-1$ points. The proofs are formalized in Lean~4.
+A test on least prime factors gives exact mixed van der Waerden
+numbers $w_2(k;r)$ for $2\leq r<k$, including every
+$1693\leq k\leq10000$. For axis-parallel $22$-term progressions
+in a $385\times22$ box the minimum cover size lies between $439$
+and $442$. For cubes of side $k=2^m$ in all directions, the minimum
+is $k^{d-1}$ exactly when $d\leq m$. In dimension $m+1$ the excess
+lies between $\lceil k/6\rceil$ and $k-1$. If $m\geq3$, a cover
+with excess at most $k/4$ omits at least $k^2/16$ points of every
+minimum cover of the lines with a constant coordinate.
+We formalize the proofs in Lean~4.
 \end{abstract}
 
 \section{Mixed colourings and covers}\label{sec:intro}
@@ -1123,12 +1123,13 @@ This proves injectivity on the unmarked inputs and gives
 $2^{d-1}k\leq k^2+4E$.
 \end{proof}
 
-\section{Distance from additive constructions}\label{sec:additive}
+\section{Distance from minimum covers of the faces}\label{sec:additive}
 
-The construction in~\eqref{construction} starts with a level set of a
-linear form and adds points on the missed main diagonals. We now
-allow arbitrary functions of the individual coordinates. The number
-of points that must be added still has the same lower bound.
+The construction in~\eqref{construction} first covers all lines with
+a constant coordinate, then adds points on missed main diagonals.
+We ask how many points of the initial set must be discarded to
+improve the bound. We first examine level sets of sums of coordinate functions.
+We then allow any minimum cover of the lines in the faces.
 
 \begin{theorem}\label{additive}
 Let $d\geq2$ and let $k$ be even. Let $G$ be a finite abelian group
@@ -1220,60 +1221,145 @@ containing both $x$ and $z$ in $A$, a contradiction. Counting the
 distinct matched points of $R$ and $x$ proves the bound.
 \end{proof}
 
-\subsection{The cost of an improvement}
+\subsection{Counting the necessary changes}
+
+Keep $k$ even and let $M=2^{d-1}$. For a set $A$ of size $k^{d-1}$
+covering all lines with a constant coordinate, put $P=M-k/2$.
+If $A$ is a level set as in Theorem~\ref{additive}, we may take
+$P=M-1$ instead. In both cases $A$ misses at least $P$ main diagonals.
+Indeed, within each reflection pair $[a]=\{a,\bar a\}$ the points of
+$A$ in $[a]^d$ lie on at most one main diagonal. Two points on
+different diagonals would agree somewhere and lie on a common line
+with a constant coordinate. Theorem~\ref{additive} gives the stronger
+count for level sets.
 
 \begin{theorem}\label{distance}
-Let $A$ satisfy the hypotheses of Theorem~\ref{additive}, with $d\geq3$,
-and put $M=2^{d-1}$. If $C$ is a cover with $E<M-1$, then
+Let $d\geq3$, $E<P$ and $q=P-E$. Every cover $C$ satisfies
+\begin{equation}\label{product}
+ 2|U|\geq P+q(M-d).
+\end{equation}
+If $R$ misses every main diagonal, then
 \[
- |U|\geq 3M-d-3,\qquad |R|\geq 3M-d-3-E.
+ |R|\geq q+\max\{2M-d-2,\ q(M-d)\}.
+\]
+For a level set as in Theorem~\ref{additive}, with $P=M-1$,
+whether or not $R$ meets a main diagonal,
+\[
+ |R|\geq q+\max\{2M-d-2,\ (q-1)(M-d)\}.
 \]
 \end{theorem}
 \begin{proof}
-If $R$ meets a main diagonal, the proof of Lemma~\ref{remove-main}
-already gives $|U|\geq 2M-2$, enough for $d=3$. For $d\geq4$ we have
-$M\geq2d$ by induction. The lemma and $E\leq M-2$ give
-\[
- |U|\geq 1+4(2M-d-3-E)+E\geq5M-4d-5\geq3M-d-3.
-\]
+At least $P$ points of $U$ lie on main diagonals. Write $B$ for
+the remaining points of $U$, and $T$ for the number of points of
+$R$ on main diagonals. Thus $|R|\geq q+|B|$.
 
-Now assume $R$ misses all main diagonals. Let $B$ consist of the
-points of $U$ on no main diagonal. Then $A\cup(U\setminus B)$ is a
-cover, so Theorem~\ref{additive} gives $|U|-|B|\geq M-1$. In particular
-$|B|<|R|$. For each axis $j$ choose $x^{(j)}\in R$ whose match under
-$\phi_j$ lies outside $B$. The coordinates of $x^{(j)}$ off $j$ all
-belong to one reflection pair. Its $j$th coordinate $a_j$ lies
-outside this pair.
+\emph{Deletions matched to diagonal hits.}
+Let $R_j$ be the set of $x\in R$ whose coordinates off $j$ lie
+in a single reflection pair that does not contain $x_j$.
+Choose one point of $C$ on each main diagonal missed by $A$.
+The matching $\phi_j$ misses at most $E$ of the chosen points,
+so at least $q$ have preimages. Each preimage lies in $R_j$ or
+on a main diagonal. Hence $|R_j|\geq q-T$.
 
-For every nonempty proper subset $S$ of the other $d-1$ coordinates,
-vary just $S$ along a line through $x^{(j)}$. Two fixed coordinates
-from different reflection pairs remain. Thus the replacement belongs
-to $B$ and lies in $H_j=\{y:y_j=a_j\}$. Again it differs from
-$x^{(j)}$ exactly on $S$.
+In the additive case the preimages on main diagonals all belong
+to a single diagonal. Changing only coordinate $j$ to reach another
+main diagonal must reverse that coordinate. All these matches
+therefore lead to the same diagonal, on which we chose just one
+point. This gives $|R_j|\geq q-1$.
 
-Count these points one hyperplane at a time. The first gives $M-2$.
-If the axes already used form a nonempty set $J$, require
+\emph{The first change of reflection pair.}
+Order the coordinates from $1$ to $d$. For $j\geq2$, $x\in R_j$
+and any nonempty $S\subseteq\{j+1,\ldots,d\}$, vary just $S$ along
+a geometric line through $x$. A replacement $y$ differs from $x$
+exactly on $S$ and lies in $B$, since $[y_1]\ne[y_j]$.
+
+We can recover all three choices from $y$. The first index $l$
+with $[y_l]\ne[y_1]$ is $j$. Then $x_j=y_j$ and every other
+coordinate of $x$ lies in $[y_1]$. Two such points of $A$ would
+lie on a common line with coordinate $j$ fixed. This determines
+$x$ uniquely, and hence $S$. For any lower bound $b$ on all
+$|R_j|$ we obtain
+\begin{equation}\label{mismatch}
+ |B|\geq\sum_{j=2}^d |R_j|(2^{d-j}-1)\geq b(M-d).
+\end{equation}
+
+\emph{Deletions on main diagonals.}
+For each of the $T$ deleted points on main diagonals, vary any
+nonempty subset of the coordinates other than the first.
+The first coordinate of a replacement identifies its deleted point,
+since two main-diagonal points of $A$ agreeing there would lie on a
+line with that coordinate fixed. The changed coordinates recover
+the subset. This gives $|U|\geq T(M-1)$. Adding this to
+$|U|\geq P+(q-T)(M-d)$ from~\eqref{mismatch} proves~\eqref{product}.
+
+\emph{Small savings.}
+For $T=0$, equation~\eqref{mismatch} applies with $b=q$.
+For the additional bound, choose one $x^{(j)}\in R_j$ for each $j$.
+Set $a_j=x^{(j)}_j$ and $H_j=\{y:y_j=a_j\}$.
+Every nonempty proper subset $S$ of the coordinates other than $j$
+gives a replacement in $B\cap H_j$. The first hyperplane gives
+$M-2$ points. To avoid those already counted, with nonempty
+index set $J$, require
 \[
  S\cap J=\{i\in J:x^{(j)}_i=a_i\}.
 \]
-This keeps the new points outside every $H_i$ with $i\in J$.
 Of the $2^{d-1-|J|}$ choices at most one is excluded, since the
 empty and full sets have different intersections with $J$. Hence
 \[
  |B|\geq M-2+\sum_{r=1}^{d-1}(2^{d-1-r}-1)=2M-d-2.
 \]
-Adding the $M-1$ required diagonal points proves the result.
+
+In the additive case \eqref{mismatch} applies with $b=q-1$ even
+when $T>0$. It remains to show $|U|\geq3M-d-3$ in that case.
+The proof of Lemma~\ref{remove-main} gives $|U|\geq2M-2$, enough
+for $d=3$. For $d\geq4$ we have $M\geq2d$ by induction. The lemma
+and $E\leq M-2$ give
+\[
+ |U|\geq 1+4(2M-d-3-E)+E\geq5M-4d-5\geq3M-d-3.
+ \qedhere
+\]
 \end{proof}
 
-For $k=8$ and $d=4$, any improvement on $519$ requires at least
-$17$ points outside $A$. The table gives lower bounds on the number
-of points removed from $A$. The last row uses Lemma~\ref{remove-main}
-when a removed point lies on a main diagonal.
+\subsection{Quadratic distance at the first positive increment}
+
+\begin{corollary}\label{quadratic}
+Let $k=2^m$ and $d=m+1$. Let $A$ have $k^m$ points and meet
+every line with a constant coordinate. For any cover $C$,
+\[
+ \begin{array}{ll}
+ m\geq3,\quad |C|\leq k^m+k/4 &\Longrightarrow\quad |A\setminus C|\geq k^2/16,\\
+ m\geq4,\quad |C|\leq k^m+k/2 &\Longrightarrow\quad |A\setminus C|\geq k^2/4
+      \quad\text{if $A$ is as in Theorem~\ref{additive}.}
+ \end{array}
+\]
+\end{corollary}
+\begin{proof}
+Here $M=k$. In the first case take $P=k/2$. We have $q\geq k/4$
+and $k-d\geq k/2$, so \eqref{product} gives
+$2|R|\geq P-2E+q(k-d)\geq k^2/8$.
+In the second case take $P=k-1$. Then $q-1\geq k/2-2\geq3k/8$
+and $k-d\geq2k/3$, since $2^m\geq3(m+1)$ for $m\geq4$.
+Theorem~\ref{distance} gives $|R|\geq q+(q-1)(k-d)$.
+\end{proof}
+
+For $k=16$, a cover with at most $65\,540$ points requires at least
+$48$ deletions from any such $A$. Indeed $q\geq4$ for $P=8$,
+so Theorem~\ref{distance} gives $4+4\cdot11$ when no main-diagonal point
+is deleted, and
+Lemma~\ref{remove-main} gives at least $101$ otherwise.
+For additive $A$, even $65\,544$ points require $73$ deletions
+and $81$ additions.
+
+For $k=8$, a $515$-point cover requires at least $11$ deletions
+from any such $A$, using $P=4$ and $q=1$.
+For additive $A$, improving on $519$ requires at least $17$ additions.
+Combining Theorem~\ref{distance} with Lemma~\ref{remove-main}
+gives the first row. The second holds for any $A$.
 \[
 \begin{array}{l|rrrr}
  |C| &515&516&517&518\\ \hline
- |R|\text{ in general}&14&13&12&11\\
- |R|\text{ with a main diagonal hit removed}&25&21&17&13
+ |R|\text{ for additive }A&20&15&12&11\\
+ |R|\text{ if a main diagonal hit is removed}&25&21&17&13
 \end{array}
 \]
 
@@ -1284,6 +1370,7 @@ when a removed point lies on a main diagonal.
 \bibliography{references}
 \endgroup
 
+\clearpage
 \appendix
 \section{Lean formalization}
 \small
@@ -1335,12 +1422,15 @@ Lemma~\ref{small-surplus}. Theorem~\ref{linear} is
 \texttt{moser\_sixteen\_first} and \texttt{moser\_first\_refined}.
 Theorem~\ref{layers} is \texttt{layer\_surplus\_bound}.
 
-\paragraph{Additive constructions (Section~\ref{sec:additive}).}
-In \texttt{Additive.lean}, \texttt{additive\_completion},
-\texttt{main\_deletion\_bound} and \texttt{additive\_distance\_refined}
-give Theorem~\ref{additive}, Lemma~\ref{remove-main} and
-Theorem~\ref{distance}. The table uses \texttt{eight\_distance\_refined}
-and \texttt{eight\_main\_deletion}.
+\paragraph{Distance bounds (Section~\ref{sec:additive}).}
+In \texttt{Additive.lean}, \texttt{additive\_completion} and
+\texttt{main\_deletion\_bound} prove Theorem~\ref{additive} and
+Lemma~\ref{remove-main}. Theorem~\ref{distance} uses
+\texttt{face\_distance\_product}, \texttt{face\_distance\_cases},
+\texttt{additive\_distance\_refined}, \texttt{additive\_distance\_product}
+and \texttt{additive\_distance\_retained}.
+Corollary~\ref{quadratic} combines \texttt{dyadic\_face\_distance}
+and \texttt{dyadic\_distance\_quadratic}.
 \par\endgroup
 
 Theorem~\ref{boxes} combines the two bounds on boxes.
@@ -1348,6 +1438,19 @@ Theorem~\ref{boxes} combines the two bounds on boxes.
 theorem box_minimum [NeZero k] (d : ℕ) (h : IsLeast (RectCosts k n) t) :
     IsLeast (BoxCosts k n d) (k^d*t) :=
   ⟨box_lift d h.1, fun _ hv => box_lower d (fun _ hs => h.2 hs) _ hv⟩
+\end{lstlisting}
+
+The bound depending on $q$ in Theorem~\ref{distance} follows from
+counting the first change of reflection pair in
+\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Additive.lean}{\texttt{Additive.lean}}.
+\begin{lstlisting}
+theorem additive_distance_product [Fintype K] (two : ∀ v : K, v + v = 0)
+    (few : Fintype.card K < 2^d) (even : Even k) (hk : 0 < k) (hd : 2 ≤ d)
+    (cover : FaceCover A) (size : #A = k^(d-1)) (level : ∀ x, x ∈ A ↔ cubeSum g x = z)
+    (h : CubeCover C) :
+    2^(d-1) - 1 + (2^(d-1) - 2 - (#C - #A)) * (2^(d-1) - d) ≤ #(C \ A) := by
+  have le := mismatch_bound hk hd h cover size _ (sources_any two few even hk hd cover size level h)
+  exact (Nat.add_le_add_left le _).trans (additive_main_count two few even hk hd cover size level h)
 \end{lstlisting}
 
 \clearpage
