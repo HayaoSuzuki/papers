@@ -3,8 +3,7 @@ public import ChapterOne.Simplex.Chains.Separate3
 public import ChapterOne.Simplex.Chains.Separate4
 public import ChapterOne.Simplex.Chains.Separate5
 public import ChapterOne.Simplex.Chains.Separate6
-public import ChapterOne.Smooth.PropagationTables
-public import ChapterOne.Simplex.ShortPropagation
+public import ChapterOne.Simplex.Adaptive
 import Mathlib.Tactic.NormNum
 
 /-! Combine the two independent lists with the internal threshold series. -/
@@ -25,34 +24,35 @@ private theorem estimate {M d : ℕ} {V : Labels} {s x w j u : ℚ}
   rw [hw,← Rat.cast_mul]
   exact Rat.cast_le.mpr hj
 
-theorem alpha3 : alpha 3 < 0.764790213 := by
-  have hs := internal_le
+theorem alpha3 : alpha 3 < 0.764756328 := by
+  have hs := Adaptive.inside3
   have hw : Density.weight 210 = ((8/35 : ℚ) : ℝ) := by
     norm_num [Density.weight,SmoothProof.phi210]
-  have h := estimate (by decide) (by decide) points3 credit3 (s := internal)
-    (by norm_num [hw]; exact hs) hw units3 (u := 764790213/10^9)
-    (by rw [← sub_sub,exact_internal]; norm_num)
+  have h := estimate (by decide) (by decide) points3 credit3 (s := Adaptive.loss3)
+    (by norm_num [hw]; exact hs) hw units3 (u := 764756328/10^9)
+    (by rw [← sub_sub,Adaptive.exact3]; norm_num)
   norm_num at h ⊢
   exact h
 
 private theorem weight6 : Density.weight 6 = ((1/3 : ℚ) : ℝ) := by
   norm_num [Density.weight,show Nat.totient 6 = 2 by decide]
 
-theorem alpha4 : alpha 4 < 0.916396370 := by
-  have h := estimate (by decide) (by decide) points4 credit4 loss4 weight6 units4
-    (u := 916396370/10^9) (by decide +kernel)
+set_option maxRecDepth 5000 in
+theorem alpha4 : alpha 4 < 0.916333289 := by
+  have h := estimate (by decide) (by decide) points4 credit4 Adaptive.inside4 weight6 units4
+    (u := 916333289/10^9) (by decide +kernel)
   norm_num at h ⊢
   exact h
 
-theorem alpha5 : alpha 5 < 0.963795053 := by
-  have h := estimate (by decide) (by decide) points5 credit5 loss5 weight6 units5
-    (u := 963795053/10^9) (by decide +kernel)
+theorem alpha5 : alpha 5 < 0.963788522 := by
+  have h := estimate (by decide) (by decide) points5 credit5 Adaptive.inside5 weight6 units5
+    (u := 963788522/10^9) (by decide +kernel)
   norm_num at h ⊢
   exact h
 
-theorem alpha6 : alpha 6 < 0.982798870 := by
-  have h := estimate (by decide) (by decide) points6 credit6 loss6 weight6 units6
-    (u := 982798870/10^9) (by decide +kernel)
+theorem alpha6 : alpha 6 < 0.982788283 := by
+  have h := estimate (by decide) (by decide) points6 credit6 Adaptive.inside6 weight6 units6
+    (u := 982788283/10^9) (by decide +kernel)
   norm_num at h ⊢
   exact h
 

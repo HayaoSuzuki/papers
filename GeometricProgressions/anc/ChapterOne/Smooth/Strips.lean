@@ -125,10 +125,12 @@ reciprocals. The last row may be used just up to that threshold. -/
 def gain (d L M : ℕ) :=
   (mass d M - ((M-L : ℕ) : ℝ) / edge d) / 3
 
-theorem strip_series (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d)
-    (lm : L ≤ M) :
+theorem strip_series_to (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d)
+    (lm : L ≤ M) {u : ℕ → ℕ} (hτ : Lower 6 (d+1) u)
+    (high : ∀ x, edge d ≤ x → PrimeSet.tau 6 (d+1) x ≤ u x)
+    (low : ∀ x, x < edge d → F d (index d) x + rows d M x ≤ u x) :
     defect d (index d) + (ternaryGain d + gain d L M) ≤
-      weight 6 * series (PrimeSet.tau 6 (d+1)) := by
+      weight 6 * series u := by
   let f := fun x => F d (index d) x + rows d L x
   let g := spliceFace 2 3 (d+1) 1 f
   have hf : Lower 6 (d+1) f := strips_lower hd L
@@ -143,9 +145,7 @@ theorem strip_series (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d)
   have pair := face_tail_splice Nat.prime_two (by decide : 0 < 3) (by decide)
       (Nat.succ_pos d) hf growth
   have hg : Lower 6 (d+1) g := pair.1
-  have hτ : Lower 6 (d+1) (PrimeSet.tau 6 (d+1)) :=
-    ⟨PrimeSet.tau_mono 6 (Nat.succ_pos d),fun _ => le_rfl⟩
-  have step (x : ℕ) : g x + rows d M x ≤ PrimeSet.tau 6 (d+1) x + rows d L x +
+  have step (x : ℕ) : g x + rows d M x ≤ u x + rows d L x +
       (if edge d ≤ x then M-L else 0) := by
     unfold g spliceFace f
     by_cases h : edge d ≤ x
@@ -154,21 +154,22 @@ theorem strip_series (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d)
       have a := rows_full (L := L) (d := d) (X := x) (fun i hi => by have := safe i hi; omega)
       have b : rows d M x ≤ M := (card_filter_le _ _).trans (card_range _).le
       change PrimeSet.tau 6 (d+1) x + _ ≤ _
+      have := high x h
       omega
     have hx := mt (edge_iff hd x).mpr h
     rw [ite_eq_left (by omega),ite_eq_right h]
-    have := (strips_lower hd M).le x
+    have := low x (by omega)
     omega
   have pos : 0 < edge d := by unfold edge; positivity
   have bound (n : ℕ) : total 6 g n + total 6 (rows d M) n ≤
-      total 6 (PrimeSet.tau 6 (d+1)) n + total 6 (rows d L) n +
+      total 6 u n + total 6 (rows d L) n +
         (M-L) * #(seeds 6 0 (n/edge d)) := by
     have h := sum_le_sum (s := seeds 6 0 n) fun a _ => step (n/a)
     rw [sum_add_distrib,sum_add_distrib,sum_add_distrib,← sum_filter,sum_const,
       smul_eq_mul,threshold_count _ _ _ pos,Nat.mul_comm _ (M-L)] at h
     exact h
   have cmp : weight 6 * series g + weight 6 * mass d M ≤
-      weight 6 * series (PrimeSet.tau 6 (d+1)) + weight 6 * mass d L +
+      weight 6 * series u + weight 6 * mass d L +
         (M-L : ℕ) * (weight 6 / edge d) := by
     apply le_of_tendsto_of_tendsto'
       ((hg.mean (Nat.succ_pos d) (by decide : 0 < 6) (dvd_refl _)).add (rows_mean d M))
@@ -179,9 +180,9 @@ theorem strip_series (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d)
     exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (bound n)) (by positivity)
   have eq : defect d (index d) + weight 6 * mass d L = weight 6 * series f := by
     apply tendsto_nhds_unique _ (hf.mean (Nat.succ_pos d) (by decide : 0 < 6) (dvd_refl _))
-    have u := (packingLimit d (index d)).add (rows_mean d L)
-    simp only [total] at u ⊢
-    simpa only [f,sum_add_distrib,Nat.cast_add,add_div] using u
+    have packing := (packingLimit d (index d)).add (rows_mean d L)
+    simp only [total] at packing ⊢
+    simpa only [f,sum_add_distrib,Nat.cast_add,add_div] using packing
   have tail : (1-1/(2:ℝ)) * series f + series (excess 3 (d+1) 1) ≤
       (1-1/(2:ℝ)) * series g := by simpa only [Nat.cast_ofNat] using pair.2
   have w : weight 6 = 1/3 := by norm_num [weight,show Nat.totient 6 = 2 by decide]
@@ -189,6 +190,13 @@ theorem strip_series (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d)
   unfold ternaryGain gain
   simp only [div_eq_mul_inv] at cmp eq tail ⊢
   linarith only [cmp,eq,tail]
+
+theorem strip_series (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d)
+    (lm : L ≤ M) :
+    defect d (index d) + (ternaryGain d + gain d L M) ≤
+      weight 6 * series (PrimeSet.tau 6 (d+1)) := by
+  exact strip_series_to hd safe lm ⟨PrimeSet.tau_mono _ (Nat.succ_pos d),fun _ => le_rfl⟩
+    (fun _ _ => le_rfl) (fun x _ => (strips_lower hd M).le x)
 
 theorem strip_upper (hd : 2 ≤ d) (safe : ∀ i < L, 2 * start d i ≤ edge d) (lm : L ≤ M) :
     alpha (d+1) ≤ axesBound d - ternaryGain d - gain d L M - Rescale.gain d := by

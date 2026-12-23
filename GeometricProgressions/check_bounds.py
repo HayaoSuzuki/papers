@@ -1,4 +1,4 @@
-"""Check the short-length bounds and optionally the general table against main.tex."""
+"""Check the density bounds, the third coefficient and optionally the general table."""
 
 from argparse import ArgumentParser
 from bisect import bisect_right
@@ -8,13 +8,15 @@ from pathlib import Path
 import re
 
 
-def lengths(k, q, limit):
+def lengths(k, q, limit, extra=None):
     """Compute sufficient lengths using only the proved upper estimates."""
     old = [0]
     best = [0]
     for r in range(1, limit + 1):
         old.append(r * k - (q - 1 if r >= q else 0))
         candidates = [old[r]]
+        if extra and r in extra:
+            candidates.append(extra[r])
         b = r - 1
         if b:
             # Largest possible gap left after excluding small divisors.
@@ -83,7 +85,56 @@ def column(k, primes):
     strips /= 3
     assert strips > 0
     grid = second - scaled - ternary
-    return nathanson, extra, cover, mixed, first - scaled, second - scaled, grid, grid - strips
+    levels = [2**d * 3**i for i in range(b+1)] + [t * 2**j for j in range(k+2)]
+    z = 2**(best[1]-1)
+    pivot = next(u for u in levels if 3*u >= z)
+    assert pivot <= z and 4*pivot <= min(edge, 2**d * 3**k)
+    # Check both ends of each interval and every internal jump of F.
+    for x in [3*pivot, 4*pivot-1] + [u for u in levels if 3*pivot <= u < 4*pivot]:
+        assert bisect_right(levels, x) <= bisect_right(levels, x//3) + 1
+    bonus = Fraction(1, 36*pivot)
+    print(f"k={k}  pivot={pivot}  extra saving={bonus}")
+    return (nathanson, extra, cover, mixed, first-scaled, second-scaled, grid,
+            grid-strips, grid-strips-bonus)
+
+
+def check_third():
+    """Integrate the row increment over one doubling interval by exact jumps."""
+    examples = {10: Fraction(16384, 177147), 11: Fraction(115, 486),
+                12: Fraction(115, 972), 13: Fraction(1048576, 4782969)}
+    branches = set()
+    for d in range(10, 101):
+        z = 4**d * 2**((d+1) % 2)
+        levels = [2**d]
+        while 3 * levels[-1] <= 3**d:
+            levels.append(3 * levels[-1])
+        levels.append(max(3**d, 2*levels[-1]))
+        while levels[-1] < 4*z:
+            levels.append(2 * levels[-1])
+        t = next(x for x in levels if 3*x >= z)
+        assert z <= 3*t < 2*z
+        branches.add((d % 2, 2*t > z))
+
+        def increment(x):
+            return 2 + bisect_right(levels, x//3) - bisect_right(levels, x)
+
+        # The jumps of F(x/3) and F(x) suffice, including either boundary.
+        cuts = sorted({z, 2*z} | {p*x for x in levels for p in (1, 3) if z < p*x < 2*z})
+        integral = Fraction()
+        for lo, hi in zip(cuts, cuts[1:]):
+            hit = increment(lo)
+            assert hit in (0, 1) and hit == increment(hi-1) == increment(2*lo)
+            integral += hit * (Fraction(1, lo) - Fraction(1, hi))
+        # Dyadic copies give 2, ternary copies 3/2 and the seed density 1/3.
+        coefficient = 4**d * integral
+        assert coefficient == Fraction(4**d, 2) * (
+            Fraction(1, z) - Fraction(1, max(z, 2*t)) + Fraction(1, 6*t))
+        factor = 1 if d % 2 else 2
+        assert Fraction(1, 6) <= factor * coefficient <= Fraction(1, 4)
+        if d in examples:
+            assert coefficient == examples[d]
+    assert len(branches) == 4
+    print("Third coefficient verified by exact integration for 10 <= d <= 100.")
 
 
 def ceiling(x):
@@ -193,8 +244,61 @@ def check_chains(tex, primes, k, within):
     return Fraction(units, 10**14)
 
 
+def forces(k, n, r):
+    """Test all covers of size < r by branching on an unhit progression."""
+    edges = [tuple(range(a, a+k*s, s))
+             for s in range(1, n//(k-1)+1) for a in range(n-s*(k-1))]
+
+    def search(remaining, budget):
+        if not remaining:
+            return False
+        if not budget:
+            return True
+        return all(search([e for e in remaining if x not in e], budget-1)
+                   for x in remaining[0])
+
+    return search(edges, r-1)
+
+
+def inputs(tex, k):
+    extra = {3: {5: 10, 6: 12}, 4: {5: 14, 6: 16, 7: 18}, 5: {}, 6: {3: 16, 4: 21}}[k]
+    for r, n in extra.items():
+        assert forces(k, n, r)
+    row = tex.split(f"U_{k}'&=(", 1)[1].split(")", 1)[0]
+    w = list(map(int, row.split(",")))
+    q = next(p for p in range(2, k+1) if k % p == 0)
+    assert w == lengths(k, q, len(w), extra)[1]
+    return w
+
+
+def extend(k, initial, w, cutoff):
+    """Reconstruct the two-axis thresholds up to min(cutoff, 2**22)."""
+    events = []
+    a = 1
+    while a <= cutoff:
+        x = a
+        while x <= cutoff:
+            events.append(x)
+            x *= 3
+        a *= 2
+    faces = {p: [(6//p)**(u-1) for u in w] for p in (2, 3)}
+    table = initial.copy()
+    for x in sorted(events):
+        if x <= initial[-1] or x > 2**22:
+            continue
+        count = max(bisect_right(table, x//p) + bisect_right(faces[p], x)
+                    for p in faces)
+        if count > len(table):
+            assert count == len(table) + 1
+            table.append(x)
+    source = Path(__file__).parent / "anc/ChapterOne/Simplex/Adaptive.lean"
+    entries = source.read_text().split(f"def extended{k} :=", 1)[1].split("[", 1)[1].split("]", 1)[0]
+    assert table[len(initial):] == list(map(int, entries.split(",")))
+    return table
+
+
 def check_short(tex, primes):
-    """Apply the split recurrence and sum all dilates of the last b ranks."""
+    """Verify the initial extension, the two-axis recurrence and the resulting bounds."""
     for k, size, b in ((4, 13, 4), (5, 7, 2), (6, 9, 2)):
         row = tex.split(f"T_{k}&=(", 1)[1].split(")", 1)[0]
         thresholds = list(map(int, row.split(",")))
@@ -202,10 +306,7 @@ def check_short(tex, primes):
         row = tex.split(f"A_{k}&=(", 1)[1].split(")", 1)[0]
         start = list(map(int, row.split(",")))
         assert len(start) == b
-        q = next(p for p in primes if k % p == 0)
-        row = tex.split(f"U_{k}'&=(", 1)[1].split(")", 1)[0]
-        w = list(map(int, row.split(",")))
-        assert w == lengths(k, q, len(w))[1]
+        w = inputs(tex, k)
         c = 768 if k == 4 else thresholds[-1]
         assert 2**(w[b-1]-1) <= 3*c <= 3*min(start)
         if k == 4:
@@ -218,11 +319,12 @@ def check_short(tex, primes):
             expected.append(max(3*thresholds[i], 2**(w[b-1]-1)))
         assert expected == start
         dyadic = [2**(u-1) for u in w]
-        faces, copies, gain = replacement(3, 3*thresholds[-1], dyadic, thresholds + start)
-        assert (faces, copies) == (b, size)
+        cutoff = {4: 4251528, 5: 373248, 6: 589824}[k]
+        table = extend(k, thresholds + start, w, cutoff)
+        faces, copies, gain = replacement(3, cutoff, dyadic, table)
+        assert f"{k}&{cutoff}&{faces}+{copies}={len(table)}&{gain}" in tex
         within = (value(dyadic) + gain) / 2
-        previous = value(thresholds)/3 + value(start)/2
-        assert within == previous + sum(Fraction(1, 2**u) for u in w[b:])
+        previous = value(thresholds)/3 + value(start)/2 + sum(Fraction(1, 2**u) for u in w[b:])
         assert within > previous
         check_chains(tex, primes, k, within)
 
@@ -230,14 +332,17 @@ def check_short(tex, primes):
 def check_triples(tex, primes):
     """Recompute all three propagated gains directly from the printed tables."""
     axis = list(map(int, tex.split("K_0=(", 1)[1].split(")", 1)[0].split(",")))
-    assert axis == [3**(u-1) for u in lengths(3, 3, 9)[1]]
+    w = inputs(tex, 3)
+    assert axis == [3**(u-1) for u in w]
     previous = axis
     previous_cutoff = None
     weight = Fraction(2, 3)
     within = weight * value(axis)
-    for p, label, cutoff, size in ((2, 3, 5184, 34), (5, 5, 800, 40), (7, 7, 324, 38)):
+    for p, label, cutoff, size in ((2, 3, 196608, 60), (5, 5, 800, 40), (7, 7, 324, 38)):
         row = tex.split(f"L_{label}={{}}&(", 1)[1].split(")", 1)[0]
         current = list(map(int, re.findall(r"\d+", row)))
+        if p == 2:
+            current = extend(3, current, w, cutoff)
         assert len(current) == size
         assert previous_cutoff is None or cutoff <= previous_cutoff
         a, b, gain = replacement(p, cutoff, previous, current)
@@ -265,6 +370,7 @@ if __name__ == "__main__":
     tex = Path(__file__).with_name("main.tex").read_text()
     check_triples(tex, primes)
     check_short(tex, primes)
+    check_third()
     if args.general:
         assert primes[-2:] == [7919, 7927]
         rows = list(zip(*(column(k, primes) for k in range(3, 7))))
