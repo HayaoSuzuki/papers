@@ -32,13 +32,14 @@ For the Erdős article, run the same commands in `NearlyBipartiteGraphs/` with
 mapping to long subdivisions. Section 3 proves the fractional bound for every odd
 `g ≥ 5` using reciprocal degrees. Section 4 treats integral covers and both ends
 of the fractional packing range. Let `p` be the maximum fractional odd-cycle packing
-with unit capacities divided by `n²/g²`. The cut bound holds when `p ≤ 1/29`,
-or when `g ≥ 7` and `p ≥ 1 − 1/(20g)`. Theorem 10 bounds the cost of passing to
-an integral cover using a flow between distant vertex sets.
+with unit capacities divided by `n²/g²`. The cut bound holds when `p ≤ 3/20`,
+or when `g ≥ 7` and `p ≥ 1 − 1/(20g)`. Theorem 10 averages metric balls over
+packed cycles to extend the first range to `p ≤ 1/6` for `g ≥ 31` and
+`p ≤ 1/5` for `g ≥ 201`.
 
 The first command reproduces the integer certificate in Appendix A.5. The other
 commands independently check five-vertex signed graphs, the cycle weights and
-colorings of Lemma 6 and Appendix B, and the flow estimates in Theorem 10.
+colorings of Lemma 6 and Appendix B, and the two formulas for the average in Theorem 10.
 
 ```sh
 python3 check_four_points.py

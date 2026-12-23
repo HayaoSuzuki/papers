@@ -13,258 +13,226 @@ noncomputable section
 namespace MasterThesis.FlowRounding
 open Finset Real
 
-/-- One tangent works for the two choices of c, k, H in Theorem 10.
-The argument s is the square of the surviving vertex mass. -/
-theorem tangent {c k H s Q P : ℝ} (hk : 0 ≤ k) (hH : 0 < H) (hs : 0 < s)
-    (hq : 0 < Q) (hp : 0 < P) :
-    Q*(c+k*log (s/(H*Q))) ≤ (c-k+k*log (1/(H*P)))*Q+k*P*s := by
-  have pos : 0 < P*s/Q := by positivity
-  have h := log_le_sub_one_of_pos pos
-  have id : s/(H*Q) = 1/(H*P) * (P*s/Q) := by field_simp
-  have cost := mul_le_mul_of_nonneg_left h hq.le
-  rw [mul_sub,mul_div_cancel₀ _ hq.ne'] at cost
-  rw [id, log_mul (by positivity) pos.ne']
-  linarith only [mul_le_mul_of_nonneg_left cost hk]
-
-theorem cut_expansion {a P R b B E : ℝ}
+/-- Deleting one vertex bounds the mean incident cover length. -/
+theorem mean_length {a P R x d L B : ℝ}
+    (hx : 0 < x) (hu : x ≤ 1) (hr : 0 ≤ R)
     (bad : a*P+R < B)
-    (split : B ≤ a*P+R*(b^2+(1-b)^2)+E/2) :
-    4*R*b*(1-b) < E := by linarith
+    (extend : B ≤ a*(P-x*L)+R*(1-x)^2+x*d/2) :
+    2*a*L < d := by
+  apply lt_of_mul_lt_mul_left _ hx.le
+  have h := mul_nonneg hr (mul_nonneg hx.le (show 0 ≤ 2-x by linarith))
+  linarith only [h, bad, extend]
 
-/-- Applies to an ordinary bipartite ball (V = 0) or to a metric
-ball with interval mass V and half the boundary point capacity v. -/
 theorem ball_expansion {a P R b B V v : ℝ}
     (bad : a*P+R < B)
     (split : B ≤ v+a*(P-V)+R*(1-b)^2) :
     a*V+R*b*(2-b) < v := by linarith
 
-theorem neighborhood_mass {m x R : ℝ} (hx : 0 ≤ x) (hr : 0 ≤ R) (small : R ≤ 6/125)
-    (size : m ≤ 1) (ball : x+2*R*(2-x) ≤ m) : 7*R ≤ m*(2-m) := by
-  have h : 4*R ≤ m := by nlinarith
-  have h1 := mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 2-m-4*R by linarith)
-  nlinarith
+/-- Transpose the incidence relation between vertices and points of the
+cover metric. On each interval of a common subdivision it is constant. -/
+theorem swap_mass {ι V : Type*} (O : Finset ι) (U : Finset V)
+    (μ : ι → ℝ) (x : V → ℝ) (inside : ι → V → ℝ) :
+    ∑ o ∈ O, μ o * (∑ v ∈ U, x v * inside o v) =
+      ∑ v ∈ U, x v * (∑ o ∈ O, μ o * inside o v) := by
+  simp only [mul_sum]
+  rw [sum_comm]
+  exact sum_congr rfl fun v _ => sum_congr rfl fun o _ => mul_left_comm _ _ _
 
-theorem neighborhood_contradiction {L P a : ℝ} (hp : 0 < P) (small : P ≤ 1/25)
-    (value : L = log (1/P)) (slope : a = (4+6*L)/5)
-    (growth : 7*(6/5)^2*P*(exp (a-2)-1) ≤ a) : False := by
-  have hL : 0 ≤ L :=
-    value.symm ▸ log_nonneg (show 1 ≤ 1/P by field_simp; linarith)
-  have h : 3/5 < exp (-(1/2)) := by
-    rw [exp_neg,lt_inv_comm₀ (by norm_num) (exp_pos _)]
-    have eq : exp (1/2)^2 = exp 1 := by
-      rw [sq,← exp_add]
-      norm_num
-    nlinarith [exp_one_lt_d9]
-  have low : 3/5*(3/10+L/5) ≤ P*exp (a-2) := by
-    have id : P = exp (-L) := by
-      rw [value,exp_neg,exp_log (by positivity)]
-      simp
-    rw [id, ← exp_add, show -L+(a-2) = -(1/2)+(L/5-7/10) by linarith, exp_add]
-    exact mul_le_mul h.le (by linarith [add_one_le_exp (L/5-7/10)])
-      (by linarith) (exp_pos _).le
-  linarith only [small,low,growth,slope,hL]
-
-/-- The two consecutive layer sizes, retaining the middle cumulative mass. -/
-theorem layers {x y z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) :
-    (y-x)*(z-y) ≤ y*(√z-√x)^2 := by
-  have h := sq_nonneg (y-√x*√z)
-  rw [sub_sq, mul_pow, sq_sqrt hx, sq_sqrt hz] at h
-  rw [sub_sq, sq_sqrt hz, sq_sqrt hx]
-  linarith only [h]
-
-theorem rounded_radius {g : ℕ} (hg : 9 ≤ g) :
-    let s := 2*((g+15)/16)
-    g ≤ 8*s ∧ 4*s ≤ g ∧
-    (g ≤ 15 → s = 2) ∧ (17 ≤ g → 8*s ≤ g+15) := by
-  dsimp
-  omega
-
-/-- The product s*d with d = (g+3)/2 - 2s. -/
-theorem distance_product {g s d : ℝ} (defd : d = (g+3)/2-2*s)
-    (cases : (9 ≤ g ∧ g ≤ 15 ∧ s = 2) ∨
-             (17 ≤ g ∧ g ≤ 8*s ∧ 8*s ≤ g+15)) :
-    g^2/37 ≤ s*d := by
-  rw [defd]
-  rcases cases with ⟨lo,hi,rfl⟩|⟨lo,l,r⟩
-  · nlinarith [mul_nonneg (sub_nonneg.mpr lo) (sub_nonneg.mpr hi)]
-  · have t := mul_nonneg (sub_nonneg.mpr l) (sub_nonneg.mpr r)
-    nlinarith only [lo,t,l,r,sq_nonneg (g-17)]
-
-theorem side_mass {z m b : ℝ} (nonneg : 0 ≤ z) (small : z ≤ 1/16)
-    (seed : 2*z*(2-m) ≤ m) (side : m ≤ b) (half : b ≤ 1/2) :
-    11*z/4 ≤ b*(1-b) := by
-  have h : 32*z/9 ≤ b := by
-    have hm : 0 ≤ m := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_right small hm]
-  have lin : 32*z/9 ≤ 2/9 := by linarith
-  have m1 := mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 1-b-32*z/9 by linarith)
-  have m2 := mul_le_mul_of_nonneg_left lin nonneg
-  linarith only [nonneg,m1,m2]
-
-/-- Translate the two geometric bounds into the required flow capacities. -/
-theorem flow_scale {g s d J p : ℝ} (hg : 0 < g)
-    (lower : g/8 ≤ s) (sep : g^2/37 ≤ s*d)
-    (capacity : 44*p^2*s^2/g^4 ≤ J) :
-    p^2/32 ≤ d^2*J ∧ 11*p^2/16 ≤ g^2*J := by
+/-- Bound the two sums over vertices using the packing through each vertex. -/
+theorem loads {ι : Type*} (I : Finset ι) (x d h L : ι → ℝ) {P : ℝ}
+    (hd : ∀ i ∈ I, 0 < d i) (hl : ∀ i ∈ I, 0 ≤ L i)
+    (cap : ∀ i ∈ I, h i ≤ x i * d i / 2)
+    (unit : ∑ i ∈ I, x i = 1) (cost : ∑ i ∈ I, x i * L i = 2*P) :
+    (∑ i ∈ I, h i / d i) ≤ 1/2 ∧ (∑ i ∈ I, h i / d i * L i) ≤ P := by
+  have bound (i) (hi : i ∈ I) : h i / d i ≤ x i / 2 := by
+    rw [div_le_iff₀ (hd i hi)]
+    linarith only [cap i hi]
   constructor
-  · apply le_trans _ (mul_le_mul_of_nonneg_left capacity (sq_nonneg d))
-    have h := pow_le_pow_left₀ (by positivity) sep 2
-    field_simp
-    linarith only [mul_le_mul_of_nonneg_right h (sq_nonneg p),mul_nonneg
-      (sq_nonneg p) (show 0 ≤ g^4 by positivity)]
-  · apply le_trans _ (mul_le_mul_of_nonneg_left capacity (sq_nonneg g))
-    have h := pow_le_pow_left₀ (by positivity) lower 2
-    field_simp
-    linarith only [mul_le_mul_of_nonneg_right h (sq_nonneg p)]
+  · refine (sum_le_sum bound).trans ?_
+    simp only [div_eq_mul_inv, ← sum_mul, unit, le_refl]
+  · have step (i) (hi : i ∈ I) : h i / d i * L i ≤ x i * L i / 2 := by
+      linarith only [mul_le_mul_of_nonneg_right (bound i hi) (hl i hi)]
+    refine (sum_le_sum step).trans ?_
+    simp only [div_eq_mul_inv, ← sum_mul, cost]
+    linarith
 
-/-- Weighted Cauchy bound for first crossings. h is outgoing selected
-flow, and w is the total forward neighbor weight. -/
-theorem crossings {ι : Type*} (I : Finset ι) (x h w : ι → ℝ)
-    (pos : ∀ i ∈ I, 0 < x i) (nonneg : ∀ i ∈ I, 0 ≤ h i)
-    (mass : ∑ i ∈ I, x i ≤ 1) (cap : ∀ i ∈ I, h i ≤ x i*w i) :
-    (∑ i ∈ I, h i)^2 ≤ ∑ i ∈ I, h i*w i := by
-  let H := ∑ i ∈ I, h i
-  have each (i) (hi : i ∈ I) :
-      2*H*h i ≤ H^2*x i+h i*w i := by
-    apply le_of_mul_le_mul_left _ (pos i hi)
-    linarith only [sq_nonneg (H*x i-h i),
-      mul_le_mul_of_nonneg_left (cap i hi) (nonneg i hi)]
-  have tot := sum_le_sum each
-  rw [sum_add_distrib, ← mul_sum, ← mul_sum] at tot
-  change 2*H*H ≤ _ at tot
-  change H^2 ≤ _
-  linarith only [tot,mul_le_mul_of_nonneg_left mass (sq_nonneg H)]
+/-- The index set consists of pairs (packed cycle, vertex on the cycle).
+Here w = λ / d, Y = y d, and k is the mean available arc length. -/
+theorem starting_mass {ι : Type*} (I : Finset ι) (w Y k : ι → ℝ)
+    {g a P t f : ℝ} (hg : 0 < g) (hp : 0 < P)
+    (ht : 0 ≤ t) (hf : 0 ≤ f)
+    (hw : ∀ i ∈ I, 0 ≤ w i)
+    (hk : ∀ i ∈ I, max (t-1/a) 0 ≤ k i ∧ k i ≤ t)
+    (cap : ∑ i ∈ I, w i ≤ 1/2)
+    (mass : ∑ i ∈ I, w i * Y i = g*P)
+    (loss : ∑ i ∈ I, w i * Y i * (t-k i) ≤ 2*P)
+    (arcs : ∑ i ∈ I, w i * (Y i)^2 * k i ≤ 2*P*f) :
+    g^2*P * max (t-min (1/a) (4/g)) 0 ≤ f := by
+  have point (i) (hi : i ∈ I) :
+      4*g*P * (w i * Y i) - 4*g^2*P^2 * w i ≤ w i * (Y i)^2 := by
+    linarith only [mul_nonneg (hw i hi) (sq_nonneg (Y i-2*g*P))]
+  have moment : 2*g^2*P^2 ≤ ∑ i ∈ I, w i * (Y i)^2 := by
+    have h := sum_le_sum point
+    rw [sum_sub_distrib, ← mul_sum, ← mul_sum, mass] at h
+    linarith only [h,mul_le_mul_of_nonneg_left cap (show 0 ≤ 4*g^2*P^2 by positivity)]
+  have localBound : g^2*P * max (t-1/a) 0 ≤ f := by
+    have step (i) (hi : i ∈ I) :=
+      mul_le_mul_of_nonneg_left (hk i hi).1 (mul_nonneg (hw i hi) (sq_nonneg (Y i)))
+    have h := (sum_le_sum step).trans arcs
+    rw [← sum_mul] at h
+    apply le_of_mul_le_mul_left _ (show 0 < 2*P by positivity)
+    linarith only [h,mul_le_mul_of_nonneg_right moment (le_max_right (t-1/a) 0)]
+  have globalBound : g^2*P * (t-4/g) ≤ f := by
+    have step (i) (hi : i ∈ I) :
+        4*g*P * (w i * Y i * k i) - (4*g^2*P^2*t) * w i ≤
+          w i * (Y i)^2 * k i := by
+      have pos := (le_max_right (t-1/a) 0).trans (hk i hi).1
+      linarith only [mul_le_mul_of_nonneg_right (point i hi) pos,
+        mul_le_mul_of_nonneg_left (hk i hi).2
+          (show 0 ≤ 4*g^2*P^2*w i from mul_nonneg (by positivity) (hw i hi))]
+    have h := (sum_le_sum step).trans arcs
+    rw [sum_sub_distrib, ← mul_sum, ← mul_sum] at h
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, mass] at loss
+    rw [show g^2*P * (t-4/g) = g^2*P*t-4*g*P by field_simp]
+    apply le_of_mul_le_mul_left _ (show 0 < 2*P by positivity)
+    linarith only [h, mul_le_mul_of_nonneg_left loss (show 0 ≤ 4*g*P by positivity),
+      mul_le_mul_of_nonneg_left cap (show 0 ≤ 4*g^2*P^2*t by positivity)]
+  rcases le_total (1/a) (4/g) with h|h
+  · rwa [min_eq_left h]
+  · rw [min_eq_right h]
+    rcases le_total (t-4/g) 0 with h0|h0
+    · rwa [max_eq_right h0, mul_zero]
+    · rwa [max_eq_left h0]
 
-/-- Sum the path bounds after grouping the selected tails. -/
-theorem group_sum {ι : Type*} (I : Finset ι) (f L w : ι → ℝ)
-    {J a P M : ℝ} (ha : 0 ≤ a) (hm : 0 ≤ M) (flow : ∑ i ∈ I, f i = J)
-    (pos : ∀ i ∈ I, 0 ≤ f i) (cost : ∑ i ∈ I, f i*L i ≤ P)
-    (groups : ∀ i ∈ I, w i ≤ (1+2*a*L i)*M) :
-    ∑ i ∈ I, f i*w i ≤ M*(J+2*a*P) := by
-  calc
-    _ ≤ ∑ i ∈ I, (M*f i+M*(2*a)*(f i*L i)) := by
-      refine sum_le_sum (fun i hi => ?_)
-      linarith only [mul_le_mul_of_nonneg_left (groups i hi) (pos i hi)]
-    _ ≤ _ := by
-      rw [sum_add_distrib, ← mul_sum, ← mul_sum, flow]
-      linarith only [mul_le_mul_of_nonneg_left cost (show 0 ≤ M*(2*a) by positivity)]
+/-- At the switching radius T the estimate on f propagates up to radius 1. -/
+theorem propagation {p a q fT f₁ : ℝ} (ha : 0 < a) (start : p/a ≤ fT)
+    (growth : fT * exp q ≤ f₁) (bound : f₁ ≤ 1) : p ≤ a * exp (-q) := by
+  have h := (mul_le_mul_of_nonneg_right start (exp_pos q).le).trans (growth.trans bound)
+  rw [exp_neg]
+  field_simp at h ⊢
+  exact h
 
-/-- Transfer from total crossing capacity to the mass of one metric ball. -/
-theorem metric_mass {p g J d P a M : ℝ} (hp : 0 < p) (hg : 0 < g)
-    (hj : 0 < J) (ha : 0 ≤ a) (hm : 0 ≤ M) (norm : p = g^2*P)
-    (sep : p^2/32 ≤ d^2*J) (large : 11*p^2/16 ≤ g^2*J)
-    (paths : (d*J)^2 ≤ M*(J+2*a*P)) :
-    p^2 ≤ 32*M*(1+32*a/(11*p)) := by
-  have ratio : P ≤ J*(16/(11*p)) := by
-    apply le_of_mul_le_mul_left _ (show 0 < g^2 by positivity)
-    rw [← norm]
-    field_simp
-    linarith only [large]
-  apply le_of_mul_le_mul_left _ hj
-  have bound := mul_le_mul_of_nonneg_left ratio
-    (show 0 ≤ M*(2*a) by positivity)
-  rw [div_eq_mul_inv (32*a)]
-  rw [div_eq_mul_inv 16] at bound
-  linarith only [paths,bound,mul_le_mul_of_nonneg_left sep hj.le]
+private theorem exp_two : 7.38 < exp 2 := by
+  rw [show (2:ℝ) = (2:ℕ)*1 by norm_num, exp_nat_mul]
+  exact lt_of_lt_of_le (by norm_num) (pow_le_pow_left₀ (by norm_num) exp_one_gt_d9.le 2)
 
-theorem exp_eight : (2905:ℝ) < exp 8 := by
-  rw [show (8:ℝ) = (8:ℕ)*1 by norm_num,exp_nat_mul]
-  apply lt_of_lt_of_le _ (pow_le_pow_left₀ (by norm_num) exp_one_gt_d9.le 8)
-  norm_num
+private theorem exp_half : 1.648 < exp (1/2) := by
+  have h : exp (1/2)^2 = exp 1 := by rw [sq, ← exp_add]; norm_num
+  nlinarith [exp_one_gt_d9, exp_pos (1/2)]
 
-/-- The cancellation of p^4 is exact. -/
-theorem scale_exp {p a : ℝ} (hp : 0 < p) (slope : a = 11+4*log (1/p)) :
-    p^4 * exp (a-3) = exp 8 := by
-  rw [show a-3 = 8+(4:ℕ)*log (1/p) by rw [slope]; norm_num; ring,
-      exp_add,exp_nat_mul,exp_log (by positivity)]
-  field_simp
+private theorem exp_five_halves : 11 < exp (5/2) := by
+  rw [show (5/2:ℝ) = 2 + 1/2 by norm_num, exp_add]
+  exact lt_of_lt_of_le (by norm_num)
+    (mul_le_mul exp_two.le exp_half.le (by norm_num) (exp_pos _).le)
 
-theorem slope_bound {p a : ℝ} (hp : 0 < p) (unit : p ≤ 1)
-    (slope : a = 11+4*log (1/p)) : a*√p ≤ 11 := by
-  have hs : 0 < √p := sqrt_pos.2 hp
-  have he : log (1/p) = 2*log (1/√p) := by
-    rw [show 1/p = (1/√p)^2 by rw [div_pow,sq_sqrt hp.le]; norm_num, log_pow]
-    norm_num
-  have h := mul_le_mul_of_nonneg_right
-    (log_le_sub_one_of_pos (show 0 < 1/√p by positivity)) hs.le
-  rw [sub_mul,div_mul_cancel₀ _ hs.ne'] at h
-  have small : √p ≤ 1 := by nlinarith [sq_sqrt hp.le]
-  rw [slope,he]
+private theorem exp_three : 20.08 < exp 3 := by
+  rw [show (3:ℝ) = (3:ℕ)*1 by norm_num, exp_nat_mul]
+  exact lt_of_lt_of_le (by norm_num) (pow_le_pow_left₀ (by norm_num) exp_one_gt_d9.le 3)
+
+private theorem exp_seven_halves : 33 < exp (7/2) := by
+  rw [show (7/2:ℝ) = 3 + 1/2 by norm_num, exp_add]
+  exact lt_of_lt_of_le (by norm_num)
+    (mul_le_mul exp_three.le exp_half.le (by norm_num) (exp_pos _).le)
+
+/-- The two choices of δ give the bound on every early ball.
+The tangent of the exponential is taken at the left endpoint. -/
+theorem early_bound {q δ : ℝ}
+    (range : (3 ≤ q ∧ δ = 1/2) ∨ (7/2 ≤ q ∧ δ = 2/3)) :
+    q+exp 1-2+δ*(exp 1-1) ≤ (1-δ^2)*(exp (q-1)-1) := by
+  rcases range with ⟨lo,rfl⟩|⟨lo,rfl⟩
+  · have h := mul_le_mul exp_two.le (add_one_le_exp (q-3))
+      (by linarith) (exp_pos _).le
+    rw [← exp_add, show 2+(q-3) = q-1 by ring] at h
+    linarith only [h,lo,exp_one_lt_d9]
+  · have h := mul_le_mul exp_five_halves.le (add_one_le_exp (q-7/2))
+      (by linarith) (exp_pos _).le
+    rw [← exp_add, show 5/2+(q-7/2) = q-1 by ring] at h
+    linarith only [h,lo,exp_one_lt_d9]
+
+theorem early_mass {b q δ : ℝ} (hb : b ≤ 1)
+    (range : (3 ≤ q ∧ δ = 1/2) ∨ (7/2 ≤ q ∧ δ = 2/3))
+    (growth : b*(2-b)*(exp (q-1)-1) ≤ q+exp 1-2+δ*(exp 1-1)) :
+    b ≤ 1-δ := by
+  have hq : 3 ≤ q := by rcases range with h|h <;> linarith [h.1]
+  have e : 0 < exp (q-1)-1 := by linarith [add_one_le_exp (q-1)]
+  have h := le_of_mul_le_mul_right (growth.trans (early_bound range)) e
+  by_contra! bad
+  nlinarith [mul_pos (show 0 < δ-(1-b) by linarith) (show 0 < δ+(1-b) by linarith)]
+
+/-- Substitute the residual term r in the integrated lower bound. -/
+theorem contradiction {a g q δ P p r : ℝ} (ha : 0 < a) (hg : 0 < g)
+    (hd : 0 < q+exp 1-2+δ*(exp 1-1)) (norm : p = g^2*P)
+    (residual : r = a^2 * exp (-q)/(q+exp 1-2+δ*(exp 1-1)))
+    (growth : r/g^2*p*exp q/a^2 * ((1+δ)*(exp 1-2)+q+δ) < P) : False := by
+  rw [show (1+δ)*(exp 1-2)+q+δ = q+exp 1-2+δ*(exp 1-1) by ring,
+    residual, exp_neg, norm] at growth
+  field_simp at growth
   linarith
 
-/-- After integrating the growth inequality no parameters can satisfy
-both the flow lower bound and the metric upper bound. -/
-theorem contradiction {p a M : ℝ} (hp : 0 < p) (hu : p ≤ 1)
-    (slope : a = 11+4*log (1/p))
-    (mass : p^2 ≤ 32*M*(1+32*a/(11*p)))
-    (growth : 4*M*(exp (a-3)-1) ≤ a) : False := by
-  have ha : 11 ≤ a := by
-    have h := log_nonneg (show 1 ≤ 1/p by field_simp; linarith)
-    linarith
-  have ha0 : 0 ≤ a := by linarith
-  have he : 0 ≤ exp (a-3)-1 := by
-    linarith [add_one_le_exp (a-3)]
-  have b := mul_le_mul_of_nonneg_left mass he
-  have c := mul_le_mul_of_nonneg_right growth
-    (show 0 ≤ 1+32*a/(11*p) by positivity)
-  have key : exp 8 ≤ p^4+8*a*p^2+256/11*a^2*p := by
-    have h1 : p^2*(exp (a-3)-1) ≤ 8*a*(1+32*a/(11*p)) := by
-      linarith only [b,c]
-    rw [← scale_exp hp slope]
-    field_simp at h1
-    linarith only [mul_le_mul_of_nonneg_right h1 hp.le]
-  have sq := pow_le_pow_left₀ (by positivity) (slope_bound hp hu slope) 2
-  rw [mul_pow,sq_sqrt hp.le] at sq
-  have low : p^2 ≤ √p := by
-    nlinarith [sq_sqrt hp.le,sqrt_nonneg p,
-      mul_le_mul_of_nonneg_left hu hp.le]
-  have tiny := pow_le_pow_left₀ hp.le hu 4
-  linarith only [key,exp_eight,sq,tiny,slope_bound hp hu slope,
-    mul_le_mul_of_nonneg_left low ha0]
 
-/-- A tangent at 1/29 avoids any appeal to numerical logarithms. -/
-theorem small_packing {p : ℝ} (hp : 0 < p) (small : p ≤ 1/29) :
-    p*(15+4*log (1/p)) < 1 := by
-  have hlog : log 29 < 7/2 := by
-    have b : (29:ℝ)^2 < exp 7 := by
-      rw [show (7:ℝ) = (7:ℕ)*1 by norm_num,exp_nat_mul]
-      apply lt_of_lt_of_le _ (pow_le_pow_left₀ (by norm_num) exp_one_gt_d9.le 7)
-      norm_num
-    have hl := (log_lt_iff_lt_exp (by norm_num : 0 < (29:ℝ)^2)).mpr b
-    rw [log_pow] at hl
-    norm_num at hl
+theorem small_packing {p : ℝ} (size : p ≤ 3/20) :
+    11/2*p + (11/2)^2*exp (-(7/2))/(7/2+exp 1-2+2/3*(exp 1-1)) < 1 := by
+  have hD : 21/4 < 7/2+exp 1-2+2/3*(exp 1-1) := by linarith [exp_one_gt_d9]
+  have he : exp (-(7/2)) < 1/33 := by
+    rw [exp_neg, one_div]
+    exact (inv_lt_inv₀ (exp_pos _) (by norm_num)).mpr exp_seven_halves
+  have h : (11/2)^2*exp (-(7/2))/(7/2+exp 1-2+2/3*(exp 1-1)) < 7/40 := by
+    rw [div_lt_iff₀ (by linarith)]
     linarith
-  have h := mul_le_mul_of_nonneg_right
-    (log_le_sub_one_of_pos (show 0 < (1/29)/p by positivity)) hp.le
-  rw [sub_mul,div_mul_cancel₀ _ hp.ne'] at h
-  have e : log (1/p) = log 29+log ((1/29)/p) := by
-    rw [← log_mul (by norm_num) (by positivity)]
-    congr 1
-    field_simp
-  rw [e]
-  linarith only [h,small,mul_lt_mul_of_pos_right hlog hp]
+  linarith only [h, size]
 
-/-- The second threshold in the manuscript, at g = 23. -/
-theorem example_23 {p : ℝ} (hp : 0 < p) (size : p ≤ 1/13) :
-    p*(2+6/5*log (23^2/p)) < 1 := by
-  have hlog : log (13*23^2) < 9 := by
-    rw [log_lt_iff_lt_exp (by norm_num), show (9:ℝ) = (9:ℕ)*1 by norm_num, exp_nat_mul]
-    apply lt_of_lt_of_le _ (pow_le_pow_left₀ (by norm_num) exp_one_gt_d9.le 9)
-    norm_num
-  have h := mul_le_mul_of_nonneg_right
-    (log_le_sub_one_of_pos (show 0 < (1/13)/p by positivity)) hp.le
-  rw [sub_mul,div_mul_cancel₀ _ hp.ne'] at h
-  have e : log (23^2/p) = log (13*23^2)+log ((1/13)/p) := by
-    rw [← log_mul (by norm_num) (by positivity)]
-    congr 1
+theorem large_girth {p a : ℝ} (ha : 0 < a) (size : p ≤ 1/a-a/91) :
+    a*p+a^2*exp (-3)/(3+exp 1-2+1/2*(exp 1-1)) < 1 := by
+  have hD : 91/20 < 3+exp 1-2+1/2*(exp 1-1) := by linarith [exp_one_gt_d9]
+  have he : exp (-3) < 1/20 := by
+    rw [exp_neg, one_div]
+    exact (inv_lt_inv₀ (exp_pos _) (by norm_num)).mpr (by linarith [exp_three])
+  have h : a^2*exp (-3)/(3+exp 1-2+1/2*(exp 1-1)) < a^2/91 := by
+    rw [div_lt_iff₀ (by linarith)]
+    linarith only [mul_lt_mul_of_pos_left he (show 0 < a^2 by positivity),
+      mul_lt_mul_of_pos_left hD (show 0 < a^2 by positivity)]
+  have h1 := mul_le_mul_of_nonneg_left size ha.le
+  rw [mul_sub, mul_one_div, div_self ha.ne'] at h1
+  linarith only [h,h1]
+
+theorem thresholds {g p : ℝ} (caseG : (31 ≤ g ∧ p ≤ 1/6) ∨ (201 ≤ g ∧ p ≤ 1/5)) :
+    let a := 4*g/(g-4)
+    4+4*a/g = a ∧ p ≤ 1/a-a/91 := by
+  have hg : 31 ≤ g := by rcases caseG with h|h <;> linarith [h.1]
+  have hg0 : 0 < g := by linarith
+  have hg4 : 0 < g-4 := by linarith
+  dsimp
+  constructor
+  · field_simp
+    ring
+  · rcases caseG with ⟨lo,hp⟩|⟨lo,hp⟩
+    · apply hp.trans
+      field_simp
+      nlinarith [sq_nonneg (g-31)]
+    · apply hp.trans
+      field_simp
+      nlinarith [sq_nonneg (g-201)]
+
+/-- The parameter choice for the logarithmic estimate of Theorem 10. -/
+theorem log_residual {a p L : ℝ} (hp : 0 < p) (hu : p ≤ 1)
+    (hl : L = log (1/p)) (slope : a = 11/2+L+log (1+L/4)) :
+    11/2 ≤ a ∧ a^2 * exp (-(a-2)) / (a-2+exp 1-2+2/3*(exp 1-1)) < p*(7/40) := by
+  have hn : 0 ≤ L := by rw [hl]; exact log_nonneg (by field_simp; linarith)
+  have ht : 0 < 1+L/4 := by positivity
+  have ha : 11/2 ≤ a := by linarith [log_nonneg (show 1 ≤ 1+L/4 by linarith)]
+  have ha0 : 0 < a := by linarith
+  have ha1 : a ≤ 11/2 * (1+L/4) := by linarith [log_le_sub_one_of_pos ht]
+  have hD : 21*a/22 ≤ a-2+exp 1-2+2/3*(exp 1-1) := by linarith [exp_one_gt_d9]
+  have ex : exp (-(a-2)) = p / (exp (7/2) * (1+L/4)) := by
+    rw [exp_neg, show a-2 = L+(7/2+log (1+L/4)) by linarith, exp_add,
+      exp_add, show exp L = 1/p by rw [hl, exp_log (by positivity)], exp_log ht]
     field_simp
-  rw [e]
-  have ub : p*log (13*23^2) < p*9 := mul_lt_mul_of_pos_left hlog hp
-  calc
-    _ = 2*p+6/5*(p*log (13*23^2)+log ((1/13)/p)*p) := by ring
-    _ < 2*p+6/5*(p*9+(1/13-1*p)) := by
-      exact add_lt_add_right (mul_lt_mul_of_pos_left (add_lt_add_of_lt_of_le ub h)
-        (by norm_num)) _
-    _ < 1 := by linarith only [size]
+  refine ⟨ha, ?_⟩
+  rw [ex, div_lt_iff₀ (by linarith)]
+  apply lt_of_lt_of_le _ (mul_le_mul_of_nonneg_left hD (by positivity : 0 ≤ p*(7/40)))
+  have h := mul_lt_mul_of_pos_right exp_seven_halves ht
+  have aux : a*40*22 < 7*21*(exp (7/2)*(1+L/4)) := by linarith
+  field_simp
+  linarith only [aux]
 
 end MasterThesis.FlowRounding

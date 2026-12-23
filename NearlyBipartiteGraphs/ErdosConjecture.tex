@@ -37,9 +37,9 @@ $g$, using a cover defined by reciprocal degrees. This proves the
 edge-deletion bound for graphs with no odd $K_5$ signed minor.
 Writing $p$ for the maximum fractional packing value with unit
 edge capacities divided by $n^2/g^2$, we prove the edge-deletion
-bound when $p\le1/29$ and, for $g\ge7$, when $p\ge1-1/(20g)$.
-The small-packing result follows from a logarithmic bound on the
-ratio of the integral and fractional costs.
+bound when $p\le3/20$ and, for $g\ge7$, when $p\ge1-1/(20g)$.
+The first range extends to $1/6$ for $g\ge31$ and to $1/5$ for
+$g\ge201$. The proof averages metric balls over packed cycles.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -151,9 +151,9 @@ blow-ups of $C_g$ whose parts have weight $1/g$ each.
 For $x_v=1/n$, multiplying $P_x$ by $n^2$ gives the packing value
 with unit edge capacities. Thus Theorem~\ref{thm:degrees} gives
 the conjectured bound for the fractional problem.
-For $p=g^2P_x>0$, Theorem~\ref{thm:round} gives
-$B_x/P_x\le15+4\log(1/p)$. We also show that this dependence on
-$p$ is optimal up to a constant factor as $p\to0$.
+For $p=g^2P_x>0$ and $L=\log(1/p)$, Theorem~\ref{thm:round}
+gives $B_x/P_x\le L+\log L+O(1)$ as $p\to0$. We give examples
+with $B_x/P_x\ge L/45$.
 
 \paragraph{Relation to known bounds.}
 Koml\'os~\cite{komlos1997covering} proved an upper bound of order
@@ -592,8 +592,8 @@ the resulting cycles saturates each edge.
 Theorem~\ref{thm:degrees} gives a cut if $P_x=B_x$. We also obtain
 a cut when $P_x$ is large, by finding a $g$-cycle on which almost
 all vertices have two neighbors. For small $P_x$ we bound the
-ratio $B_x/P_x$ by combining a flow in the ordinary graph with
-a cut in the fractional cover metric.
+ratio $B_x/P_x$ by averaging cuts in the cover metric over the
+cycles of an optimal packing.
 
 \subsection{Integral covers}
 
@@ -874,200 +874,191 @@ We next bound the loss of integrality in terms of the fraction
 of the packing bound attained. Throughout, $\log$ is natural.
 
 \begin{theorem}\label{thm:round}
-Let $F$ have odd girth at least an odd $g\ge5$, let $x$ be positive
-vertex weights of sum one, and put $p=g^2P_x$. For $0<p\le1$,
+Let $F$ have odd girth at least an odd $g\ge5$ and let $x$ be
+positive vertex weights of sum one. Put $p=g^2P_x$. If $p>0$,
+then with $L=\log(1/p)$ we have
 \begin{equation}\label{eq:rounded}
- B_x\le P_x\min\left\{2+\tfrac65\log(1/P_x),
-                       15+4\log(1/p)\right\}.
+ \frac{B_x}{P_x}<\frac{227}{40}+L+\log(1+L/4).
 \end{equation}
-In particular $p\le1/29$ implies $B_x<1/g^2$ for all $g$.
-For $g=23$ it suffices that $p\le1/13$.
+Moreover $B_x<1/g^2$ in each of the following ranges.
+\[
+ p\le\frac3{20},\qquad
+ g\ge31\ \text{and}\ p\le\frac16,\qquad
+ g\ge201\ \text{and}\ p\le\frac15 .
+\]
 \end{theorem}
 
-Both estimates use the region-growing method of Garg, Vazirani
-and Yannakakis~\cite{garg1996approximate}. The first starts the
-growth from a single neighborhood. To obtain a bound in terms
-of $p$ alone, we use a flow between sets far apart in the ordinary
-graph distance to find a large ball in the cover metric.
+We use the region-growing method of Garg, Vazirani and
+Yannakakis~\cite{garg1996approximate}. The choice of center is
+important. A uniform point on a random packed cycle samples
+the length measure of an optimal cover. This lets us estimate
+the same average in two ways. The cycle weights of
+Lemma~\ref{lem:walk} give a lower bound on the vertex weight
+in a small ball. Interchanging the center and the vertex then
+shows that this average must grow exponentially in a counterexample.
 
 \begin{proof}
-If $P_x=0$ the graph is bipartite. Otherwise $0<p\le1$ by
-Theorem~\ref{thm:degrees}. We prove each bound separately. Fix
-$(c,k,H)$ equal to $(2,6/5,1)$ or $(15,4,g^2)$, and suppose
-$B_x\le P_x(c+k\log(1/(HP_x)))$ fails. Choose a counterexample
-minimizing the number of vertices plus edges. Put $P=P_x$,
-$B=B_x$, $c_{vw}=x_vx_w$ and
+We first prove a family of affine bounds. Choose $q\ge3$ and $a$ with
 \[
- a=c-k+k\log(1/(HP)),\qquad R=kP .
+ a\ge q+1+\min\{1,4a/g\},\qquad a>0.
 \]
-Thus $B>aP+R$, and $a>2$ since $P\le1/25$ and $p\le1$. For any proper
-subgraph of total vertex weight $m$ and fractional packing value
+Set $\delta=1/2$ for $3\le q<7/2$ and $\delta=2/3$ for $q\ge7/2$.
+Our claim is
+\begin{equation}\label{eq:affine}
+ g^2 B_x\le ap+r,\qquad
+ r=\frac{a^2e^{-q}}{D},\qquad D=q+e-2+\delta(e-1).
+\end{equation}
+Fix $g,q,a$ and choose a counterexample minimizing the number
+of vertices plus edges. Write $P=P_x$, $R=r/g^2$, $c_{uv}=x_ux_v$.
+We have $P>0$, since otherwise $F$ is bipartite.
+On every proper subgraph of vertex weight $m$ and packing value
 $Q$ with the original capacities, the coloring cost is at most
-\begin{equation}\label{eq:tangent}
- Q\big(c+k\log(m^2/(HQ))\big)\le aQ+Rm^2 .
-\end{equation}
-Indeed, normalizing the weights divides both costs by $m^2$,
-so minimality gives the first bound. The second follows from $\log z\le z-1$ at
-$z=Pm^2/Q$. For $Q=0$ use zero cost directly.
+$aQ+Rm^2$. Indeed, normalizing its weights divides both costs
+by $m^2$ when $m>0$.
 
-\paragraph{Consequences for cuts.}
-Write $\partial S$ for the weight of the edges leaving a set $S$
-of weight $b=x(S)$. For $0<b<1$, color the two induced sides
-separately and reverse one coloring if necessary to pay at most
-half the boundary. The two packing values sum to at most $P$,
-since we may combine the two packings.
-By \eqref{eq:tangent},
-\begin{equation}\label{eq:expansion}
- \partial S>4Rb(1-b),\qquad
- \partial S>2Rb(2-b)\quad\text{if $F[S]$ is bipartite}.
-\end{equation}
-The second bound saves the whole cost on $S$. In particular $F$
-is connected. Fix optimal lengths $l_e$ in \eqref{eq:lp}.
-Removing $e$ leaves a fractional cover of cost $P-c_el_e$.
-By \eqref{eq:tangent}, adding $e$ back at cost at most $c_e$
-shows that
-\begin{equation}\label{eq:shortmetric}
- a l_e<1\qquad(e\in E(F)).
+Fix optimal lengths $l_{uv}$ in \eqref{eq:lp}. Write
+$L_v=\sum_{u\sim v}x_u l_{uv}$ and $d_v=\sum_{u\sim v}x_u$.
+Removing $v$ leaves a cover of cost $P-x_v L_v$. We can put
+$v$ back at cost at most $x_v d_v/2$, so
+\begin{equation}\label{eq:meanlength}
+ aP+R<B_x\le a(P-x_vL_v)+R(1-x_v)^2+x_vd_v/2,
+ \qquad 2aL_v<d_v .
 \end{equation}
 
-\paragraph{Growing a ball in the cover metric.}
-Use shortest-path distances with edge lengths $l_e$, allowing
-zero distances. Fix a vertex and regard each edge as an interval
-of length $l_e$ and density $c_e$. Let $V(t)$ be the mass of the
-intervals within distance $t/2$ of the vertex, $0\le t\le1$.
-This function is continuous and piecewise linear, with $V(1)\le P$.
-Exclude the finitely many radii hitting a vertex or an interior
-maximum on an edge. Let $b$ be the vertex weight inside. There
-is a coloring of cost at most
-\[
- V'(t)+a(P-V(t))+R(1-b)^2 .
-\]
-Indeed, the exterior has a cover of cost at most $P-V(t)$ and
-we use \eqref{eq:tangent} there. Color interior vertices by the
-parity of shortest paths to the center. An edge entirely inside
-the ball is satisfied, as otherwise there is an odd closed walk
-of length less than one. An edge cut once costs half its capacity
-on average over the two orientations of the interior. An edge
-cut twice costs at most its capacity. These charges sum to $V'(t)$,
-as detailed in Appendix~\ref{sec:power}.
-
-Thus $V'(t)>aV(t)+Rb(2-b)$. If the closed ball of radius $t_0/2$
-has vertex weight $M$ for some $0<t_0<1$, then $b\ge M$ for
-$t>t_0$. Integrating with factor $e^{-at}$ gives
+\paragraph{Growth from any point.}
+Regard each edge as an interval of length $l_{uv}$ and density
+$c_{uv}$. Write $\mu$ for this measure of total mass $P$. Use
+shortest-path distance, allowing zero lengths and infinite distances
+between components. For a center $o$ and $0\le t\le1$, write
+$b_o(t)$ for the vertex weight and $V_o(t)$ for the $\mu$-mass
+of the closed ball of radius $t/2$. Then $V_o(0)=0$, $V_o(1)\le P$,
+and $V_o$ is continuous and piecewise linear. We claim that, except
+at finitely many $t$,
 \begin{equation}\label{eq:growthmetric}
- aP\ge RM(2-M)\big(e^{a(1-t_0)}-1\big).
+ V'_o(t)>aV_o(t)+R b_o(t)(2-b_o(t)).
 \end{equation}
 
-\paragraph{Starting from one neighborhood.}
-Take $(c,k,H)=(2,6/5,1)$ and $t_0=2/a$.
-By \eqref{eq:shortmetric} the ball contains its center and all
-its neighbors. The singleton case of \eqref{eq:expansion} gives
-$M\ge x_v+2R(2-x_v)\ge4R$ at each center $v$.
-Since $R=6P/5\le6/125$, we have $M(2-M)\ge7R$. Write
-$L=\log(1/P)$, so $a=(4+6L)/5$. By \eqref{eq:growthmetric},
-\[
- e^{(L-6)/5}=P e^{a-2}\le P+\frac{a}{7k^2}
- \le \frac1{25}+\frac a{10}.
-\]
-But $e^{(L-6)/5}=e^{-1/2} e^{L/5-7/10}
-\ge(3/5)(3/10+L/5)>1/25+a/10$, a contradiction.
+The center may be inside an edge. Split that edge at $o$ for
+the purpose of measuring distances and assigning colors, giving
+its two pieces parities zero and one. All other edges have parity
+one. Every closed walk of odd parity still has length at least one,
+by decomposition into cycles. Exclude radii hitting vertices or
+interior maxima of the distance on any piece. Color interior
+vertices by the parity of shortest paths from $o$. This is
+well defined since two such paths have total length less than one.
+A piece wholly inside is satisfied, since the sum of its length
+and the distances to its ends is twice the maximum distance on
+the piece, hence less than one. This also satisfies every original
+edge wholly inside.
 
-\paragraph{A flow in the ordinary graph.}
-Now take $(c,k,H)=(15,4,g^2)$, so $R=4p/g^2$ and
-$a=11+4\log(1/p)\ge11$.
-We claim that two sets $A,B'$ at ordinary distance at least an
-integer $d\ge1$ admit a flow of value $J$ between them, with edge
-capacities $c_e$, such that
-\begin{equation}\label{eq:flowbounds}
- d^2J\ge p^2/32,\qquad g^2J\ge 11p^2/16 .
+Keep the exterior vertices and only the original edges entirely
+outside the ball. This is a proper subgraph even when the ball
+meets only the interior of the edge containing $o$. Its cover
+cost is at most $P-V_o(t)$. For each edge with ends on
+opposite sides we pay half its capacity on average under reversal
+of the interior colors. An edge partly inside with both ends on
+the same side has at least two boundary points, so we can pay
+its full capacity. Each boundary point contributes half the edge
+capacity to $V'_o(t)$. Thus
+\[
+ aP+R<B_x\le V'_o(t)+a(P-V_o(t))+R(1-b_o(t))^2,
+\]
+which proves \eqref{eq:growthmetric}.
+
+\paragraph{The same average seen from a cycle and from a vertex.}
+Choose an odd cycle $C$ with probability $\lambda_C/P$ from an
+optimal packing $(\lambda_C)$, then choose $o$ uniformly by
+arclength on $C$. By complementary slackness every such cycle
+has length one, and every edge of positive length is saturated.
+Consequently $o$ has law $\mu/P$. By symmetry of distance,
+\begin{equation}\label{eq:swapmass}
+ f(t):=\EE_o b_o(t)=\frac1P\sum_v x_v V_v(t).
 \end{equation}
-By max-flow min-cut we need only bound every separating cut.
-If $b\le1/2$ denotes the weight of its smaller side, we can use
-the first bound in \eqref{eq:expansion}.
+By \eqref{eq:growthmetric}, $e^{-at}V_v(t)$ is nondecreasing for
+each $v$. Hence $e^{-at}f(t)$ is nondecreasing, and $f(1)\le1$.
 
-For $g=5,7$ take the two disjoint neighborhoods of the ends of
-an edge and $d=1$. By the singleton case of \eqref{eq:expansion}
-each has weight at least $2R$. Hence
-$J\ge8R^2(1-2R)\ge (128\cdot17/25)p^2/g^4$, which suffices.
-
-For $g\ge9$ set $s=2\lceil g/16\rceil$. On a shortest odd cycle
-choose two vertices as far apart on the cycle as possible. Their
-graph distance is at least $(g-1)/2$, since a shorter path than
-both arcs would close an odd walk shorter than the cycle.
-Take the two balls of radius $s-1$ at these vertices. Put
-$d=(g+3)/2-2s$. We have
-\begin{equation}\label{eq:separation}
- g/8\le s\le g/4,\qquad sd\ge g^2/37 .
+We now show that
+\begin{equation}\label{eq:startmass}
+ f(t)\ge p\big(t-\min\{1/a,4/g\}\big)_+ ,
+ \qquad z_+=\max\{z,0\}.
 \end{equation}
-For $9\le g\le15$ use $s=2$. For $g\ge17$ the product $sd$
-is concave in $s$, and at the ends of $[g/8,(g+15)/8]$ it is
-$g(g+6)/32$ and $(g+15)(g-9)/32$ respectively.
-
-For the ball contained in the smaller side, let $b_j$ be the
-weight at distances less than $j$ from its center. Balls of
-radius at most $s-1$ are bipartite by the odd girth condition.
-For $0\le i\le s-2$ the boundary at radius $i$ lies between
-two consecutive layers. Thus
-\[
- 2R b_{i+1}(2-b_s)
- \le (b_{i+1}-b_i)(b_{i+2}-b_{i+1})
- \le b_{i+1}\big(\sqrt{b_{i+2}}-\sqrt{b_i}\big)^2 .
-\]
-The slack in the last inequality is
-$(b_{i+1}-\sqrt{b_i b_{i+2}})^2$. Taking square roots after
-cancellation and summing at even $i$ gives
-$b_s\ge Rs^2(2-b_s)/2$. With $z=p(s/g)^2\le1/16$ this implies
-\[
- b\ge b_s\ge\frac{4z}{1+2z}\ge\frac{32z}{9},\qquad
- b(1-b)\ge\frac{32z}{9}\frac79\ge\frac{11z}4 .
-\]
-Hence $J\ge44p^2s^2/g^4$, giving \eqref{eq:flowbounds}
-by \eqref{eq:separation}.
-
-\paragraph{Transferring the flow to the cover metric.}
-Let $M$ be the maximum vertex weight of a closed ball of radius
-$3/(2a)$ in the shortest-path metric with edge lengths $l_e$.
-Allow zero distances. Decompose the flow into paths $Q$ from
-$A$ to $B'$ of amounts $f_Q$, discarding circulations. For their
-metric lengths $L_Q$ we have
-$\sum_Q f_Q=J$ and $\sum_Q f_QL_Q\le P$.
-
-Use the ordinary distance layers from $A$. On each path select
-its first crossing from layer $i$ to layer $i+1$ for
-$i=0,\ldots,d-1$. For a vertex $v$ of layer $i<d$ let $h_v$ be
-the total flow of selected crossings out of $v$ and $w_v$ the
-weight of its neighbors in layer $i+1$. Thus
-$h_v\le x_vw_v$ and $\sum_v h_v=dJ$. Cauchy--Schwarz gives
-\[
- (dJ)^2\le \sum_v h_v^2/x_v
- \le\sum_v h_vw_v
- =\sum_Q f_Q\sum_{v\text{ selected on }Q}w_v .
-\]
-On a fixed path, group the selected tails according to the
-integer part of $2a$ times the metric length already traveled.
-There are at most $1+2aL_Q$ groups. All tails in one group lie
-within $1/(2a)$ of the first one. By \eqref{eq:shortmetric}
-their forward neighbors therefore lie in a single ball of radius
-$3/(2a)$. These neighbor sets are disjoint since they lie in
-different ordinary layers. Consequently
-\begin{equation}\label{eq:massflow}
- (dJ)^2\le M(J+2aP),\qquad
- M\ge\frac{p^2}{32(1+32a/(11p))}.
+On each sampled $C$ choose weights $y_{Cv}$ satisfying
+\eqref{eq:walkweights} with sum $g$. Use ones for $|C|=g$
+by Section~\ref{sec:neighbors}, and scale the weights of
+Lemma~\ref{lem:walk} down for longer cycles. Given $v\in C$
+and $u\sim v$, the shorter arc from $o$ to $v$ followed by $vu$
+has length at most $t/2$ with probability $(t-2l_{uv})_+$.
+For fixed $C,o,u$, the sum of $y_{Cv}^2$ over successful choices
+of $v$ is at most two. Hence
+\begin{equation}\label{eq:samplemass}
+ 2P f(t)\ge\sum_{C,v\in C}\lambda_C y_{Cv}^2 d_v k_v,\qquad
+ k_v=\frac1{d_v}\sum_{u\sim v}x_u(t-2l_{uv})_+ .
 \end{equation}
 
-Applying \eqref{eq:growthmetric} with $t_0=3/a$ gives
-$aP\ge RM(e^{a-3}-1)$. By \eqref{eq:massflow} and $R=4P$,
+In sums over pairs $(C,v)$ write $w=\lambda_C/d_v$, $Y=y_{Cv}d_v$.
+The total packing $h_v$ through $v$ is at most $x_vd_v/2$
+by the incident capacities. Thus
 \[
- e^8=p^4e^{a-3}
- \le p^4+8ap^2+\frac{256}{11}a^2p
- \le 1+88+2816=2905 .
+ \sum w\le\tfrac12,\qquad \sum wY=gP,\qquad
+ \sum wY(t-k_v)\le2\sum_v h_v L_v/d_v\le\sum_v x_v L_v=2P .
 \]
-Here $a\sqrt p\le11$ follows from $\log(1/\sqrt p)\le1/\sqrt p-1$.
-But $e^8>2905$, a contradiction. This proves \eqref{eq:rounded}.
-Finally $p(15+4\log(1/p))$ is increasing on $(0,1]$ and is
-less than one at $p=1/29$ since $\log 29<7/2$. The function
-$p(2+\tfrac65\log(g^2/p))$ is increasing there as well.
-For $g=23$ use $\log(13\cdot23^2)<9$ at $p=1/13$.
+Here $0\le t-k_v\le 2L_v/d_v$ and $y_{Cv}\le1$.
+Cauchy--Schwarz gives $\sum wY^2\ge 2g^2P^2$.
+By \eqref{eq:meanlength}, $k_v\ge(t-1/a)_+$, giving the first
+bound in \eqref{eq:startmass}. For the other, use
+$Y^2\ge4gPY-4g^2P^2$ and $k_v\le t$ to get
+\[
+ 2P f(t)\ge\sum wY^2 k_v
+ \ge 4gP(gPt-2P)-2g^2P^2t=2g^2P^2(t-4/g).
+\]
+
+\paragraph{Integrating the growth.}
+Put $s=1-(q+1)/a\ge\min\{1/a,4/g\}$ and $T=s+1/a=1-q/a$.
+At $T$ we have $f(T)\ge p/a$. Using \eqref{eq:swapmass} gives
+\begin{equation}\label{eq:propagate}
+ f(t)\ge(p/a)e^{a(t-T)}\quad(T\le t\le1),\qquad
+ p\le ae^{-q}.
+\end{equation}
+For every center and every $t\le T+1/a$, integrate
+\eqref{eq:growthmetric} from $t$ to $1$ using monotonicity of
+$b_o(2-b_o)$. With $b=b_o(t)$ this gives
+\[
+ b(2-b)(e^{q-1}-1)\le aP/R=ap/r\le D.
+\]
+In both ranges of $q$,
+$D\le(1-\delta^2)(e^{q-1}-1)$. Indeed the right side minus the
+left side increases with $q$ on each range. At $3$ and $7/2$
+the inequality follows from $2.718<e<2.719$. Thus $b\le1-\delta$ on this interval.
+
+Integrate \eqref{eq:growthmetric} from zero to one and average
+over $o$. Use $2-b_o(t)\ge1+\delta$ up to $T+1/a$ and
+$2-b_o(t)\ge1$ afterwards. On $[s,T]$ use $f(t)\ge p(t-s)$,
+and on $[T,1]$ use \eqref{eq:propagate}. We obtain
+\begin{align*}
+ P&>R\int_0^1 e^{a(1-t)}\EE_o[b_o(t)(2-b_o(t))]\,dt\\
+ &\ge \frac{Rp e^q}{a^2}
+  \left((1+\delta)\int_0^1 u e^{1-u}\,du+q+\delta\right)
+ =\frac{Rp e^q}{a^2}D=P.
+\end{align*}
+This contradiction proves \eqref{eq:affine}.
+
+\paragraph{Choosing the parameters.}
+For $q=7/2$ and $a=11/2$, we have $D>21/4$ and $e^{7/2}>33$,
+so $r<7/40$. This proves the first threshold. For $q=3$ take
+$a=4g/(g-4)$. Then $D>91/20$ and $e^3>20$, so the bound holds
+whenever
+\begin{equation}\label{eq:largegsmallp}
+ p\le 1/a-a/91=\frac{g-4}{4g}-\frac{4g}{91(g-4)} .
+\end{equation}
+The right side increases with $g$ and exceeds $1/6$ at $31$
+and $1/5$ at $201$.
+
+Finally take $a=11/2+L+\log(1+L/4)$ and $q=a-2$.
+Since $a\le(11/2)(1+L/4)$ and $D\ge a-1/4\ge21a/22$,
+\[
+ \frac rp\le \frac{22a}{21e^{7/2}(1+L/4)}<\frac7{40}.
+\]
+This gives \eqref{eq:rounded}.
 \end{proof}
 
 \paragraph{Why a logarithm appears.}
@@ -1105,10 +1096,11 @@ In both ranges it must contain an odd $K_5$ signed minor by
 Corollary~\ref{cor:integral}. By Theorem~\ref{thm:round}, the remaining
 range for $p=g^2P_x$ is
 \[
- \frac1{29}<p\le\frac{3197}{4000}\quad(g=5),\qquad
- \frac1{29}<p<1-\frac1{20g}\quad(g\ge7).
+ \frac3{20}<p\le\frac{3197}{4000}\quad(g=5),\qquad
+ \frac3{20}<p<1-\frac1{20g}\quad(g\ge7).
 \]
-One must also have $p(2+\tfrac65\log(g^2/p))>1$.
+One must also violate \eqref{eq:largegsmallp} and have $ap+r>1$
+for every admissible choice in \eqref{eq:affine}.
 The remaining problem is to bound $B_x-P_x$ by $g^{-2}-P_x$
 within these ranges.
 
@@ -1558,13 +1550,14 @@ attains this bound or better.
 The proof of Theorem~\ref{thm:power} uses the integer certificate
 in Appendix~\ref{sec:integer}. To reproduce it, run
 \texttt{python3 check\_four\_points.py}. The supplementary tests
-are independent of the proofs. One tests the signed packing
-inequality on five vertices (\texttt{check\_square\_packing.py}).
-The other enumerates possible marks on short cycles to test the
-weights of Lemma~\ref{lem:walk} and checks the extension estimates
-on finite examples (\texttt{check\_walk\_cover.py}).
-The script \texttt{check\_flow\_rounding.py} tests the two
-distances and the grouping of crossings in Theorem~\ref{thm:round}.
+are independent of the proofs. The script \texttt{check\_square\_packing.py}
+tests the signed packing inequality on five vertices.
+The script \texttt{check\_walk\_cover.py} enumerates possible marks
+on short cycles to test the weights of Lemma~\ref{lem:walk} and
+checks the extension estimates on finite examples.
+The script \texttt{check\_flow\_rounding.py} checks
+\eqref{eq:swapmass} and \eqref{eq:samplemass} on finite examples
+over the full interval of radii.
 
 The Lean~4 files verify selected inequalities. In
 \texttt{ChapterTwo}, the modules \texttt{PowerCut} and
@@ -1579,9 +1572,9 @@ gain at length twelve.
 in Lemma~\ref{lem:walk}, the numerical bounds in
 Appendix~\ref{sec:pivots}, and the final comparisons for
 both cases of Theorem~\ref{thm:extend} and Corollary~\ref{cor:walkgap}.
-\texttt{FlowRounding} checks the tangent bound, the layer and
-flow estimates under their counting hypotheses, and the final
-numerical contradiction in Theorem~\ref{thm:round}.
+\texttt{FlowRounding} checks the finite weighted sums leading to
+\eqref{eq:startmass}, the growth comparisons and the numerical
+thresholds of Theorem~\ref{thm:round}.
 The graph constructions, metric arguments, counting of pairs,
 probability estimates and stability argument are proved in the text.
 The integer certificate is independent of Lean.

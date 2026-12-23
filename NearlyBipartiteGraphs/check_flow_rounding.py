@@ -1,13 +1,13 @@
-"""Exact finite tests of the crossing and metric-ball estimates in Theorem 10.
+"""Exact finite tests of the metric averages in Theorem 10.
 
-Replace every edge of a clique by a path of odd length s. Each path
-has cover length 1/3. Uniform weights give an optimal cover by packing
-the expanded triangles. With unequal weights we only need feasibility.
-All graph distances, capacities, and radius comparisons use integer units.
+Lengths are integers in units of 1/scale. At parameter t/scale the
+radius is t/(2*scale). Use doubled coordinates to avoid half-integers.
+The two ways to integrate over centers are implemented independently.
 """
 
+from collections import Counter
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, pairwise
 
 
 def require(ok, *info):
@@ -15,111 +15,129 @@ def require(ok, *info):
         raise ArithmeticError(info)
 
 
-def distances(adj, start, metric):
-    # Zero length edges may require relaxing a vertex more than once.
+def distances(adj, start):
     dist = {start: 0}
     queue = [start]
     for v in queue:
         for w, length in adj[v].items():
-            candidate = dist[v] + (length if metric else 1)
+            candidate = dist[v] + length
             if w not in dist or candidate < dist[w]:
                 dist[w] = candidate
                 queue.append(w)
     return dist
 
 
-def check_clique(order, s, uneven, weighted, a):
-    scale = 3*s
-    adj = [{} for _ in range(order)]
+def arcs(positions, dist, t, period):
+    """Measure the union of all arcs reaching a vertex via a cycle vertex."""
+    intervals = []
+    for v, pos in positions:
+        radius = t - 2*dist[v]
+        if radius > 0:
+            left = (2*pos-radius) % period
+            right = left + 2*radius
+            intervals.append((left, min(right, period)))
+            if right > period:
+                intervals.append((0, right-period))
+    end = size = 0
+    for left, right in sorted(intervals):
+        size += max(0, right-max(left, end))
+        end = max(end, right)
+    return size
+
+
+def check(g, x, edges, packing, scale):
+    adj = [{} for _ in x]
+    active = []
+    for v, w, length in edges:
+        adj[v][w] = adj[w][v] = length
+        if length:
+            active.append((v, w, length))
+    dist = [distances(adj, v) for v in range(len(x))]
+    total = sum(x)
+    amount = sum(flow for _, flow in packing)
+    p = g*g*amount / total**2
+    load = Counter()
+    cycles = []
+    marks = Counter()
+    for cycle, flow in packing:
+        # In these examples constant weights suffice, even on the longer cycle.
+        y = Fraction(g, len(cycle))
+        require(0 < y <= 1 and len(cycle) % 2, "cycle", cycle)
+        pos = 0
+        positions = []
+        for v, w in pairwise(cycle + cycle[:1]):
+            positions.append((v, pos))
+            pos += adj[v][w]
+            load[min(v, w), max(v, w)] += flow
+        require(pos == scale, "cycle length", cycle)
+        cycles.append((positions, flow))
+        for u in range(len(x)):
+            neighbors = adj[u].keys() & set(cycle)
+            require(y*y*len(neighbors) <= 2, "marks", u, cycle)
+            for v in neighbors:
+                marks[adj[u][v]] += x[u]*flow*y*y
+
+    for v, w, length in edges:
+        used = load[min(v, w), max(v, w)]
+        require(used <= x[v]*x[w], "capacity", v, w)
+        require(not length or used == x[v]*x[w], "saturation", v, w)
+
+    # The local estimate uses the largest doubled mean length in place of 1/a.
+    delay = max(Fraction(2*sum(x[w]*length for w, length in row.items()),
+                         sum(x[w] for w in row)) for row in adj)
+    # All breakpoints are integers. Arc endpoints move at speed one in
+    # doubled coordinates and have even intercepts. Each lower bound is
+    # affine or convex between consecutive integers, so endpoints suffice.
+    for t in range(scale+1):
+        by_cycle = sum(flow * sum(x[u]*arcs(positions, dist[u], t, 2*scale)
+                                  for u in range(len(x)))
+                       for positions, flow in cycles)
+        by_vertex = sum(x[u] * sum(x[v]*x[w] * min(2*length,
+                              max(0, t-2*row[v]) + max(0, t-2*row[w]))
+                              for v, w, length in active)
+                        for u, row in enumerate(dist))
+        require(by_cycle == by_vertex, "average", t)
+        # by_cycle = 2 * scale * amount * total * f(t/scale).
+        marked = sum(value*max(0, t-2*length) for length, value in marks.items())
+        require(marked <= by_cycle, "arc lower bound", t)
+        require(by_cycle >= 2*amount*total*p*(t-min(delay, Fraction(4*scale, g))),
+                "initial mass", t)
+    return scale+1
+
+
+def clique(order, s, uneven):
+    # Each subdivided triangle has length one, and the triangles saturate
+    # every edge. All odd cycles use at least three complete paths.
     paths = {}
     edges = []
+    n = order
     for i, j in combinations(range(order), 2):
-        chain = [i] + list(range(len(adj), len(adj)+s-1)) + [j]
-        adj.extend({} for _ in range(s-1))
-        paths[i, j] = chain
-        paths[j, i] = chain[::-1]
-        for k, (v, w) in enumerate(zip(chain, chain[1:])):
-            length = 1
-            if uneven and k < s-1:
-                length = 2*((k+i+j) % 2)
-            require(a*length < scale, "radius assumption", a, length, scale)
-            adj[v][w] = adj[w][v] = length
+        chain = [i] + list(range(n, n+s-1)) + [j]
+        n += s-1
+        paths[i, j] = chain[:-1]
+        paths[j, i] = chain[:0:-1]
+        for k, (v, w) in enumerate(pairwise(chain)):
+            length = 2*((k+i+j) % 2) if uneven and k < s-1 else 1
             edges.append((v, w, length))
-        require(sum(adj[v][w] for v, w in zip(chain, chain[1:])) == s, "length")
+    packing = [(paths[i, j]+paths[j, k]+paths[k, i], Fraction(1, order-2))
+               for i, j, k in combinations(range(order), 3)]
+    return check(3*s, [1]*n, edges, packing, 3*s)
 
-    x = [1+(i*i+2*i) % 7 if weighted else 1 for i in range(len(adj))]
-    cost = sum(x[v]*x[w]*length for v, w, length in edges)
-    metric = [distances(adj, v, True) for v in range(len(adj))]
-    mass = max(sum(x[w] for w, dist in row.items() if 2*a*dist <= 3*scale)
-               for row in metric)
 
-    # Send a unit along the direct path and one unit through each
-    # intermediate vertex, splitting the latter among all continuations.
-    routes = [([0, 1], order-2)]
-    for i in range(2, order):
-        for j in range(2, order):
-            routes.append(([0, i, 1] if i == j else [0, i, j, 1], 1))
-    layer = distances(adj, 0, False)
-    d = layer[1]
-    current = {}
-    out = [0]*len(adj)
-    total = transfers = 0
-    for route, units in routes:
-        flow = Fraction(units, order-2)
-        total += flow
-        walk = [0]
-        for v, w in zip(route, route[1:]):
-            walk.extend(paths[v, w][1:])
-        elapsed = 0
-        selected = []
-        groups = {}
-        for v, w in zip(walk, walk[1:]):
-            edge = min(v, w), max(v, w)
-            current[edge] = current.get(edge, 0)+flow
-            require(current[edge] <= x[v]*x[w], "overload", edge)
-            if layer[w] == len(selected)+1 and len(selected) < d:
-                require(layer[v] == len(selected), "skipped layer")
-                selected.append(v)
-                out[v] += flow
-                groups.setdefault(2*a*elapsed//scale, []).append(v)
-            elapsed += adj[v][w]
-        require(len(selected) == d, "incomplete path")
-        require(len(groups)*scale <= scale+2*a*elapsed, "group count")
-        for group in groups.values():
-            seen = set()
-            for v in group:
-                for w in adj[v]:
-                    if layer[w] != layer[v]+1:
-                        continue
-                    require(w not in seen, "duplicate neighbor")
-                    require(2*a*metric[group[0]][w] <= 3*scale, "outside ball")
-                    seen.add(w)
-            transfers += flow*sum(x[w] for w in seen)
-
-    require(sum(out) == d*total, "first crossings")
-    middle = sum(Fraction(f*f, y) for f, y in zip(out, x))
-    require((d*total)**2 <= sum(x)*middle, "Cauchy")
-    require(middle <= transfers, "forward mass")
-    require(transfers*scale <= mass*(total*scale+2*a*cost), "packing of groups")
-    return len(routes)
+def shared_cycles(cut):
+    # A five-cycle and a seven-cycle share a path. Vertex 7 has three
+    # neighbors on the longer cycle. Every odd cycle goes through vertex 5.
+    edges = [(i, (i+1) % 7, {4: cut, 5: 12-cut}.get(i, 0)) for i in range(7)]
+    edges.extend([(0, 3, 0), (7, 0, 0), (7, 2, 0), (7, 4, 0)])
+    packing = [([0, 3, 4, 5, 6], Fraction(1)), (list(range(7)), Fraction(1))]
+    return check(5, [1, 1, 1, 1, 2, 1, 2, 1], edges, packing, 12)
 
 
 def main():
-    for g in range(9, 10002, 2):
-        s = 2*((g+15)//16)
-        d = (g+3)//2-2*s
-        require(g <= 8*s and 4*s <= g and 37*s*d >= g*g, "radii", g)
-    cases = routes = 0
-    for order in (3, 4, 5, 7):
-        for s in (5, 9, 15, 23):
-            for a in (11, 17, 23):
-                for uneven in (False, True):
-                    if a*(2 if uneven else 1) >= 3*s:
-                        continue
-                    for weighted in (False, True):
-                        routes += check_clique(order, s, uneven, weighted, a)
-                        cases += 1
-    print(f"Radii through g=10001, {cases} flow tests, {routes} paths")
+    cases = [clique(order, s, uneven) for order in (3, 4, 5, 7)
+             for s in (3, 5, 9) for uneven in (False, True)]
+    cases.extend(shared_cycles(cut) for cut in range(13))
+    print(f"{len(cases)} metric averages, {sum(cases)} radius checks")
 
 
 if __name__ == "__main__":
