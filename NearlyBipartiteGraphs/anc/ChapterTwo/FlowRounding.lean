@@ -23,6 +23,102 @@ theorem mean_length {a P R x d L B : ℝ}
   have h := mul_nonneg hr (mul_nonneg hx.le (show 0 ≤ 2-x by linarith))
   linarith only [h, bad, extend]
 
+/-- A one-sided variation of the vertex weight at a maximum of B - aP.
+The objective has degree two before normalization. -/
+theorem vertex_variation {D x a L d : ℝ} (hx : 0 < x) (hd : 0 < D)
+    (maximum : ∀ h : ℝ, 0 < h → h < x → D-h*(d/2-a*L) ≤ (1-h)^2*D) :
+    4*D ≤ d-2*a*L := by
+  by_contra! bad
+  let y := (4*D-(d-2*a*L))/(2*D)
+  have hy : 0 < y := div_pos (sub_pos.mpr bad) (by positivity)
+  obtain ⟨h,lo,hi⟩ := exists_between (lt_min hx hy)
+  have small := lt_min_iff.mp hi
+  have upper := (lt_div_iff₀ (by positivity : 0 < 2*D)).mp small.2
+  linarith only [maximum h lo small.1, mul_lt_mul_of_pos_left upper lo]
+
+/-- The weights on an odd cycle of girth parameter at most eleven.
+C counts the pairs after the cap of h-1 at each selected position. -/
+theorem squared_weights {h C g : ℝ}
+    (span : h = 2 ∨ h = 3 ∨ 4 ≤ h)
+    (count : C ≤ 2*h^2+2*h-4) (levels : C ≤ 10*(h-1)) :
+    g-9/4 ≤ g-1-2*(if h = 2 then 3/25 else 1/(2*h^2))*C
+      +(2*h-1)*16/(9*h^2) := by
+  rcases span with rfl|rfl|h4
+  · norm_num at count ⊢
+    linarith
+  · norm_num at count ⊢
+    linarith
+  have hp : 0 < h := by linarith
+  rw [ite_eq_right (show h ≠ 2 by linarith)]
+  field_simp
+  nlinarith only [h4, levels, sq_nonneg (h-4)]
+
+theorem coefficient {g : ℝ} (lo : 5 ≤ g) (hi : g ≤ 11) :
+    35/242 ≤ 2*(g-9/4)/g^2 := by
+  have hp : 0 < g := by linarith
+  rw [le_div_iff₀ (by positivity)]
+  nlinarith [mul_nonneg (sub_nonneg.mpr lo) (sub_nonneg.mpr hi)]
+
+/-- A common moment estimate for the start, the integrated start,
+the chord and the square of the weighted sum of arc indicators. -/
+theorem moment {ι : Type*} (I : Finset ι) (ν Y : ι → ℝ)
+    (pos : ∀ i ∈ I, 0 ≤ ν i) (mass : ∑ i ∈ I, ν i ≤ 1)
+    {s : ℝ} (hs : 0 ≤ s) (first : s ≤ ∑ i ∈ I, ν i * Y i) :
+    s^2 ≤ ∑ i ∈ I, ν i * (Y i)^2 := by
+  have point (i) (hi : i ∈ I) :
+      2*s * (ν i * Y i) - s^2 * ν i ≤ ν i * (Y i)^2 := by
+    linarith only [mul_nonneg (pos i hi) (sq_nonneg (Y i-s))]
+  have total := sum_le_sum point
+  rw [sum_sub_distrib, ← mul_sum, ← mul_sum] at total
+  linarith only [total, mul_le_mul_of_nonneg_left mass (sq_nonneg s),
+    mul_le_mul_of_nonneg_left first hs]
+
+theorem chord {T A : ℝ} (ht : 1 ≤ T) (lo : 0 ≤ A) (hi : A ≤ 1) :
+    (1-A)*√T + A*√(T-1) ≤ √(T-A) := by
+  have ht0 : 0 ≤ T := by linarith
+  have h1 : 0 ≤ T-1 := by linarith
+  have h := mul_nonneg (mul_nonneg lo (sub_nonneg.mpr hi))
+    (sq_nonneg (√T - √(T-1)))
+  rw [sub_sq,sq_sqrt ht0,sq_sqrt h1] at h
+  apply le_sqrt_of_sq_le
+  rw [add_sq,mul_pow,mul_pow,sq_sqrt ht0,sq_sqrt h1]
+  linarith only [h]
+
+/-- Pair a contribution with its reverse. The two lengths can differ,
+but both dominate twice the intersection length of the centered arcs. -/
+theorem overlap_pair {d e y z u v I : ℝ} (hd : 0 < d) (he : 0 < e)
+    (hi : 0 ≤ I) (hu : 2*I ≤ u) (hv : 2*I ≤ v) :
+    4*y*z*I ≤ z^2*e/d*u + y^2*d/e*v := by
+  have one := mul_le_mul_of_nonneg_left hu (show 0 ≤ z^2*e/d by positivity)
+  have two := mul_le_mul_of_nonneg_left hv (show 0 ≤ y^2*d/e by positivity)
+  apply le_trans _ (add_le_add one two)
+  field_simp
+  linarith only [mul_nonneg hi (sq_nonneg (z*e-y*d))]
+
+/-- Capping a decreasing weight on the late cells pays for the early cells.
+The cut value b bounds H above before T and below after T. -/
+theorem cap_sum {ι : Type*} (early late : Finset ι) (w H : ι → ℝ)
+    {c b : ℝ} (hc : 0 ≤ c) (hb : 0 ≤ b)
+    (nonneg : ∀ i ∈ early, 0 ≤ H i)
+    (lo : ∀ i ∈ early, H i ≤ b) (hi : ∀ i ∈ late, b ≤ H i)
+    (budget : (early.card : ℝ)*c ≤ ∑ i ∈ late, max (w i-c) 0) :
+    (∑ i ∈ early, min (w i) c * H i) +
+    (∑ i ∈ late, min (w i) c * H i) ≤ ∑ i ∈ late, w i * H i := by
+  have left := sum_le_sum fun i h => mul_le_mul (min_le_right (w i) c)
+    (lo i h) (nonneg i h) hc
+  rw [sum_const, nsmul_eq_mul, ← mul_assoc] at left
+  have step (i) (h : i ∈ late) :
+      max (w i-c) 0 * b + min (w i) c * H i ≤ w i * H i := by
+    rcases le_total (w i) c with h1|h1
+    · rw [min_eq_left h1,max_eq_right (sub_nonpos.mpr h1)]
+      simp
+    · rw [min_eq_right h1,max_eq_left (sub_nonneg.mpr h1)]
+      linarith only [mul_le_mul_of_nonneg_left (hi i h) (sub_nonneg.mpr h1)]
+  have right := sum_le_sum step
+  rw [sum_add_distrib, ← sum_mul] at right
+  exact le_trans (add_le_add (left.trans (mul_le_mul_of_nonneg_right budget hb))
+    (le_refl _)) right
+
 theorem ball_expansion {a P R b B V v : ℝ}
     (bad : a*P+R < B)
     (split : B ≤ v+a*(P-V)+R*(1-b)^2) :

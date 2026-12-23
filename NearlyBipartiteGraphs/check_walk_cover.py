@@ -31,6 +31,12 @@ def check_marks(m, h):
     if not all(0 <= y <= scale for y in weights):
         raise ArithmeticError(("invalid weights", m, h))
 
+    for g in range(5, min(11, length+2)+1, 2):
+        # The smallest square sum uses the lightest g-1 selected positions.
+        selected = sorted(weights[:length+1])[:g-1] + weights[length+1:]
+        if 4*sum(y*y for y in selected) < (4*g-9)*scale*scale:
+            raise ArithmeticError(("square sum", m, h, g))
+
     # Extend each choice on the odd arc by all compatible subsets on
     # the even arc. Do not assume a bound on their cardinality.
     neighbors = [sum(1 << j for j in inner if j != i and compatible(i, j))
@@ -113,23 +119,33 @@ def check_centers(g, tail, anchors):
         # Integrate over every interval where these two balls are fixed.
         points = sorted({Fraction(1, 2)} | {Fraction(i, k[t]) for t in (v, w)
                                            for i in range((k[t]+1)//2)})
+        cutoff = Fraction(5, 2*min(k[v], k[w]))
+        if cutoff < Fraction(1, 2):
+            points = sorted(set(points) | {cutoff})
         prob = [Fraction(0), Fraction(0)]
+        small = Fraction(0)
         for left, right in zip(points, points[1:]):
             a, b = [{p for p in vertices if dist[t][p] <= left*k[t]} for t in (v, w)]
             union = sum(weight[p] for p in a | b)
             for i, diff in enumerate((a-b, b-a)):
-                prob[i] += 2*(right-left)*sum(weight[p] for p in diff)/union
+                chance = 2*(right-left)*sum(weight[p] for p in diff)/union
+                if left < cutoff:
+                    small += chance
+                else:
+                    prob[i] += chance
             for p in a:
                 for q in b:
                     errors = g-(color(v, p) ^ color(w, q)).bit_count()
                     if errors > (0 if p == q else 2*(k[v]+k[w])+5):
                         raise ArithmeticError(("color", g, v, w, p, q))
+        if small*min(k[v], k[w]) > 5:
+            raise ArithmeticError(("small radius", g, v, w))
         for t, probability in zip((v, w), prob):
             d = sum(weight[j] for j in adj[t])
-            if 10*d*k[t]*probability > 41*d+15*mass:
+            if 10*d*k[t]*probability > 15*mass-9*d:
                 raise ArithmeticError(("separation", g, t))
-        total += weight[v]*weight[w]*(2*(k[v]+k[w])+5)*sum(prob)
-    if total > 16*mass**2:
+        total += weight[v]*weight[w]*(2*(k[v]+k[w])+5)*(small+sum(prob))
+    if total > 11*mass**2:
         raise ArithmeticError(("total cost", g, tail, anchors))
     return len(edges)
 

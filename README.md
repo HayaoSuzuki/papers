@@ -32,20 +32,39 @@ For the Erdős article, run the same commands in `NearlyBipartiteGraphs/` with
 mapping to long subdivisions. Section 3 proves the fractional bound for every odd
 `g ≥ 5` using reciprocal degrees. Section 4 treats integral covers and both ends
 of the fractional packing range. Let `p` be the maximum fractional odd-cycle packing
-with unit capacities divided by `n²/g²`. The cut bound holds when `p ≤ 3/20`,
-or when `g ≥ 7` and `p ≥ 1 − 1/(20g)`. Theorem 10 averages metric balls over
-packed cycles to extend the first range to `p ≤ 1/6` for `g ≥ 31` and
-`p ≤ 1/5` for `g ≥ 201`.
+with unit capacities divided by `n²/g²`. For `g ≥ 7`, Corollary 9 proves the
+cut bound when `p ≥ 1 − 1/(14g)`. Theorem 10 uses averages over pairs of
+vertices and over packed cycles to prove the cut bound for small `p`.
 
-The first command reproduces the integer certificate in Appendix A.5. The other
-commands independently check five-vertex signed graphs, the cycle weights and
-colorings of Lemma 6 and Appendix B, and the two formulas for the average in Theorem 10.
+| Odd girth lower bound | 5 | 21 | 29 | 81 | 201 | 501 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sufficient upper bound on `p` | 1/6 | 3/16 | 1/5 | 2/9 | 3/13 | 4/17 |
+
+The first two commands reproduce the integer certificates in Appendices A.5
+and C. The other commands independently check five-vertex signed graphs, the
+cycle weights and colorings, and the two averages in Theorem 10.
 
 ```sh
 python3 check_four_points.py
+python3 check_ball_growth.py
 python3 check_square_packing.py
 python3 check_walk_cover.py
 python3 check_flow_rounding.py
+```
+
+[Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
+search ranges and commands for reproducing the weighted enumeration.
+Run `python3 check_counterexamples.py` for the explicit examples.
+For the two circulants in Section 4.6, run the checks below.
+[Counterexamples.lean](NearlyBipartiteGraphs/anc/ChapterTwo/Counterexamples.lean)
+checks the fixed-order inequalities, the bounds for alternating weights and
+the deductions from the matrix and coloring certificates.
+
+```sh
+python3 -B check_circulants.py
+python3 -B check_five_parts.py
+c++ -std=c++17 -O3 check_circulant_cuts.cpp -o /tmp/nbg-cuts
+/tmp/nbg-cuts
 ```
 
 To check the proofs with Git and elan installed, run these commands from the same directory.

@@ -85,6 +85,11 @@ def check(g, x, edges, packing, scale):
     # The local estimate uses the largest doubled mean length in place of 1/a.
     delay = max(Fraction(2*sum(x[w]*length for w, length in row.items()),
                          sum(x[w] for w in row)) for row in adj)
+    pairs = Counter()
+    for u, row in enumerate(dist):
+        for v, length in row.items():
+            pairs[2*length] += x[u]*x[v]
+    shift = min(delay, Fraction(4*scale, g))
     # All breakpoints are integers. Arc endpoints move at speed one in
     # doubled coordinates and have even intercepts. Each lower bound is
     # affine or convex between consecutive integers, so endpoints suffice.
@@ -100,8 +105,12 @@ def check(g, x, edges, packing, scale):
         # by_cycle = 2 * scale * amount * total * f(t/scale).
         marked = sum(value*max(0, t-2*length) for length, value in marks.items())
         require(marked <= by_cycle, "arc lower bound", t)
-        require(by_cycle >= 2*amount*total*p*(t-min(delay, Fraction(4*scale, g))),
-                "initial mass", t)
+        require(by_cycle >= 2*amount*total*p*(t-shift), "initial mass", t)
+        # Integrate vertex-pair membership directly. Unlike f this
+        # distribution has atoms, including at distance zero.
+        pair_integral = sum(weight*max(0, t-d) for d, weight in pairs.items())
+        require(2*scale*pair_integral >= g*g*amount*max(0, t-shift)**2,
+                "integrated pair mass", t)
     return scale+1
 
 

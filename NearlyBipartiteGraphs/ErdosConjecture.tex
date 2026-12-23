@@ -37,9 +37,10 @@ $g$, using a cover defined by reciprocal degrees. This proves the
 edge-deletion bound for graphs with no odd $K_5$ signed minor.
 Writing $p$ for the maximum fractional packing value with unit
 edge capacities divided by $n^2/g^2$, we prove the edge-deletion
-bound when $p\le3/20$ and, for $g\ge7$, when $p\ge1-1/(20g)$.
-The first range extends to $1/6$ for $g\ge31$ and to $1/5$ for
-$g\ge201$. The proof averages metric balls over packed cycles.
+bound when $p\le1/6$ and, for $g\ge7$, when $p\ge1-1/(14g)$.
+The first range extends to $1/5$ for $g\ge29$ and to $2/9$ for
+$g\ge81$. We compare balls centered on packed cycles with balls
+centered at vertices.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -595,7 +596,7 @@ all vertices have two neighbors. For small $P_x$ we bound the
 ratio $B_x/P_x$ by averaging cuts in the cover metric over the
 cycles of an optimal packing.
 
-\subsection{Integral covers}
+\subsection{Integral covers}\label{sec:integral}
 
 A signed graph is weakly bipartite if the cover polyhedron for its
 inconsistent cycles is integral. By Guenin's
@@ -629,18 +630,21 @@ feasible since $\sum_{e\ni v}u_e\le2$, and
 $1-2(1-a)/s\ge u_e$ gives $M\ge su_e$ for $s\ge2$.
 
 \paragraph{A strict gap at odd girths five and seven.}
-Start with $K_5$. Keep two incident edges at length one for $g=5$,
-or just one for $g=7$, and replace every other edge by a path of
-length three. The shortest subdivided triangle has length $g$, and
-cycles through all five original vertices are longer. Let $N$ be the
-order of the subdivision and use uniform vertex weights. Then
+Split $K_5$ into sets of sizes two and three. Replace edges within
+a set by paths of length three, and edges across the split by paths
+of length $(g-3)/2$ for $g=5,7$. A cycle crosses the split an even
+number of times, so it preserves its parity. Mixed triangles have
+length $g$, and no odd cycle is shorter. The resulting graph has
+$N=13,19$ vertices, respectively. For uniform weights,
 \[
  N^2P_x=10/3,\qquad N^2B_x=4 .
 \]
-Indeed, after scaling by $N^2$, sending $1/3$ around each subdivided
-triangle saturates all paths. Each odd cycle uses at least three of
-the ten paths, so this is optimal. All paths impose opposite colors
-at their ends, and a best cut of $K_5$ has six edges.
+Indeed, sending $1/3$ around each subdivided triangle saturates
+all paths after scaling by $N^2$. Every odd cycle uses at least
+three paths, proving optimality. For $g=7$ reverse the labels on
+one side of the split. In both cases a path costs one exactly when
+its adjusted endpoint labels agree, and a largest cut of $K_5$
+has six edges.
 
 \subsection{Extending a partial labeling}\label{sec:anchor}
 
@@ -656,7 +660,7 @@ the following holds for a set $Z\subseteq V(F)$.
 \begin{enumerate}
 \item[(i)] $F-Z$ admits a homomorphism to $C_g$ and $x(Z)\le1/(32g^3)$.
 \item[(ii)] $g\ge7$ and some $g$-cycle $C$ satisfies
-$Z=\{v:|N(v)\cap V(C)|<2\}$ and $x(Z)\le1/(10g)$.
+$Z=\{v:|N(v)\cap V(C)|<2\}$ and $x(Z)\le1/(7g)$.
 \end{enumerate}
 Then $B_x\le g^{-2}$, with equality precisely for blow-ups of
 $C_g$ whose parts have weight $1/g$.
@@ -706,7 +710,7 @@ Condition on a successful sample. Some resulting $g$-cycle has
 exceptional weight at most
 \[
  \epsilon+\frac{3D}{g(1-D)}
- \le\frac1g\left(\frac1{800}+\frac{15}{154}\right)<\frac1{10g}.
+ \le\frac1g\left(\frac1{800}+\frac{15}{154}\right)<\frac1{7g}.
 \]
 The proof of (ii) below is independent of (i).
 
@@ -796,16 +800,26 @@ $g$. For coincident vertices use the arcs of length zero and $g$.
 Failure occurs exactly when the exceptional edge is on the
 parity-$p$ arc.
 
-In particular each nonconsecutive edge in $T$ is monochromatic
-at most five times, using the two-step walks at its ends. Both ends lie in $T\setminus A$ and at least one is weak, so the
-total cost over all colorings of these edges is at most $5(\epsilon-u)h$. Appendix~\ref{sec:pivots}
-extends the colorings to $U$ with total cost at most $16\epsilon u$
-on edges meeting $U$. With $w_i,e_i$ computed on $T$, the resulting
-costs $e_i+R_i$ satisfy
+For a nonconsecutive edge in $T$, both ends lie in $T\setminus A$
+and at least one is weak. The odd arc between their labels has
+length at most five, by the two-step walks at the ends. If one
+end is not weak, orient the arc from the other end toward it.
+The last label can be moved two steps farther along the cycle
+while retaining a two-step walk to that endpoint, via its neighbor
+in the forward old class. An arc of length five would then give
+an arc of length seven joined by a five-step walk, impossible
+even when $g=7$. Thus such edges are monochromatic at most three
+times. Edges with two weak ends are monochromatic at most five
+times. Their combined cost with the first group is at most
+$3h(\epsilon-u-h)+5h^2/2\le3h(\epsilon-u)$.
+
+Appendix~\ref{sec:pivots} extends the colorings to $U$ at total
+cost at most $11\epsilon u$ on edges meeting $U$.
+With $w_i,e_i$ computed on $T$, the costs $e_i+R_i$ satisfy
 \begin{equation}\label{eq:sumerrors}
  g^{-2}\le e_i+R_i,\qquad
- \tau=g^2\sum_i R_i\le g^2\epsilon(16u+5h)
- \le \tfrac85 gu+\tfrac12 gh\le\tfrac4{25}.
+ \tau=g^2\sum_i R_i\le g^2\epsilon(11u+3h)
+ \le \tfrac{11}7 gu+\tfrac37 gh\le\tfrac{11}{49}.
 \end{equation}
 
 \paragraph{Savings from missing pairs.}
@@ -817,19 +831,19 @@ As $g^2 e_i\ge1-g^2R_i>0$, the product argument of
  \le \exp\Big(-2gu-\sum_iD_i\Big),
 \end{equation}
 where $\sum_i w_i=1-u$. In particular
-$\prod_i gw_i\ge\sqrt{21/25}$. Since this product is at most
-$z e^{1-z}$ for any entry $z$, we have $1/2<gw_i<3/2$.
-It follows that $a_i/w_i\ge1-2g\epsilon\ge4/5$.
+$\prod_i gw_i\ge\sqrt{38/49}$. Since this product is at most
+$z e^{1-z}$ for any entry $z$, we have $1/2<gw_i<8/5$.
+It follows that $a_i/w_i\ge1-2g\epsilon\ge5/7$.
 Each weak vertex $v$ of label $i$ misses an old class $A_j$
 with $j=i\pm1$, contributing at least
-$x_v a_j/(w_iw_j)\ge8gx_v/15$ to the sum of missing fractions.
+$x_v a_j/(w_iw_j)\ge25gx_v/56$ to the sum of missing fractions.
 These pairs are distinct.
 
-Set $a=gu$, $b=gh$, $s=2a+8b/15$. Since $a+b\le1/10$,
-Cauchy--Schwarz gives $s^2\le(4a+64b/225)/10$. Thus
+Set $a=gu$, $b=gh$, $c=25/56$ and $s=2a+cb$. Since $a+b\le1/7$,
+Cauchy--Schwarz gives $s^2\le(4a+c^2 b)/7$. Thus
 \[
  \tau\ge1-e^{-s}\ge s-s^2/2\ge
- \tfrac95a+\tfrac{584}{1125}b.
+ \tfrac{12}7 a+(c-c^2/14)b,\qquad c-c^2/14>3/7 .
 \]
 Together with \eqref{eq:sumerrors} this forces $u=h=0$.
 All vertices have labels and every edge has consecutive labels,
@@ -843,7 +857,7 @@ Under the hypotheses of Theorem~\ref{thm:degrees} put
 \[
  \epsilon_g=\begin{cases}
   1/(32g^3)&g=5,\\
-  1/(10g)&g\ge7 .
+  1/(7g)&g\ge7 .
  \end{cases}
 \]
 If $P_x\ge (1-\epsilon_g/2)/g^2$, then $B_x\le g^{-2}$,
@@ -861,7 +875,7 @@ Theorem~\ref{thm:extend}. Thus
  2\sum_{v\in C}1/d_v>\frac{g^2}{1-\epsilon_g/2}.
 \]
 Longer odd cycles satisfy the same strict bound by \eqref{eq:toll},
-since $(1+1/(25g))^2(1-1/(20g))>1$. There are only finitely
+since $(1+1/(25g))^2(1-1/(14g))>1$. There are only finitely
 many odd cycles, so we can replace the denominator $g^2$ in
 \eqref{eq:length} by a number strictly larger than
 $g^2/(1-\epsilon_g/2)$ and still have a fractional cover.
@@ -880,49 +894,51 @@ then with $L=\log(1/p)$ we have
 \begin{equation}\label{eq:rounded}
  \frac{B_x}{P_x}<\frac{227}{40}+L+\log(1+L/4).
 \end{equation}
-Moreover $B_x<1/g^2$ in each of the following ranges.
+Moreover $B_x<1/g^2$ whenever $p$ is at most the threshold
+in any applicable column.
 \[
- p\le\frac3{20},\qquad
- g\ge31\ \text{and}\ p\le\frac16,\qquad
- g\ge201\ \text{and}\ p\le\frac15 .
+\begin{array}{c|cccccc}
+ \text{lower bound on }g&5&21&29&81&201&501\\ \hline
+ \text{threshold on }p&1/6&3/16&1/5&2/9&3/13&4/17
+\end{array}
 \]
 \end{theorem}
 
 We use the region-growing method of Garg, Vazirani and
-Yannakakis~\cite{garg1996approximate}. The choice of center is
-important. A uniform point on a random packed cycle samples
-the length measure of an optimal cover. This lets us estimate
-the same average in two ways. The cycle weights of
-Lemma~\ref{lem:walk} give a lower bound on the vertex weight
-in a small ball. Interchanging the center and the vertex then
-shows that this average must grow exponentially in a counterexample.
+Yannakakis~\cite{garg1996approximate}. We first average the
+vertex weight of a ball with center on a packed cycle. Exchanging
+the center and the vertex gives a growth inequality for this
+average. Its second term measures how often two random vertices
+are close. We estimate it by overlapping arcs on a common cycle.
 
 \begin{proof}
-We first prove a family of affine bounds. Choose $q\ge3$ and $a$ with
-\[
- a\ge q+1+\min\{1,4a/g\},\qquad a>0.
-\]
-Set $\delta=1/2$ for $3\le q<7/2$ and $\delta=2/3$ for $q\ge7/2$.
-Our claim is
+We prove bounds of the form
 \begin{equation}\label{eq:affine}
- g^2 B_x\le ap+r,\qquad
- r=\frac{a^2e^{-q}}{D},\qquad D=q+e-2+\delta(e-1).
+ g^2 B_x\le ap+r
 \end{equation}
-Fix $g,q,a$ and choose a counterexample minimizing the number
-of vertices plus edges. Write $P=P_x$, $R=r/g^2$, $c_{uv}=x_ux_v$.
-We have $P>0$, since otherwise $F$ is bipartite.
-On every proper subgraph of vertex weight $m$ and packing value
-$Q$ with the original capacities, the coloring cost is at most
-$aQ+Rm^2$. Indeed, normalizing its weights divides both costs
-by $m^2$ when $m>0$.
+for fixed positive $a,r$. Suppose this fails. Among counterexamples
+minimize the number of vertices plus edges. On this graph maximize $B_x-aP_x$
+over the closed weight simplex. Both costs are continuous, since
+the lengths in \eqref{eq:lp} may be restricted to $[0,1]$.
+All weights at the maximum are positive by minimality.
+Write $P=P_x$, $R=r/g^2$, $c_{uv}=x_ux_v$. We have $P>0$ since
+otherwise the graph is bipartite.
+
+On every proper subgraph of weight $m$ and packing value $Q$ with the original
+capacities, the cost is at most $aQ+Rm^2$, by normalization.
 
 Fix optimal lengths $l_{uv}$ in \eqref{eq:lp}. Write
 $L_v=\sum_{u\sim v}x_u l_{uv}$ and $d_v=\sum_{u\sim v}x_u$.
-Removing $v$ leaves a cover of cost $P-x_v L_v$. We can put
-$v$ back at cost at most $x_v d_v/2$, so
+Reduce $x_v$ by $h\in(0,x_v)$. The fixed cover costs $P-hL_v$, so the packing value is at most this.
+The minimum coloring cost falls by at most $hd_v/2$, since in an
+optimal coloring for the reduced weights at most half the neighbor
+weight has the color of $v$. By maximality and homogeneity,
+\[
+ (1-h)^2(B_x-aP)\ge B_x-aP-h(d_v/2-aL_v).
+\]
+Letting $h$ tend to zero gives
 \begin{equation}\label{eq:meanlength}
- aP+R<B_x\le a(P-x_vL_v)+R(1-x_v)^2+x_vd_v/2,
- \qquad 2aL_v<d_v .
+ d_v-2aL_v\ge4(B_x-aP)>4R.
 \end{equation}
 
 \paragraph{Growth from any point.}
@@ -974,91 +990,190 @@ Consequently $o$ has law $\mu/P$. By symmetry of distance,
 \begin{equation}\label{eq:swapmass}
  f(t):=\EE_o b_o(t)=\frac1P\sum_v x_v V_v(t).
 \end{equation}
-By \eqref{eq:growthmetric}, $e^{-at}V_v(t)$ is nondecreasing for
-each $v$. Hence $e^{-at}f(t)$ is nondecreasing, and $f(1)\le1$.
-
-We now show that
-\begin{equation}\label{eq:startmass}
- f(t)\ge p\big(t-\min\{1/a,4/g\}\big)_+ ,
- \qquad z_+=\max\{z,0\}.
+Scale the radius parameter by $a$. For $0\le z\le a$ define
+\begin{equation}\label{eq:twoaverages}
+ F_1(z)=\frac ap f(z/a),\qquad H(z)=\frac ap\sum_v x_v b_v(z/a),
+ \qquad Z(z)=e^{a-z}F_1(z).
 \end{equation}
-On each sampled $C$ choose weights $y_{Cv}$ satisfying
-\eqref{eq:walkweights} with sum $g$. Use ones for $|C|=g$
-by Section~\ref{sec:neighbors}, and scale the weights of
-Lemma~\ref{lem:walk} down for longer cycles. Given $v\in C$
-and $u\sim v$, the shorter arc from $o$ to $v$ followed by $vu$
-has length at most $t/2$ with probability $(t-2l_{uv})_+$.
-For fixed $C,o,u$, the sum of $y_{Cv}^2$ over successful choices
-of $v$ is at most two. Hence
+Put $K=ap/r$ and $M=a^2/r$. Given an upper bound $k\ge K$, set
+\[
+ m(z)=1+\sqrt{\big(1-k/(e^{a-z}-1)\big)_+},\qquad m(a)=1,
+ \qquad W(z)=e^{a-z}m(z),
+\]
+where $s_+=\max(s,0)$. For any center, integrate
+\eqref{eq:growthmetric} from $z/a$ to one with factor $e^{-at}$.
+Since $b_o(2-b_o)$ is nondecreasing and $V_o(1)\le P$, we have
+$b(2-b)(e^{a-z}-1)\le aP/R=K$ for $b=b_o(z/a)$.
+Thus $2-b\ge m(z)$.
+
+Differentiate \eqref{eq:swapmass} at regular radii and apply
+\eqref{eq:growthmetric} at the vertices. Also integrate
+\eqref{eq:growthmetric} from zero to one and average over $o$.
+These two operations give
+\begin{equation}\label{eq:system}
+ Z'(z)\ge W(z)H(z)/k,\qquad
+ \int_0^a m(z)Z(z)\,dz<M,\qquad Z(a)\le M/K .
+\end{equation}
+Indeed $F_1'\ge F_1+mH/K$, and the integral bound follows from
+$P>R\int_0^1 e^{a(1-t)}m(at)f(t)\,dt$. The last bound uses $f(1)\le1$.
+
+\paragraph{One position on a packed cycle.}
+On each sampled $C$ choose the weights $y_{Cv}$ constructed in
+Lemma~\ref{lem:walk}, or take ones for $|C|=g$ by
+Section~\ref{sec:neighbors}. They satisfy \eqref{eq:walkweights}
+and sum to at least $g$. Given $v\in C$ and $u\sim v$, the shorter
+arc from $o$ to $v$ followed by $vu$ has length at most $t/2$
+with probability $(t-2l_{uv})_+$. For fixed $C,o,u$ the sum of
+$y_{Cv}^2$ over successful choices of $v$ is at most two. Hence
 \begin{equation}\label{eq:samplemass}
- 2P f(t)\ge\sum_{C,v\in C}\lambda_C y_{Cv}^2 d_v k_v,\qquad
- k_v=\frac1{d_v}\sum_{u\sim v}x_u(t-2l_{uv})_+ .
+ 2P f(t)\ge\sum_{C,v\in C}\lambda_C y_{Cv}^2
+             \sum_{u\sim v}x_u(t-2l_{uv})_+ .
+\end{equation}
+Put $A_v=2aL_v/d_v<1$. In sums over pairs $(C,v)$ write
+$\nu=2\lambda_C/d_v$ and $Y=y_{Cv}d_v/(2gP)$. The packing $h_v$
+through $v$ is at most $x_v d_v/2$ by the incident capacities.
+Consequently
+\[
+ \sum\nu\le1,\quad \sum\nu Y\ge1,\quad
+ \sum\nu YA_v\le\frac{2a}{gP}\sum_v h_v L_v/d_v\le\frac{2a}g ,
+\]
+using $\sum_v x_vL_v=2P$. Convexity in the edge length gives
+\begin{equation}\label{eq:startmass}
+ F_1(z)\ge\sum\nu Y^2(z-A_v)_+\ge(z-1)_+
+\end{equation}
+by Cauchy--Schwarz.
+
+Let $\beta=\min(1,2a/g)$. For $0\le u\le a$ and $1\le T\le a$,
+\begin{align}
+ \int_0^u F_1(z)\,dz &\ge (u-\beta)_+^2/2,\label{eq:earlyintegral}\\
+ F_1(T)&\ge\big((1-\beta)\sqrt T+\beta\sqrt{T-1}\big)^2 .
+ \label{eq:chord}
+\end{align}
+For the first bound integrate \eqref{eq:startmass} and use
+$\sum\nu Y^2(u-A_v)_+^2\ge(\sum\nu Y(u-A_v)_+)^2$.
+For the second use Cauchy--Schwarz with $Y\sqrt{T-A_v}$ and
+bound the square root below by its chord on $0\le A_v\le1$.
+When $2a/g>1$ both claims follow directly from \eqref{eq:startmass}.
+
+For $5\le g\le11$ we use a stronger start at $z\ge1$.
+The weights satisfy $\sum_{v\in C}y_{Cv}^2\ge g-9/4$.
+Indeed for $h\ge2$ in Lemma~\ref{lem:walk} the sum is at least
+\[
+ g-1-2\alpha\min(2h^2+2h-4,10(h-1))+(2h-1)\frac{16}{9h^2}.
+\]
+Use the first entry of the minimum for $h=2,3$, and the second
+for $h\ge4$. The latter bound uses $|S|=g-1\le10$.
+Since $1-A_v>4R/d_v$, \eqref{eq:startmass} now gives
+\begin{equation}\label{eq:smallstart}
+ F_1(z)\ge z-1+\frac{2a(g-9/4)}{g^2K}
+            \ge z-1+\frac{35a}{242k}\qquad (1\le z\le a).
 \end{equation}
 
-In sums over pairs $(C,v)$ write $w=\lambda_C/d_v$, $Y=y_{Cv}d_v$.
-The total packing $h_v$ through $v$ is at most $x_vd_v/2$
-by the incident capacities. Thus
-\[
- \sum w\le\tfrac12,\qquad \sum wY=gP,\qquad
- \sum wY(t-k_v)\le2\sum_v h_v L_v/d_v\le\sum_v x_v L_v=2P .
-\]
-Here $0\le t-k_v\le 2L_v/d_v$ and $y_{Cv}\le1$.
-Cauchy--Schwarz gives $\sum wY^2\ge 2g^2P^2$.
-By \eqref{eq:meanlength}, $k_v\ge(t-1/a)_+$, giving the first
-bound in \eqref{eq:startmass}. For the other, use
-$Y^2\ge4gPY-4g^2P^2$ and $k_v\le t$ to get
-\[
- 2P f(t)\ge\sum wY^2 k_v
- \ge 4gP(gPt-2P)-2g^2P^2t=2g^2P^2(t-4/g).
-\]
-
-\paragraph{Integrating the growth.}
-Put $s=1-(q+1)/a\ge\min\{1/a,4/g\}$ and $T=s+1/a=1-q/a$.
-At $T$ we have $f(T)\ge p/a$. Using \eqref{eq:swapmass} gives
-\begin{equation}\label{eq:propagate}
- f(t)\ge(p/a)e^{a(t-T)}\quad(T\le t\le1),\qquad
- p\le ae^{-q}.
+\paragraph{Two positions on a packed cycle.}
+For $\delta=\min(1,4a/g)$ we claim
+\begin{equation}\label{eq:pairmass}
+ \int_0^u H(z)\,dz\ge (u-\delta)_+^2/2\qquad(0\le u\le a).
 \end{equation}
-For every center and every $t\le T+1/a$, integrate
-\eqref{eq:growthmetric} from $t$ to $1$ using monotonicity of
-$b_o(2-b_o)$. With $b=b_o(t)$ this gives
+Fix a cycle $C$, now viewed as a circle of circumference $a$,
+and denote its shorter arc distances by $D_{vw}$. A vertex adjacent
+to $w\in C$ can be reached from $v\in C$ along this arc and the
+last edge. Repeat the counting in \eqref{eq:samplemass} with
+center $v$ and integrate up to $u$. Convexity gives
 \[
- b(2-b)(e^{q-1}-1)\le aP/R=ap/r\le D.
+ \int_0^u b_v(z/a)\,dz\ge
+ \tfrac12\sum_{w\in C} y_{Cw}^2 d_w(u-2D_{vw}-A_w)_+ .
 \]
-In both ranges of $q$,
-$D\le(1-\delta^2)(e^{q-1}-1)$. Indeed the right side minus the
-left side increases with $q$ on each range. At $3$ and $7/2$
-the inequality follows from $2.718<e<2.719$. Thus $b\le1-\delta$ on this interval.
+Use $x_v\ge2h_v/d_v$ in \eqref{eq:twoaverages}, and interchange
+$v,w$ in half the sum. The arithmetic--geometric mean inequality
+cancels the degree ratios, giving
+\[
+ \int_0^u H(z)\,dz\ge
+ \frac ap\sum_C\lambda_C\sum_{v,w\in C}
+ y_{Cv}y_{Cw}(u-2D_{vw}-\max(A_v,A_w))_+ .
+\]
+At each position $v$ take a centered arc of length
+$B_v=(u-2A_v)_+/2$. Twice the intersection length of two such
+arcs is at most the positive part in the last display. Indeed the
+sum of the arc lengths is at most $a$, and for nonempty arcs
+$B_v+B_w=u-A_v-A_w$. Alternatively use the common length
+$B_v=(u-1)_+/2$ for every position, since $A_v\le1$.
 
-Integrate \eqref{eq:growthmetric} from zero to one and average
-over $o$. Use $2-b_o(t)\ge1+\delta$ up to $T+1/a$ and
-$2-b_o(t)\ge1$ afterwards. On $[s,T]$ use $f(t)\ge p(t-s)$,
-and on $[T,1]$ use \eqref{eq:propagate}. We obtain
-\begin{align*}
- P&>R\int_0^1 e^{a(1-t)}\EE_o[b_o(t)(2-b_o(t))]\,dt\\
- &\ge \frac{Rp e^q}{a^2}
-  \left((1+\delta)\int_0^1 u e^{1-u}\,du+q+\delta\right)
- =\frac{Rp e^q}{a^2}D=P.
-\end{align*}
-This contradiction proves \eqref{eq:affine}.
+The integral of the square of the sum of the arc indicators
+weighted by $y_{Cv}$ is at least $(\sum_{v\in C}y_{Cv}B_v)^2/a$.
+For the common lengths, the weighted length sum is at least
+$g(u-1)_+/2$. For the variable lengths, its expectation over $C$
+is at least $g(u-4a/g)_+/2$ by the bound on $\sum\nu YA_v$.
+Using the better choice and squaring after averaging proves
+\eqref{eq:pairmass} because $p=g^2P$.
 
-\paragraph{Choosing the parameters.}
-For $q=7/2$ and $a=11/2$, we have $D>21/4$ and $e^{7/2}>33$,
-so $r<7/40$. This proves the first threshold. For $q=3$ take
-$a=4g/(g-4)$. Then $D>91/20$ and $e^3>20$, so the bound holds
-whenever
-\begin{equation}\label{eq:largegsmallp}
- p\le 1/a-a/91=\frac{g-4}{4g}-\frac{4g}{91(g-4)} .
+\paragraph{Using the two averages.}
+Start with $k=a/r$, which is valid by Theorem~\ref{thm:degrees}.
+For $1\le T<a$ let $z_0$ be $e^{a-T}$ times the lower bound
+in \eqref{eq:chord}, and let $J=\int_0^T W(z)(z-\beta)_+\,dz$.
+Then $Z(T)\ge z_0$ and $\int_0^T mZ\ge J$, the latter by
+\eqref{eq:earlyintegral} since $W$ is nonnegative and decreasing.
+For $g\le11$ use \eqref{eq:smallstart} instead, with zero below
+one, in both definitions.
+
+Integrating the first inequality of \eqref{eq:system}, and then
+reversing the order of integration, gives
+\begin{align}
+ Z(a)&\ge z_0+k^{-1}\int_T^a WH,\label{eq:finalmass}\\
+ \int_0^a mZ&\ge J+z_0\int_T^a m+
+    k^{-1}\int_T^a W_2 H,\qquad
+ W_2(z)=W(z)\int_z^a m(v)\,dv .\label{eq:totalmass}
+\end{align}
+Both kernels are nonnegative and decreasing. To use
+\eqref{eq:pairmass} on an interval starting at $T$, take a
+nonnegative decreasing lower bound $w$ on either kernel over
+$[0,a]$. Choose $c\ge0$ with $Tc\le\int_T^a(w-c)_+$. Then
+\begin{equation}\label{eq:capkernel}
+ \int_T^a wH\ge\int_0^a\min(w,c)H
+ \ge\int_0^a\min(w,c)(z-\delta)_+\,dz.
 \end{equation}
-The right side increases with $g$ and exceeds $1/6$ at $31$
-and $1/5$ at $201$.
+For the first inequality the surplus after $T$ contributes at
+least $TcH(T)$ by monotonicity of $H$. This covers the integral
+before $T$. The second inequality follows from \eqref{eq:pairmass}
+by integration against a decreasing weight.
 
-Finally take $a=11/2+L+\log(1+L/4)$ and $q=a-2$.
-Since $a\le(11/2)(1+L/4)$ and $D\ge a-1/4\ge21a/22$,
+If $B$ is a positive lower bound in \eqref{eq:finalmass}, replace
+$k$ by $\min(k,M/B)$ using \eqref{eq:system}. For each row below set
+$r=1-ap_0-10^{-5}$. Appendix~\ref{sec:ballcertificate} gives the integer
+calculation. The last column is a lower bound on
+$M^{-1}\int_0^a mZ$ in units of $10^{-4}$.
 \[
- \frac rp\le \frac{22a}{21e^{7/2}(1+L/4)}<\frac7{40}.
+\begin{array}{c|cccc}
+ g &p_0&a&T&\text{lower bound}\\ \hline
+ 5\text{--}11&1/6&4.9&1.6&10155\\
+ \ge13&1/6&4.7&1.6&11582\\
+ \ge21&3/16&3.9&1.3&10720\\
+ \ge29&1/5&3.6&1.2&10446\\
+ \ge81&2/9&3.2&1.1&10317\\
+ \ge201&3/13&3.1&1&10408\\
+ \ge501&4/17&3&1&10255
+\end{array}
 \]
-This gives \eqref{eq:rounded}.
+Every row contradicts \eqref{eq:system}, proving \eqref{eq:affine}.
+Thus $p\le p_0$ implies $g^2B_x\le1-10^{-5}$.
+
+\paragraph{The logarithmic estimate.}
+For \eqref{eq:rounded} we give an analytic argument.
+Take $a=11/2+L+\log(1+L/4)$, $q=a-2$,
+$D=q+e-2+\tfrac23(e-1)$ and $r=a^2 e^{-q}/D$.
+By \eqref{eq:startmass}, $Z(2)\ge e^q$. Since $Z$ is nondecreasing,
+\eqref{eq:system} gives $K\le D$. Use $k=D$. We have
+$D\le(5/9)(e^{q-1}-1)$ at $q=7/2$ by $2.718<e<2.719$,
+and the right side grows faster thereafter. Thus $m(z)\ge5/3$
+for $z\le3$. Using \eqref{eq:startmass} up to two and
+$Z(z)\ge e^q$ thereafter gives
+\[
+ \int_0^a mZ\ge e^q\left(\tfrac53\int_0^1 u e^{1-u}\,du
+                   +q+\tfrac23\right)=e^qD=M,
+\]
+again a contradiction. Finally $a\le(11/2)(1+L/4)$,
+$D\ge a-1/4\ge21a/22$ and $e^{7/2}>33$, so
+$r/p\le22a/(21e^{7/2}(1+L/4))<7/40$. This proves
+\eqref{eq:rounded}.
 \end{proof}
 
 \paragraph{Why a logarithm appears.}
@@ -1091,18 +1206,216 @@ continuity. Since $5P_x\le M$, a counterexample has
 $B_x/P_x>4000/3197>5/4$.
 
 For every odd $g\ge7$, a counterexample requires
-$B_x/P_x>20g/(20g-1)$ by Corollary~\ref{cor:walkgap}.
+$B_x/P_x>14g/(14g-1)$ by Corollary~\ref{cor:walkgap}.
 In both ranges it must contain an odd $K_5$ signed minor by
 Corollary~\ref{cor:integral}. By Theorem~\ref{thm:round}, the remaining
 range for $p=g^2P_x$ is
 \[
- \frac3{20}<p\le\frac{3197}{4000}\quad(g=5),\qquad
- \frac3{20}<p<1-\frac1{20g}\quad(g\ge7).
+ \frac16<p\le\frac{3197}{4000}\quad(g=5),\qquad
+ \frac16<p<1-\frac1{14g}\quad(g\ge7).
 \]
-One must also violate \eqref{eq:largegsmallp} and have $ap+r>1$
-for every admissible choice in \eqref{eq:affine}.
+For $g\ge21$ the lower endpoint increases as in
+Theorem~\ref{thm:round}.
 The remaining problem is to bound $B_x-P_x$ by $g^{-2}-P_x$
 within these ranges.
+
+\paragraph{A large ratio at low density.}
+In the construction of Section~\ref{sec:integral} take $g=5$ and split $K_7$
+into sets of sizes three and four. There are $25$ vertices and
+$39$ edges. Each of the $21$ original edges lies in five triangles.
+Sending $1/5$ around each subdivided triangle gives $25^2 P_x=7$,
+again optimal by counting paths. A largest cut of $K_7$ has size
+twelve, so $25^2 B_x=9$. Thus $p=7/25$ and
+$B_x/P_x=9/7>4000/3197$, yet $25 B_x=9/25$.
+
+\paragraph{An obstruction at fixed order.}
+For every integer $m\ge2$ there is a triangle-free graph on
+$n=5m+2$ vertices requiring $m^2+1$ deletions. Every blow-up of
+$C_5$ of this order needs at most $m^2$. Indeed, if all consecutive
+part sizes had product greater than $m^2$, each pair would sum
+to at least $2m+1$. Summing gives $2n\ge10m+5$, a contradiction.
+Delete the edges of a smallest link. Part sizes differing by at
+most one attain $m^2$ by the weighted cut formula.
+
+Use the Mycielskian of $C_5$ with original vertices $A_i$, shadows
+$S_i$ and root $Z$, with indices modulo five. Each $S_i$ is joined
+to $A_{i-1},A_{i+1}$ and $Z$. There are no further edges. The two original neighbors of a
+shadow are nonadjacent, so this graph is triangle-free. Give $A_i,S_i,Z$
+part sizes $a=m-1,1,2$, respectively. Color the original parts
+$0,0,1,0,1$ in order, give the shadows colors $1,1,1,0,1$ and
+give the root color zero. The cost is $a^2+2a+2=m^2+1$.
+
+To see optimality, use capacities equal to products of part sizes.
+For each $i$ send one unit around
+$(Z,S_i,A_{i+1},A_{i+2},S_{i+3})$ and $a-1$ units around the
+original pentagon with $A_i$ replaced by $S_i$. Send
+$(a-1)(a-2)$ units around the original pentagon. All flows are
+nonnegative. The loads on a root link, a shadow--original link and
+an original link are respectively
+\[
+ 2,\qquad 1+(a-1)=a,\qquad 1+3(a-1)+(a-1)(a-2)=a^2 .
+\]
+The total flow is $m^2+1$, so $n^2 P_x=n^2 B_x=m^2+1$.
+The conjectured bound still has slack $n^2-25X_e=20m-21>0$.
+
+In fact, allow any positive common sizes $a,b,c$ for originals,
+shadows and root, with $N=5a+5b+c$. The same coloring costs
+$D=a^2+2ab+bc$. For $b<2a$,
+\[
+ N^2-25D=(5b-c)^2+5c(2a-b)>0 .
+\]
+For $b\ge2a$, put originals and root on one side and shadows
+on the other. The cost is $5a^2<N^2/25$.
+
+Among these symmetric blow-ups with positive integer part sizes
+and $N=5m+2$, the maximum is exactly $m^2+1$. Write
+$c=5t+2$ with $t=m-a-b\ge0$. If $b\le2a-2$, then
+$m^2+1-D=(b-1-t)^2+t(2a-b-2)\ge0$. Otherwise $m\ge3a-1$,
+so $m^2+1-5a^2\ge2(2a-1)(a-1)\ge0$.
+
+\subsection{Two circulants in the intermediate range}\label{sec:circulants}
+
+The density bounds of~\cite[Theorem~2]{balogh2021max} leave the
+interval $(0.2486,0.3197)$. The ratio can exceed $4000/3197$ there. For
+$k=40,55$ let $F_k$ have vertices in $\mathbb Z/k\mathbb Z$ and
+edges $\{i,i+d\}$ for $d\in S_k$, where
+\[
+ S_{40}=(1,3,8,12,18),\qquad S_{55}=(1,3,5,13,15,22,24).
+\]
+No sum of two signed steps is a signed step, so both graphs are
+triangle-free. With uniform weights the finite computations give
+\[
+\begin{array}{c|ccccc}
+ k&2|E|/k^2& k^2B_x&k^2P_x&B_x/P_x&25B_x\\ \hline
+ 40&1/4&52&40&13/10&13/16\\
+ 55&14/55&101&77&101/77&101/121
+\end{array}
+\]
+In both cases the pentagons saturate all edges. For $F_{40}$ take
+all translates of the walk with steps $(1,-3,8,12,-18)$. For
+$F_{55}$ use all translates of the following four step lists with
+weights $1/5,1/5,4/5,1/5$, respectively,
+\[
+ (-24,13,5,3,3),\quad(-22,13,3,3,3),\quad
+ (-24,-22,-15,5,1),\quad(-15,-13,-13,-13,-1).
+\]
+The cut minima were checked by branching on colors. At each node
+add to the current cost the smaller of the two costs to colored
+neighbors at every uncolored vertex. This lower bound permits
+pruning whenever it reaches the cost of the supplied coloring.
+
+\paragraph{Alternating weights.}
+On $F_{40}$ set $40x_i=1+(-1)^i t$ with $0\le t<1$.
+Encode a coloring by an integer whose bit $i$ is the color at $i$,
+starting at the least significant bit. The hexadecimal masks
+\texttt{55554aaaab} and \texttt{ce338ce315} have respectively
+$(22,8,22)$ and $(12,30,12)$ monochromatic edges with zero, one
+and two odd endpoints. Hence
+\[
+ 40^2B_x\le\min\{52+36t^2,54-6t^2\}\le376/7 .
+\]
+The two costs coincide at $t=1/\sqrt{21}$. At this point the
+finite check gives equality, comparing costs exactly in
+$\mathbb Z[\sqrt{21}]$ after multiplication by $21\cdot40^2$.
+Thus the maximum of $25B_x$ on this interval is $47/56$.
+Positive integer part sizes $11$ and $7$ already give
+$X_e=4350$ on $360$ vertices, against a bound of $5184$.
+
+The pentagon packing remains exact throughout this interval. Write
+$a=1+t$, $b=1-t$. In the order even--even, odd--odd, mixed,
+the scaled capacities are
+\[
+ (a^2,b^2,ab)=b^2(1,1,1)+(a-b)^2(1,0,0)+b(a-b)(2,0,1).
+\]
+For the last two vectors take the even translates of the following
+walks with the indicated weights. Each step list sums to zero
+modulo $40$. Orient edges as $(i,i+d)$ with $d\in S_{40}$.
+Counting occurrences by $d$ and the parity of $i$ gives the stated loads.
+\[
+\begin{array}{c|rrr}
+ (1,0,0)&\tfrac25(-18,-18,-8,-8,12)&
+ \tfrac3{20}(-12,-12,-12,-12,8)&\tfrac1{20}(-18,-18,-18,-18,-8)\\
+ (2,0,1)&\tfrac12(-12,-12,-12,-1,-3)&
+ (-18,-18,-8,1,3)&\tfrac12(-12,-1,-3,8,8)
+\end{array}
+\]
+Thus $40^2 P_x=40+8t^2$. Dividing the two cut costs by this
+expression gives one increasing and one decreasing function of
+$t^2$, so the maximum ratio is $141/106$ at the same point.
+
+\paragraph{Periodic weights.}
+More generally set $q=k/5$ and allow arbitrary $x_i=y_{i\bmod q}$.
+For $k=40$ take the mask \texttt{d6629d6629}. For $k=55$
+choose equally between \texttt{55aa552a55ab55} and
+\texttt{60e87c3e1f0f45}. The mean monochromatic edge counts $c_d$
+in step order are $(16,16,8,8,16)$ and $(22,20,22,14,10,11,8)$,
+respectively. A uniform translate of the coloring has expected cost
+\[
+ \sum_{d\in S_k}\frac{c_d}{q}\sum_{r\bmod q} y_r y_{r+d}
+ \ \le\ \Big(\sum_{r\bmod q}y_r\Big)^2=1/25.
+\]
+Indeed the steps divisible by $q$ have total count $q$.
+Grouping the other steps by their residues up to sign gives count
+at most $2q$ per group, and at most $q$ for residue $q/2$ when
+$q$ is even. This proves the conjectured bound for all such weights.
+
+\paragraph{Weights of bounded variance.}
+Without periodicity let $z_i=kx_i-1$ and $R=k^{-1}\sum_i z_i^2$.
+Mix the two alternating masks above in proportions $2:3$ for
+$k=40$. For $k=55$ use \texttt{55555555555555} and
+\texttt{55aa552a55ab55} in the same proportions.
+Write $h_d$ for five times the expected number of monochromatic
+edges of step $d$. Averaging over translates gives
+\[
+ 5k^2B_x\le\sum_d h_d+\frac1k Q(z),\qquad
+ Q(z)=\sum_d h_d\sum_i z_i z_{i+d}.
+\]
+The linear terms vanish since $\sum_i z_i=0$. The two finite
+quadratic form checks $Q(z)\le L\sum_i z_i^2$ on this subspace use
+\[
+ \begin{array}{c|c|c|c}
+ k&h&L&(k^2/5-\sum_d h_d)/L\\\hline
+ 40&(70,36,72,56,32)&96&9/16\\
+ 55&(23,69,115,83,45,99,71)&165&20/33
+ \end{array}
+\]
+For reproducibility, form the symmetric matrix of
+$2L\sum_i z_i^2-2Q(z)$ in the basis $e_i-e_{k-1}$,
+$0\le i<k-1$. Elimination in index order gives positive pivots
+or zero rows, as checked with integer arithmetic in the supplement.
+Thus $B_x\le1/25$ whenever $R$ is at most the last entry in its row.
+
+\paragraph{Enlarging any five parts.}
+A separate finite check covers arbitrarily large increases on any
+five vertices. Use part sizes $a+y_i$ with $a>0$, where $y_i\ge0$
+vanishes outside a five-set $H$. Put $s=\sum_i y_i$ and $N=ka+s$.
+For a coloring with $D$ monochromatic edges and monochromatic
+degrees $d_i$ in $F_k$, its cost after expansion is
+\[
+ Da^2+a\sum_{i\in H}d_i y_i+
+ \sum_{\substack{ij\in E(F_k[H])\\ i,j\ \mathrm{same\ color}}}y_i y_j .
+\]
+
+If $H$ induces a bipartite graph, the check supplies a coloring
+proper on $H$ with $25D\le k^2$ and
+$\theta^2\le4(k^2-25D)$, where
+$\theta=\max\{0,25\max_{i\in H}d_i-2k\}$. Subtracting $25$
+times its cost from $N^2$ gives at least $(s-\theta a/2)^2$.
+It suffices to test five-sets containing zero. The checker tries
+all translates of five masks for $k=40$ and nine for $k=55$.
+
+Otherwise $H$ induces a pentagon. Choose an edge $ij$ minimizing
+$y_i+y_j$. Then $y_i+y_j\le2s/5$ and $y_i y_j\le s^2/25$.
+The check supplies a coloring with $ij$ the sole monochromatic
+edge in $H$ and $25D\le k^2$. For $k=40$ the five degrees $d_v$
+are at most three. For $k=55$ they are at most four except
+that $d_i,d_j$ may reach five. Thus $\sum_{v\in H}d_v y_v$
+is at most $3s$ or $4s+2s/5$, respectively, both at most
+$2ks/25$. The cost is therefore at most $N^2/25$. To verify
+the coloring condition, translate and orient the chosen edge
+as $(0,d)$ with $d\in S_k$ and enumerate all three remaining
+vertices in cyclic order. This gives $856$ and $3301$ cases,
+respectively. The program checks each coloring it finds directly.
 
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
@@ -1462,7 +1775,7 @@ Recall that $U$ has weight $u$, no edges to $A$, and that every
 vertex of $T=V(F)\setminus U$ has a two-step walk to its label
 on $C$. We extend the $g$ colorings of $T$ so that the sum of
 the monochromatic edge costs on edges meeting $U$ is at most
-$16\epsilon u$. We may assume $u>0$.
+$11\epsilon u$. We may assume $u>0$.
 
 \paragraph{Choosing centers.}
 Use graph distances in $F$. For $v\in U$ put
@@ -1514,53 +1827,97 @@ Consequently
  \le\frac{M(r)-M(r-3/2)}{M(r)}
  \le\log M(r)-\log M(r-3/2).
 \]
-For smaller $r$ use one. Integrating over $0\le r<k_v/2$ gives
+Let $k=\min(k_v,k_w)$ and let $J$ be the event $\rho k\ge5/2$.
+Integration over $r$ gives
 \begin{equation}\label{eq:separate}
- k_v\Pr(E_{vw})\le 5+3\log(u/d).
+ k_v\Pr(E_{vw}\cap J)\le 3\log(u/d).
 \end{equation}
-Indeed the integral of the difference of logarithms from $5/2$
-to $k_v/2$, when this interval is nonempty, is the difference of
-two integrals over intervals of length $3/2$. The last interval
-has $M\le u$ and the first has $M\ge M(1)\ge d$.
+Indeed, on $J$ we have $r\ge5/2$. The integral of the difference
+of logarithms from $5/2$ to $k_v/2$, when this interval is nonempty,
+is the difference of two integrals over intervals of length $3/2$.
+The last interval has $M\le u$ and the first has $M\ge M(1)\ge d$.
 
 \paragraph{Summing the costs.}
-The events $E_{vw}$ and $E_{wv}$ partition the event of distinct
-centers. In \eqref{eq:pivotcost} charge $4k_v$ in the first
-event and $4k_w$ in the second, and allow seven once per
-undirected edge. Write $d_v^U=x(N(v)\cap U)$ and
-$D=\sum_{v\in U} x_v d_v^U$. By \eqref{eq:separate} the expected
-total cost inside $U$ is at most
+When $J$ fails, charge $4k$ once for the edge by
+\eqref{eq:pivotcost}. This costs at most $20$ in expectation
+since $\Pr(J^c)\le5/k$. On $J$ the events $E_{vw}$ and $E_{wv}$
+partition the event of distinct centers. Charge $4k_v$ in the first
+event and $4k_w$ in the second. Allow the additional seven in
+\eqref{eq:pivotcost} once per undirected edge over all events.
+
+Write $d_v^U=x(N(v)\cap U)$ and $D=\sum_{v\in U} x_v d_v^U$.
+By \eqref{eq:separate} the expected cost inside $U$ is at most
 \[
- \sum_{v\in U:\,d_v^U>0}
- x_vd_v^U\big(20+12\log(u/d_v^U)\big)+\tfrac72D
- \le 6u^2+\tfrac{199}{10}D .
+ \tfrac{27}2D+12\sum_{v\in U:\,d_v^U>0}
+ x_vd_v^U\log(u/d_v^U)
+ \le 6u^2+\tfrac{99}{10}D .
 \]
 Here $d\log(u/d)\le u/2-3d/10$ follows from
 $\log 2<7/10$ and $\log z\le z-1$ at $z=u/(2d)$.
 Since $F[U]$ is triangle-free, the two neighborhood weights
 along an edge sum to at most $u$. Summing over edges with their
-weights gives
-$D^2/u\le\sum_v x_v(d_v^U)^2\le uD/2$, so $D\le u^2/2$.
-The expected cost is thus at most $16u^2$ inside $U$. Adding
-$6u(\epsilon-u)$ yields at most $16\epsilon u$, and some choice
-attains this bound or better.
+weights gives $D^2/u\le\sum_v x_v(d_v^U)^2\le uD/2$, so
+$D\le u^2/2$. The expected cost inside $U$ is at most $11u^2$.
+Adding $6u(\epsilon-u)$ gives at most $11\epsilon u$, and some
+choice attains this bound or better.
+
+\section{Certificate for the ball integrals}\label{sec:ballcertificate}
+
+The script \texttt{check\_ball\_growth.py} verifies the table in
+Theorem~\ref{thm:round}. The bounds use a uniform mesh $z_i=i/N$,
+$N=2000$, $n=Na$, $j=NT$. In each row use the smallest listed
+$g$ for $\beta,\delta$. Initialize $k$ by rounding $a/r$ up.
+Repeat the following calculation twelve times and report the last
+lower bound from \eqref{eq:totalmass} divided by $M$.
+
+\begin{enumerate}
+\item Compute lower bounds $E_i$ for $e^{a-z_i}$ backwards from
+$E_n=1$ by multiplying by $1+1/N+1/(2N^2)$ and rounding down.
+On cell $[z_i,z_{i+1}]$ bound $m$ below by $m_i$, using $E_{i+1}$
+in its formula and taking $m_i=1$ if $E_{i+1}\le1+k$.
+Use the decreasing step functions with values
+\[
+ w_i=E_{i+1}m_i,\qquad
+ w'_i=w_i\sum_{\ell=i+1}^{n-1}m_\ell/N
+\]
+as lower bounds on $W,W_2$ respectively. Omitting the current
+cell in the second sum gives a lower bound throughout it.
+\item For either list $v=w,w'$ take
+$c=\max_{j<i\le n}(\sum_{\ell=j}^{i-1}v_\ell)/i$ rounded down.
+The maximizing index gives $jc\le\sum_{\ell=j}^{n-1}(v_\ell-c)_+$.
+Thus \eqref{eq:capkernel} gives the lower sum
+$N^{-1}\sum_{i=0}^{n-1}\min(v_i,c)(z_i-\delta)_+$.
+\item For $J$ multiply $w_i$ by the value at $z_i$ of the increasing
+factor in its definition. Use $E_j$ in $z_0$, and
+$N^{-1}\sum_{i=j}^{n-1}m_i$ for the tail integral. Substitute in
+\eqref{eq:finalmass} and \eqref{eq:totalmass}, then update $k$.
+\end{enumerate}
+
+The mesh and row parameters are exact rationals. The code uses
+multiples of $10^{-12}$ for the bounds, rounding lower estimates
+down and $k,\beta,\delta$ up. In \eqref{eq:chord} increasing
+$\beta$ decreases the chord. Square roots are rounded down by
+integer square root. All sums and products before each rounding
+use integers or rational numbers.
 
 \section*{Verification}
+\small
 
-The proof of Theorem~\ref{thm:power} uses the integer certificate
-in Appendix~\ref{sec:integer}. To reproduce it, run
-\texttt{python3 check\_four\_points.py}. The supplementary tests
-are independent of the proofs. The script \texttt{check\_square\_packing.py}
-tests the signed packing inequality on five vertices.
-The script \texttt{check\_walk\_cover.py} enumerates possible marks
-on short cycles to test the weights of Lemma~\ref{lem:walk} and
-checks the extension estimates on finite examples.
-The script \texttt{check\_flow\_rounding.py} checks
-\eqref{eq:swapmass} and \eqref{eq:samplemass} on finite examples
-over the full interval of radii.
+The proofs of Theorems~\ref{thm:power} and \ref{thm:round} use
+the integer certificates in Appendices~\ref{sec:integer} and
+\ref{sec:ballcertificate}. Run \texttt{python3 check\_four\_points.py}
+and \texttt{python3 check\_ball\_growth.py}, respectively.
+Additional tests check signed packings on five vertices
+(\texttt{check\_square\_packing.py}), cycle weights and colorings
+(\texttt{check\_walk\_cover.py}), and the averages
+\eqref{eq:swapmass}, \eqref{eq:samplemass} and \eqref{eq:pairmass}
+(\texttt{check\_flow\_rounding.py}). The script
+\texttt{check\_counterexamples.py} enumerates cuts and verifies
+rational packing and cover certificates for small examples.
+For Section~\ref{sec:circulants} run \texttt{check\_circulants.py}
+and \texttt{check\_five\_parts.py}, then compile and run \texttt{check\_circulant\_cuts.cpp} with C++17.
 
-The Lean~4 files verify selected inequalities. In
-\texttt{ChapterTwo}, the modules \texttt{PowerCut} and
+In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
 Lemma~\ref{lem:four} under its incidence conditions.
@@ -1572,12 +1929,16 @@ gain at length twelve.
 in Lemma~\ref{lem:walk}, the numerical bounds in
 Appendix~\ref{sec:pivots}, and the final comparisons for
 both cases of Theorem~\ref{thm:extend} and Corollary~\ref{cor:walkgap}.
-\texttt{FlowRounding} checks the finite weighted sums leading to
-\eqref{eq:startmass}, the growth comparisons and the numerical
-thresholds of Theorem~\ref{thm:round}.
-The graph constructions, metric arguments, counting of pairs,
-probability estimates and stability argument are proved in the text.
-The integer certificate is independent of Lean.
+\texttt{FlowRounding} checks the weighted moment bounds, the comparison
+of two positions on a cycle, the finite sum inequality behind
+\eqref{eq:capkernel} and the logarithmic estimate under its growth
+hypotheses. \texttt{Counterexamples} checks the five-part inequality,
+the load identities, the bounds for symmetric blow-ups and
+the upper bound from the two alternating costs. It also checks the
+variance argument assuming the matrix and average inequalities,
+and the cost comparisons for the five enlarged parts.
+The two integer certificates and the finite coloring checks are
+independent of Lean.
 
 \bibliographystyle{plain}
 \bibliography{references}

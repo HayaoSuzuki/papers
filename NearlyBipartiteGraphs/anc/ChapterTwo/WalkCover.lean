@@ -159,10 +159,10 @@ theorem attachment {g d : ℕ} (hg : 7 ≤ g) (oddg : Odd g) (odd : Odd d)
 
 /-- The new surplus on a long cycle is larger than the one needed
 in the near-extremal packing argument. -/
-theorem long_gap {g ε : ℝ} (hg : 5 ≤ g) (size : ε ≤ 1/(10*g)) :
+theorem long_gap {g ε : ℝ} (hg : 5 ≤ g) (size : ε ≤ 1/(7*g)) :
     g^2 < (g+1/25)^2 * (1-ε/2) := by
   have hp : 0 < g := by linarith
-  have h : g^2 < (g+1/25)^2 * (1-1/(10*g)/2) := by
+  have h : g^2 < (g+1/25)^2 * (1-1/(7*g)/2) := by
     field_simp
     nlinarith
   exact h.trans_le (mul_le_mul_of_nonneg_left (by linarith)
@@ -178,7 +178,7 @@ theorem short_gap {g D T ε : ℝ} (hg : 0 < g) (hd : 0 < D)
 /-- Conditioning the product sample on a cycle leaves sufficiently
 little weight without two neighbors. Here e is g times the old mass. -/
 theorem sample_bound {D e : ℝ} (hd : D ≤ 5/159) (he : e ≤ 1/800) :
-    e + 3*D/(1-D) < 1/10 := by
+    e + 3*D/(1-D) < 1/7 := by
   have den : 0 < 1-D := by linarith
   have bound : 3*D/(1-D) ≤ 15/154 := by
     rw [div_le_iff₀ den]
@@ -211,14 +211,25 @@ theorem radius_loss {ρ k l r : ℝ} (lo : 0 ≤ ρ) (hi : ρ ≤ 1/2)
 theorem cost_per_edge {k l : ℕ} (near : l ≤ k+1) :
     2*(k+l)+5 ≤ 4*k+7 := by omega
 
+/-- A non-weak end admits a second two-step walk. -/
+theorem shorter_arc {d g : ℕ} (hg : 7 ≤ g) (short : d ≤ 5)
+    (shift : d+2 ≤ g → d+2 ≤ 5) : d ≤ 3 := by omega
+
+theorem weak_cost {h t : ℝ} :
+    3*h*(t-h)+5*h^2/2 ≤ 3*h*t := by nlinarith
+
+/-- Both small radii are paid for by a single event on the edge. -/
+theorem shared_event {k p : ℝ} (prob : k*p ≤ 5) :
+    4*k*p+7 ≤ 27 := by linarith
+
 theorem directed_cost {k p d u L : ℝ} (hd : 0 ≤ d)
-    (separation : k*p ≤ 5+3*L) (tangent : d*L ≤ u/2-3*d/10) :
-    d*(4*k*p)+7*d/2 ≤ 6*u+199/10*d := by
+    (separation : k*p ≤ 3*L) (tangent : d*L ≤ u/2-3*d/10) :
+    d*(4*k*p)+27*d/2 ≤ 6*u+99/10*d := by
   linarith only [mul_le_mul_of_nonneg_left separation hd,tangent]
 
 theorem inside_cost {D u R : ℝ} (hu : 0 < u)
-    (triangle : D^2 ≤ u^2*D/2) (bound : R ≤ 6*u^2+199/10*D) :
-    R ≤ 16*u^2 := by
+    (triangle : D^2 ≤ u^2*D/2) (bound : R ≤ 6*u^2+99/10*D) :
+    R ≤ 11*u^2 := by
   have hd : D ≤ u^2/2 := by
     by_contra! h
     have hpos : 0 < D := lt_trans (by positivity : 0 < u^2/2) h
@@ -226,29 +237,28 @@ theorem inside_cost {D u R : ℝ} (hu : 0 < u)
   linarith only [hd,bound,sq_nonneg u]
 
 theorem all_costs {u ε h g R : ℝ} (hg : 0 < g) (hu : 0 ≤ u)
-    (hh : 0 ≤ h) (size : u+h ≤ ε) (cap : ε ≤ 1/(10*g))
-    (cost : R ≤ 16*u^2+6*u*(ε-u)+5*(ε-u)*h) :
-    g^2*R ≤ 8/5*(g*u)+1/2*(g*h) ∧ g*u+g*h ≤ 1/10 := by
-  have gu : g*ε ≤ 1/10 := by field_simp at cap; linarith
+    (hh : 0 ≤ h) (size : u+h ≤ ε) (cap : ε ≤ 1/(7*g))
+    (cost : R ≤ 11*u^2+6*u*(ε-u)+3*(ε-u)*h) :
+    g^2*R ≤ 11/7*(g*u)+3/7*(g*h) ∧ g*u+g*h ≤ 1/7 := by
+  have gu : g*ε ≤ 1/7 := by field_simp at cap; linarith
   have hu' : 0 ≤ ε-u := by linarith
-  have hr : R ≤ ε*(16*u+5*h) := by
+  have hr : R ≤ ε*(11*u+3*h) := by
     linarith only [cost,mul_nonneg hu hu',mul_nonneg hu hh]
   constructor
   · have c := mul_le_mul_of_nonneg_right gu
-      (by positivity : 0 ≤ g*(16*u+5*h))
+      (by positivity : 0 ≤ g*(11*u+3*h))
     linarith only [c,mul_le_mul_of_nonneg_left hr (sq_nonneg g)]
   · linarith only [gu,mul_le_mul_of_nonneg_left size hg.le]
 
 /-- The savings from omitted vertices and missing pairs rule out any
 positive weak or distant mass. Here a = g*u and b = g*h. -/
 theorem repair {a b τ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (small : a+b ≤ 1/10) (cost : τ ≤ 8/5*a+1/2*b)
-    (saving : 2*a+8/15*b-(2*a+8/15*b)^2/2 ≤ τ) :
+    (small : a+b ≤ 1/7) (cost : τ ≤ 11/7*a+3/7*b)
+    (saving : 2*a+25/56*b-(2*a+25/56*b)^2/2 ≤ τ) :
     a = 0 ∧ b = 0 := by
-  have cs : (2*a+8/15*b)^2 ≤ (4*a+64/225*b)/10 := by
-    have m := mul_le_mul_of_nonneg_right small (by positivity : 0 ≤ 4*a+64/225*b)
+  have cs : (2*a+25/56*b)^2 ≤ (4*a+(25/56)^2*b)/7 := by
+    have m := mul_le_mul_of_nonneg_right small (by positivity : 0 ≤ 4*a+(25/56)^2*b)
     linarith only [m,mul_nonneg ha hb]
-  have bound : 9/5*a+584/1125*b ≤ τ := by linarith only [cs,saving]
   constructor <;> linarith
 
 end MasterThesis.WalkCover
