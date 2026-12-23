@@ -15,18 +15,16 @@ public meta section
 namespace MixedVanDerWaerden.Eight
 open Lean Elab Tactic
 
-private structure Clause where
+structure Clause where
   lits : Array Int
   proof : Expr
   deriving Inhabited
 
-private def rflTrue := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool)
+def rflTrue := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool)
   (mkConst ``Bool.true)
 
-private def atom (p : Expr) (lit : Int) := mkApp p (mkNatLit (lit.natAbs - 1))
-
-private def fact (p : Expr) (lit : Int) :=
-  if lit < 0 then mkNot (atom p lit) else atom p lit
+private def fact (atom : Int → Expr) (lit : Int) :=
+  if lit < 0 then mkNot (atom lit) else atom lit
 
 private def pairs : Array (Nat × Nat) := Id.run do
   let mut v := #[]
@@ -62,7 +60,7 @@ private def original (p rules : Expr) (id : Nat) : Clause := Id.run do
 
 /-- A learned clause is a function taking proofs that all its literals
 are false to a contradiction. Each unit step leaves one argument open. -/
-private def derive (p rules : Expr) (units : Array Clause) (prev : Array (Array Int))
+private def derive (atom : Int → Expr) (base : Nat → Clause) (prev : Array (Array Int))
     (ls hints : Array Int) : Except String (Expr × Expr) := do
   let mut used : Std.HashMap Int Nat := {}
   for l in ls do used := used.insert (-l) used.size
@@ -70,7 +68,7 @@ private def derive (p rules : Expr) (units : Array Clause) (prev : Array (Array 
   for hint in hints do
     let n := hint.natAbs
     let h := if hint > 0 then Clause.mk prev[n-1]! (mkBVar (prev.size-n))
-      else if n > 300000 then units[n-300001]! else original p rules n
+      else base n
     let mut hole : Int := 0
     for l in h.lits do
       unless used.contains (-l) do
@@ -87,18 +85,18 @@ private def derive (p rules : Expr) (units : Array Clause) (prev : Array (Array 
       for (type,value) in steps.reverse do e := mkLet `unit type value e
       let mut ty := mkConst ``False
       for l in ls.reverse do
-        let t := fact p (-l)
+        let t := fact atom (-l)
         ty := mkForall `a .default t ty
         e := mkLambda `a .default t e
       return (ty,e)
-    let proof := mkLambda `except .default (fact p (-hole)) e
+    let proof := mkLambda `except .default (fact atom (-hole)) e
     let value := if hole > 0 then
-      mkApp2 (mkConst ``Classical.byContradiction) (atom p hole) proof else proof
-    steps := steps.push (fact p hole,value)
+      mkApp2 (mkConst ``Classical.byContradiction) (atom hole) proof else proof
+    steps := steps.push (fact atom hole,value)
     used := used.insert hole depth
   throw "missing contradiction"
 
-private def readProof (p rules : Expr) (units : Array Clause) (input : String) :
+def readProof (atom : Int → Expr) (base : Nat → Clause) (input : String) :
     Except String Expr := do
   let mut prev := #[]
   let mut lets := #[]
@@ -107,7 +105,7 @@ private def readProof (p rules : Expr) (units : Array Clause) (input : String) :
     let xs := (row.splitOn " ").map String.toInt!
     let ls := (xs.takeWhile (· != 0)).toArray
     let hints := (xs.drop (ls.size+1)).toArray
-    let (ty,value) ← derive p rules units prev ls hints
+    let (ty,value) ← derive atom base prev ls hints
     if ls.isEmpty then
       let mut e := value
       for (t,v) in lets.reverse do e := mkLet `step t v e
@@ -128,7 +126,9 @@ elab "face_conflict " path:str : tactic => withMainContext do
       (mkNot decl.type) (mkApp (mkBVar 0) decl.toExpr)))
   let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
   let input ← IO.FS.readFile (dir / path.getString)
-  match readProof p rules units input with
+  let atom (lit : Int) := mkApp p (mkNatLit (lit.natAbs - 1))
+  let base (n : Nat) := if n > 300000 then units[n-300001]! else original p rules n
+  match readProof atom base input with
   | .error msg => throwError msg
   | .ok e => closeMainGoal `face_conflict e
 

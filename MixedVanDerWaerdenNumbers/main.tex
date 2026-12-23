@@ -59,10 +59,10 @@ $1693\leq k\leq10000$. For axis-parallel $22$-term progressions
 in a $385\times22$ box the minimum cover size lies between $439$
 and $442$. In cubes of side $k=2^m$ with all directions allowed, the
 minimum is $k^{d-1}$ exactly when $d\leq m$. In dimension $m+1$ the
-excess lies between $\lceil k/6\rceil$ and $k-1$. In $[0,7]^4$ every
-$512$-point cover of the lines in the faces contains exactly one
-main diagonal and misses the other seven. We formalize the proofs
-in Lean~4.
+excess lies between $\lceil k/6\rceil$ and $k-1$. In $[0,7]^4$
+we obtain $516\leq T_4(8)\leq519$. Every $512$-point cover of the
+lines in the faces contains one entire main diagonal and misses
+the other seven. We formalize the proofs in Lean~4.
 \end{abstract}
 
 \section{Mixed colourings and covers}\label{sec:intro}
@@ -997,6 +997,109 @@ In each case $f$ is injective on the words left after the deletions.
 Counting its possible values gives the stated bounds.
 \end{proof}
 
+\subsection{Excluding three surplus points at side eight}
+
+\begin{theorem}\label{side-eight}
+Every cover of the geometric lines of $[0,7]^4$ has at least $516$
+points. In particular,
+\[
+ \boxed{516\leq T_4(8)\leq519,\qquad 3577\leq c'_{4,8}\leq3580.}
+\]
+\end{theorem}
+\begin{proof}
+The upper bound is \eqref{construction}. Theorem~\ref{dyadic} and
+Lemma~\ref{small-surplus} exclude $E=0,1,2$. Suppose $E=3$.
+We use the two possibilities for the tables $\pi_j(D_j)$ in
+Theorem~\ref{reconstruction}. Both lead to small finite checks.
+
+\emph{Two restrictions on the tables.}
+First, whenever two hits lie on a line with coordinate $j$ fixed,
+some row of table $j$ lies on the projected line, by~\eqref{witness}.
+Second, suppose $u$ is absent from coordinate $j$ of the tables
+that retain this coordinate. In the layer $x_j=u$ there must be
+a hit with all three other letters in $[a]=\{a,\bar a\}$ for
+\emph{each} reflection pair $[a]$. Indeed, choose one hit on each
+of the four main diagonals in that layer. Hits on two different
+diagonals using the same pair would agree in some coordinate
+$i\ne j$, since opposite hits belong to the same diagonal.
+Joining them gives a line with $i$ and $j$ fixed. Its witness in
+table $i$ would have letter $u$ at $j$. Thus the four hits use
+all four pairs.
+
+We code the letters in reflection pairs $0,1$ through $6,7$, so
+reflection toggles the low bit. Permuting the pairs, interchanging
+their members simultaneously in all coordinates, reversing
+individual coordinates and permuting coordinates preserve the
+line family.
+
+\emph{Exceptional tables.}
+Use $p,q$ from Theorem~\ref{reconstruction}. Reverse individual
+coordinates to make every $p_i$ even. If two centre letters use
+different pairs, arrange $p_1=0,p_2=2$. Otherwise take $p=0000$.
+If any $q_i$ lies outside the first pair we can arrange $q_1=2$.
+The remaining case has $q=1111$ since $q_i\ne p_i$ for all $i$.
+
+\emph{Tables with a lift.}
+Let the three full words be $p,q,r$. Delete their upper-half
+sign words and the complements of these words from the domain of
+$f$ in Lemma~\ref{collision}. At least $16-6=10$ words remain,
+so two distinct ones give the same parameter. Their hits agree
+somewhere. After reversing coordinates, permuting them and
+recoding the alphabet, the hits are
+\[
+             0000,\qquad 1^\ell 0^{4-\ell},\qquad 1\leq\ell\leq3 .
+\]
+Here we send the common parameter to $0$, its half of the original
+alphabet to the even codes and its reflected half to the odd codes.
+Consequently no lifted word has parity constant separately on the
+first $\ell$ and the last $4-\ell$ positions. Such a word would have had the sign pattern of one of the two
+hits or its complement before normalization, contrary to the deletions.
+
+For each $j>\ell$ the line joining the hits has a witness in table
+$j$. The corresponding lifted word has equal letters on the first
+$\ell$ positions and zeros on the last $4-\ell$ positions except
+possibly at $j$. Its letter at $j$ must be odd by the parity
+restriction. Thus $\ell=3$ is impossible, and distinct $j$ require
+distinct lifted words. Order the witnesses by $j$. When $\ell=2$,
+the unused word must have different parities in its first two
+positions if its last two parities agree.
+
+\emph{Finite check.}
+Use membership variables only for points whose coordinates use
+at most two reflection pairs. Require a hit on every line wholly
+in this set. Apply the first restriction to every pair of retained
+positions on a line, even if some other positions are outside the
+set. Apply the second restriction to each layer and reflection
+pair. Each of its eight candidate points uses at most two pairs.
+
+Use one Boolean variable per possible letter of each coordinate
+of $p,q$ or $p,q,r$, requiring exactly one letter. For a double
+hit, require at least one of the three rows to witness it in each
+applicable projection. A witness must agree at every retained
+constant coordinate. Two varying coordinates must have equal or
+reflected letters according to their directions. These implications,
+the restrictions above and the indicated normalizations give the
+following five contradictions.
+\[
+\begin{array}{l|r|r}
+ \text{Case}&\text{Initial clauses used}&\text{Derived clauses}\\ \hline
+ p_1=0,\ p_2=2                     &2871&7086\\
+ p=0000,\ q_1=2                    &2446&3424\\
+ p=0000,\ q=1111                   &4514&5661\\
+ \text{Lift},\ \ell=1              & 255&1143\\
+ \text{Lift},\ \ell=2              &3249&7532
+\end{array}
+\]
+For each derived clause, assume its negation and use the listed
+earlier clauses in order. Force the last remaining literal of each
+until a clause has all literals false. The last derived clause is
+empty. Lean checks both the reduction to the clauses and the five
+proofs, with files listed in the appendix.
+\end{proof}
+
+Thus an avoiding colouring of $[0,7]^4$ with one ordinary colour
+requires at least $516$ singleton colours, and $519$ suffice.
+
 \subsection{A dimension-independent bound}
 
 \begin{theorem}\label{linear}
@@ -1048,14 +1151,14 @@ The first positive increment satisfies
  \qquad c_m=
  \begin{cases}
  1 & m=1,\\
- 3 & m=2,3,\\
- 4 & m\geq4.
+ 3 & m=2,\\
+ 4 & m\geq3.
  \end{cases}
 \]
 In particular,
 \[
  T_3(4)=19,\qquad
- 515\leq T_4(8)\leq519,\qquad
+ 516\leq T_4(8)\leq519,\qquad
  65\,540\leq T_5(16)\leq65\,551.
 \]
 \end{corollary}
@@ -1064,13 +1167,9 @@ By Theorem~\ref{dyadic}, $T_d(k)=k^{d-1}$ through dimension $m$.
 In dimension $m+1$ the minimum surplus is therefore $J_{m+1}(k)$.
 Theorem~\ref{linear} gives $k\leq6E$, and \eqref{construction}
 gives the upper bound. Theorem~\ref{four} settles $m=2$.
-For $m\geq3$ we have $m+3<2^m$, so Lemma~\ref{small-surplus}
-excludes $E=1,2$. For $m\geq4$, the inequality $m+11<2^m$
-also excludes $E=3$.
+Theorem~\ref{side-eight} handles $m=3$. For $m\geq4$ we have
+$m+11<2^m$, so Lemma~\ref{small-surplus} excludes $E=1,2,3$.
 \end{proof}
-
-The exception in Theorem~\ref{reconstruction} concerns the tables alone. Whether these tables can
-arise from a $515$-point cover of $[0,7]^4$ remains open here.
 
 \subsection{Counting diagonals in parallel layers}
 
@@ -1188,11 +1287,8 @@ excluding pairs of hits. Including the two prescribed points gives
 $3072\cdot29+2=89\,090$ clauses in each case.
 
 The two certificates derive the empty clause in $2787$ and $2984$
-steps, respectively. At each step assume the negation of the
-proposed clause. Use the listed earlier clauses in order, forcing
-the last remaining literal of each until all literals of a clause
-are false. Lean checks the resulting proof terms and the reduction
-from face covers to these clauses. The appendix gives the files.
+steps, respectively, using the same verification procedure as
+Theorem~\ref{side-eight}.
 
 Hence all eight hits lie on one main diagonal. The other seven
 diagonals are disjoint and each requires one additional point.
@@ -1430,10 +1526,10 @@ face cover. Improving on $519$ requires at least $17$ additions.
 Combining Theorem~\ref{distance} with Lemma~\ref{remove-main}
 gives the following lower bounds on deletions.
 \[
-\begin{array}{l|rrrr}
- |C| &515&516&517&518\\ \hline
- |R|\text{ for any minimum face cover}&20&15&12&11\\
- |R|\text{ if a main diagonal hit is removed}&25&21&17&13
+\begin{array}{l|rrr}
+ |C| &516&517&518\\ \hline
+ |R|\text{ for any minimum face cover}&15&12&11\\
+ |R|\text{ if a main diagonal hit is removed}&21&17&13
 \end{array}
 \]
 
@@ -1491,9 +1587,22 @@ In \texttt{Defect.lean}, \texttt{single\_surplus},
 \texttt{double\_surplus} and \texttt{triple\_surplus} give
 Lemma~\ref{small-surplus}. Theorem~\ref{linear} is
 \texttt{cube\_linear\_bound}. Corollary~\ref{jump} uses
-\texttt{moser\_linear\_jump}, \texttt{moser\_eight\_refined},
-\texttt{moser\_sixteen\_first} and \texttt{moser\_first\_refined}.
+\texttt{moser\_linear\_jump}, \texttt{moser\_sixteen\_first}
+and \texttt{Eight.first\_increment}.
 Theorem~\ref{layers} is \texttt{layer\_surplus\_bound}.
+
+\paragraph{Side eight (Theorem~\ref{side-eight}).}
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/StarEight.lean}{\texttt{StarEight.lean}},
+\texttt{Eight.no\_star} excludes the exceptional tables.
+The proof of \texttt{Eight.lower\_bound} then excludes a lift.
+The bounds for line-free sets and colourings are
+\texttt{Eight.moser\_bounds} and \texttt{Eight.mixed\_bounds}.
+\texttt{StarTrace.lean} states the rules.
+\texttt{StarReplay.lean} and \texttt{FaceReplay.lean} turn
+\texttt{Star1.rup} through \texttt{Star5.rup}, in table order,
+into proof terms in \texttt{StarObstruction.lean}.
+The traces are included. To regenerate them in \texttt{anc/}, run
+\texttt{python3 star\_traces.py} with CaDiCaL from the Lean toolchain.
 
 \paragraph{Face covers (Section~\ref{sec:additive}).}
 Lemma~\ref{pair-slice} uses \texttt{face\_pair\_slice} and
@@ -1512,7 +1621,7 @@ coordinate least significant.
 \texttt{lake build}. To regenerate them with CaDiCaL, run
 \texttt{python3 eight\_traces.py} in \texttt{anc/}.
 
-In \texttt{Additive.lean}, \texttt{additive\_completion} and
+In \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Additive.lean}{\texttt{Additive.lean}}, \texttt{additive\_completion} and
 \texttt{main\_deletion\_bound} prove Theorem~\ref{additive} and
 Lemma~\ref{remove-main}. Theorem~\ref{distance} uses
 \texttt{face\_distance\_product}, \texttt{face\_distance\_cases},
@@ -1532,6 +1641,14 @@ theorem box_minimum [NeZero k] (d : ℕ) (h : IsLeast (RectCosts k n) t) :
   ⟨box_lift d h.1, fun _ hv => box_lower d (fun _ hs => h.2 hs) _ hv⟩
 \end{lstlisting}
 
+Theorem~\ref{side-eight} gives the Moser bounds by taking complements.
+\begin{lstlisting}
+theorem moser_bounds : 3577 ≤ moser 4 8 ∧ moser 4 8 ≤ 3580 := by
+  obtain ⟨C,hC,eq,_⟩ := moser_cover 4 (show 0 < 8 by decide)
+  have := lower_bound hC
+  exact ⟨moser_eight.2.1,by omega⟩
+\end{lstlisting}
+
 The two cases in the proof of Theorem~\ref{eight-face} are checked in
 \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/FaceObstruction.lean}{\texttt{FaceObstruction.lean}}.
 \begin{lstlisting}
@@ -1542,19 +1659,6 @@ public theorem obstructionOne (P : ℕ → Prop) (h : Rules P)
 public theorem obstructionTwo (P : ℕ → Prop) (h : Rules P)
     (p0 : P 0) (p1 : P 1179) : False := by
   face_conflict "Eight3.rup"
-\end{lstlisting}
-
-The additive bound in Theorem~\ref{distance} follows from
-counting the first change of reflection pair in
-\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Additive.lean}{\texttt{Additive.lean}}.
-\begin{lstlisting}
-theorem additive_distance_product [Fintype K] (two : ∀ v : K, v + v = 0)
-    (few : Fintype.card K < 2^d) (even : Even k) (hk : 0 < k) (hd : 2 ≤ d)
-    (cover : FaceCover A) (size : #A = k^(d-1)) (level : ∀ x, x ∈ A ↔ cubeSum g x = z)
-    (h : CubeCover C) :
-    2^(d-1) - 1 + (2^(d-1) - 2 - (#C - #A)) * (2^(d-1) - d) ≤ #(C \ A) := by
-  have le := mismatch_bound hk hd h cover size _ (sources_any two few even hk hd cover size level h)
-  exact (Nat.add_le_add_left le _).trans (additive_main_count two few even hk hd cover size level h)
 \end{lstlisting}
 
 \clearpage

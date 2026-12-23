@@ -326,10 +326,9 @@ def MixedCube (d k b : ℕ) : Prop :=
     (∀ x y c, f x = some c → f y = some c → x = y) ∧
     ∀ x S s, S.Nonempty → ∃ t c, f (cubeLine x S s t) = some c
 
-theorem mixed_dyadic {m : ℕ} (hm : 0 < m) (hd : 0 < d) :
-    MixedCube d (2^m) ((2^m)^(d-1)) ↔ d ≤ m := by
+theorem mixed_cube_iff {b : ℕ} :
+    MixedCube d k b ↔ ∃ A : Finset (Fin d → Fin k), CubeCover A ∧ #A ≤ b := by
   classical
-  rw [← dyadic_cube hm hd]
   constructor
   · rintro ⟨f,unique,hit⟩
     let A := univ.filter fun x => ∃ c, f x = some c
@@ -342,19 +341,30 @@ theorem mixed_dyadic {m : ℕ} (hm : 0 < m) (hd : 0 < d) :
     have inj : Injective g := by
       intro x y eq
       exact Subtype.ext (unique x y (g y) (by rw [hg x,eq]) (hg y))
-    refine ⟨A,hA,le_antisymm ?_ (cube_lower hA hd (Nat.pow_pos (by decide)))⟩
+    refine ⟨A,hA,?_⟩
     simpa using Fintype.card_le_of_injective g inj
   · rintro ⟨A,hA,size⟩
-    let e : A ≃ Fin ((2^m)^(d-1)) := Fintype.equivFinOfCardEq (by simpa)
+    let label : A ≃ Fin #A := Fintype.equivFinOfCardEq (by simp)
+    let e : A → Fin b := fun x => Fin.castLE size (label x)
+    have inj : Injective e := (Fin.castLE_injective size).comp label.injective
     refine ⟨fun x => if h : x ∈ A then some (e ⟨x,h⟩) else none,?_,?_⟩
     · intro x y c hx hy
       dsimp only at hx hy
       split at hx <;> simp only [Option.some.injEq,reduceCtorEq] at hx
       split at hy <;> simp only [Option.some.injEq,reduceCtorEq] at hy
-      exact congrArg Subtype.val (e.injective (hx.trans hy.symm))
+      exact congrArg Subtype.val (inj (hx.trans hy.symm))
     · intro x S s hs
       obtain ⟨t,ht⟩ := hA x S s hs
       exact ⟨t,e ⟨_,ht⟩,dite_eq_left ht⟩
+
+theorem mixed_dyadic {m : ℕ} (hm : 0 < m) (hd : 0 < d) :
+    MixedCube d (2^m) ((2^m)^(d-1)) ↔ d ≤ m := by
+  rw [mixed_cube_iff,← dyadic_cube hm hd]
+  constructor
+  · rintro ⟨A,hA,size⟩
+    exact ⟨A,hA,le_antisymm size (cube_lower hA hd (Nat.pow_pos (by decide)))⟩
+  · rintro ⟨A,hA,size⟩
+    exact ⟨A,hA,size.le⟩
 
 private lemma circuit {m : ℕ} (hm : 0 < m) :
     ∃ a : Fin (m+1) → GaloisField 2 m, ∀ S : Finset (Fin (m+1)),

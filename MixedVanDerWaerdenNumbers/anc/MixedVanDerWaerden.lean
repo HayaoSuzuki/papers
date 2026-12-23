@@ -3,6 +3,7 @@ public import MixedVanDerWaerden.Scan
 public import MixedVanDerWaerden.Strips
 public import MixedVanDerWaerden.Four
 public import MixedVanDerWaerden.Additive
+public import MixedVanDerWaerden.StarEight
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 

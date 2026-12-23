@@ -14,7 +14,7 @@ open Finset Function
 
 variable {k d : ℕ} {C : Finset (Fin d → Fin k)}
 
-private def CoreAt (A : Finset (Fin d → Fin k)) (j : Fin d) : Prop :=
+def CoreAt (A : Finset (Fin d → Fin k)) (j : Fin d) : Prop :=
   (∀ x, ∃ u, update x j u ∈ A) ∧
   ∀ x u v, update x j u ∈ A → update x j v ∈ A → u = v
 
@@ -31,7 +31,7 @@ private lemma axis_core (hk : 0 < k) (j : Fin d)
   refine ⟨f (p x),mem_filter.mpr ⟨?_,by simp [p]⟩⟩
   simpa only [p,update_idem] using hf (p x)
 
-private lemma choose_core (h : CubeCover C) (hk : 0 < k) (j : Fin d) :
+lemma choose_core (h : CubeCover C) (hk : 0 < k) (j : Fin d) :
     ∃ A ⊆ C, CoreAt A j := by
   apply axis_core hk
   intro x
@@ -69,7 +69,7 @@ private lemma core_count {A : Finset (Fin d → Fin k)} {j : Fin d}
   simpa only [Fintype.card_prod,Fintype.card_coe,Fintype.card_fin,X,Y] using
     Fintype.card_congr (Equiv.ofBijective g ⟨inj,onto⟩)
 
-private lemma core_size {A : Finset (Fin d → Fin k)} {j : Fin d}
+lemma core_size {A : Finset (Fin d → Fin k)} {j : Fin d}
     (ha : CoreAt A j) (hk : 0 < k) : #A = k^(d-1) := by
   have h := core_count ha (fun _ => True) (by simp)
   simp only [filter_true,card_univ,Fintype.card_fun,Fintype.card_fin] at h
@@ -98,7 +98,7 @@ lemma cube_faces (h : CubeCover C) : FaceCover C := fun x S s hs _ => h x S s hs
 
 /-- A line with two hits forces surplus on an axis through some point
 of that line, for every coordinate fixed on the line. -/
-private lemma surplus_witness {A : Finset (Fin d → Fin k)}
+lemma surplus_witness {A : Finset (Fin d → Fin k)}
     (h : FaceCover C) (j : Fin d) (ha : CoreAt A j)
     (x : Fin d → Fin k) (S : Finset (Fin d)) (s : Fin d → Bool)
     (hs : S.Nonempty) (hj : j ∉ S)
@@ -190,7 +190,7 @@ private lemma off_witness (even : Even k) (h : CubeCover C)
   · left; rwa [e] at ex
   · right; rwa [e] at ex
 
-private lemma common_bit (even : Even k) {f : (Fin d → Bool) → Fin k}
+lemma common_bit (even : Even k) {f : (Fin d → Bool) → Fin k}
     (hf : ∀ s, f (flipSigns s) = (f s).rev) {s w} (eq : f s = f w) :
     ∃ j, s j = w j := by
   by_contra! diff
@@ -201,7 +201,7 @@ private lemma common_bit (even : Even k) {f : (Fin d → Bool) → Fin k}
   rw [e,hf] at eq
   exact reflection_free even _ eq.symm
 
-private lemma count_signs (B : Finset (Fin d → Bool)) (f : (Fin d → Bool) → Fin k)
+lemma count_signs (B : Finset (Fin d → Bool)) (f : (Fin d → Bool) → Fin k)
     (collide : ∀ s w, f s = f w → s ≠ w → s ∈ B ∨ w ∈ B) : 2^d ≤ k + #B := by
   have inj : Set.InjOn f ↑(Bᶜ : Finset (Fin d → Bool)) := by
     intro s hs w hw eq

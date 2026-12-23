@@ -10,12 +10,12 @@ Letters 2a and 2a+1 in the traces encode a reflection pair. -/
 namespace MixedVanDerWaerden.Eight
 open Finset Function
 
-private abbrev I := Fin 4
-private abbrev L := Fin 8
+abbrev I := Fin 4
+abbrev L := Fin 8
 
-private def letter (n : ℕ) : L := ⟨n%8, Nat.mod_lt _ (by decide)⟩
+def letter (n : ℕ) : L := ⟨n%8, Nat.mod_lt _ (by decide)⟩
 
-private def digit (n : ℕ) (i : I) : L := letter (n / 8^i.val)
+def digit (n : ℕ) (i : I) : L := letter (n / 8^i.val)
 
 private lemma digits {a b c d : ℕ} (ha : a < 8) (hb : b < 8) (hc : c < 8) (_hd : d < 8) :
     digit (pack a b c d) = ![letter a,letter b,letter c,letter d] := by
@@ -23,18 +23,18 @@ private lemma digits {a b c d : ℕ} (ha : a < 8) (hb : b < 8) (hc : c < 8) (_hd
   apply Fin.ext
   fin_cases i <;> simp [digit,letter,pack] <;> omega
 
-private def twist (b : Bool) (x : L) := if b then x.rev else x
+def twist (b : Bool) (x : L) := if b then x.rev else x
 
-private lemma twist_inj (b : Bool) : Injective (twist b) := by
+lemma twist_inj (b : Bool) : Injective (twist b) := by
   intro x y eq
   cases b <;> simpa [twist] using eq
 
-private def paired (e : L ≃ L) := ∀ t : L, e (letter (t.val ^^^ 1)) = (e t).rev
+def paired (e : L ≃ L) := ∀ t : L, e (letter (t.val ^^^ 1)) = (e t).rev
 
-private def decode (e : L ≃ L) (r : I ≃ I) (s : I → Bool) (n : ℕ) (i : I) :=
+def decode (e : L ≃ L) (r : I ≃ I) (s : I → Bool) (n : ℕ) (i : I) :=
   twist (s i) (e (digit n (r i)))
 
-private lemma line_digits (a b c d : ℕ) (t : L) (i : I) :
+lemma line_digits (a b c d : ℕ) (t : L) (i : I) :
     digit (line a b c d t) i = letter (slot (![a,b,c,d] i) t) := by
   have bound (w : ℕ) : slot w t < 8 := by
     have bit : t.val ^^^ 1 < 8 := by fin_cases t <;> decide
@@ -91,7 +91,7 @@ private lemma face_rule {lab : L ≃ L} (cover : FaceCover A) (size : #A = 512) 
     obtain ⟨l,hl⟩ := proper
     exact lab.injective (tight_face (by decide) (by decide) cover size _ _ _ hs l hl hi hj)
 
-private lemma corner_digits (j : I) {u a : ℕ} (hu : u < 8) (ha : a < 4) :
+lemma corner_digits (j : I) {u a : ℕ} (hu : u < 8) (ha : a < 4) :
     (∀ t : L, digit (corner j u a t) j = letter u) ∧
     (∀ (t : L) (i : I), i ≠ j → digit (corner j u a t) i = letter (2*a) ∨
       digit (corner j u a t) i = letter (2*a+1)) ∧
@@ -182,7 +182,7 @@ private lemma model {lab : L ≃ L} (cover : FaceCover A) (size : #A = 512)
   ⟨face_rule cover size pair r s,pair_rule cover size pair r s⟩
 
 
-private lemma alphabet {a b : L} (ne : a ≠ b) (diff : a ≠ b.rev) :
+lemma alphabet {a b : L} (ne : a ≠ b) (diff : a ≠ b.rev) :
     ∃ lab : L ≃ L, paired lab ∧ lab 0 = a ∧ lab 2 = b := by
   have complete : ∀ x y : Fin 8, x ≠ y → x ≠ y.rev → ∃ z w : Fin 8, ∀ v : Fin 8,
       v = x ∨ v = x.rev ∨ v = y ∨ v = y.rev ∨ v = z ∨ v = z.rev ∨ v = w ∨ v = w.rev := by
