@@ -10,6 +10,9 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 
 % A compact listings language for the proof appendix, following
 % https://lean-lang.org/documentation/latex-syntax-highlighting/
@@ -49,28 +52,21 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a sufficient condition on the least prime factors of consecutive
-integers ending at $k$ that determines $w_2(k;r)$ for every $2\leq r<k$.
-The resulting formula covers every $1693\leq k\leq10000$ and every
-$k=p+2$ with $p\geq11$ prime. Our main tool is a bound on
-the span of consecutive cover points around a gap divisible by a
-small integer. Near the extremal length, the cover points have
-ordered displacements from an arithmetic progression. Their parity
-settles the boundary case $r=k-1$. For a family of rectangles we bound
-the minimum cover size for horizontal and vertical progressions
-to within three points. On the $385\times22$ grid the bounds are
-$439$ and $442$ for length $22$. Each additional axis of length $k$
-multiplies the minimum for axis-parallel $k$-term progressions by $k$.
-For all integer directions in a cube of side $2^m$, the axis bound
-is sharp exactly in dimensions at most $m$. In dimension $m+1$ we
-prove a lower bound of $2^m/(4(m+1))$ on the number of extra points.
-For side eight in four dimensions we obtain bounds of $515$ and $519$.
-We show that any improvement on $519$ must omit at least eleven
-points of the initial $512$-point additive construction.
-The proofs are formalized in Lean~4.
+We study sets meeting every $k$-term arithmetic progression in an
+interval, a box or a cube. On intervals, a condition on least prime
+factors determines the mixed van der Waerden numbers $w_2(k;r)$ for
+all $2\leq r<k$. It holds for every $1693\leq k\leq10000$. A bound
+on the gaps between consecutive cover points also determines their
+positions near the threshold. For $k=22$, we show
+that the minimum size of a cover of the horizontal and vertical
+progressions in a $385\times22$ rectangle lies between $439$ and $442$.
+In a cube of side $k=2^m$ with all directions allowed, the lower
+bound $k^{d-1}$ is attained exactly when $d\leq m$. In dimension
+$m+1$ the excess lies between $\lceil k/6\rceil$ and $k-1$ points. The proofs are formalized in Lean~4.
 \end{abstract}
 
-\section{From colourings to covers}
+\section{Mixed colourings and covers}\label{sec:intro}
+
 Fix integers $k\geq3$ and $b\geq1$. The mixed van der Waerden number
 \[
  w_2(k;b+1)=w(\underbrace{2,\ldots,2}_{b},k;b+1)
@@ -86,30 +82,51 @@ outside the last colour. Conversely, give the points of any such cover
 distinct colours and use the last colour elsewhere. Thus $w_2(k;b+1)$
 is the first length at which every cover has at least $b+1$ points.
 
-For example, on $[1,40]$ the four points $10,17,24,31$ meet every
-ten-term progression. On $[1,41]$ the first four consecutive blocks
-of length ten would each have to contain one of the four points.
-We will see that their successive gaps can be at most seven, so
-they cannot reach both ends of the interval within the required distance.
+For example, the four points $10,17,24,31$ meet every ten-term
+progression in $[1,40]$. Thus $w_2(10;5)>40$.
+A cover of $[1,41]$ with four points would need one in each of the
+first four blocks of length ten. The gaps between them would be at
+most seven by the residue argument in Lemma~\ref{criterion}. Allowing
+nine uncovered positions at each end gives a total length of at most
+$9+1+3\cdot7+9=40$. Thus $w_2(10;5)=41$.
+Corollary~\ref{five} gives the general five-colour formula behind
+this example.
 
 Landman, Robertson and Culver~\cite[Section~3]{landman2005} used
 residue classes to restrict the gaps between singleton colours.
 See also Maran et al.~\cite{maran2018} for $k\leq r$ and
 Sim, Tan and Wong~\cite{sim2021} for $2\leq r\leq k$.
-We first give a divisor criterion using $b$ disjoint blocks.
-Theorem~\ref{local} replaces this global requirement by a bound on
-the span of a short run of cover points. This gives exact values
-even when the interval is too short to contain $b$ such blocks.
+Here a divisor of a gap bounds the span of a short run of cover
+points. The same bound gives both the threshold and the structure
+of covers just below it (Theorem~\ref{local}). Applying it at the
+largest admissible spacing gives the formula in Theorem~\ref{rows}.
 
-\clearpage
-\section{A divisor criterion and a construction}
-\begin{theorem}\label{criterion}
+The equivalence between colourings and covers applies to any family
+of progressions. In Sections~\ref{sec:boxes} and~\ref{sec:stair} we
+use the interval result on individual rows and count the columns
+they must cover together. In Sections~\ref{sec:cube}--\ref{sec:additive}
+we allow all directions in a cube. There the main diagonals determine
+when the axis bound fails and how many additional points are needed.
+
+\section{Divisors of gaps and near-extremal covers}\label{sec:gaps}
+
+Write $r=b+1$. For a candidate spacing $1\leq g\leq k$, put
+\[
+ e=k-g,\qquad N=2k+(b-1)g,\qquad L_D=\max(4,2D-1).
+\]
+Two end gaps of length $k$ and $b-1$ internal gaps of length $g$
+give total span $N$ when the endpoints just outside the interval
+are included.
+
+\subsection{The block bound and a matching construction}
+
+\begin{lemma}\label{criterion}
 Let $1\leq g\leq k$ and suppose each integer in $(g,k]$ has a divisor
-in $[2,b]$. Put $N=2k+(b-1)g$. Then
+in $[2,b]$. Then
 \[
  w_2(k;b+1)\leq \max\{bk,N\}.
 \]
-\end{theorem}
+\end{lemma}
 
 \begin{proof}
 Suppose an interval of length $\max\{bk,N\}$ has a cover of size
@@ -135,8 +152,7 @@ which proves the upper estimate.
 \end{proof}
 
 \begin{lemma}\label{lower}
-Let $k=g+e$ with $1\leq e\leq g$ and put $N=2k+(b-1)g$.
-Suppose every positive integer $s$ with $1+s(k-1)<N$ satisfies
+Suppose $1\leq e\leq g$ and every positive integer $s$ with $1+s(k-1)<N$ satisfies
 $s\leq b$ and $\gcd(s,g)=1$. Then $w_2(k;b+1)\geq N$.
 \end{lemma}
 \begin{proof}
@@ -158,17 +174,25 @@ so the term at index $i+g<k$ exists and equals
 $e+sg=k+(s-1)g\in C$. This proves the matching lower bound.
 \end{proof}
 
+\begin{corollary}\label{five}
+If $k=6t+10$ with $t$ a nonnegative integer, then
+\[
+ w_2(k;5)=5k-9.
+\]
+\end{corollary}
+\begin{proof}
+Choose $b=4$ and $g=k-3=6t+7$. The three possible gaps above $g$
+are $k-2,k-1,k$, divisible by $2,3,2$, respectively. Since $g$
+is coprime to $6$, it is coprime to every integer in $[1,4]$.
+Finally $3\leq g$ and $4k\leq5k-9\leq5(k-1)+1$.
+Apply Lemmas~\ref{criterion} and~\ref{lower}.
+\end{proof}
 
-In particular, Theorem~\ref{criterion} and Lemma~\ref{lower} give
-equality at $N$ when $1\leq k-g\leq g$,
-$bk\leq N\leq(b+1)(k-1)+1$ and $g$ is coprime to every integer
-in $[1,b]$, under the divisor hypothesis of Theorem~\ref{criterion}.
+\subsection{A bound on the span of consecutive cover points}
 
-\clearpage
-\section{A local bound for many colours}
-
-Write $e=k-g$, $N=2k+(b-1)g$ and $L_D=\max(4,2D-1)$.
-The next estimate remains useful when $bk>N$.
+The block argument needs $bk$ positions. A divisor $d$ of one
+gap already constrains the interval around the $d$ consecutive
+cover points containing that gap.
 
 \begin{theorem}\label{local}
 Let $2\leq D\leq b$ and $1\leq g<k$. Suppose every integer in
@@ -177,8 +201,15 @@ $(g,k]$ has a divisor in $[2,D]$. If $k\geq L_De$, then
  w_2(k;b+1)\leq N .
 \]
 Equality holds under the step condition of Lemma~\ref{lower}.
-\end{theorem}
 
+If $0\leq t<k-L_De$, every cover of $[1,N-1-t]$ with at most $b$
+points has exactly $b$ points. In increasing order they have the form
+\[
+ x_i=k+(i-1)g-f_i,\qquad 0\leq f_1\leq\cdots\leq f_b\leq t .
+\]
+All internal gaps are odd. If $g$ is odd, the $f_i$ have the
+same parity.
+\end{theorem}
 \begin{proof}
 Consider a cover of $[1,n]$ with $n\geq Dk$. Write
 $0=x_0<x_1<\cdots<x_c<x_{c+1}=n+1$ with the cover points between
@@ -220,22 +251,8 @@ three bounds would require the choice of $a$ that we excluded.
 Take $n=N\geq Dk$. If $c\leq b$, \eqref{prefix} gives
 $N+1\leq(c+1)g+2e\leq N$. This proves the upper bound.
 For equality apply Lemma~\ref{lower}, since $k\geq4e$.
-\end{proof}
 
-\clearpage
-\section{Covers just below the threshold}
-
-\begin{theorem}\label{stable}
-Assume the hypotheses of Theorem~\ref{local} and let
-$0\leq t<k-L_De$. Every cover of $[1,N-1-t]$ with at most $b$
-points has exactly $b$ points. In increasing order they have the form
-\[
- x_i=k+(i-1)g-f_i,\qquad 0\leq f_1\leq\cdots\leq f_b\leq t .
-\]
-All successive gaps are odd. If $g$ is odd, the $f_i$ have the
-same parity.
-\end{theorem}
-\begin{proof}
+For the assertion on positions, take $n=N-1-t$.
 We have $N-1-t\geq Dk$ since $N-Dk\geq k-(D-1)e>t$.
 By \eqref{prefix}, $N-t\leq(c+1)g+2e$, so $c=b$ as $t<g$.
 A bad internal gap would give $N-t\leq N+L_De-k$ by \eqref{saving}.
@@ -244,37 +261,7 @@ are at most $k$, giving $f_1\geq0$ and $f_b\leq t$.
 Now $f_{i+1}-f_i=g-(x_{i+1}-x_i)$ proves the remaining assertions.
 \end{proof}
 
-When $b=k-2$, the progression of step $g$ can obstruct the
-construction in Lemma~\ref{lower}. Two translates suffice.
-
-\begin{theorem}\label{boundary}
-Let $g$ be an odd prime, $k=g+e$ with $e\geq2$, and $2\leq D\leq k-2$.
-Suppose every integer in $(g,k]$ has a divisor in $[2,D]$. If
-$k>L_De+2e-3$, then
-\[
- \boxed{w_2(k;k-1)=(k-1)g+2.}
-\]
-\end{theorem}
-\begin{proof}
-For the lower bound use $[0,(k-1)g]$. The $k-2$ interior multiples
-of $g$ meet the unique progression of step $g$. For smaller steps
-the $g$ terms at indices $1,\ldots,g$ of a progression indexed from
-zero are internal and represent every residue modulo $g$.
-
-For the upper bound suppose $[1,(k-1)g+2]$ has a cover of at most
-$b=k-2$ points. Since $N=(k-1)g+2e$, take $t=2e-3$ in
-Theorem~\ref{stable}. The two progressions of step $g$ starting at
-$1$ and $2$ require points of both residues. Each point is congruent
-to $e-f_i$ modulo $g$. Since $0\leq f_i\leq 2e-3<g-1$ and $e<g$,
-the two required offsets are $e-1$ and $e-2$. Their parities differ,
-a contradiction.
-\end{proof}
-
-\clearpage
-\section{Prime gaps and exact values}
-
-The step restriction in Lemma~\ref{lower} is useful when the number
-of singleton colours reaches or exceeds the spacing of the cover.
+\subsection{Prime spacings}
 
 \begin{corollary}\label{prime}
 Under the hypotheses of Theorem~\ref{local} on $D,b,g,e,k$ and
@@ -297,6 +284,142 @@ since $k\geq 4e$. Thus each step $s$ satisfies $s\leq b$ and $s<g$.
 Primality gives $\gcd(s,g)=1$, as required by Theorem~\ref{local}.
 \end{proof}
 
+At $r=k-1$ a progression of step $g$ may fit in the interval.
+Two translates of it force incompatible parities for the offsets.
+
+\begin{theorem}\label{boundary}
+Let $g$ be an odd prime, $k=g+e$ with $e\geq2$, and $2\leq D\leq k-2$.
+Suppose every integer in $(g,k]$ has a divisor in $[2,D]$. If
+$k>L_De+2e-3$, then
+\[
+ \boxed{w_2(k;k-1)=(k-1)g+2.}
+\]
+\end{theorem}
+\begin{proof}
+For the lower bound use $[0,(k-1)g]$. The $k-2$ interior multiples
+of $g$ meet the unique progression of step $g$. For smaller steps
+the $g$ terms at indices $1,\ldots,g$ of a progression indexed from
+zero are internal and represent every residue modulo $g$.
+
+For the upper bound suppose $[1,(k-1)g+2]$ has a cover of at most
+$b=k-2$ points. Since $N=(k-1)g+2e$, take $t=2e-3$ in
+Theorem~\ref{local}. The two progressions of step $g$ starting at
+$1$ and $2$ require points of both residues. Each point is congruent
+to $e-f_i$ modulo $g$. Since $0\leq f_i\leq 2e-3<g-1$ and $e<g$,
+the two required offsets are $e-1$ and $e-2$. Their parities differ,
+a contradiction.
+\end{proof}
+
+\section{Exact values for all smaller colour counts}\label{sec:exact}
+
+Write $F(u)$ for the least prime factor of $u>1$. Let $k\geq5$ and
+let $p$ be the largest prime at most $k$. For each $2\leq r<k$ put
+\[
+ g=\max\bigl(\{p\}\cup\{u:p<u\leq k,\ F(u)\geq r\}\bigr).
+\]
+Every larger gap up to $k$ has a divisor smaller than $r$.
+For composite $k$, put $E=k-p$ and $D=\max_{p<u\leq k}F(u)$.
+The single condition
+\begin{equation}\label{test}
+ L_D E+\max(0,2E-3)<k
+\end{equation}
+ensures the size hypotheses for all the spacings $g$ at once.
+
+\begin{theorem}\label{rows}
+Suppose $k$ is prime or satisfies \eqref{test}. For $2\leq r<k$
+the first applicable line gives
+\[
+ w_2(k;r)=
+ \begin{cases}
+ rk & r<F(k),\\
+ r(k-1)+1 & r=F(k),\\
+ rg+2 & g=k-1,\ r=F(g),\\
+ rg+1 & g=k-1,\\
+ (k-1)p+2 & r=k-1,\\
+ 2k+(r-2)g & \text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+\emph{The cases $r\leq F(k)$.}
+Put $D_0=F(k)$. We use the block argument
+of~\cite[Section~3, parts I and II(ii)]{landman2005}.
+The multiples $k,2k,\ldots,(r-1)k$ cover the first
+$\min(rk-1,D_0(k-1))$ positions. Every possible step is smaller
+than $D_0$ and hence coprime to $k$, so a term is divisible by $k$.
+For $r<D_0$ the interval has length $rk-1$, and $r$ disjoint blocks
+give the upper bound.
+
+For $r=D_0$, a cover of $[0,r(k-1)]$ must meet the progression of
+step $r$ at some $x=ak+v$, $0\leq v<k$. Then $r\mid v$ and
+$v\leq k-r$. There are $a$ full blocks of length $k$ before $x$
+and room for $r-1-a$ after it. Thus at least $r$ points are needed.
+
+\emph{The cases $r>F(k)$.}
+Now $g<k$ and $r\geq3$. Every $u\in(g,k]$ satisfies
+$F(u)\leq m=\min(D,r-1)$ and $L_m(k-g)\leq L_DE<k$.
+
+If $g=k-1$, then $r\leq F(g)$ even when $g=p$. Theorem~\ref{local}
+with $b=r-1$ and divisor bound $m$ gives $w_2(k;r)\leq rg+2$.
+At $t=0$ the same theorem shows that the only possible cover with
+at most $b$ points on $[0,rg]$ is $g,2g,\ldots,(r-1)g$.
+For steps $s<r$ any $g$ consecutive terms represent all residues
+modulo $g$. Of the $g+1$ terms we can choose $g$ avoiding both
+endpoints, since their span is $sg<rg$. Thus the cover works on
+$[0,rg-1]$. On $[0,rg]$ the only extra step is $r$, starting at zero.
+It hits $g$ if $r=F(g)$. If $r<F(g)$, then $r$ is
+coprime to $g$ and divides no $jg$ with $1\leq j<r$.
+
+Suppose $g\leq k-2$. If $r=k-1$, then $D\leq k-2$ by
+\eqref{test}. Hence $g=p$ and Theorem~\ref{boundary} applies.
+For $r\leq k-2$ and $g=p$, apply Corollary~\ref{prime} with
+divisor bound $m$. Finally, if $g>p$, put $N=2k+(r-2)g$.
+Since $1+r(k-1)-N=(r-2)(k-g)+1-r\geq0$, every step fitting
+in $[1,N-1]$ is less than $r\leq F(g)$. Theorem~\ref{local} gives equality.
+\end{proof}
+
+\paragraph{Example and range.}
+For $k=206$ the factors from $200$ to $206$ are $2,3,2,7,2,5,2$.
+At $r=5,6,8$ the spacings are $205,203,199$, giving $1027,1224,1606$.
+Starting at the prime $1693$, reset $D$ to $2$ at each prime and
+replace it by $\max(D,F(k))$ at each composite. Lean verifies
+\eqref{test} at every composite through $10000$. The formula thus
+covers $\sum_{k=1693}^{10000}(k-2)=48{,}556{,}106$ pairs.
+
+\subsection{Two prime families}
+
+\begin{corollary}\label{class}
+Let $p\geq11$ be prime, $k=p+2$, and let $D$ be the least prime
+factor of $k$. For $2\leq r<k$,
+\[
+ w_2(k;r)=
+ \begin{cases}
+ rk & r<D,\\
+ r(k-1)+1 & r=D,\\
+ rp+4 & D<r\leq p,\\
+ (p+1)p+2 & D<r=p+1 .
+ \end{cases}
+\]
+In particular $w_2(p+2;p+1)$ equals $(p+1)(p+2)$ if $p+2$ is
+prime and $(p+1)p+2$ otherwise.
+\end{corollary}
+\begin{proof}
+If $k$ is prime the first case of Theorem~\ref{rows} applies.
+Otherwise $p$ is the preceding prime, $D^2\leq k$, and the test
+\eqref{test} reads $2L_D+1<k$. Its left side is at most $11$ if
+$D\leq3$ and equals $4D-1<D^2$ if $D\geq4$.
+For $r>D$ the spacing is $g=p$ since $p+1$ is even.
+Substituting in Theorem~\ref{rows} gives the formula.
+\end{proof}
+
+For instance, at $k=15$ we obtain
+\[
+\begin{array}{c|cccc}
+r&2&3&4\leq r\leq13&14\\ \hline
+w_2(15;r)&30&43&13r+4&184
+\end{array}
+\]
+
 \begin{corollary}\label{family}
 Let $p\geq13$ be a prime with $p\equiv1\pmod6$. For every
 $4\leq r\leq p+1$,
@@ -314,257 +437,60 @@ Apply Corollary~\ref{prime}. At $r=p+2$, Theorem~\ref{boundary}
 applies since $L_De+2e-3=18<p+3$ for $p\geq19$.
 \end{proof}
 
-At $r=p+1$ the difference between the two upper bounds is
-\[
- \underbrace{p(p+3)}_{\text{Theorem~\ref{criterion}}}
- -\underbrace{(p^2+p+6)}_{\text{Theorem~\ref{local}}}=2p-6 .
-\]
-For $p=19$ the first bound is $418$. The cover of $[1,385]$
-consists of the nineteen points $22+19j$ for $0\leq j\leq18$.
-The largest possible step is $\lfloor384/21\rfloor=18$.
-Thus the cover works even though $19$ is itself among the integers
-in $[1,b]$.
+For $k=22$, Theorem~\ref{local} with $t=0$ makes
+$\{22+19j:0\leq j<19\}$ the unique $19$-point cover of $[1,385]$.
+We next count the columns missed by rows of this form.
 
-\clearpage
-\section{All smaller colour counts when \texorpdfstring{$k-2$}{k-2} is prime}
+\section{Axis-parallel progressions in boxes}\label{sec:boxes}
 
-\begin{theorem}\label{class}
-Let $p\geq11$ be prime, $k=p+2$, and let $D$ be the least prime
-factor of $k$. For $2\leq r<k$,
-\[
- w_2(k;r)=
- \begin{cases}
- rk & r<D,\\
- r(k-1)+1 & r=D,\\
- rp+4 & D<r\leq p,\\
- (p+1)p+2 & D<r=p+1 .
- \end{cases}
-\]
-In particular $w_2(p+2;p+1)$ equals $(p+1)(p+2)$ if $p+2$ is
-prime and $(p+1)p+2$ otherwise.
-\end{theorem}
-\begin{proof}
-The first two cases are parts I and II(ii) of
-\cite[Section~3]{landman2005}. We include the argument to show
-where the change at $D$ occurs. The points $k,2k,\ldots,(r-1)k$
-cover the interval starting at $1$ of length $\min(rk-1,D(k-1))$. Indeed, each
-possible step is smaller than $D$ and hence coprime to $k$,
-so one term is a multiple of $k$. For $r<D$ this gives $rk-1$ positions and $r$ disjoint blocks
-give the upper bound.
+Let $\tau_k(n)$ be the minimum number of points meeting all horizontal
+and vertical $k$-term progressions in $[1,n]\times[1,k]$. Each row must
+be a cover of $[1,n]$, and every column must contain a point.
+All lower bounds in this section also hold for covers in all directions.
 
-For $r=D$, a cover of $[0,r(k-1)]$ must meet the progression of
-step $r$ at some $x=ak+v$, $0\leq v<k$. Then $r\mid v$ and
-$v\leq k-r$. There are $a$ full blocks of length $k$ before $x$
-and room for $r-1-a$ after it. Thus at least $r$ points are needed.
-
-For $D<r$, $k$ is composite and $D^2\leq k$. The integers $p+1,p+2$
-are divisible by $2,D$, respectively. We have $2L_D+1<k$.
-Indeed for $D\leq3$ the left side is at most $11$, and for
-$D\geq4$ it is $4D-1<D^2$. Corollary~\ref{prime} with $g=p$ and
-$e=2$ applies up to $r=p$. Theorem~\ref{boundary} gives the last case.
-\end{proof}
-
-\paragraph{Example.}
-For $k=15$ the least prime factor is $3$. The values split into
-four ranges, including a change in the increment at the last step.
-\[
-\begin{array}{c|cccc}
-r&2&3&4\leq r\leq13&14\\ \hline
-w_2(15;r)&30&43&13r+4&184
-\end{array}
-\]
-
-\clearpage
-\section{One test for all smaller colour counts}
-
-Write $F(u)$ for the least prime factor of $u>1$. Let $k\geq5$ and
-let $p$ be the largest prime at most $k$. For each $2\leq r<k$ put
-\[
- g=\max\bigl(\{p\}\cup\{u:p<u\leq k,\ F(u)\geq r\}\bigr).
-\]
-The spacing $g$ can change several times as $r$ increases.
-
-\begin{theorem}\label{rows}
-If $k$ is prime, or if $E=k-p>0$ and $D=\max_{p<u\leq k}F(u)$ satisfy
-\begin{equation}\label{test}
- L_D E+\max(0,2E-3)<k,
-\end{equation}
-then for $2\leq r<k$ the first applicable line gives
-\[
- w_2(k;r)=
- \begin{cases}
- rk & r<F(k),\\
- r(k-1)+1 & r=F(k),\\
- rg+2 & g=k-1,\ r=F(g),\\
- rg+1 & g=k-1,\\
- (k-1)p+2 & r=k-1,\\
- 2k+(r-2)g & \text{otherwise}.
- \end{cases}
-\]
-\end{theorem}
-\begin{proof}
-The proof of Theorem~\ref{class} gives the first two cases for general $k$. Henceforth
-$r>F(k)$, so $g<k$ and $r\geq3$. Every $u\in(g,k]$ has
-$F(u)\leq m=\min(D,r-1)$ and $L_m(k-g)\leq L_DE<k$.
-
-If $g=k-1$, then $r\leq F(g)$ even when $g=p$. Theorem~\ref{local}
-with $b=r-1$ and divisor bound $m$ gives $w_2(k;r)\leq rg+2$.
-By Theorem~\ref{stable} at $t=0$, the only possible cover with
-at most $b$ points on $[0,rg]$ is $g,2g,\ldots,(r-1)g$.
-For steps $s<r$ any $g$ consecutive terms represent all residues
-modulo $g$. Of the $g+1$ terms we can choose $g$ avoiding both
-endpoints, since their span is $sg<rg$. Thus the cover works on
-$[0,rg-1]$. On $[0,rg]$ the only extra step is $r$, starting at zero.
-It hits $g$ if $r=F(g)$. If $r<F(g)$, then $r$ is coprime to $g$ and divides no $jg$ with $1\leq j<r$.
-
-Now $g\leq k-2$. For $r=k-1$ use Theorem~\ref{boundary} at $p$
-with $D\leq k-2$ by \eqref{test}. Otherwise if $g=p$, apply
-Corollary~\ref{prime} with $m$. If $g>p$, put $N=2k+(r-2)g$.
-Since $1+r(k-1)-N=(r-2)(k-g)+1-r\geq0$, every step fitting
-in $[1,N-1]$ is less than $r\leq F(g)$. Theorem~\ref{local} gives equality.
-\end{proof}
-
-\paragraph{Example and range.}
-For $k=206$ the factors from $200$ to $206$ are $2,3,2,7,2,5,2$.
-At $r=5,6,8$ the spacings are $205,203,199$, giving $1027,1224,1606$.
-Starting at the prime $1693$, reset $D$ to $2$ at each prime and
-replace it by $\max(D,F(k))$ at each composite. Lean verifies
-\eqref{test} at every composite through $10000$. The formula thus
-covers $\sum_{k=1693}^{10000}(k-2)=48{,}556{,}106$ pairs.
-
-\clearpage
-\section{Uniqueness and a rectangular grid}
+\subsection{Counting columns outside a fixed row}
 
 \begin{theorem}\label{rigidity}
-Assume the divisor and size hypotheses of Theorem~\ref{local} with
-the strict inequality $k>L_De$, and put $n=N-1$. Every cover of
-$[1,n]$ with at most $b$ points equals
+Under the hypotheses of Theorem~\ref{local} with $k>L_De$,
+put $n=N-1$. Then
 \[
- A=\{k+jg:0\leq j<b\}.
-\]
-Consequently, a set meeting every horizontal and vertical $k$-term
-arithmetic progression in $[1,n]\times[1,k]$ has size at least
-\[
- \boxed{kb+\left\lceil\frac{n-b}{b+1}\right\rceil.}
+ \tau_k(n)\geq kb+\left\lceil\frac{n-b}{b+1}\right\rceil.
 \]
 \end{theorem}
 \begin{proof}
-The first assertion follows from Theorem~\ref{stable} with $t=0$.
-
-For the rectangle, let $R_y$ be the set of columns occupied in row
-$y$ and put $t_y=|R_y|-b$. Each row is a cover, so $t_y\geq0$.
-If $t_y=0$ then $R_y=A$. If $t_y\geq1$ then $b+t_y\leq(b+1)t_y$.
-In both cases
-\[
- |R_y\setminus A|\leq (b+1)t_y.
-\]
-Every column is itself a vertical progression. Thus the rows together
-must cover the $n-b$ columns outside $A$, giving
+Write $R_y$ for the set of occupied columns in row $y$, and put
+$t_y=|R_y|-b$. By Theorem~\ref{local} with $t=0$, each $t_y$
+is nonnegative and $t_y=0$ forces $R_y=A=\{k+jg:0\leq j<b\}$.
+If $t_y\geq1$ then $|R_y|=b+t_y\leq(b+1)t_y$. Counting the $n-b$
+columns outside $A$ gives
 \[
  n-b\leq\sum_{y=1}^k |R_y\setminus A|
        \leq(b+1)\left(\sum_{y=1}^k |R_y|-kb\right).
+ \qedhere
 \]
-This proves the stated bound.
 \end{proof}
 
-\paragraph{The two coordinate directions.}
-Let $\tau_k(n)$ be the minimum number of points meeting all horizontal
-and vertical $k$-term progressions in $[1,n]\times[1,k]$. The lower
-bounds for $\tau_k(n)$ remain valid if all nonzero integer directions
-are allowed. The construction below uses the restriction to the two
-coordinate directions.
+\subsection{A family of rectangles}
 
-\begin{theorem}\label{weighted}
-Let $p\geq19$, $p\equiv1\pmod6$, $b\geq3$, $k=p+3$ and
-$n=(b+1)p+5$. Then
+Throughout this subsection take
 \[
- \tau_k(n)\geq kb+p+1 .
+ p\geq19,\quad p\equiv1\pmod6,\quad b\geq3,\quad
+ k=p+3,\quad n=(b+1)p+5.
 \]
-If $p$ is prime and $b\leq p$, then $\tau_k(n)\leq kb+p+5$.
-Theorem~\ref{both} strengthens the lower bound for $b\geq7$.
-\end{theorem}
-
-\begin{proof}[Proof of the upper bound]
-In the first $p$ rows assign one residue class modulo $p$ to each
-row, selecting every point in that class. This covers every column
-once. Since $n-1\leq (p+1)p+4<p(k-1)$, every horizontal step is
-less than $p$ and is coprime to $p$. Thus the first $p$ terms visit
-all classes. Use the cover $A$ from Theorem~\ref{rigidity} in each
-of the last three rows. It is a cover by Corollary~\ref{family}
-and uniqueness. The total is $n+3b=kb+p+5$.
-\end{proof}
-
-\clearpage
-\section{Using the first four columns}
-
-\begin{proof}[Proof of the lower bound in Theorem~\ref{weighted}]
-Suppose there are at most $kb+p$ points. Take $D=e=3$ and $g=p$.
-The integers $p+1,p+2,p+3$ are divisible by $2,3,2$, respectively,
-whether or not $p$ is prime. Use $R_y,t_y$ as in the proof of
-Theorem~\ref{rigidity}. We have $\sum_y t_y\leq p$.
-
-Every row has size $b$ or $b+1$. Indeed a row with $t_y\geq2$
-contributes at most $b+t_y\leq(b+1)t_y-b$ points outside $A$.
-Together the rows would then cover at most $(b+1)p-b$ of the
-$n-b=(b+1)p+5-b$ columns outside $A$.
-
-Put $F=[1,4]$ and
-\[
- B=\{k+4\}\cup\{a+j:a\in A,\ 0\leq j\leq3\}.
-\]
-We claim that a row meeting $F$ has exactly one point there and
-all its other points in $B$. Such a row has size $b+1$ since $A$
-misses $F$. Delete the first four positions. The remaining points
-cover an interval of length $n-4$ with at most $b$ points. Apply
-Theorem~\ref{stable} with $t=4$, using $L_De+4=19<k$.
-Translating back gives exactly $b$ points
-\[
- k+jp+h_j \quad(0\leq j<b),\qquad
- 4\geq h_0\geq h_1\geq\cdots\geq h_{b-1}\geq0 .
-\]
-Only $h_j=4$ can take a point outside $B$, and then $j\geq1$.
-This would force $h_0=h_1=4$. The first two points after $F$ would
-be $k+4$ and $k+p+4=2k+1$. The point in $F$ must be $4$, as the
-next gap cannot exceed $k$. Since $k$ is even, the progression
-$1,3,\ldots,2k-1$ is missed. This proves the claim.
-
-It follows that every row satisfies
-\[
- |R_y\setminus B|+b|R_y\cap F|\leq(b+1)t_y .
-\]
-For a row meeting $F$, the left side is at most $1+b$ by the claim.
-A row missing $F$ is either $A$ itself or has size $b+1$. Summing,
-the left side is at least $n-(4b+1)+4b=(b+1)p+4$ since every
-column is met. The right side is at most $(b+1)p$, a contradiction.
-\end{proof}
-
-\paragraph{A row with two extra points.}
-Allow one more point in the budget, so $\sum t_y\leq p+1$.
-The bound outside $A$ now gives
-\[
- b\sum_y\max(0,t_y-1)
- \leq (b+1)(p+1)-(n-b)=2b-4 .
-\]
-Thus at most one row has $t_y\geq2$, and then $t_y=2$.
-It must meet $F$. Otherwise its contribution to the weighted
-inequality is at most $b+2=2(b+1)-b$, while the other rows
-still satisfy that inequality. This would give
-$(b+1)p+4\leq(b+1)(p+1)-b$. Reflection shows that this row must
-also meet the last four columns.
-
-\clearpage
-\section{Overlapping intervals at the last bad gap}
-
-To use both ends we need stability after deleting eight columns.
-At $p=19$ the usual condition would read $15+8<22$.
+The successive integers $p+1,p+2,p+3$ are divisible by $2,3,2$,
+respectively. Thus Theorem~\ref{local} applies with $g=p$,
+$D=e=3$ and $n=N-1$. We will count how a row meeting either end
+can cover the middle columns.
 
 \begin{lemma}\label{eight}
-Under the hypotheses of Theorem~\ref{weighted}, assume $b\geq7$.
-Every cover of $[1,n-8]$ with at most $b$ points has exactly $b$
-points and satisfies the conclusion of Theorem~\ref{stable} with
-$g=p$ and $t=8$.
+If $b\geq7$, every cover of $[1,n-8]$ with at most $b$ points
+has exactly $b$ points and satisfies the displacement and parity
+conditions in Theorem~\ref{local} with $t=8$.
 \end{lemma}
 \begin{proof}
+Theorem~\ref{local} applies directly when $k>15+8$.
+For the remaining case $p=19$, we use several overlapping intervals
+containing the last bad gap.
 There are at least three points since $n-8\geq3k$. With $c$ points,
 \eqref{prefix} gives $(b+1)p-2\leq(c+1)p+6$, hence $c=b$.
 Write $m=b+1$ and use the notation of Theorem~\ref{local}, with
@@ -602,42 +528,94 @@ Thus $u_{a-1}\leq3$, and moving the start back to $a-1$ keeps
 both points in the window and gives the required bound.
 
 This excludes every bad internal gap. The two end gaps and the
-ordering of the offsets now give the claim as in Theorem~\ref{stable}.
+ordering of the offsets now give the claim as in Theorem~\ref{local}.
 \end{proof}
 
-\clearpage
-\section{Both ends of a rectangle and higher dimensions}
-
-\begin{theorem}\label{both}
-For $p\geq19$, $p\equiv1\pmod6$, $k=p+3$, $b\geq7$ and
-$n=(b+1)p+5$, we have $\tau_k(n)\geq kb+p+2$.
+\begin{theorem}\label{rect}
+For the parameters above,
+\[
+ \tau_k(n)\geq
+ \begin{cases}
+ kb+p+1 & 3\leq b\leq6,\\
+ kb+p+2 & b\geq7.
+ \end{cases}
+\]
+If $p$ is prime and $b\leq p$, then $\tau_k(n)\leq kb+p+5$.
 In particular $439\leq\tau_{22}(385)\leq442$.
 \end{theorem}
 \begin{proof}
-Suppose $\sum t_y\leq p+1$. Let $H$ consist of the first and last
+\emph{Upper bound.}
+In the first $p$ rows assign one residue class modulo $p$ to each
+row, selecting every point in that class. This covers every column
+once. Since $n-1\leq (p+1)p+4<p(k-1)$, every horizontal step is
+less than $p$ and is coprime to $p$. Thus the first $p$ terms visit
+all classes. In each remaining row use $A=\{k+jp:0\leq j<b\}$,
+a cover by Corollary~\ref{family} and uniqueness. The total is $n+3b=kb+p+5$.
+
+\emph{Sizes of the rows.}
+For the lower bound use $R_y,t_y,A$ as in the proof of
+Theorem~\ref{rigidity}.
+Suppose $\sum_y t_y\leq p+\delta$, where $\delta=0$ for $b\leq6$
+and $\delta=1$ for $b\geq7$. A row with $t_y>0$ contributes at most
+$b+t_y=(b+1)t_y-b(t_y-1)$ points outside $A$. Therefore
+\[
+ b\sum_y\max(0,t_y-1)\leq (b+1)(p+\delta)-(n-b)
+                         = b-5+(b+1)\delta .
+\]
+For $\delta=0$ all rows have $t_y\leq1$. For $\delta=1$ the only
+possible exception is a single row with $t_y=2$.
+
+\emph{The first four columns.}
+Put $F=[1,4]$ and $B=\{k+4\}\cup\{a+j:a\in A,\ 0\leq j\leq3\}$.
+For $t_y\leq1$ we claim
+\begin{equation}\label{one-end}
+ |R_y\setminus B|+b|R_y\cap F|\leq(b+1)t_y.
+\end{equation}
+If the row misses $F$, this follows from $A\subseteq B$ and the
+row size. Otherwise it has $b+1$ points. Deleting $F$ leaves a cover
+of $[5,n]$ with at most $b$ points. Theorem~\ref{local} applies
+with $t=4$, since $15+4<k$. Thus the row has one point in $F$ and
+$b$ further points of the form
+\[
+ k+jp+h_j \quad(0\leq j<b),\qquad
+ 4\geq h_0\geq h_1\geq\cdots\geq h_{b-1}\geq0 .
+\]
+If $h_j=4$ for some $j\geq1$, then $h_0=h_1=4$. The first two
+points after $F$ are $k+4$ and $2k+1$, forcing the point in $F$
+to be $4$ since no gap exceeds $k$. This misses the progression
+$1,3,\ldots,2k-1$ because $k$ is even. Hence all $b$ further points
+lie in $B$, proving \eqref{one-end}.
+
+Summing the left side of \eqref{one-end} over all rows gives at least
+$n-(4b+1)+4b=(b+1)p+4$. This contradicts $\delta=0$. When
+$\delta=1$, any exceptional row must meet $F$. Otherwise it contributes
+at most $b+2=2(b+1)-b$, giving a total at most $(b+1)(p+1)-b$.
+By reflection the exceptional row must also meet the last four columns.
+
+\emph{Both ends.}
+We are left with $b\geq7$. Let $H$ consist of the first and last
 four columns and put
 \[
  W=\{a+j:a\in A,\ -3\leq j\leq3\}\cup\{k+4,n+1-(k+4)\}.
 \]
 For a row $R=R_y$, put $h=|R\cap H|$. We claim
 \[
- |R\setminus W|+bh\leq(b+1)t_y .
+ |R\setminus W|+bh\leq(b+1)t_y.
 \]
 If $|R\setminus H|>b$ then $h\leq t_y-1$ and $|R|=b+t_y$ suffices.
-Otherwise apply Lemma~\ref{eight} to the middle interval.
-It contains exactly $b$ points, so $h=t_y\leq2$. By the preceding
-count for a row with two extra points, at most one point lies at
-each end. The middle points have the form $k+jp+h_j$ with
-$4\geq h_0\geq\cdots\geq h_{b-1}\geq-4$.
-If $h_j=4$ for some $j\geq1$, the first two middle points are
-$k+4,2k+1$. The first gap forces a point in the first four columns,
-which must be $4$. Again the odd progression is missed.
-Reflection deals with $h_j=-4$, so all middle points lie in $W$.
-This proves the claim. Summing it gives the contradiction
+Otherwise Lemma~\ref{eight} gives exactly $b$ middle points.
+Now $h=t_y\leq2$, with at most one point at each end by the preceding
+paragraph. The middle points are $k+jp+h_j$ with
+$4\geq h_0\geq\cdots\geq h_{b-1}\geq-4$. If $h_j=4$ for $j\geq1$,
+the same gap and parity argument as in \eqref{one-end} applies.
+Reflection excludes $h_j=-4$ for $j<b-1$. Thus all middle points
+belong to $W$. Summing over the rows gives the contradiction
 \[
  (b+1)p+b+3=n-(7b+2)+8b\leq(b+1)(p+1).
 \]
 \end{proof}
+
+\subsection{Additional axes of length \texorpdfstring{$k$}{k}}
 
 \begin{theorem}\label{boxes}
 For $d\geq0$, the minimum size of a cover of axis-parallel $k$-term
@@ -652,16 +630,96 @@ Varying any one short coordinate visits every row once, so every
 short line is met. Each rectangle has the original cost.
 \end{proof}
 
-\paragraph{Mixed colourings.}
 For $k=22$ and $n=385$, the minimum lies between $439\cdot22^d$
 and $442\cdot22^d$. In particular, on the rectangle any colouring
 with $439$ colours repeats one of the first $438$ colours or has
 a horizontal or vertical progression in the last colour.
-The lower bound still holds when all integer directions are allowed.
 
+\section{Applications to exponent grids}\label{sec:stair}
 
-\clearpage
-\section{All directions in a cube}\label{sec:cube}
+A $k$-term arithmetic progression of exponents gives a $k$-term
+geometric progression of the corresponding integers. For a prime $q$,
+the least $X$ for which every cover among the powers $1,q,q^2,\ldots$
+up to $X$ requires at least $r$ points is $q^{w_2(k;r)-1}$.
+For $p\geq13$ prime with $p\equiv1\pmod6$, Corollary~\ref{family}
+gives $q^{rp+5}$ when $k=p+3$ and $4\leq r\leq p+1$.
+
+More generally, let $c\geq1$ and let $u,v>1$ be coprime integers.
+In the grid
+\[
+ G=\{cu^xv^y:0\leq x<n,\ 0\leq y<k\},
+\]
+at least $\tau_k(n)$ integers must be omitted by any set avoiding
+$k$-term geometric progressions of integer ratio greater than one.
+Indeed the parametrization is injective by coprimality, and the
+omitted pairs meet all horizontal and vertical progressions, of
+ratios $u^s$ and $v$, respectively. For $n=385$ and $k=22$ this
+forces at least $439$ omissions.
+
+For rational ratios, exponents may decrease as well as increase.
+We now consider all nonzero integer directions.
+
+\subsection{A strip bound for the primes two and three}
+
+Put $d=k-1$ and let $S(X)$ consist of nonnegative integer pairs
+with $2^x3^y\leq X$. Write $U_k(X)$ for the minimum size of a set
+meeting all $k$-term progressions in $S(X)$, with every nonzero
+integer direction allowed. Define
+\[
+ m=\#\{x\geq0:2^x3^d\leq X\},\qquad
+ a=\#\{0\leq y\leq d:2^{m+d}3^y\leq X\}.
+\]
+The first $k$ rows contain an $m\times k$ rectangle. We take
+$\tau_k(0)=0$.
+
+\begin{theorem}\label{stair}
+For every $X\geq0$,
+\[
+ U_k(X)\geq \tau_k(m)+a+U_k(X/3^k).
+\]
+For $k=22$ put $b=\max(0,\lfloor(m-24)/19\rfloor)$. In the
+inequality above one can use
+\[
+ \tau_{22}(m)\geq m+
+ \begin{cases}
+ 3b-3 & b\geq7,\\
+ 3b-4 & 3\leq b\leq6,\\
+ 0 & b<3 .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+The first $m$ columns of the strip require a rectangular cover.
+To their right there are $a$ disjoint horizontal progressions
+starting at $x=m$. Translating the remaining rows by $(0,-k)$
+gives $S(X/3^k)$. All three regions are disjoint.
+
+Cutting a rectangle into two rectangles gives
+$\tau_k(u+v)\geq\tau_k(u)+\tau_k(v)$. For $b\geq3$, cut at width
+$19b+24$ and count each remaining column once. Apply
+Theorem~\ref{rect} to the first rectangle.
+For $b<3$ use the columns alone.
+\end{proof}
+
+\paragraph{A finite example.}
+For $X=2^{384}3^{21}$, successive divisions by $3^{22}$ give
+the following widths. The last line counts hits beyond the $m+a$
+obtained from columns and horizontal progressions alone.
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+m&385&350&315&280&245&210&175&140&106&71&36&1\\
+a&8&8&8&8&8&8&8&8&8&8&8&8\\ \hline
+\text{extra}&54&48&42&36&30&24&18&14&8&0&0&0
+\end{array}
+\]
+Thus $U_{22}(2^{384}3^{21})\geq2410+274=2684$. This uses only
+horizontal progressions and consecutive vertical progressions.
+The \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/main.pdf}{companion paper}
+uses the rows above the first strip to improve the density bound
+for every length. The finite gain of $274$ here cannot simply be
+added to the separate count on powers of three.
+
+\section{Geometric lines in cubes}\label{sec:cube}
 
 Let $T_d(k)$ be the minimum size of a cover of all $k$-term arithmetic
 progressions in $[0,k-1]^d$, with $d\geq1$ and $k\geq2$.
@@ -670,6 +728,20 @@ steps. Thus on a \emph{geometric line} each coordinate is constant,
 $t$, or $\bar t=k-1-t$, with at least one varying coordinate.
 Call a line with no constant coordinates a \emph{main diagonal}.
 The $k^{d-1}$ parallel lines in any one axis give a lower bound.
+In O'Bryant's notation~\cite[Section~3.4]{obryant2015}, the generalized
+Moser number $c'_{d,k}=k^d-T_d(k)$ is the maximum size of a set
+containing no geometric line. On a grid of exponents of distinct
+primes, these lines correspond to geometric progressions with rational
+ratios. For $d\geq2$ the term for dimension $d$
+in the sum of \cite[Corollary~4]{obryant2015} contains the factor
+\[
+ J_d(k)=k c'_{d-1,k}-c'_{d,k}=T_d(k)-kT_{d-1}(k).
+\]
+Thus $J_d(k)$ counts the extra points needed to cover lines crossing
+the $k$ slices, over the cost of covering the slices independently.
+
+\subsection{When the axis bound is sharp}
+
 In dimension three, Kulikov~\cite{li2023} credits joint work with
 Bochkov for a modular construction attaining this bound when $k$
 is coprime to $30$. Here we consider even side lengths.
@@ -726,45 +798,29 @@ lines. Thus for $k=2^m$ such a colouring exists exactly when $d\leq m$.
 Give the points of one fibre of $F$ distinct singleton colours and
 use the last colour elsewhere.
 
-\clearpage
-\section{The first extra cost of geometric lines}
+\subsection{A construction in the first dimension above the threshold}
 
-In O'Bryant's notation~\cite[Section~3.4]{obryant2015}, the generalized
-Moser number $c'_{d,k}=k^d-T_d(k)$ is the maximum size of a set
-containing no geometric line. In an exponent cube on distinct primes,
-a decreasing coordinate puts its prime in the denominator of the
-common ratio. This explains the appearance of geometric lines in the
-bound for rational ratios. For $d\geq2$ the term for dimension $d$
-in the sum of \cite[Corollary~4]{obryant2015} contains the factor
-\[
- J_d(k)=k c'_{d-1,k}-c'_{d,k}=T_d(k)-kT_{d-1}(k).
-\]
-Thus $J_d(k)$ counts the extra points needed to cover lines crossing
-the $k$ slices, over the cost of covering the slices independently.
-
-\begin{theorem}\label{jump}
-Let $k=2^m$ with $m\geq1$. Then
-\[
- J_d(k)=0\quad(2\leq d\leq m),\qquad
- 1\leq J_{m+1}(k)\leq k-1.
-\]
-For instance $T_3(8)=64$. Corollary~\ref{jumpgain} sharpens the lower bound for $T_4(8)$.
-\end{theorem}
-\begin{proof}
-Theorem~\ref{dyadic} gives the vanishing and the strict lower bound.
+Let $k=2^m$. By Theorem~\ref{dyadic}, the first positive increment is
+$J_{m+1}(k)=T_{m+1}(k)-k^m$.
 To colour $m+1$ coordinates, extend a basis $a_1,\ldots,a_m$ by
 $a_{m+1}=\sum_{i=1}^m a_i$. The only nonempty subset of coefficients
 with sum zero is the full set. Thus every line with a constant
 coordinate still sees each colour once. Take the colour class
 containing the origin. It has $k^m$ points and meets at least one
 of the $2^m=k$ main diagonals. Add one point on each missed diagonal.
-\end{proof}
+This gives
+\begin{equation}\label{construction}
+ T_{m+1}(k)\leq k^m+k-1.
+\end{equation}
+
+For $m=2$ this construction is optimal. The following finite
+argument verifies the value reported by Pratt~\cite{li2023}.
 
 \begin{theorem}\label{four}
 We have $T_3(4)=19$, or equivalently $c'_{3,4}=45$.
 \end{theorem}
 \begin{proof}
-Theorem~\ref{jump} gives the upper bound. A cover of size at most
+The upper bound follows from~\eqref{construction}. A cover of size at most
 $18$ would have two parallel layers of size four, since every layer
 needs at least four points. In each of these two layers select one
 point per row and retain the choices meeting all columns and both
@@ -782,13 +838,7 @@ succeeds and an empty list with positive target fails. The scan puts
 lines crossing the layers first. The Lean kernel checks all cases.
 \end{proof}
 
-Pratt reported $19$ by integer programming in response to Li's
-question~\cite{li2023}. The proof above independently verifies this
-value and shows that the upper bound in Theorem~\ref{jump} is sharp
-at $m=2$.
-
-\clearpage
-\section{Surplus points and sign words}\label{sec:surplus}
+\section{Lower bounds from projections}\label{sec:surplus}
 
 Assume $k$ is even. Let $C$ cover the cube and put
 $E=|C|-k^{d-1}$. For each coordinate $j$ retain one point of $C$
@@ -825,85 +875,204 @@ The hits occur at $a,\bar a$. On this line the upper-half bits take
 only the two patterns at these hits. Apply \eqref{witness}.
 \end{proof}
 
-\begin{theorem}\label{signbound}
-For $d\geq1$ we have $2^d\leq k+4dE$. If $d\geq2$ and $E=1$, then
-$2^d\leq k+2$.
+\subsection{Reconstructing the surplus points}
+
+For each $i$ consider a table of words on all coordinates except $i$.
+Call the tables \emph{compatible} if, for any $i\ne j$, deleting $j$
+from table $i$ and $i$ from table $j$ gives the same multiset.
+A \emph{lift} is a multiset of full words whose projections give
+these tables. In particular the tables $\pi_i(D_i)$ are compatible.
+
+\begin{theorem}\label{reconstruction}
+Let $d\geq4$. Compatible tables with $n$ rows each, $1\leq n\leq3$,
+have a lift except in the following case. We have $n=3$, $d=4$
+and there are words $p,q$
+with $p_j\ne q_j$ for every $j$. In table $i$ the three rows are
+obtained from $\pi_i(p)$ by changing exactly one coordinate $j\ne i$
+to $q_j$, once for each $j$.
 \end{theorem}
 \begin{proof}
-For $y\in D_j$ delete the sign words agreeing off $j$ with $\sigma(y)$
-or its complement. This removes at most four words per point per axis.
-By Lemma~\ref{collision}, $f$ is injective on the remaining words.
+Seek a word $p$
+whose projection occurs in every table. If each coordinate is
+constant wherever retained, compatibility gives such a word.
 
-If $E=1$, the common projections give one word $p$ agreeing off $j$
-with the sign of the unique point of $D_j$, for every $j$.
-Delete only $p,\bar p$. In a surviving collision, complement $p$ if
-necessary. For each $j\in J$ it differs from one endpoint only at $j$.
-This is impossible for two distinct $j$ since the endpoints agree on
-$J$. For $|J|=1$ the marker is the complement of the other endpoint,
-which was also deleted.
+Otherwise take any varying coordinate $r$. Some letter occurs exactly
+once there. It singles out one row in every table except table $r$.
+These rows agree on their overlaps, since after any two other
+coordinates are deleted the letter still singles out the same row.
+They specify a full word $p$, as $d\geq4$.
+
+If $\pi_r(p)$ is absent, for every $j\ne r$ comparison with table $j$
+forces a row of table $r$ differing from $\pi_r(p)$ only at $j$.
+The $d-1$ required rows are distinct. Hence $n=3$ and $d=4$, and they
+exhaust table $r$. Whenever we find a common word we can remove one
+copy from each table and repeat, preserving compatibility. With one
+or two rows the obstruction is impossible.
+
+Suppose now there is no common word. The three rows just found
+show that every coordinate other than $r$ also varies. Repeating the
+argument for each coordinate gives the same description in every
+table. In each retained coordinate $j$ the centre letter occurs twice
+and the changed letter once. Compatibility makes these two letters
+independent of the table, giving the claimed $p,q$.
+
+Conversely, deleting two coordinates in this example leaves the
+centre once and each possible single change once, in either order
+of deletion. A common word would differ from $p$ in exactly one
+place after every deletion. Deleting a changed or an unchanged
+coordinate gives different counts, and neither zero nor four changes
+works. Thus the example has no lift.
 \end{proof}
 
-\clearpage
-\section{Two surplus points}
+\subsection{At most three surplus points}
 
-\begin{theorem}\label{double}
-If $k$ is even, $d\geq4$ and $E=2$, then $2^d\leq k+d+2$.
-\end{theorem}
+Call two binary words neighbours when they differ in exactly one bit.
+
+\begin{lemma}\label{neighbours}
+For three binary words, the number of words neighbouring at least
+two distinct members of the triple is at most four. In dimension
+$d\geq5$ it is at most two if the triple contains a complementary pair.
+\end{lemma}
 \begin{proof}
-First we show that there are two points $P,Q$ in the cube such that
-each $\pi_j(D_j)$ is supported on $\pi_j(P),\pi_j(Q)$.
-If no coordinate distinguishes the two entries of any projection,
-the single-point argument suffices. Otherwise let coordinate $r$
-distinguish them in one projection. By the common projections, the
-same two distinct values occur at $r$ in every projection retaining it.
-Order each such pair by these values. The ordered pairs now agree
-wherever their coordinates overlap. They define $P,Q$ since each
-coordinate occurs in a projection retaining $r$.
-
-For the omitted projection, suppose $y\in D_r$ differs off $r$
-from $P$ at $i$ and from $Q$ at $l$. Choose $j$ outside $\{r,i,l\}$.
-Some point of $D_j$ agrees with $y$ at both $i,l$, a contradiction.
-
-Put $p=\sigma(P)$, $q=\sigma(Q)$ and denote toggling bit $i$ by
-a superscript $(i)$. Delete $p,q$ and their complements. For a
-surviving collision, use Lemma~\ref{collision}, complementing both
-markers $p,q$ together if the common parameter is in the upper half.
-For each $i\in J$ a marker is $s^{(i)}$ or $w^{(i)}$. A marker
-cannot serve two indices in $J$, and $|J|=1$ would make it the
-complement of the other endpoint. Thus $J=\{i,j\}$, one index per
-marker.
-
-If the two markers serve different endpoints, they are complementary.
-If they serve the same endpoint, they differ precisely on $J$.
-These alternatives are disjoint since $d\geq4$.
-For complementary markers delete also the $d$ neighbours of the
-original $p$. One endpoint of every surviving collision is such a
-neighbour, since complementing both markers merely interchanges them.
-The total number of deletions is at most $d+2$.
-
-For distinct noncomplementary markers fix any $r$ with $p_r\ne q_r$.
-Delete $p^{(r)}$ and its complement. Indeed, after possibly interchanging
-endpoints and indices, the adjusted markers are $s^{(i)},s^{(j)}$.
-Toggling the first marker at $r$ gives $s$ or $\bar w$.
-Thus six deletions suffice. Equal markers admit no surviving collision.
-In all cases $f$ is injective on the remaining words.
+Two distinct words have common neighbours only at distance two,
+and then there are two. If all three pairs have common neighbours,
+the coordinatewise majority word neighbours all three. Indeed its
+distances to the three words sum in pairs to two. The three pairs
+therefore give at most four words in total. For a complementary pair
+the distances to the third word sum to $d$, so at most one pair can
+contribute when $d\geq5$.
 \end{proof}
 
-\begin{corollary}\label{jumpgain}
-For $k=2^m$, $m\geq3$, we have
+\begin{lemma}\label{small-surplus}
+For even $k$, the surplus $E$ of a cover satisfies
 \[
- \max\left\{3,\left\lceil\frac{k}{4(m+1)}\right\rceil\right\}
- \leq J_{m+1}(k)\leq k-1.
- \qquad 515\leq T_4(8)\leq519.
+ 2^d\leq k+
+ \begin{cases}
+ 2    & E=1,\quad d\geq2,\\
+ d+2  & E=2,\quad d\geq4,\\
+ d+10 & E=3,\quad d\geq5.
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Lift the tables $\pi_i(D_i)$ by Theorem~\ref{reconstruction}.
+For $E=1$ a lift exists even in dimensions two and three, since
+each coordinate has a well-defined value wherever it occurs.
+Call the sign words of the lifted points \emph{markers}. Delete
+the markers and their complements from the domain of $f$.
+
+Consider any remaining collision $f(s)=f(w)$, $s\ne w$. We may
+complement both words to put the parameter in the lower half.
+Write $J$ for the set of agreements and $s^{(i)}$ for $s$ with bit
+$i$ toggled. By Lemma~\ref{collision}, for each $i\in J$ some marker
+equals $s^{(i)}$ or $w^{(i)}$, since neither endpoint is a marker. Different $i$ require distinct markers,
+as each differs from the common pattern on $J$ in exactly one place.
+If $J=\{i\}$, the marker is the complement of the other endpoint.
+Hence $|J|\geq2$, which already excludes collisions for $E=1$.
+
+\emph{Two markers $p,q$.}
+We must have $J=\{i,j\}$. If the markers serve different endpoints
+they are complementary. In that case delete all $d$ neighbours of
+$p$. One original endpoint is deleted even if we complemented both
+words, since complementation interchanges $p$ and $q$. The total
+number of deletions is at most $d+2$.
+
+Otherwise the markers are $s^{(i)},s^{(j)}$ after interchanging
+endpoints if necessary. They differ precisely on $J$. Fix any $r$
+where $p$ and $q$ differ and delete $p^{(r)}$ and its complement.
+The word $p^{(r)}$ equals $s$ or $\bar w$, so again we have removed
+one original endpoint. This takes at most $6\leq d+2$ deletions.
+
+\emph{Three markers.}
+Delete every common neighbour of two distinct markers and the
+complements of all such neighbours. Each surviving endpoint in
+the lower-half description can now be served by at most one marker.
+Consequently $|J|=2$ and the two markers serving the endpoints are
+complementary. If such a pair exists, it is unique as an unordered
+pair of words. Delete all $d$ neighbours of one member as before.
+By Lemma~\ref{neighbours} the total number of deletions is at most
+$6+4+d$ with a complementary pair and $6+8$ without one.
+
+In each case $f$ is injective on the words left after the deletions.
+Counting its possible values gives the stated bounds.
+\end{proof}
+
+\subsection{A dimension-independent bound}
+
+\begin{theorem}\label{linear}
+For even $k$ and $d\geq1$, every cover satisfies $2^d\leq k+6E$.
+\end{theorem}
+\begin{proof}
+When $E=0$ use Theorem~\ref{dyadic}. For $E\geq1$ and $d\leq3$ the
+bound is immediate. In dimension four use Lemma~\ref{small-surplus} for $E=1,2$. Assume $d\geq5$.
+
+Fix one axis $r$. For every $i\ne r$ match $D_r$ bijectively to $D_i$
+by equality off $i,r$, using compatibility with multiplicities.
+Write $y_i(z)$ for the point matched to $z\in D_r$.
+For each $z$ delete the four words agreeing off $r$ with $\sigma(z)$
+or its complement. By Lemma~\ref{collision}, two surviving words
+with the same parameter differ at $r$. Thus each parameter occurs
+at most twice.
+
+For a repeated parameter $a$ let $s,w$ be its two surviving words
+and $J$ their nonempty set of agreements. For each $i\in J$ take a
+witness $y_i(z)$ on the projected line in~\eqref{witness}. Up to
+complementation determined by the half containing $a$, the sign of
+$z$ agrees with $s$ or $w$ off $i,r$. It must disagree at $i$, since
+otherwise the endpoint was deleted. It agrees at every other position
+in $J$, so different $i$ require different $z$. If $J=\{i\}$, the
+sign would agree off $r$ with the complement of the other endpoint,
+also deleted. Hence every repeated parameter uses at least two $z$.
+
+Write $[u]=\{u,\bar u\}$ and let $K$ be the set of pairs $[z_l]$
+for $l\ne r$. For a witness at $i$, the coordinates off $i,r$
+use only $[a]$ on $J\setminus\{i\}$ and $[y_i(z)_r]$ elsewhere,
+since $r$ varies along the line. In particular $[a]\in K$. If
+$|K|>2$, then $|K|=3$ and deleting $i$ must remove a pair occurring
+only once. There are at most two such positions among $d-1\geq4$
+coordinates. For each, the two remaining pairs are distinct and
+$[y_i(z)_r]$ is known, determining $[a]$.
+
+Thus each $z$ allows at most two pairs, or four parameters. If $P$
+is the set of repeated parameters, counting incidences gives
+\[
+ 2|P|\leq 4|D_r|=4E,\qquad 2^d\leq k+|P|+4E\leq k+6E.
+\]
+\end{proof}
+
+\begin{corollary}\label{jump}
+For $k=2^m$, $m\geq1$, the increments vanish for $2\leq d\leq m$.
+The first positive increment satisfies
+\[
+ \boxed{\max\{c_m,\lceil k/6\rceil\}\leq J_{m+1}(k)\leq k-1},
+ \qquad c_m=
+ \begin{cases}
+ 1 & m=1,\\
+ 3 & m=2,3,\\
+ 4 & m\geq4.
+ \end{cases}
+\]
+In particular,
+\[
+ T_3(4)=19,\qquad
+ 515\leq T_4(8)\leq519,\qquad
+ 65\,540\leq T_5(16)\leq65\,551.
 \]
 \end{corollary}
 \begin{proof}
-Here $E=J_{m+1}(k)$ for a minimum cover. Since $m+3<2^m$,
-Theorems~\ref{jump}, \ref{signbound} and \ref{double} give the bounds.
+By Theorem~\ref{dyadic}, $T_d(k)=k^{d-1}$ through dimension $m$.
+In dimension $m+1$ the minimum surplus is therefore $J_{m+1}(k)$.
+Theorem~\ref{linear} gives $k\leq6E$, and \eqref{construction}
+gives the upper bound. Theorem~\ref{four} settles $m=2$.
+For $m\geq3$ we have $m+3<2^m$, so Lemma~\ref{small-surplus}
+excludes $E=1,2$. For $m\geq4$, the inequality $m+11<2^m$
+also excludes $E=3$.
 \end{proof}
 
-\clearpage
-\section{Counting diagonals in parallel layers}
+The exception in Theorem~\ref{reconstruction} concerns the tables alone. Whether these tables can
+arise from a $515$-point cover of $[0,7]^4$ remains open here.
+
+\subsection{Counting diagonals in parallel layers}
 
 For higher dimensions we can use all the main diagonals in a family
 of $k$ parallel layers. We will associate each surplus point with at most
@@ -925,7 +1094,7 @@ Write a point as $(t,x)$, with $t$ the layer index and $x$ a word
 of length $d-1$. Retain one hit $(b(x),x)$ for each $x$, putting
 all other hits in $D$. Thus $|D|=E$.
 In each layer choose hits $(t,X_s(a))$ on its main diagonals as
-in Section~\ref{sec:surplus}. Map $(s,t)$ to $(a,t)$.
+above. Map $(s,t)$ to $(a,t)$.
 There are $2^{d-1}k$ inputs and only $k^2$ possible outputs.
 
 For each $(u,y)\in D$ mark some inputs as follows. Use only the
@@ -954,10 +1123,9 @@ This proves injectivity on the unmarked inputs and gives
 $2^{d-1}k\leq k^2+4E$.
 \end{proof}
 
-\clearpage
-\section{A limitation of additive constructions}
+\section{Distance from additive constructions}\label{sec:additive}
 
-The upper bound in Theorem~\ref{jump} starts with a level set of a
+The construction in~\eqref{construction} starts with a level set of a
 linear form and adds points on the missed main diagonals. We now
 allow arbitrary functions of the individual coordinates. The number
 of points that must be added still has the same lower bound.
@@ -1002,13 +1170,10 @@ The two resulting points lie on a line with a constant coordinate.
 The remaining main diagonals are disjoint and each needs a new point.
 \end{proof}
 
-For $d=m+1$ and $k=2^m$, the construction of Theorem~\ref{jump} attains
-this bound with $G$ the additive group of $\mathbb F_k$. In particular,
-a cover of $[0,7]^4$ with at most $518$ points cannot contain any
-such $512$-point level set.
+For $d=m+1$ and $k=2^m$, the construction in~\eqref{construction} attains
+this bound with $G$ the additive group of $\mathbb F_k$.
 
-\clearpage
-\section{Distance from an additive construction}
+\subsection{Deleting a point on a main diagonal}
 
 Let $A$ have size $k^{d-1}$ and meet every line with a constant
 coordinate, where $d\geq2$. For any cover $C$, put
@@ -1055,7 +1220,8 @@ containing both $x$ and $z$ in $A$, a contradiction. Counting the
 distinct matched points of $R$ and $x$ proves the bound.
 \end{proof}
 
-\clearpage
+\subsection{The cost of an improvement}
+
 \begin{theorem}\label{distance}
 Let $A$ satisfy the hypotheses of Theorem~\ref{additive}, with $d\geq3$,
 and put $M=2^{d-1}$. If $C$ is a cover with $E<M-1$, then
@@ -1099,124 +1265,17 @@ empty and full sets have different intersections with $J$. Hence
 Adding the $M-1$ required diagonal points proves the result.
 \end{proof}
 
-For $k=8$ and $d=4$, improving on $519$ requires at least $17$
-points outside $A$. For $|C|=515,516,517,518$ the respective lower
-bounds on $|R|$ are $14,13,12,11$. If even one deleted point lies on
-a main diagonal, Lemma~\ref{remove-main} raises them to $25,21,17,13$.
-
-\clearpage
-\section{Rectangles in a weighted simplex}\label{sec:stair}
-
-Put $d=k-1$ and let $S(X)$ consist of nonnegative integer pairs
-with $2^x3^y\leq X$. Write $U_k(X)$ for the minimum size of a set
-meeting all $k$-term progressions in $S(X)$, with every nonzero
-integer direction allowed. Define
+For $k=8$ and $d=4$, any improvement on $519$ requires at least
+$17$ points outside $A$. The table gives lower bounds on the number
+of points removed from $A$. The last row uses Lemma~\ref{remove-main}
+when a removed point lies on a main diagonal.
 \[
- m=\#\{x\geq0:2^x3^d\leq X\},\qquad
- a=\#\{0\leq y\leq d:2^{m+d}3^y\leq X\}.
-\]
-The first $k$ rows contain an $m\times k$ rectangle. We take
-$\tau_k(0)=0$.
-
-\begin{theorem}\label{stair}
-For every $X\geq0$,
-\[
- U_k(X)\geq \tau_k(m)+a+U_k(X/3^k).
-\]
-For $k=22$ put $b=\max(0,\lfloor(m-24)/19\rfloor)$. In the
-inequality above one can use
-\[
- \tau_{22}(m)\geq m+
- \begin{cases}
- 3b-3 & b\geq7,\\
- 3b-4 & 3\leq b\leq6,\\
- 0 & b<3 .
- \end{cases}
-\]
-\end{theorem}
-\begin{proof}
-The first $m$ columns of the strip require a rectangular cover.
-To their right there are $a$ disjoint horizontal progressions
-starting at $x=m$. Translating the remaining rows by $(0,-k)$
-gives $S(X/3^k)$. All three regions are disjoint.
-
-Cutting a rectangle into two rectangles gives
-$\tau_k(u+v)\geq\tau_k(u)+\tau_k(v)$. For $b\geq3$, cut at width
-$19b+24$ and count each remaining column once. Apply
-Theorem~\ref{both} or Theorem~\ref{weighted} to the first rectangle.
-For $b<3$ use the columns alone.
-\end{proof}
-
-\paragraph{A finite example.}
-For $X=2^{384}3^{21}$, successive divisions by $3^{22}$ give
-the following widths. The last line counts hits beyond the $m+a$
-obtained from columns and horizontal progressions alone.
-\[
-\begin{array}{c|rrrrrrrrrrrr}
-m&385&350&315&280&245&210&175&140&106&71&36&1\\
-a&8&8&8&8&8&8&8&8&8&8&8&8\\ \hline
-\text{extra}&54&48&42&36&30&24&18&14&8&0&0&0
+\begin{array}{l|rrrr}
+ |C| &515&516&517&518\\ \hline
+ |R|\text{ in general}&14&13&12&11\\
+ |R|\text{ with a main diagonal hit removed}&25&21&17&13
 \end{array}
 \]
-Thus $U_{22}(2^{384}3^{21})\geq2410+274=2684$. This uses only
-horizontal progressions and consecutive vertical progressions.
-The \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/main.pdf}{companion paper}
-uses the rows above the first strip to improve the density bound
-for every length. The finite gain of $274$ here cannot simply be
-added to the separate count on powers of three.
-
-\clearpage
-\section{Five colours}
-
-The block argument also covers small $k$ outside the range of
-Theorem~\ref{local}. Here we need no primality condition on $k-3$.
-
-\begin{corollary}
-If $k=6t+10$ with $t$ a nonnegative integer, then
-\[
- w_2(k;5)=5k-9.
-\]
-\end{corollary}
-\begin{proof}
-Choose $b=4$ and $g=k-3=6t+7$. The three possible gaps above $g$
-are $k-2,k-1,k$, divisible by $2,3,2$, respectively. Since $g$
-is coprime to $6$, it is coprime to every integer in $[1,4]$.
-Finally $3\leq g$ and $4k\leq5k-9\leq5(k-1)+1$.
-Apply Theorem~\ref{criterion} and Lemma~\ref{lower}.
-\end{proof}
-
-In particular $w_2(10;5)=41$. The four points in the opening
-example are obtained by putting $g=7$ in the construction of $C$.
-
-\paragraph{Comparison with the 2005 theorem.}
-For $r=5$, the parameter $m$ in part~IV of
-\cite[Section~3]{landman2005} is the least offset $j$ for which
-$\gcd(k-j,30)$ is either $1$ or $5$. The divisibilities in the
-proof give $m=3$. The size hypothesis of part~IV(iii) is then
-$k\geq\pi(5)^3(5-2)=81$, where $\pi$ counts primes.
-Theorem~\ref{criterion} and Lemma~\ref{lower} also cover $k=10,16,\ldots,76$.
-This comparison concerns the sufficient hypotheses in that theorem.
-
-\paragraph{Connection with exponent grids.}
-In the \href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/main.pdf}{companion paper on geometric progressions},
-a single prime $q$ gives the chain $1,q,q^2,\ldots$.
-The least $X$ for which every cover of the $k$-term geometric
-progressions among the powers up to $X$ has at least $r$ points is $q^{w_2(k;r)-1}$, since
-the exponents form an interval starting at zero. In particular,
-Corollary~\ref{family} gives the cutoff $q^{rp+5}$ for $k=p+3$.
-More generally, let $c\geq1$ and let $u,v>1$ be coprime integers.
-In the grid
-\[
- G=\{cu^xv^y:0\leq x<n,\ 0\leq y<k\},
-\]
-at least $\tau_k(n)$ integers must be omitted by any set avoiding
-$k$-term geometric progressions of integer ratio greater than one.
-Indeed the parametrization is injective by coprimality, and the
-omitted pairs meet all horizontal and vertical progressions, of
-ratios $u^s$ and $v$, respectively. For $n=385$ and $k=22$ this
-forces at least $439$ omissions. Allowing all rational ratios can
-impose further constraints, as discussed in the
-\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/MULTIDIMENSIONAL.md}{note on multidimensional mixed numbers}.
 
 \begingroup
 \raggedright
@@ -1225,62 +1284,79 @@ impose further constraints, as discussed in the
 \bibliography{references}
 \endgroup
 
-\clearpage
 \appendix
 \section{Lean formalization}
 \small
+
+The \href{https://github.com/HayaoSuzuki/papers/tree/main/MixedVanDerWaerdenNumbers/anc}{ancillary project}
+uses Lean and Mathlib v4.36.0. The files below are in
+\texttt{anc/MixedVanDerWaerden/}, except for the root file
+\texttt{anc/MixedVanDerWaerden.lean}. The interval $[1,n]$ is
+translated to $[0,n)$ in the colouring formulation.
+
 \begingroup
 \raggedright
-The \href{https://github.com/HayaoSuzuki/papers/tree/main/MixedVanDerWaerdenNumbers/anc}{ancillary project}
-uses Lean and Mathlib v4.36.0. In \texttt{Cover.lean}, \texttt{colouring\_iff}
-and \texttt{least\_uncolourable} justify the cover formulation on $[0,n)$.
+\paragraph{Intervals (Sections~\ref{sec:intro}--\ref{sec:exact}).}
+In \texttt{Cover.lean}, \texttt{colouring\_iff} and
+\texttt{least\_uncolourable} justify the cover formulation.
+In \texttt{Local.lean}, \texttt{gap\_bound} and \texttt{gap\_lower}
+prove Lemmas~\ref{criterion} and~\ref{lower}. Theorem~\ref{local}
+uses \texttt{local\_span}, \texttt{local\_bound}, \texttt{local\_exact}
+and \texttt{stability}. Theorem~\ref{rows} is \texttt{Run.evaluate}
+in \texttt{Rows.lean}. In \texttt{Scan.lean}, \texttt{example\_206}
+and \texttt{rows\_to\_10000} verify the numerical results.
 
-In \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Local.lean}{\texttt{Local.lean}},
-\texttt{gap\_bound} and \texttt{gap\_lower} prove Theorem~\ref{criterion}
-and Lemma~\ref{lower}. The induction \eqref{prefix} is
-\texttt{local\_span}. Theorems~\ref{local}, \ref{stable} and
-\ref{boundary} use \texttt{local\_bound}, \texttt{local\_exact},
-\texttt{stability} and \texttt{boundary}. The applications include
-\texttt{prime\_gap}, \texttt{prime\_six\_one}, \texttt{prime\_next},
-\texttt{rectangle}, \texttt{five\_colours} and \texttt{prime\_chain}.
-
-Theorem~\ref{weighted} uses \texttt{rectangle\_lower} and
-\texttt{rectangle\_upper} in
-\href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean}{\texttt{MixedVanDerWaerden.lean}}.
-Lemma~\ref{eight} is \texttt{stability\_eight} in \texttt{Local.lean}.
-Theorem~\ref{both} uses \texttt{rectangle\_both}, with the example
-in \texttt{rectangle\_385} and \texttt{mixed\_rectangle}.
+\paragraph{Boxes and exponent grids (Sections~\ref{sec:boxes}--\ref{sec:stair}).}
+Theorem~\ref{rect} combines \texttt{rectangle\_lower},
+\texttt{rectangle\_both} and \texttt{rectangle\_upper} in the root
+file, using \texttt{stability\_eight} from \texttt{Local.lean}.
 Theorem~\ref{boxes} is \texttt{box\_minimum} in \texttt{Boxes.lean}.
-The numerical bounds are \texttt{box\_385}.
-In \texttt{Lines.lean}, \texttt{cube\_obstruction}, \texttt{rainbow\_cube}
-and \texttt{dyadic\_cube} prove Theorem~\ref{dyadic}.
-The colouring criterion is \texttt{mixed\_dyadic}.
-Theorem~\ref{jump} uses \texttt{moser\_first\_jump} and \texttt{moser\_eight}.
-In \texttt{Four.lean}, \texttt{cube\_four\_lower} and
-\texttt{moser\_four} prove Theorem~\ref{four}.
-In \texttt{Defect.lean}, Theorems~\ref{signbound} and \ref{double} use
-\texttt{cube\_surplus\_bound}, \texttt{single\_surplus} and
-\texttt{double\_surplus}. Corollary~\ref{jumpgain} uses
-\texttt{moser\_jump\_bounds} and \texttt{moser\_eight\_refined}.
-Theorem~\ref{layers} uses \texttt{layer\_surplus\_bound} and
-\texttt{dyadic\_second\_surplus}.
-In \texttt{Additive.lean}, Theorem~\ref{additive}, Lemma~\ref{remove-main}
-and Theorem~\ref{distance} use \texttt{additive\_completion},
-\texttt{main\_deletion\_bound} and \texttt{additive\_distance\_refined}.
-The examples use \texttt{eight\_distance\_refined} and \texttt{eight\_main\_deletion}.
-Theorem~\ref{stair} uses \texttt{strip\_lower} in \texttt{Strips.lean},
-\texttt{adaptive\_22}, \texttt{layered\_22} and \texttt{simplex\_2684}.
-The translation of the upper grid is also verified in
-\href{https://github.com/HayaoSuzuki/papers/blob/main/GeometricProgressions/anc/ChapterOne/Smooth/Strips.lean}{\texttt{Smooth/Strips.lean}}.
-The exponent grid argument uses \texttt{grid\_cost} and \texttt{grid\_385}.
-Theorem~\ref{rows} is \texttt{Run.evaluate} in \texttt{Rows.lean}.
-In \texttt{Scan.lean}, \texttt{example\_206} checks the example and
-\texttt{rows\_to\_10000} verifies the range by kernel reduction.
+Theorem~\ref{stair} uses \texttt{strip\_lower} in \texttt{Strips.lean}.
+The root file contains \texttt{grid\_cost}, \texttt{adaptive\_22},
+\texttt{layered\_22} and \texttt{simplex\_2684}.
+
+\paragraph{Cubes (Section~\ref{sec:cube}).}
+In \texttt{Lines.lean}, \texttt{cube\_obstruction},
+\texttt{rainbow\_cube} and \texttt{dyadic\_cube} give
+Theorem~\ref{dyadic}. The construction in~\eqref{construction}
+is used in \texttt{moser\_first\_jump}. In \texttt{Four.lean},
+\texttt{cube\_four\_lower} and \texttt{moser\_four} prove Theorem~\ref{four}.
+
+\paragraph{Projections (Section~\ref{sec:surplus}).}
+The three-row case of Theorem~\ref{reconstruction} uses
+\texttt{classify\_three\_projections}, \texttt{star\_not\_triple}
+and \texttt{star\_compatible\_example} in \texttt{Projections.lean}.
+Lemma~\ref{neighbours} is in \texttt{Neighbours.lean}.
+In \texttt{Defect.lean}, \texttt{single\_surplus},
+\texttt{double\_surplus} and \texttt{triple\_surplus} give
+Lemma~\ref{small-surplus}. Theorem~\ref{linear} is
+\texttt{cube\_linear\_bound}. Corollary~\ref{jump} uses
+\texttt{moser\_linear\_jump}, \texttt{moser\_eight\_refined},
+\texttt{moser\_sixteen\_first} and \texttt{moser\_first\_refined}.
+Theorem~\ref{layers} is \texttt{layer\_surplus\_bound}.
+
+\paragraph{Additive constructions (Section~\ref{sec:additive}).}
+In \texttt{Additive.lean}, \texttt{additive\_completion},
+\texttt{main\_deletion\_bound} and \texttt{additive\_distance\_refined}
+give Theorem~\ref{additive}, Lemma~\ref{remove-main} and
+Theorem~\ref{distance}. The table uses \texttt{eight\_distance\_refined}
+and \texttt{eight\_main\_deletion}.
+\par\endgroup
+
+Theorem~\ref{boxes} combines the two bounds on boxes.
+\begin{lstlisting}
+theorem box_minimum [NeZero k] (d : ℕ) (h : IsLeast (RectCosts k n) t) :
+    IsLeast (BoxCosts k n d) (k^d*t) :=
+  ⟨box_lift d h.1, fun _ hv => box_lower d (fun _ hs => h.2 hs) _ hv⟩
+\end{lstlisting}
+
+\clearpage
+\subsection*{Selected proofs for intervals and cubes}
 
 The excerpt from
 \href{https://github.com/HayaoSuzuki/papers/blob/main/MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden/Classification.lean}{\texttt{Classification.lean}}
-combines the four cases of Theorem~\ref{class}. The table for $k=15$ is verified by \texttt{fifteen}.
-\par\endgroup
+combines the four cases of Corollary~\ref{class}. The table for $k=15$ is verified by \texttt{fifteen}.
+
 \begin{lstlisting}
 theorem prime_plus_two (hp : p.Prime) (hl : 11 ≤ p) (hr : 2 ≤ r) (hu : r ≤ p+1) :
     w₂ (p+2) r =
@@ -1304,10 +1380,30 @@ theorem prime_plus_two (hp : p.Prime) (hl : 11 ≤ p) (hr : 2 ≤ r) (hu : r ≤
   exact boundary (k := p+2) (e := 2) lo (by unfold charge at size; omega)
     rfl le_rfl size hp (by have := hp.eq_two_or_odd; omega) div
 \end{lstlisting}
-Theorem~\ref{boxes} combines the two bounds on boxes.
+
+Lemma~\ref{small-surplus} gives the lower bound at side sixteen.
 \begin{lstlisting}
-theorem box_minimum [NeZero k] (d : ℕ) (h : IsLeast (RectCosts k n) t) :
-    IsLeast (BoxCosts k n d) (k^d*t) :=
-  ⟨box_lift d h.1, fun _ hv => box_lower d (fun _ hs => h.2 hs) _ hv⟩
+theorem even_cube_four (even : Even k) (hk : 0 < k) (hd : 5 ≤ d)
+    (h : CubeCover C) (small : k+(d+10) < 2^d) : k^(d-1)+4 ≤ #C := by
+  have first := even_cube_three even hk (by omega) h (by omega)
+  have ne : #C ≠ k^(d-1)+3 := fun e => (not_le.mpr small) (triple_surplus even hk hd h e)
+  omega
+
+theorem cube_sixteen_first_lower {C : Finset (Fin 5 → Fin 16)} (h : CubeCover C) :
+    65540 ≤ #C := even_cube_four (by decide) (by decide) (by decide) h (by decide)
+\end{lstlisting}
+
+In Corollary~\ref{jump}, Theorem~\ref{dyadic} identifies the minimum
+surplus in dimension $m+1$ with the first positive increment.
+\begin{lstlisting}
+theorem moser_linear_jump {m : ℕ} (hm : 1 ≤ m) :
+    let J := 2^m * moser m (2^m) - moser (m+1) (2^m)
+    2^m ≤ 6*J ∧ J ≤ 2^m-1 := by
+  obtain ⟨C,hC,eq,_⟩ := moser_cover (m+1) (show 0 < 2^m from Nat.pow_pos (by decide))
+  have lo := dyadic_linear_surplus hm hC
+  have t := congrArg (fun n => 2^m * n) (moser_dyadic hm hm le_rfl)
+  rw [Nat.mul_add,← pow_succ',← pow_succ',Nat.sub_add_cancel hm] at t
+  dsimp only
+  exact ⟨by omega,(moser_first_jump hm).2.2⟩
 \end{lstlisting}
 \end{document}

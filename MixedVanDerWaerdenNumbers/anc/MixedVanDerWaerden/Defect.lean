@@ -1,5 +1,6 @@
 module
-public import MixedVanDerWaerden.Lines
+public import MixedVanDerWaerden.Projections
+public import MixedVanDerWaerden.Neighbours
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! Surplus above the axis bound. Removing one hit from each parallel
@@ -855,6 +856,615 @@ theorem layer_surplus_bound (even : Even k) (hk : 0 < k) (hd : 0 < d)
   omega
 
 end Layers
+
+/-! ### Counting all collisions from one fixed axis -/
+
+/-- Match the surplus in direction i to that in direction r, preserving
+the coordinates outside i and r. Each fibre is matched separately. -/
+private lemma match_surplus (hk : 0 < k) {i r : Fin d}
+    {A B : Finset (Fin d → Fin k)} (sa : A ⊆ C) (sb : B ⊆ C)
+    (ha : CoreAt A i) (hb : CoreAt B r) :
+    ∃ g : (Fin d → Fin k) → Fin d → Fin k,
+      ∀ y ∈ C \ A, ∃ z ∈ C \ B, g z = y ∧ ∀ l, l ≠ i → l ≠ r → z l = y l := by
+  classical
+  let p (x : Fin d → Fin k) := update (update x i (⟨0,hk⟩ : Fin k)) r (⟨0,hk⟩ : Fin k)
+  have eq (v) :
+      #((C \ B).filter fun z => p z = v) = #((C \ A).filter fun y => p y = v) := by
+    refine common_projection hk sb sa hb ha _ ?_ ?_
+    · intro x u
+      have e : p (update x r u) = p x := by
+        funext l
+        by_cases hi : l = i <;> by_cases hr : l = r <;> simp [p,update_apply,hi,hr]
+      rw [e]
+    · intro x u
+      simp [p]
+  let e (v) := Finset.equivOfCardEq (eq v)
+  let g (z) := if h : z ∈ C \ B then
+    (e (p z) ⟨z,mem_filter.mpr ⟨h,rfl⟩⟩).val else z
+  refine ⟨g,fun y hy => ?_⟩
+  obtain ⟨⟨z,hz⟩,ez⟩ := (e (p y)).surjective ⟨y,mem_filter.mpr ⟨hy,rfl⟩⟩
+  obtain ⟨hb,he⟩ := mem_filter.mp hz
+  refine ⟨z,hb,?_,?_⟩
+  · have val := congrArg Subtype.val ez
+    dsimp only [g]
+    rw [dite_eq_left hb]
+    have move (v) (h : p z = v) :
+        (e (p z) ⟨z,mem_filter.mpr ⟨hb,rfl⟩⟩).val =
+        (e v ⟨z,mem_filter.mpr ⟨hb,h⟩⟩).val := by subst v; rfl
+    exact (move _ he).trans val
+  · intro l li lr
+    simpa [p,li,lr] using congrFun he l
+
+private def axisKeys (V : Finset (Fin d)) (z : Fin d → Fin k) :=
+  V.image (fun l => orbitKey (z l))
+
+/-- In a word of length at least four with more than two keys, at most
+two positions can be erased to leave at most two keys. -/
+private lemma rare_positions (V : Finset (Fin d)) (hv : 4 ≤ #V)
+    (z : Fin d → Fin k) (many : 2 < #(axisKeys V z))
+    (I : Finset (Fin d)) (sub : I ⊆ V)
+    (small : ∀ i ∈ I, #(axisKeys (V.erase i) z) ≤ 2) : #I ≤ 2 := by
+  let key (l) := orbitKey (z l)
+  have unique (i) (hi : i ∈ I) (j) (hj : j ∈ V) (e : key j = key i) : j = i := by
+    by_contra ne
+    have cover : axisKeys V z ⊆ axisKeys (V.erase i) z := by
+      intro a ha
+      obtain ⟨l,hl,rfl⟩ := mem_image.mp ha
+      by_cases h : l = i
+      · subst l
+        exact mem_image.mpr ⟨j,mem_erase.mpr ⟨ne,hj⟩,e⟩
+      · exact mem_image.mpr ⟨l,mem_erase.mpr ⟨h,hl⟩,rfl⟩
+    exact (not_le.mpr many) ((card_le_card cover).trans (small i hi))
+  by_contra! large
+  obtain ⟨i,hi⟩ := card_pos.mp (show 0 < #I by omega)
+  have cover : axisKeys V z ⊆ insert (key i) (axisKeys (V.erase i) z) := by
+    intro a ha
+    obtain ⟨l,hl,rfl⟩ := mem_image.mp ha
+    by_cases h : l = i
+    · subst l; exact mem_insert_self _ _
+    · exact mem_insert_of_mem (mem_image.mpr ⟨l,mem_erase.mpr ⟨h,hl⟩,rfl⟩)
+  have le := (card_le_card cover).trans (card_insert_le _ _)
+  have := small i hi
+  have inj : Set.InjOn key ↑I := fun j hj l hl e => unique l hl j (sub hj) e
+  have eq := eq_of_subset_of_card_le
+    (show I.image key ⊆ axisKeys V z from image_mono key sub) (by rw [card_image_of_injOn inj]; omega)
+  have back : V ⊆ I := by
+    intro j hj
+    have mem : key j ∈ axisKeys V z := mem_image.mpr ⟨j,hj,rfl⟩
+    obtain ⟨l,hl,e⟩ := mem_image.mp (eq.symm ▸ mem : key j ∈ I.image key)
+    exact (unique l hl j hj e.symm).symm ▸ hl
+  have := card_le_card back
+  have bound := congrArg Finset.card eq
+  rw [card_image_of_injOn inj] at bound
+  omega
+
+private def candidateKeys (r : Fin d) (g : Fin d → (Fin d → Fin k) → Fin d → Fin k)
+    (z : Fin d → Fin k) :=
+  let V := univ.erase r
+  let T (i) := insert (orbitKey (g i z r)) (axisKeys (V.erase i) z)
+  if #(axisKeys V z) ≤ 2 then axisKeys V z else
+    (V.filter fun i => #(T i) ≤ 2).biUnion fun i => (T i).erase (orbitKey (g i z r))
+
+private lemma candidate_le (hd : 5 ≤ d) (r : Fin d)
+    (g : Fin d → (Fin d → Fin k) → Fin d → Fin k) (z : Fin d → Fin k) :
+    #(candidateKeys r g z) ≤ 2 := by
+  let V := univ.erase r
+  let T (i) := insert (orbitKey (g i z r)) (axisKeys (V.erase i) z)
+  let I := V.filter fun i => #(T i) ≤ 2
+  let U (i) := (T i).erase (orbitKey (g i z r))
+  unfold candidateKeys
+  dsimp only
+  split
+  · assumption
+  rename_i few
+  change #(I.biUnion U) ≤ 2
+  have rare : #I ≤ 2 := by
+    refine rare_positions V (by simp [V]; omega) z (lt_of_not_ge few) I (filter_subset _ _) ?_
+    intro i hi
+    exact (card_le_card (subset_insert _ _)).trans (mem_filter.mp hi).2
+  have size (i) (hi : i ∈ I) : #(U i) ≤ 1 := by
+    have le : #(T i) ≤ 2 := (mem_filter.mp hi).2
+    unfold U
+    rw [card_erase_of_mem (show orbitKey (g i z r) ∈ T i from
+      mem_insert_self _ _)]
+    omega
+  have le := (card_biUnion_le (s := I) (t := U)).trans (sum_le_sum size)
+  exact le.trans (by simpa using rare : ∑ _i ∈ I, 1 ≤ 2)
+
+private def axisTags (r : Fin d) (g : Fin d → (Fin d → Fin k) → Fin d → Fin k)
+    (z : Fin d → Fin k) :=
+  (candidateKeys r g z).biUnion fun a => ({a,a.rev} : Finset (Fin k))
+
+private lemma tag_size (hd : 5 ≤ d) (r : Fin d)
+    (g : Fin d → (Fin d → Fin k) → Fin d → Fin k) (z : Fin d → Fin k) :
+    #(axisTags r g z) ≤ 4 := by
+  have le : #(axisTags r g z) ≤ ∑ _a ∈ candidateKeys r g z, 2 :=
+    card_biUnion_le.trans (sum_le_sum fun _ _ => card_le_two)
+  have := candidate_le hd r g z
+  rw [sum_const,smul_eq_mul] at le
+  omega
+
+private lemma tag_of_witness (r i : Fin d) (ir : i ≠ r)
+    (g : Fin d → (Fin d → Fin k) → Fin d → Fin k) (z : Fin d → Fin k)
+    {s w : Fin d → Bool} {a t : Fin k} (diff : s r ≠ w r)
+    (fixed : ∃ l, l ≠ r ∧ l ≠ i ∧ s l = w l)
+    (line : ∀ l, l ≠ i → g i z l =
+      cubeLine (diagonal s a) (univ.filter fun j => s j ≠ w j) s t l)
+    (matchAt : ∀ l, l ≠ i → l ≠ r → z l = g i z l) :
+    a ∈ axisTags r g z := by
+  let V := univ.erase r
+  let K := axisKeys V z
+  let U := axisKeys (V.erase i) z
+  have key (l) (li : l ≠ i) :
+      orbitKey (g i z l) = if s l = w l then orbitKey a else orbitKey t := by
+    rw [line l li]
+    have symm (b : Fin k) (c : Bool) : orbitKey (if c then b.rev else b) = orbitKey b := by
+      cases c <;> simp [key_flip]
+    by_cases h : s l = w l <;> simp [cubeLine,diagonal,h,symm]
+  have first : orbitKey (g i z r) = orbitKey t := by rw [key r ir.symm,ite_eq_right diff]
+  have mem : orbitKey a ∈ U := by
+    obtain ⟨l,lr,li,hl⟩ := fixed
+    refine mem_image.mpr ⟨l,by simp [V,lr,li],?_⟩
+    rw [matchAt l li lr,key l li,ite_eq_left hl]
+  have sub : U ⊆ {orbitKey a,orbitKey t} := by
+    intro b hb
+    obtain ⟨l,hl,rfl⟩ := mem_image.mp hb
+    obtain ⟨li,hl⟩ := mem_erase.mp hl
+    rw [matchAt l li (mem_erase.mp hl).1,key l li]
+    split <;> simp
+  refine mem_biUnion.mpr ⟨orbitKey a,?_,?_⟩
+  · unfold candidateKeys
+    dsimp only
+    split
+    · exact image_mono (fun l => orbitKey (z l)) (erase_subset i V) mem
+    · rename_i large
+      have ne : orbitKey a ≠ orbitKey t := by
+        intro eq
+        have pair : K ⊆ {orbitKey a,orbitKey (z i)} := by
+          intro b hb
+          obtain ⟨l,hl,rfl⟩ := mem_image.mp hb
+          by_cases li : l = i
+          · simp [li]
+          have h := sub (mem_image.mpr ⟨l,mem_erase.mpr ⟨li,hl⟩,rfl⟩)
+          exact mem_insert.mpr (Or.inl (by simpa [← eq] using h))
+        exact large ((card_le_card pair).trans card_le_two)
+      refine mem_biUnion.mpr ⟨i,mem_filter.mpr ⟨by simp [ir],?_⟩,mem_erase.mpr ⟨by rwa [first],
+        mem_insert_of_mem mem⟩⟩
+      exact (card_le_card (insert_subset (by simp [first]) sub)).trans card_le_two
+  · rcases le_total a a.rev with e | e
+    · simp [orbitKey,min_eq_left e]
+    · simp [orbitKey,min_eq_right e]
+
+private lemma sign_mismatch {s w : Fin d → Bool} {r i : Fin d}
+    {z : Fin d → Fin k} {c : Bool} (same : s i = w i)
+    (us : s ∉ endpoints r z) (uw : w ∉ endpoints r z)
+    (near : ∀ l, l ≠ i → l ≠ r → readSigns c z l = s l) :
+    readSigns c z i ≠ s i ∧ ∃ l, l ≠ r ∧ l ≠ i ∧ s l = w l := by
+  have miss : readSigns c z i ≠ s i := by
+    intro e
+    exact us (endpoints_mem (c := c) fun l lr =>
+      if li : l = i then by rw [li,e] else near l li lr)
+  refine ⟨miss,?_⟩
+  by_contra! no
+  apply uw
+  apply endpoints_mem (c := !c)
+  intro l lr
+  rw [← read_flip]
+  change (!(readSigns c z l)) = w l
+  by_cases li : l = i
+  · subst l; rw [← same]
+    cases e : readSigns c z i <;> cases f : s i <;> simp_all
+  · rw [near l li lr]
+    have := no l lr li
+    cases hs : s l <;> cases hw : w l <;> simp_all
+
+/-- If an oriented parameter repeats outside the marked words, then
+each common coordinate gives a tag, and two of the tags occur on
+different surplus points. -/
+private lemma repeated_tag (even : Even k) (h : CubeCover C)
+    (r : Fin d) (A : Fin d → Finset (Fin d → Fin k))
+    (core : ∀ i, CoreAt (A i) i) (g : Fin d → (Fin d → Fin k) → Fin d → Fin k)
+    (matched : ∀ i, ∀ y ∈ C \ A i, ∃ z ∈ C \ A r,
+      g i z = y ∧ ∀ l, l ≠ i → l ≠ r → z l = y l)
+    {s w : Fin d → Bool} {a : Fin k} (hs : diagonal s a ∈ C) (hw : diagonal w a ∈ C)
+    (us : ∀ z ∈ C \ A r, s ∉ endpoints r z)
+    (uw : ∀ z ∈ C \ A r, w ∉ endpoints r z)
+    (diff : s r ≠ w r) (same : ∃ i, s i = w i) :
+    2 ≤ #((C \ A r).filter fun z => a ∈ axisTags r g z) := by
+  have ne : s ≠ w := fun e => diff (congrFun e r)
+  let S := univ.filter fun i => s i ≠ w i
+  obtain ⟨moving,first,second⟩ := join_signs ne a
+  let D := (C \ A r).filter fun z => a ∈ axisTags r g z
+  have charge (i) (hi : s i = w i) :
+      ∃ z ∈ D, readSigns (half a) z i ≠ s i ∧
+        (∃ l, l ≠ r ∧ l ≠ i ∧ s l = w l) ∧
+        ∀ l, l ≠ r → l ≠ i → s l = w l → readSigns (half a) z l = s l := by
+    have ir : i ≠ r := by rintro rfl; contradiction
+    obtain ⟨y,hy,t,ht⟩ := surplus_witness (cube_faces h) i (core i) _ S s moving
+      (by simp [S,hi]) (reflection_free even a) (second.symm ▸ hw) (first.symm ▸ hs)
+    obtain ⟨z,hz,eq,e⟩ := matched i y hy
+    subst y
+    have near (l) (li : l ≠ i) (lr : l ≠ r) :
+        readSigns (half a) z l =
+        readSigns (half a) (cubeLine (diagonal s a) S s t) l := by
+      simp only [readSigns,e l li lr,ht l li]
+    have info : readSigns (half a) z i ≠ s i ∧ (∃ l, l ≠ r ∧ l ≠ i ∧ s l = w l) ∧
+        ∀ l, l ≠ r → l ≠ i → s l = w l → readSigns (half a) z l = s l := by
+      rcases read_line even s w a t with u | u
+      · have fit l li lr := (near l li lr).trans (congrFun u l)
+        obtain ⟨miss,ex⟩ := sign_mismatch hi (us _ hz) (uw _ hz) fit
+        exact ⟨miss,ex,fun l lr li _ => fit l li lr⟩
+      · have fit l li lr := (near l li lr).trans (congrFun u l)
+        obtain ⟨miss,l,lr,li,hl⟩ := sign_mismatch hi.symm (uw _ hz) (us _ hz) fit
+        exact ⟨by rwa [hi],⟨l,lr,li,hl.symm⟩,fun j jr ji h => (fit j ji jr).trans h.symm⟩
+    exact ⟨z,mem_filter.mpr ⟨hz,tag_of_witness r i ir g z diff info.2.1 ht e⟩,info⟩
+  obtain ⟨i,hi⟩ := same
+  obtain ⟨z,hz,_,⟨j,jr,ji,hj⟩,rest⟩ := charge i hi
+  obtain ⟨v,hv,miss,_⟩ := charge j hj
+  by_contra! few
+  change #D < 2 at few
+  have eq := card_le_one.mp (show #D ≤ 1 by omega) z hz v hv
+  exact miss (eq ▸ rest j jr ji hj)
+
+private lemma count_repeats (hd : 5 ≤ d) (r : Fin d)
+    (g : Fin d → (Fin d → Fin k) → Fin d → Fin k)
+    (D : Finset (Fin d → Fin k)) (P : Finset (Fin k))
+    (twice : ∀ a ∈ P, 2 ≤ #(D.filter fun z => a ∈ axisTags r g z)) :
+    #P ≤ 2 * #D := by
+  have le (z) (_ : z ∈ D) : #(P.filter fun a => a ∈ axisTags r g z) ≤ 4 :=
+    (card_le_card (fun _ h => (mem_filter.mp h).2)).trans (tag_size hd r g z)
+  have total : (∑ _a ∈ P, 2) ≤ ∑ _z ∈ D, 4 := by
+    refine (sum_le_sum twice).trans (le_trans ?_ (sum_le_sum le))
+    simp only [card_filter]
+    exact (sum_comm).le
+  rw [sum_const,sum_const,smul_eq_mul,smul_eq_mul] at total
+  omega
+
+private lemma reference_axis_bound (even : Even k) (hk : 0 < k) (hd : 5 ≤ d)
+    (h : CubeCover C) : 2^d ≤ k + 6*(#C - k^(d-1)) := by
+  choose A sub core using choose_core h hk
+  let r : Fin d := ⟨0,by omega⟩
+  choose g matched using fun i => match_surplus hk (sub i) (sub r) (core i) (core r)
+  let D := C \ A r
+  let M := D.biUnion (endpoints r)
+  let V := Mᶜ
+  have few : #M ≤ #D * 4 := by
+    have le : #M ≤ ∑ _z ∈ D, 4 :=
+      card_biUnion_le.trans (sum_le_sum fun _ _ => card_image_le.trans (by simp))
+    rwa [sum_const,smul_eq_mul] at le
+  have safe (s) (hs : s ∈ V) (z) (hz : z ∈ D) : s ∉ endpoints r z :=
+    fun mem => mem_compl.mp hs (mem_biUnion.mpr ⟨z,hz,mem⟩)
+  obtain ⟨f,hf,flip⟩ := diagonal_choice h (by omega) hk
+  have unique (s) (hs : s ∈ V) (w) (hw : w ∈ V) (eq : f s = f w)
+      (same : s r = w r) : s = w := by
+    by_contra ne
+    obtain ⟨z,hz,e⟩ := off_witness even h (hf s) (eq.symm ▸ hf w) ne r (core r) same
+    exact e.elim (fun u => safe s hs z hz (endpoints_mem u))
+      (fun u => safe w hw z hz (endpoints_mem u))
+  let X := V.filter fun s => s r = true
+  let Y := V.filter fun s => ¬s r = true
+  have split : #X + #Y = #V := card_filter_add_card_filter_not _
+  have left : #(X.image f) = #X := card_image_of_injOn (by
+    intro s hs w hw eq
+    exact unique _ (mem_filter.mp hs).1 _ (mem_filter.mp hw).1 eq
+      ((mem_filter.mp hs).2.trans (mem_filter.mp hw).2.symm))
+  have right : #(Y.image f) = #Y := card_image_of_injOn (by
+    intro s hs w hw eq
+    obtain ⟨hs,es⟩ := mem_filter.mp hs
+    obtain ⟨hw,ew⟩ := mem_filter.mp hw
+    exact unique _ hs _ hw eq (by cases e : s r <;> cases u : w r <;> simp_all))
+  have bound : #(X.image f ∩ Y.image f) ≤ 2 * #D := by
+    apply count_repeats hd r g D
+    intro a ha
+    obtain ⟨hs,hw⟩ := mem_inter.mp ha
+    obtain ⟨s,hs,es⟩ := mem_image.mp hs
+    obtain ⟨w,hw,ew⟩ := mem_image.mp hw
+    obtain ⟨hs,ts⟩ := mem_filter.mp hs
+    obtain ⟨hw,tw⟩ := mem_filter.mp hw
+    exact repeated_tag even h r A core g matched (es ▸ hf s) (ew ▸ hf w)
+      (safe _ hs) (safe _ hw) (fun e => tw (e.symm.trans ts))
+      (common_bit even flip (es.trans ew.symm))
+  have total := card_union_add_card_inter (X.image f) (Y.image f)
+  have le := card_le_univ (X.image f ∪ Y.image f)
+  rw [Fintype.card_fin] at le
+  have card : #D = #C - k^(d-1) := by
+    unfold D
+    rw [card_sdiff_of_subset (sub r),core_size (core r) hk]
+  have v : #V + #M = 2^d := by
+    simpa only [Fintype.card_fun,Fintype.card_fin,Fintype.card_bool] using card_compl_add_card M
+  omega
+
+/-- A dimension-independent linear bound for every even alphabet. -/
+theorem cube_linear_bound (even : Even k) (hk : 0 < k) (hd : 0 < d)
+    (h : CubeCover C) : 2^d ≤ k + 6*(#C - k^(d-1)) := by
+  by_cases big : 5 ≤ d
+  · exact reference_axis_bound even hk big h
+  have axis := cube_lower h hd hk
+  by_cases tight : #C = k^(d-1)
+  · have := cube_surplus_bound even hk hd h
+    rw [tight,Nat.sub_self,mul_zero] at this
+    omega
+  have two : 2 ≤ k := by obtain ⟨v,hv⟩ := even; omega
+  by_cases small : d ≤ 3
+  · have := Nat.pow_le_pow_right (by decide : 0 < 2) small
+    omega
+  have four : d = 4 := by omega
+  subst d
+  by_cases one : #C = k^(4-1)+1
+  · have := single_surplus even hk (by decide) h one
+    omega
+  by_cases low : k + (4+2) < 2^4
+  · have := even_cube_three even hk (by decide) h low
+    omega
+  omega
+
+theorem dyadic_linear_surplus {m : ℕ} (hm : 1 ≤ m)
+    {C : Finset (Fin (m+1) → Fin (2^m))} (h : CubeCover C) :
+    2^m ≤ 6*(#C - (2^m)^m) := by
+  have even : Even (2^m : ℕ) := Even.pow_of_ne_zero even_two (by omega : m ≠ 0)
+  have le := cube_linear_bound even (Nat.pow_pos (by decide)) (by omega) h
+  rw [pow_succ,Nat.add_sub_cancel] at le
+  omega
+
+/-- The first nonzero jump is between k/6 and k-1, uniformly in m. -/
+theorem moser_linear_jump {m : ℕ} (hm : 1 ≤ m) :
+    let J := 2^m * moser m (2^m) - moser (m+1) (2^m)
+    2^m ≤ 6*J ∧ J ≤ 2^m-1 := by
+  obtain ⟨C,hC,eq,_⟩ := moser_cover (m+1) (show 0 < 2^m from Nat.pow_pos (by decide))
+  have lo := dyadic_linear_surplus hm hC
+  have t := congrArg (fun n => 2^m * n) (moser_dyadic hm hm le_rfl)
+  rw [Nat.mul_add,← pow_succ',← pow_succ',Nat.sub_add_cancel hm] at t
+  dsimp only
+  exact ⟨by omega,(moser_first_jump hm).2.2⟩
+
+/-! ### Three surplus points -/
+
+/-- The three surplus rows of arbitrary axis selections either lift
+to three words or form the exceptional four-dimensional star. -/
+theorem cube_three_projections (hk : 0 < k) (hd : 4 ≤ d)
+    (size : #C = k^(d-1)+3) (A : Fin d → Finset (Fin d → Fin k))
+    (sub : ∀ i, A i ⊆ C)
+    (hit : ∀ i x, ∃ t, update x i t ∈ A i)
+    (one : ∀ i x t u, update x i t ∈ A i → update x i u ∈ A i → t = u) :
+    let D := fun i => C \ A i
+    ProjectionTriple D ∨ (d = 4 ∧ ProjectionStar D) := by
+  have core (i) : CoreAt (A i) i := ⟨hit i,one i⟩
+  apply classify_three_projections hd
+  · intro i j P dec hi hj
+    exact common_projection hk (sub i) (sub j) (core i) (core j) P hi hj
+  · intro i
+    rw [card_sdiff_of_subset (sub i),core_size (core i) hk,size,Nat.add_sub_cancel_left]
+
+private lemma single_neighbour {s : Fin d → Bool} {H : Finset (Fin d → Bool)}
+    (out : s ∉ sharedNeighbours H) {i j} {p q : Fin d → Bool}
+    (hp : p ∈ H) (hq : q ∈ H) (hi : s = switchBit i p) (hj : s = switchBit j q) :
+    i = j := by
+  have dist (l : Fin d) (z : Fin d → Bool) : bitDistance z (switchBit l z) = 1 := by
+    apply card_eq_one.mpr
+    refine ⟨l,?_⟩
+    ext a
+    by_cases e : a = l <;> simp [switchBit,e]
+  by_cases pq : p = q
+  · subst q
+    by_contra ne
+    have e := congrFun (hi.symm.trans hj) i
+    simp [switchBit,ne] at e
+  exact (out (mem_filter.mpr ⟨mem_univ _,p,hp,q,hq,pq,by rw [hi,dist],by rw [hj,dist]⟩)).elim
+
+private lemma last_opposite {s w : Fin d → Bool} {H : Finset (Fin d → Bool)}
+    (same : ∃ i, s i = w i)
+    (fit : ∀ i, s i = w i → ∃ p ∈ H, Off i p s ∨ Off i p w)
+    (us : s ∉ H) (uw : w ∉ H) (fs : flipSigns s ∉ H) (fw : flipSigns w ∉ H)
+    (ns : s ∉ sharedNeighbours H) (nw : w ∉ sharedNeighbours H) :
+    ∃ p ∈ H, flipSigns p ∈ H ∧ ∃ i j, s = switchBit i p ∧ w = switchBit j (flipSigns p) := by
+  have links (i) (hi : s i = w i) : ∃ p ∈ H, Linked i p s w := by
+    obtain ⟨p,hp,e⟩ := fit i hi
+    exact ⟨p,hp,e.imp (fun u => off_switch u (fun e => us (e.symm ▸ hp)))
+      (fun u => off_switch u (fun e => uw (e.symm ▸ hp)))⟩
+  obtain ⟨i,hi⟩ := same
+  obtain ⟨p,hp,first⟩ := fit i hi
+  have second : ∃ j, s j = w j ∧ i ≠ j := by
+    by_contra! unique
+    have bad := forced_sign (v := p) ⟨i,hi⟩ (fun j hj => (unique j hj) ▸ first)
+    rcases bad with e | e | e | e <;> subst p <;> contradiction
+  obtain ⟨j,hj,ij⟩ := second
+  have pair : ∃ i j, i ≠ j ∧ s i = w i ∧ s j = w j ∧
+      ∃ p ∈ H, ∃ q ∈ H, s = switchBit i p ∧ w = switchBit j q := by
+    obtain ⟨p,hp,h₁ | h₁⟩ := links i hi <;> obtain ⟨q,hq,h₂ | h₂⟩ := links j hj
+    · exact (ij (single_neighbour ns hp hq h₁ h₂)).elim
+    · exact ⟨i,j,ij,hi,hj,p,hp,q,hq,h₁,h₂⟩
+    · exact ⟨j,i,ij.symm,hj,hi,q,hq,p,hp,h₂,h₁⟩
+    · exact (ij (single_neighbour nw hp hq h₁ h₂)).elim
+  obtain ⟨a,b,ab,ha,hb,u,hu,v,hv,es,ew⟩ := pair
+  have eq : v = flipSigns u := by
+    apply link_opposite ab es ew
+    intro l
+    refine ⟨fun h => ?_,?_⟩
+    · obtain ⟨z,hz,e | e⟩ := links l h
+      · exact Or.inl (single_neighbour ns hz hu e es)
+      · exact Or.inr (single_neighbour nw hz hv e ew)
+    · rintro (rfl | rfl) <;> assumption
+  subst v
+  exact ⟨u,hu,hv,a,b,es,ew⟩
+
+private lemma opposite_budget (hd : 5 ≤ d) (p q t : Fin d → Bool) :
+    let H := ({p,q,t} : Finset (Fin d → Bool))
+    ∃ N : Finset (Fin d → Bool), 2*(#H + #(sharedNeighbours H)) + #N ≤ d+10 ∧
+      ∀ u ∈ H, flipSigns u ∈ H → ∀ i j,
+        (switchBit i u ∈ N ∨ switchBit j (flipSigns u) ∈ N) ∧
+        (flipSigns (switchBit i u) ∈ N ∨ flipSigns (switchBit j (flipSigns u)) ∈ N) := by
+  intro H
+  have le : #H ≤ 3 := (card_insert_le _ _).trans (Nat.add_le_add_right card_le_two 1)
+  by_cases has : ∃ u ∈ H, flipSigns u ∈ H
+  case neg =>
+    have small : #(sharedNeighbours H) ≤ 4 := three_shared_bound p q t
+    exact ⟨∅,by rw [card_empty]; omega,fun u hu hv => (has ⟨u,hu,hv⟩).elim⟩
+  obtain ⟨u,hu,hv⟩ := has
+  have nofix (v : Fin d → Bool) : v ≠ flipSigns v := by
+    intro e
+    have := congrFun e (⟨0,by omega⟩ : Fin d)
+    simp [flipSigns] at this
+  have form : ∃ w, H = {u,flipSigns u,w} := by
+    let A : Finset _ := {u,flipSigns u}
+    have sub : A ⊆ H := insert_subset hu (singleton_subset_iff.mpr hv)
+    have few : #(H \ A) ≤ 1 := by
+      rw [card_sdiff_of_subset sub,show #A = 2 by simp [A,nofix u]]
+      omega
+    rcases (H \ A).eq_empty_or_nonempty with e | ⟨w,hw⟩
+    · have eq := Subset.antisymm (sdiff_eq_empty_iff_subset.mp e) sub
+      exact ⟨u,by rw [eq]; ext; simp [A]; tauto⟩
+    · refine ⟨w,Subset.antisymm ?_ (insert_subset hu (insert_subset hv
+        (singleton_subset_iff.mpr (mem_sdiff.mp hw).1)))⟩
+      intro v h
+      by_cases e : v ∈ A
+      · simp [A] at e
+        simp; tauto
+      · have := card_le_one.mp few v (mem_sdiff.mpr ⟨h,e⟩) w hw
+        simp [this]
+  obtain ⟨w,eq⟩ := form
+  have small : #(sharedNeighbours H) ≤ 2 := by rw [eq]; exact antipodal_shared_bound hd u w
+  let N := univ.image fun i => switchBit i u
+  have sn : #N ≤ d := card_image_le.trans (card_fin d).le
+  refine ⟨N,by omega,?_⟩
+  intro v hv hf i j
+  have mem (l) : switchBit l u ∈ N := mem_image.mpr ⟨l,mem_univ _,rfl⟩
+  have split : v = u ∨ v = flipSigns u := by
+    rw [eq] at hv hf
+    simp only [mem_insert,mem_singleton] at hv hf
+    have a : flipSigns v = u → v = flipSigns u := fun h => by rw [← h,flip_flip]
+    have b : flipSigns v = flipSigns u → v = u := fun h => by
+      simpa only [flip_flip] using congrArg flipSigns h
+    have := nofix v
+    grind
+  rcases split with rfl | e
+  · exact ⟨Or.inl (mem i),Or.inr (by rw [switch_flip,flip_flip]; exact mem j)⟩
+  · rw [e,flip_flip]
+    exact ⟨Or.inr (mem j),Or.inl (by rw [switch_flip,flip_flip]; exact mem i)⟩
+
+private lemma three_marks (hd : 5 ≤ d) (p q t : Fin d → Bool) :
+    let H := ({p,q,t} : Finset (Fin d → Bool))
+    ∃ B : Finset (Fin d → Bool), #B ≤ d+10 ∧
+      ∀ s w, (∃ i, s i = w i) →
+      (∀ i, s i = w i → ∃ u ∈ H, Off i u s ∨ Off i u w) →
+      (s ∈ B ∨ w ∈ B) ∧ (flipSigns s ∈ B ∨ flipSigns w ∈ B) := by
+  intro H
+  obtain ⟨N,budget,extra⟩ := opposite_budget hd p q t
+  let U := H ∪ sharedNeighbours H
+  let B := (U ∪ U.image flipSigns) ∪ N
+  have le : #B ≤ d+10 := by
+    have h₁ : #U ≤ #H + #(sharedNeighbours H) := card_union_le _ _
+    have h₂ : #(U.image flipSigns) ≤ #U := card_image_le
+    have := card_union_le U (U.image flipSigns)
+    apply (card_union_le _ _).trans
+    change 2*(#H + #(sharedNeighbours H)) + #N ≤ d+10 at budget
+    omega
+  have both (s) (h : s ∈ U) : s ∈ B ∧ flipSigns s ∈ B :=
+    ⟨mem_union_left _ (mem_union_left _ h),
+      mem_union_left _ (mem_union_right _ (mem_image_of_mem _ h))⟩
+  refine ⟨B,le,?_⟩
+  intro s w same fit
+  by_cases us : s ∈ U
+  · exact ⟨Or.inl (both _ us).1,Or.inl (both _ us).2⟩
+  by_cases uw : w ∈ U
+  · exact ⟨Or.inr (both _ uw).1,Or.inr (both _ uw).2⟩
+  by_cases fs : flipSigns s ∈ H
+  · have e := both _ (mem_union_left _ fs)
+    rw [flip_flip] at e
+    exact ⟨Or.inl e.2,Or.inl e.1⟩
+  by_cases fw : flipSigns w ∈ H
+  · have e := both _ (mem_union_left _ fw)
+    rw [flip_flip] at e
+    exact ⟨Or.inr e.2,Or.inr e.1⟩
+  rw [show U = H ∪ sharedNeighbours H from rfl,mem_union,not_or] at us uw
+  obtain ⟨v,hv,hf,i,j,rfl,rfl⟩ := last_opposite same fit us.1 uw.1 fs fw us.2 uw.2
+  obtain ⟨a,b⟩ := extra v hv hf i j
+  exact ⟨a.imp (mem_union_right _) (mem_union_right _),
+    b.imp (mem_union_right _) (mem_union_right _)⟩
+
+/-- Three surplus points cannot account for more than d+10 missing
+oriented parameters once every table lifts to three words. -/
+theorem triple_surplus (even : Even k) (hk : 0 < k) (hd : 5 ≤ d)
+    (h : CubeCover C) (size : #C = k^(d-1)+3) : 2^d ≤ k+(d+10) := by
+  choose A sub core using choose_core h hk
+  have tri := cube_three_projections hk (by omega) size A sub
+    (fun i => (core i).1) (fun i => (core i).2)
+  obtain ⟨P,Q,T,rows⟩ := tri.resolve_right (fun e => by have := e.1; omega)
+  let H := ({readSigns false P,readSigns false Q,readSigns false T} : Finset _)
+  obtain ⟨B,le,stop⟩ := three_marks hd (readSigns false P) (readSigns false Q) (readSigns false T)
+  obtain ⟨f,hf,flip⟩ := diagonal_choice h (by omega) hk
+  refine (count_signs B f ?_).trans (Nat.add_le_add_left le k)
+  intro s w eq ne
+  have same := common_bit even flip eq
+  let norm (v : Fin d → Bool) := if half (f s) then flipSigns v else v
+  have bits (i) : norm s i = norm w i ↔ s i = w i := by
+    cases e : half (f s) <;> simp [norm,flipSigns,e]
+  have fit (i) (hi : norm s i = norm w i) :
+      ∃ u ∈ H, Off i u (norm s) ∨ Off i u (norm w) := by
+    obtain ⟨z,hz,wit⟩ := off_witness even h (hf s) (eq.symm ▸ hf w) ne i (core i) ((bits i).mp hi)
+    obtain ⟨x,y,v,form,hx,hy,hv⟩ := rows i
+    have use (p) (hp : readSigns false p ∈ H) (proj : AgreesOff i z p) :
+        ∃ u ∈ H, Off i u (norm s) ∨ Off i u (norm w) := by
+      have move (b) (hb : Off i (readSigns (half (f s)) z) b) :
+          Off i (readSigns false p) (norm b) := by
+        intro l li
+        have e := hb l li
+        cases c : half (f s) <;> simp [norm,c,readSigns,flipSigns,proj l li] at e ⊢
+        · exact e
+        · rw [← e]
+      exact ⟨_,hp,wit.imp (move s) (move w)⟩
+    change C \ A i = {x,y,v} at form
+    rw [form,mem_insert,mem_insert,mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl
+    · exact use P (by simp [H]) hx
+    · exact use Q (by simp [H]) hy
+    · exact use T (by simp [H]) hv
+  obtain ⟨l,hl⟩ := same
+  have both := stop (norm s) (norm w) ⟨l,(bits l).mpr hl⟩ fit
+  cases e : half (f s)
+  · simpa only [norm,e,Bool.false_eq_true,ite_false] using both.1
+  · simpa [norm,e,flip_flip] using both.2
+
+theorem even_cube_four (even : Even k) (hk : 0 < k) (hd : 5 ≤ d)
+    (h : CubeCover C) (small : k+(d+10) < 2^d) : k^(d-1)+4 ≤ #C := by
+  have first := even_cube_three even hk (by omega) h (by omega)
+  have ne : #C ≠ k^(d-1)+3 := fun e => (not_le.mpr small) (triple_surplus even hk hd h e)
+  omega
+
+theorem cube_sixteen_first_lower {C : Finset (Fin 5 → Fin 16)} (h : CubeCover C) :
+    65540 ≤ #C := even_cube_four (by decide) (by decide) (by decide) h (by decide)
+
+theorem moser_sixteen_first :
+    983025 ≤ moser 5 16 ∧ moser 5 16 ≤ 983036 := by
+  obtain ⟨C,hC,eq,_⟩ := moser_cover 5 (show 0 < 16 by decide)
+  have lo := cube_sixteen_first_lower hC
+  have top := (moser_linear_jump (show 1 ≤ 4 by decide)).2
+  have base := moser_dyadic (show 0 < 4 by decide) (show 0 < 4 by decide) le_rfl
+  change moser 5 16 + #C = 1048576 at eq
+  rw [show (2:ℕ)^4 = 16 by decide,show 4+1 = 5 by decide] at top
+  rw [show (2:ℕ)^4 = 16 by decide] at base
+  rw [show (16:ℕ)^(4-1) = 4096 by decide,show (16:ℕ)^4 = 65536 by decide] at base
+  omega
+
+/-- Uniform lower bound combining the three-point obstruction and
+the incidence bound for a single reference axis. -/
+theorem moser_first_refined {m : ℕ} (hm : 4 ≤ m) :
+    let J := 2^m * moser m (2^m) - moser (m+1) (2^m)
+    max 4 ((2^m+5)/6) ≤ J ∧ J ≤ 2^m-1 := by
+  have gap : m+11 < 2^m := by
+    induction m,hm using Nat.le_induction with
+    | base => decide
+    | succ n hn ih => rw [pow_succ]; omega
+  have pos : 0 < m := by omega
+  have even : Even (2^m : ℕ) := Even.pow_of_ne_zero even_two (by omega : m ≠ 0)
+  have hk : 0 < 2^m := Nat.pow_pos (by decide)
+  obtain ⟨C,hC,eq,_⟩ := moser_cover (m+1) hk
+  have lo := even_cube_four even hk (by omega) hC (by rw [pow_succ]; omega)
+  rw [Nat.add_sub_cancel] at lo
+  have t := congrArg (fun n => 2^m * n) (moser_dyadic pos pos le_rfl)
+  rw [Nat.mul_add,← pow_succ',← pow_succ',Nat.sub_add_cancel pos] at t
+  obtain ⟨linear,upper⟩ := moser_linear_jump pos
+  dsimp only
+  exact ⟨by omega,upper⟩
 
 /-! ### Consequences for powers of two -/
 
