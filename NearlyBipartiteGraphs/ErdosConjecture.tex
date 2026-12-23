@@ -5,7 +5,7 @@
 \usepackage{amsmath,amssymb,amsthm,xcolor}
 \definecolor{linkink}{RGB}{16,80,90}
 \usepackage[colorlinks,allcolors=linkink,
-  pdftitle={Erdős's bipartization conjecture for blow-ups of long subdivisions},
+  pdftitle={Cuts and odd-cycle packings in Erdős's bipartization conjecture},
   pdfauthor={Hayao Suzuki}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -13,14 +13,13 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{conjecture}{Conjecture}
 \newcommand{\bb}{\mathcal B}
-\newcommand{\HH}{\mathsf H}
 \newcommand{\KL}{D_{\mathrm{KL}}}
 \newcommand{\EE}{\mathbb E}
 \newcommand{\one}{\mathbf 1}
 \setlength{\parskip}{1pt}
 \setlength{\emergencystretch}{1em}
 \raggedbottom
-\title{Erd\H{o}s's bipartization conjecture\\for blow-ups of long subdivisions}
+\title{Cuts and odd-cycle packings\\in Erd\H{o}s's bipartization conjecture}
 \author{Hayao Suzuki}
 \date{}
 
@@ -29,24 +28,18 @@
 \begin{abstract}
 Erd\H{o}s conjectured that an $n$-vertex graph of odd girth at least
 $g$, for odd $g\ge5$, can be made bipartite by deleting at most
-$n^2/g^2$ edges. We prove this bound for every blow-up of a graph
-obtained by replacing each edge of an arbitrary simple graph by a path
-of length at least $12$. The bound extends to graphs admitting a
-homomorphism to such a subdivision of odd girth at least $g$. Equality
-holds precisely for balanced blow-ups of the $g$-cycle. Near equality, the
-normalized part sizes are close in $\ell^1$ to the uniform distribution
-on a single odd cycle of length $(1+o(1))g$. The proof combines an entropy inequality for a random
-odd cycle with a fractional packing bound on a signed graph. The explicit
-threshold uses an integer calculation and a load-dependent allocation
-of the weights at the ends of the paths. We also prove the conjectured
-bound for fractional odd-cycle packings when $g=5,7$. This gives the
-edge-deletion bound for all blow-ups in these cases when the underlying
-graph has no odd $K_5$ signed minor. For arbitrary odd $g\ge5$, the
-edge bound also holds if deleting at most $n/(64g^5)$ vertices
-leaves a graph admitting a homomorphism to the $g$-cycle.
+$n^2/g^2$ edges. We prove the bound for graphs that map to a
+subdivision of odd girth at least $g$ with each edge replaced by
+a path of length at least twelve. Equality holds precisely for
+balanced blow-ups of the $g$-cycle. For $5\le g\le21$ we also prove
+the fractional bound for all graphs of odd girth at least $g$
+by constructing a cover from reciprocal degrees. This gives the
+edge-deletion bound when the cover polyhedron is integral and,
+for $7\le g\le21$, whenever the fractional packing with unit
+capacities has value at least $n^2/(g^2+1/3)$.
 \end{abstract}
 
-\section{The conjecture and the result}\label{sec:intro}
+\section{The conjecture and the main results}\label{sec:intro}
 
 All graphs are finite and simple. Write $X_e(G)$ for the least
 number of edges whose deletion makes $G$ bipartite. Equivalently,
@@ -63,17 +56,27 @@ least $g$ satisfies
 \end{equation}
 \end{conjecture}
 
-A \emph{blow-up} of $F$ replaces each vertex $i$ by a nonempty
-independent set $A_i$ and each edge $ij$ by all edges between $A_i$
-and $A_j$. In a \emph{subdivision} of $H$, each edge $e$ is replaced
-by a path $Q_e$ of length $s_e$ measured in edges. All internal
-vertices are new and the paths are internally disjoint.
+A \emph{blow-up} replaces each vertex by a nonempty independent
+set and joins the sets of adjacent vertices completely. In the
+balanced blow-up of $C_g$ with parts of size $n/g$, deleting all
+edges between two consecutive parts suffices. Conversely, choosing
+one vertex uniformly and independently per part gives an odd cycle.
+Each edge occurs with probability $g^2/n^2$, so meeting all these
+cycles requires at least $n^2/g^2$ edges.
+
+\subsection{Long subdivisions}
+
+In a subdivision $F$ of $H$, each edge $e$ is replaced by a path
+$Q_e$ of length $s_e$ measured in edges. Its internal vertices are
+new and distinct from those of all other paths. A homomorphism
+maps adjacent vertices to adjacent vertices.
 
 \begin{theorem}\label{thm:main}
-Let $F$ be a subdivision of a simple graph $H$ with $s_e\ge12$ for
-every $e$. If $F$ has odd girth at least $g$, where $g\ge5$ is odd,
-then every blow-up $G$ of $F$ of order $n>0$ satisfies \eqref{eq:target}.
-Equality holds if and only if $F=C_g$ and all $g$ parts have equal size.
+Let $g\ge5$ be odd. Suppose $F$ is a subdivision of a simple graph
+with $s_e\ge12$ for every edge and has odd girth at least $g$.
+Every graph $G$ of order $n>0$ admitting a homomorphism to $F$
+satisfies \eqref{eq:target}. Equality holds precisely when $G$
+is a balanced blow-up of $C_g$.
 \end{theorem}
 
 The coefficient is sharp for every odd $g\ge37$. Subdivide a
@@ -81,130 +84,93 @@ triangle into paths of lengths $12,12,g-24$ and take equal parts.
 In fact, $37$ is the smallest possible finite odd girth under the
 path hypothesis, since any cycle uses at least three whole paths.
 
-\paragraph{Relation to previous results.}
-Koml\'os~\cite{komlos1997covering} proved an upper bound of order
-$n^2/g^2$ for general graphs. For $g=5$ the conjecture asks for
-$n^2/25$ in triangle-free graphs. This case was studied by
-Erd\H{o}s, Faudree, Pach and Spencer~\cite{erdos1988make}.
-Balogh, Clemen and Lidick\'y~\cite{balogh2021max} proved a bound
-of $n^2/23.5$ for sufficiently large $n$ and obtained the conjectured
-bound in two ranges of edge density.
-
-Another sufficient condition for \eqref{eq:target} is a homomorphism
-to $C_g$. If the fiber sizes are $a_1,\ldots,a_g$, deleting the edges
-between a cheapest consecutive pair suffices, and
-\[
- \min_i a_i a_{i+1}\le \Big(\prod_i a_i\Big)^{2/g}\le(n/g)^2
-\]
-with cyclic indices. For $g=2k+1$, Messuti and
-Schacht~\cite{messuti2016structure} obtained such a homomorphism
-for graphs of odd girth $g$ and minimum degree greater than $3n/(4k)$.
-
-Theorem~\ref{thm:main} applies even when this homomorphism does not
-exist. Replace every edge of $K_4$ by a path of the same odd length
-$s\ge13$. The odd girth is $g=3s$. A homomorphism to $C_g$ would
-send each subdivided triangle once around $C_g$, since a closed
-walk of odd length $g$ in $C_g$ must do so. At a fixed original
-vertex, the first steps along any two incident paths would then
-have to use different neighbors on $C_g$. There are three paths and
-only two neighbors.
-
-\paragraph{Proof strategy.}
-We give the vertices of $F$ weights proportional to their part sizes.
-The product of adjacent weights gives the cost of leaving an edge
-monochromatic. Compressing each path reduces the coloring problem to
-parity constraints on $H$. Section~\ref{sec:entropy} gives an equivalent
-entropy formulation of the conjecture for general graphs. For a
-subdivision we use a fractional packing on $H$ to sample an odd
-cycle in $F$. The endpoint law yields a bound for paths of length
-at least $14$. Allocating the weight of each original vertex among
-its incident paths lowers this threshold to $12$. Section~\ref{sec:stability} treats near equality.
-Sections~\ref{sec:power} and~\ref{sec:integer} prove the packing
-estimate and explain the threshold. Section~\ref{sec:gap} treats shorter paths
-and shows why choosing a different unit packing alone cannot
-settle the general case. Section~\ref{sec:fractional} gives a spectral test
-invariant under splitting vertices and applies it to fractional
-packings without a subdivision hypothesis. Finally we extend a cut
-from a large induced subgraph mapping to $C_g$ and deduce the
-edge bound for packings sufficiently close to equality.
-
-\section{From a cycle packing to a cut}\label{sec:entropy}
-
-\subsection{Weights and edge costs}
-Let $x_i>0$ for $i\in V(F)$, with $\sum_i x_i=1$. For a two-coloring
-$c$ of $F$ write $M_c$ for its monochromatic edges and put
-\[
- B_x=\min_c\sum_{ij\in M_c} x_i x_j.
-\]
-For a blow-up with $x_i=|A_i|/n$ we have $X_e(G)=n^2B_x$.
-Indeed, with all other parts fixed, each vertex in $A_i$ faces the
-same choice of two costs. Starting at an optimum, color one whole
-part at a time with a minimizing color. This preserves optimality
-and ends with a coloring of $F$.
-
-Blow-ups preserve odd girth. Each cycle of $F$ lifts, and each odd
-cycle of $G$ projects to an odd closed walk containing an odd cycle.
-In particular, replacing every vertex of any graph by $t$ copies
-multiplies $X_e$ by $t^2$ without changing the odd girth. Taking
-$t=g$ shows that Conjecture~\ref{conj:erdos} is equivalent to the
-formulation for orders divisible by $g$ in~\cite{furedi2013history}.
-
-\subsection{An entropy formulation for arbitrary graphs}
-Suppose $F$ is nonbipartite. Call positive edge costs $d$ admissible
-if $\sum_{j\in M_c}d_j\ge1$ for every coloring $c$ of $F$. For
-example, $d_{ij}=x_i x_j/B_x$ is admissible, since $B_x>0$.
-For a probability distribution $f$ on $E(F)$ let $m$ be the law of a
-uniformly chosen endpoint of an edge drawn from $f$. Write
-$\eta(t)=-t\log t$ with $\eta(0)=0$ and
-$\HH(m)=\sum_i\eta(m_i)$, using natural logarithms. Consider
-\[
- \Phi_d(f)=2\HH(m)+\sum_{ij\in E(F)} f_{ij}\log d_{ij}.
-\]
-For the particular costs $d_{ij}=x_i x_j/B_x$, the relation
-$2m_i=\sum_{j:ij\in E(F)}f_{ij}$ gives
-\begin{equation}\label{eq:identity}
- \Phi_d(f)=-\log B_x-2\KL(m\Vert x),\qquad
- \KL(m\Vert x)=\sum_{i:m_i>0}m_i\log(m_i/x_i).
+Every blow-up of $F$ maps to $F$. When the target is $C_g$
+itself and the fiber sizes are $a_i$, deleting the edges between
+a cheapest consecutive pair gives
+\begin{equation}\label{eq:cyclic}
+ X_e(G)\le \min_i a_i a_{i+1}\le
+ \Big(\prod_i a_i\Big)^{2/g}\le(n/g)^2
 \end{equation}
-By concavity of the logarithm the divergence is nonnegative, with
-equality only when $m=x$. Thus to prove $B_x\le g^{-2}$ it suffices
-to find an edge law with $\Phi_d(f)\ge2\log g$. The next proposition explains
-why allowing arbitrary admissible costs gives an equivalent problem.
+with cyclic indices. For $g=2k+1$, Messuti and
+Schacht~\cite{messuti2016structure} proved that a graph of odd
+girth $g$ and minimum degree greater than $3n/(4k)$ maps to $C_g$.
 
-\begin{proposition}\label{prop:entropy}
-Let $T(F)=\max_x B_x$, where the maximum is over all probability
-vectors on $V(F)$, including those with zero coordinates. Then
+Theorem~\ref{thm:main} also covers targets that do not map to $C_g$.
+For example, subdivide each edge of $K_4$ into $s$ edges for odd
+$s\ge13$. Each subdivided triangle would have to go once around
+$C_{3s}$, forcing three distinct first steps at an original vertex
+where the cycle has only two neighbors.
+
+\subsection{Weighted cuts and fractional covers}\label{sec:weights}
+
+Let $x_i>0$ be weights on $V(F)$ with $\sum_i x_i=1$. For a
+two-coloring $c$ of $F$, let $M_c$ be its monochromatic edges.
+Define
 \[
- -\log T(F)=\inf_{d\ {\rm admissible}}\ \max_{f}\Phi_d(f),
+ B_x=\min_c\sum_{ij\in M_c} x_i x_j .
 \]
-where the maximum runs over all probability laws on $E(F)$.
-\end{proposition}
-\begin{proof}
-Equation~\eqref{eq:identity} gives the upper bound on the right-hand
-side by taking positive vectors $x$ approaching a maximizer of the
-continuous function $B_x$.
+For a blow-up $G$ with parts $A_i$ and $x_i=|A_i|/n$, we have
+$X_e(G)=n^2B_x$. Indeed all vertices of a part face the same two
+costs when the other parts are fixed. Making one part at a time
+monochromatic in a minimizing color preserves optimality.
+Blow-ups preserve odd girth. Cycles of $F$ lift to $G$, and odd cycles
+of $G$ project to odd closed walks in $F$. Taking $g$ copies of each vertex gives the
+equivalence with the formulation for orders divisible by $g$
+in~\cite{furedi2013history}.
 
-Conversely, fix admissible $d$ and maximize $\Phi_d$ on the compact
-edge simplex. At a maximizer $f$, every nonisolated vertex has
-$m_i>0$. Otherwise mixing in mass $t$ on an incident edge gains a
-term of order $t\log(1/t)$ at a zero coordinate, while losses at
-positive coordinates and in the cost term are $O(t)$. For each edge
-$ij$, let $\delta_{ij}$ be its point mass. Differentiation gives
-\[
- 0\ge\left.\frac{d}{dt}\Phi_d((1-t)f+t\delta_{ij})\right|_{t=0+}
- =\log\frac{d_{ij}}{m_i m_j}-\Phi_d(f).
-\]
-Thus $d_{ij}\le\exp(\Phi_d(f))m_i m_j$. Summing over the
-monochromatic edges of a coloring attaining $B_m$ gives
-$1\le\exp(\Phi_d(f))B_m\le\exp(\Phi_d(f))T(F)$, as required.
-\end{proof}
+Give each edge $ij$ capacity $x_i x_j$. Let $P_x$ be the maximum
+total weight of a nonnegative packing of simple odd cycles, in which
+the weights of the cycles using an edge sum to at most its capacity.
+By linear programming duality,
+\begin{equation}\label{eq:lp}
+ P_x=\min\left\{\sum_{ij\in E(F)}x_ix_j l_{ij}:
+ l\ge0,\ \sum_{ij\in E(C)}l_{ij}\ge1
+ \text{ for every odd cycle }C\right\}\le B_x .
+\end{equation}
+Indeed the monochromatic edges of any coloring meet every odd cycle.
+Conversely, deleting an integral cover leaves a bipartite graph, so
+the minimum integral cover cost is $B_x$.
 
-Positive rational weights are realized by blow-ups and are dense in
-the vertex simplex. Thus \eqref{eq:target} holds for every blow-up of
-$F$ if and only if for each admissible $d$ some $f$ satisfies
-$\Phi_d(f)\ge2\log g$. For lengths at least $14$ we construct such an $f$ as a
-mixture of uniform laws on odd cycles. For the shorter threshold we
-will use the particular prices $x_i x_j/B_x$ directly.
+\begin{theorem}\label{thm:degrees}
+Suppose $F$ has odd girth at least an odd $g\ge5$. Assume either
+\begin{enumerate}
+\item[(i)] $g\le21$, or
+\item[(ii)] for some even $r$ with $2\le r\le g-2$ and $g\le4r$,
+$F$ has no even cycle of length less than $r+2$.
+\end{enumerate}
+For every positive vertex weight vector $x$ of sum one, set
+$d_v=\sum_{w\sim v}x_w$. The lengths
+\begin{equation}\label{eq:length}
+ l_{vw}=\frac{1}{g^2}\left(\frac1{d_v}+\frac1{d_w}\right)
+ \qquad(vw\in E(F))
+\end{equation}
+form a fractional cover of the odd cycles. On every odd cycle
+longer than $g$ the lengths sum to at least $1+1/g^2$.
+Consequently $P_x\le g^{-2}$, with equality precisely for
+blow-ups of $C_g$ whose parts have weight $1/g$ each.
+\end{theorem}
+
+For $x_v=1/n$, multiplying $P_x$ by $n^2$ gives the packing value
+with unit edge capacities. Thus Theorem~\ref{thm:degrees} gives
+the conjectured bound for the fractional problem.
+
+\paragraph{Relation to known bounds.}
+Koml\'os~\cite{komlos1997covering} proved an upper bound of order
+$n^2/g^2$ for general graphs. In the triangle-free case $g=5$,
+Erd\H{o}s, Faudree, Pach and Spencer~\cite{erdos1988make} studied
+the dependence on the edge density. Balogh, Clemen and
+Lidick\'y~\cite{balogh2021max} proved an upper bound of $n^2/23.5$
+for sufficiently large $n$ and the conjectured bound in two density
+ranges. We use their high-density result in Section~\ref{sec:transfer}.
+
+\section{Cuts in long subdivisions}\label{sec:subdivision}
+
+Let $F$ be a subdivision of $H$ and suppose $F$ has odd girth at least $g$.
+We first bound $B_x$ for positive weights on $F$. We compress
+each path to a single parity constraint, use a packing to distribute
+the weight at each original vertex among its incident paths, and
+sum a lower bound along each path. Stability will let us pass to
+homomorphisms whose images omit some vertices of $F$.
 
 \subsection{Compressing paths}
 A signed graph here is a graph $H$ with a parity
@@ -219,38 +185,33 @@ $p_e$ and an exponent $b>1$ define
  \lambda_C\ge0,\quad \sum_{C\ni e}\lambda_C\le p_e
  \quad(e\in E(H))\right\}.
 \end{align*}
-The next bound uses the capacities themselves in the packing and
-their powers in the coloring cost.
+We use the capacities in the packing and their powers in the
+coloring cost.
 
 \begin{theorem}\label{thm:power}
 For $b=13/7$, every signed graph with positive capacities satisfies
 $\bb_b\le P^b$.
 \end{theorem}
 
-We defer the proof to Section~\ref{sec:power}. For a single inconsistent
-cycle the two sides are both the $b$th power of its minimum capacity.
-The strict inequality $b<2$ will allow us to pay for the ends of each
-path in the entropy calculation.
+The proof in Appendix~\ref{sec:power} uses the dual metric of the
+packing problem. We apply the theorem with $b=13/7$ throughout
+this section.
 
-Return to the subdivision $F$ of $H$, allowing any $s_e\ge1$ for now.
-Fix admissible $d$ and give $H$ the data
+Suppose $B_x>0$ and put $y_i=x_i/\sqrt{B_x}$. For each edge of $H$
+take
 \[
- \sigma_e=s_e\bmod 2,\qquad
- p_e=\left(\min_{j\in E(Q_e)}d_j\right)^{1/b},
- \qquad b=13/7 .
+ \sigma_e=s_e\bmod 2,\qquad p_e=\left(\min_{ij\in E(Q_e)}
+ y_i y_j\right)^{1/b}.
 \]
 With the colors on $V(H)$ fixed, a path whose endpoint constraint
 holds can be colored alternately. Otherwise at least one edge is
 monochromatic, and one can choose a cheapest such edge and alternate
-everywhere else. Since internal vertices belong to just one path,
-\[
- \bb_b=\min_c\sum_{j\in M_c} d_j\ge1
-\]
-where the minimum on the right is over colorings of $F$.
-By Theorem~\ref{thm:power}, $P\ge1$. Scaling an optimal packing down
-to mass one gives a probability law on $\mathcal C$.
+everywhere else. The paths have disjoint interiors, so the least
+total cost in the compressed graph is $\bb_b=1$ by the normalization
+of the $y_i$.
+Theorem~\ref{thm:power} gives $P\ge1$. Scaling an optimal packing
+down to mass one gives a probability law on $\mathcal C$.
 
-\subsection{The entropy calculation}
 Draw a cycle according to this law. Write $u_e$ for the probability
 that it uses edge $e$ of $H$ and $r_v$ for the probability that it
 visits $v\in V(H)$. In particular $0\le u_e\le\min(1,p_e)$.
@@ -260,51 +221,16 @@ Its mean length is
  S=\EE |C|=\sum_e s_e u_e=\sum_v r_v+\sum_e(s_e-1)u_e\ge g.
 \]
 Here $|C|$ denotes the number of edges, or equivalently of vertices.
-To construct $f$, multiply each cycle probability by $|C|/S$ and
-then draw a uniform edge of the chosen cycle. The factor $|C|$ cancels.
-Thus every edge of $Q_e$ has probability $u_e/S$, and the endpoint
-law satisfies
-\begin{equation}\label{eq:visits}
- m_i=\frac{\Pr(i\in C)}{S}
- =\begin{cases}
- r_i/S & i\in V(H),\\
- u_e/S & i\text{ internal to }Q_e.
- \end{cases}
-\end{equation}
-The probabilities in \eqref{eq:visits} use the original cycle law.
-
-Every edge $j$ on $Q_e$ satisfies $d_j\ge u_e^b$. Hence
-\begin{align*}
- S\big(\HH(m)-\log S\big)
- &=\sum_v\eta(r_v)+\sum_e(s_e-1)\eta(u_e),\\
- S\sum_j f_j\log d_j
- &=\sum_{e:u_e>0} u_e\sum_{j\in E(Q_e)}\log d_j
- \ \ge\ -b\sum_e s_e\eta(u_e).
-\end{align*}
-Adding twice the first line to the second gives the coefficient
-$(2-b)s_e-2=2(s_e/14-1)$ on $\eta(u_e)$. Thus
-\[
- \frac S2\big(\Phi_d(f)-2\log S\big)\ge
- \sum_v\eta(r_v)+\sum_e(s_e/14-1)\eta(u_e).
-\]
-For $s_e\ge14$ this proves $\Phi_d(f)\ge2\log S\ge2\log g$ for all
-admissible $d$. To keep track of equality, specialize to
-$d_{ij}=x_i x_j/B_x$ and put $\rho=g\sqrt{B_x}$. By
-\eqref{eq:identity} we obtain
-\begin{equation}\label{eq:balance}
- -\log\rho\ \ge\ \log\frac Sg+\KL(m\Vert x)
- +\frac1S\left(\sum_v\eta(r_v)+
-       \sum_e\left(\frac{s_e}{14}-1\right)\eta(u_e)\right).
+On each path $Q_e$ we have
+\begin{equation}\label{eq:load}
+ y_i y_j\ge p_e^b\ge u_e^{13/7}\qquad (ij\in E(Q_e)).
 \end{equation}
 
-\subsection{Allocating the weights of the original vertices}
+\subsection{Allocating the endpoint weights}\label{sec:allocation}
 
-At lengths $12$ and $13$, \eqref{eq:balance} can have negative
-coefficients. Instead of using the same edge probability at every
-position of a path, we allocate part of the weight of each original
-vertex to each incident path. We specialize to $d_{ij}=x_i x_j/B_x$
-and write $y_i=x_i/\sqrt{B_x}$. Thus $y_i y_j\ge u_e^{13/7}$
-on $Q_e$. Put
+Each path can use the entire weight of its internal vertices.
+The original vertices may belong to many paths. We assign to $Q_e$
+the fraction $a(u_e)/2$ of the weight at each of its two ends, where
 \[
  a(u)=\left(1-\frac{119}{20}(1-u^{1/7})\right)_+,\qquad
  z_+=\max\{z,0\}.
@@ -354,9 +280,10 @@ sum to one, and each end gets $a/2$. Thus
 since the product of the odd weight and the weighted sum of its
 neighbors is at least $qt^2$. This proves \eqref{eq:pathbudget}.
 
-\paragraph{The gain at length twelve.}
-Use $a=a(u_e)$ and $t=u_e^{13/14}$ on path $Q_e$.
-For $s=s_e\ge12$ and $u=u_e$ we have
+\paragraph{Summing over the paths.}
+Write $\eta(u)=-u\log u$ for $u>0$ and $\eta(0)=0$. By
+\eqref{eq:load} we may use $t=u_e^{13/14}$ and $a=a(u_e)$ in
+\eqref{eq:pathbudget}. For $s=s_e\ge12$ and $u=u_e$,
 \[
  1-\frac{2(1-a)}s
  \ge \frac1{120}+\frac{119}{120}u^{1/7}
@@ -372,41 +299,38 @@ the available mass at every vertex. Hence
  \ge S+\frac1{1680}\sum_e s_e\eta(u_e)\ge S\ge g .
 \end{equation}
 
-\begin{proof}[Conclusion of Theorem~\ref{thm:main} assuming Theorem~\ref{thm:power}]
-The bipartite case is immediate. Otherwise \eqref{eq:gain} gives
-the bound. In case of equality $S=g$ and all $u_e$ are zero or one.
-Every path must be used, since an unused path has positive internal
-weight but contributes zero to the lower bound. Likewise there are
-no isolated vertices. Thus the sampled cycle uses all edges almost
-surely, so $F=C_g$. The minimum adjacent product on this cycle is
-at most the geometric mean of the products, which is at most
-$1/g^2$ with equality only for uniform $x$. Conversely, for uniform
-weights a coloring leaving one monochromatic edge is optimal and
-gives equality.
-\end{proof}
+This proves $B_x\le g^{-2}$. Equality requires $S=g$ and all
+$u_e$ to be zero or one. No path can be unused, since its internal
+vertices have positive weight. Nor can any vertex be isolated.
+Thus the sampled cycle uses every edge and vertex almost surely,
+so $F=C_g$. The product bound in \eqref{eq:cyclic}, with weights
+in place of sizes, forces $x_i=1/g$ for all $i$.
 
-\paragraph{A second application.}
-If the signed graph $H$ admits a unit packing with $u_e\le p_e^b$
-for the prices in Section~\ref{sec:entropy}, we can take $a=u_e$
-and $t=\sqrt{u_e}$ instead. Now $1-2(1-a)/s\ge u_e$ already for
-$s\ge2$, so $M\ge s u_e$. In particular the same upper bound holds
-for subdivisions of minimum length two whenever the fractional
-inconsistent-cycle cover polyhedron of the signed graph is integral.
-Indeed with capacities $p_e^b$ the minimum integral cover has cost
-one by path compression, and linear programming duality gives the
-required packing. We discuss this integrality condition in
-Section~\ref{sec:fractional}.
+\subsection{Stability and homomorphisms}\label{sec:stability}
 
-\section{Stability of the part sizes}\label{sec:stability}
+The excess in \eqref{eq:gain} bounds the variation of the random
+cycle. To compare its vertex distribution with $x$, put
+$q_i=\Pr(i\in C)$ and $m_i=q_i/S$. Thus $q_i=r_i$ on original
+vertices and $q_i=u_e$ inside $Q_e$. For any positive path lengths,
+counting the two incident cycle edges at each visited vertex gives
+\[
+ \sum_i q_i\log x_i
+ =\frac12\sum_e u_e\sum_{ij\in E(Q_e)}\log(x_i x_j)
+ \ge \frac S2\log B_x-\frac b2\sum_e s_e\eta(u_e)
+\]
+by \eqref{eq:load}. Since
+$\sum_i\eta(q_i)=\sum_v\eta(r_v)+\sum_e(s_e-1)\eta(u_e)$,
+the relative entropy $\KL(m\Vert x)=\sum_{i:m_i>0}m_i\log(m_i/x_i)$
+satisfies, with $\rho=g\sqrt{B_x}$,
+\begin{equation}\label{eq:balance}
+ -\log\rho\ \ge\ \log\frac Sg+\KL(m\Vert x)
+ +\frac1S\left(\sum_v\eta(r_v)+
+       \sum_e\left(\frac{s_e}{14}-1\right)\eta(u_e)\right).
+\end{equation}
 
-The gain in \eqref{eq:gain} controls how much the sampled cycle
-can vary. The entropy inequality \eqref{eq:balance} then controls
-the distance from its endpoint law to the part sizes.
-
-\begin{corollary}\label{cor:stable}
-Under the hypotheses of Theorem~\ref{thm:main}, suppose $F$ is
-nonbipartite and let $x_i=|A_i|/n$. Put
-$\rho=g\sqrt{X_e(G)}/n$, $\tau=-\log\rho$ and $w=1/\rho-1$.
+\begin{proposition}\label{prop:stable}
+Suppose $s_e\ge12$ for all $e$ and $F$ is nonbipartite.
+Put $\tau=-\log\rho$ and $w=1/\rho-1$.
 Some simple odd cycle $C$ of $F$ satisfies
 \begin{equation}\label{eq:stability}
  \left\|x-\frac{\one_C}{g}\right\|_1
@@ -415,11 +339,10 @@ Some simple odd cycle $C$ of $F$ satisfies
 Here $\one_C$ is the indicator of the vertices of $C$. In particular,
 as $\rho\to1$, we have $|C|/g\to1$, the total mass outside $C$ tends
 to zero, and $\|x-\one_C/|C|\|_1\to0$, uniformly in $H$ and $g$.
-\end{corollary}
+\end{proposition}
 
 \begin{proof}
-Put $q_i=\Pr(i\in C)=Sm_i$ and
-$A=S^{-1}\sum_e s_e\eta(u_e)$. From \eqref{eq:gain},
+Put $A=S^{-1}\sum_e s_e\eta(u_e)$. From \eqref{eq:gain},
 $S/g\le1+w$ and $A\le1680w$. Since $s_e/14-1\ge-s_e/84$
 for $s_e\ge12$, \eqref{eq:balance} gives
 $\KL(m\Vert x)\le\tau+A/84\le\tau+20w$.
@@ -448,60 +371,437 @@ the mass outside $C$. Normalizing $\one_C$ by $|C|$ changes the
 vector by $|C|/g-1$ in $\ell^1$, proving the final assertion.
 \end{proof}
 
-\paragraph{A sharper estimate for $s_e\ge14$.}
-In this case one can replace the right-hand side of
-\eqref{eq:stability} by
-\[
- 2\sqrt{\tau}+2\tau+
- \frac{2\cdot14\cdot13}{12}\,\frac{\sqrt{\tau}+1-\rho}{\rho}+w .
-\]
-Indeed, in the same proof \eqref{eq:balance} gives $\Delta\le\sqrt{\tau}$
-and $\sum_v\eta(r_v)\le S\tau$.
-For each of the $s_e-2$ edges $ij$ between internal vertices of
-$Q_e$, the inequality $x_i x_j\ge B_x u_e^b$ gives
-\[
- \frac{(x_i-m_i)_++(x_j-m_j)_+}{2}
- \ge \sqrt{B_x}\,u_e^{13/14}-\frac{u_e}{S}
- \ge \frac{\rho u_e^{13/14}-u_e}{S}.
-\]
-Each internal vertex occurs in at most two such edges. Summing and
-using $\sum_e(s_e-2)u_e\le S$ yields
-\[
- \frac{\rho}{S}\sum_e(s_e-2)(u_e^{13/14}-u_e)
- \le\Delta+1-\rho .
-\]
-For $0\le u\le1$ we have $u^{13/14}-u\ge u(1-u)/14$ by the
-tangent line bound for $u^{-1/14}$ at one and continuity at zero.
-Also $(s_e-1)/(s_e-2)\le13/12$. For the original vertices use
-$r_v(1-r_v)\le\eta(r_v)$. Together these estimates give
-\[
- \frac1S\sum_i q_i(1-q_i)
- \le\tau+\frac{14\cdot13}{12}\frac{\Delta+1-\rho}{\rho}.
-\]
-Substitute this in the expectation estimate above.
-
-\begin{corollary}\label{cor:hom}
-Let $F$ and $g$ satisfy the hypotheses of Theorem~\ref{thm:main}.
-If an $n$-vertex graph $G$ with $n>0$ admits a homomorphism to $F$,
-then $X_e(G)\le n^2/g^2$. Equality holds precisely when $G$ is a
-balanced blow-up of $C_g$.
-\end{corollary}
-\begin{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
 Let $x_i$ be the fraction of vertices mapped to $i$. Pulling back
 colorings gives $X_e(G)/n^2\le B_x\le g^{-2}$, where the last
 inequality extends to zero weights by continuity.
 
-If equality holds, approximate $x$ by positive rational vectors.
-For their blow-ups $\rho\to1$, so Corollary~\ref{cor:stable} and
+If equality holds, $F$ is nonbipartite. Approximate $x$ by
+positive probability vectors. Then $\rho\to1$, so
+Proposition~\ref{prop:stable} and
 finiteness of the set of cycles give $x=\one_C/g$ for some odd
 cycle $C$. Thus $|C|=g$. A chord would give a shorter odd cycle,
 so $C$ is induced. All edges of $G$ join consecutive fibers of this
-cycle. If a single possible edge were missing, deleting the edges
-between that pair of fibers would suffice and cost less than
-$n^2/g^2$. The converse follows by coloring the cycle as in
-Theorem~\ref{thm:main}.
+cycle. If a possible edge were missing, deleting the edges between
+that pair of fibers would cost less than $n^2/g^2$. Conversely, a
+balanced blow-up attains equality by the sampling argument in
+Section~\ref{sec:intro}.
 \end{proof}
 
+\subsection{Shorter paths}\label{sec:gap}
+
+For a subdivision with arbitrary positive path lengths set
+$L_k=\sum_e(1-s_e/k)_+$. The two estimates above bound the loss
+from short paths.
+
+\begin{corollary}\label{cor:short}
+Let $G$ be an $n$-vertex blow-up of a subdivision $F$ of odd girth
+at least $g$, with arbitrary positive path lengths. Then
+\[
+ X_e(G)\le \exp\!\left(\frac{2L_{14}}{\mathrm e g}\right)\frac{n^2}{g^2},
+ \qquad
+ X_e(G)\le \frac{n^2}{(g-27L_{12}/40)^2}
+ \quad\text{if }27L_{12}<40g.
+\]
+In particular the coefficient of $n^2/g^2$ tends to one if the
+number of paths shorter than twelve is $o(g)$.
+\end{corollary}
+\begin{proof}
+Assume $B_x>0$. For the first bound use $\KL(m\Vert x)\ge0$ and $\eta(u)\le1/\mathrm e$
+in \eqref{eq:balance}, where $\mathrm e=\exp(1)$. This gives
+$\log\rho\le L_{14}/(\mathrm e S)\le L_{14}/(\mathrm e g)$.
+
+For the second, keep the allocation \eqref{eq:budget}.
+Write $t=u^{1/7}$, $a=a(u)$ and $Q_s=1-2(1-a)/s$. For $2\le s<12$
+and $u>0$, we have $\sqrt{Q_{12}}\ge\sqrt t$. Thus
+\[
+ su-M\le s u^{13/14}(\sqrt{Q_{12}}-\sqrt{Q_s})
+ \le 2t^6(1-a)(1-s/12)
+ \le \frac{27}{40}(1-s/12).
+\]
+In the last step we used $1-a\le(119/20)(1-t)$ and
+$\max_{0\le t\le1}t^6(1-t)=6^6/7^7$. For $s=1$, the amount
+$M=a(y_0+y_1)/2$ is at least $a u^{13/14}$, so
+$u-M\le t^6(1-a)\le27/80$. The case $u=0$ costs nothing.
+Summing gives $1/\sqrt{B_x}\ge S-27L_{12}/40$ and hence the result.
+\end{proof}
+
+\section{A fractional cover from the vertex degrees}\label{sec:walks}
+
+We turn to Theorem~\ref{thm:degrees}. Its proof uses only the
+degrees and the incidences between vertices and odd cycles. The
+total cost of \eqref{eq:length} is
+\begin{equation}\label{eq:covercost}
+ \sum_{vw\in E(F)}x_vx_w l_{vw}
+ =g^{-2}\sum_{v:d_v>0}x_v\le g^{-2}.
+\end{equation}
+To prove feasibility in \eqref{eq:lp} and the claimed surplus on
+longer cycles, it suffices to prove that every odd cycle $C$ satisfies
+\begin{equation}\label{eq:toll}
+ 2\sum_{v\in C}\frac1{d_v}\ge g^2+\one_{\{|C|>g\}}.
+\end{equation}
+
+\subsection{Neighbors on a cycle}\label{sec:neighbors}
+
+For an odd cycle $C$ and a vertex $u$, mark the positions on $C$
+adjacent to $u$. Each odd gap between successive marks has length
+at least $g-2$, since closing it through $u$ gives an odd closed
+walk. Every such walk contains an odd cycle. Thus if $|C|=g$,
+there are at most two marks. It follows that
+\begin{equation}\label{eq:degreesum}
+ \sum_{v\in C}d_v=\sum_u x_u |N(u)\cap V(C)|\le2 .
+\end{equation}
+Cauchy--Schwarz gives \eqref{eq:toll} for these cycles.
+
+We record the structure in the equality case of \eqref{eq:degreesum}.
+Write $C=(c_i)$ with cyclic indices. Whenever $u$ has two neighbors
+on $C$, they are $c_{i-1},c_{i+1}$ for a unique $i$. Give $u$ label
+$i$. These labels define a homomorphism on the induced subgraph of
+all such vertices. Indeed, across an edge with labels $i,j$, each
+choice of a neighbor on $C$ at each end gives a three-step walk.
+Closing it with the even arc of $C$ shows that the two indices
+differ by $\pm1$ or $\pm3$ modulo $g$. Applying this restriction
+to $i-j$ and $i-j\pm2$ forces $i-j=\pm1$.
+
+Under hypothesis~(ii) of Theorem~\ref{thm:degrees} we can also
+handle longer cycles by counting gaps. With at least two marks,
+one gap is odd. If $u$ lies on the cycle, the gap through $u$
+has length two. Every other even gap has length at least $r$,
+since closing it through $u$ gives a simple even cycle. Further
+odd gaps have length at least $g-2\ge r$. Thus for $s=|C|-g$,
+\[
+ |N(u)\cap V(C)|\le 2+s/r,\qquad \sum_{v\in C}d_v\le2+s/r .
+\]
+When $s\ge2$, Cauchy--Schwarz yields
+\[
+ 2\sum_{v\in C}\frac1{d_v}-g^2
+ \ge\frac{2(g+s)^2}{2+s/r}-g^2
+ =\frac{s(2s+g(4-g/r))}{2+s/r}
+ \ge\frac{2s^2}{2+s/2}>1.
+\]
+This proves \eqref{eq:toll} under~(ii).
+
+\subsection{Longer cycles without a restriction on even cycles}
+
+Under hypothesis~(i), a vertex may have many neighbors on a long
+cycle. We assign weights to the positions so that every vertex
+sees at most two units of squared weight. We allow repeated visits
+to a vertex because replacing an arc by two steps through a common
+neighbor can produce a closed walk.
+
+For an odd closed walk $W=(v_i)_{i\in\mathbb Z/m\mathbb Z}$ say that
+$y$ is feasible if
+\begin{equation}\label{eq:walkweights}
+ 0\le y_i\le1,\qquad \sum_{i:v_i\sim u} y_i^2\le2
+ \quad\text{for each vertex }u.
+\end{equation}
+Write $Y=\sum_i y_i$. Interchange the order of summation and use
+Cauchy--Schwarz to get
+\begin{equation}\label{eq:degreecover}
+ \sum_i y_i^2d_{v_i}\le2,\qquad
+ Y^2\le 2\sum_{i:y_i>0}\frac1{d_{v_i}} .
+\end{equation}
+
+\begin{lemma}\label{lem:walk}
+If $5\le g\le21$ is odd and $F$ has odd girth at least $g$,
+every odd closed walk admits feasible weights with $Y\ge g$. If $m>g$, they may be
+chosen so that either $Y^2\ge g^2+1$ or exactly $g$ entries are one
+and the rest are zero.
+\end{lemma}
+
+Appendix~\ref{sec:walkproof} proves the lemma by induction on $m$.
+The key step is to combine weights on the shortened walk with
+weights on the positions omitted by the shortcut. The two sets
+of positions are disjoint, so their squared contributions add.
+
+\begin{proof}[Proof of Theorem~\ref{thm:degrees}]
+It remains to check \eqref{eq:toll} under~(i) for $|C|>g$.
+Apply Lemma~\ref{lem:walk} to $C$. If $Y^2\ge g^2+1$,
+\eqref{eq:degreecover} suffices. Otherwise $Y=g$ and each omitted
+position adds at least two to the left side of \eqref{eq:toll}
+since $d_v\le1$. This proves feasibility in both cases, so
+\eqref{eq:covercost} gives $P_x\le g^{-2}$.
+
+If $P_x=g^{-2}$, every cycle in the support of an optimal packing
+must have cover length exactly one. By \eqref{eq:toll} it has length
+$g$. On any such cycle,
+\[
+ g^2\le\Big(\sum_{v\in C}1/d_v\Big)\Big(\sum_{v\in C}d_v\Big)
+ \le(g^2/2)\cdot2 .
+\]
+Thus \eqref{eq:degreesum} is tight. All weights are positive, so
+every vertex has two neighbors on $C$ and the labels above give
+a homomorphism on $F$. With part weights $w_i$,
+\[
+ g^{-2}=P_x\le B_x\le\min_i w_iw_{i+1}\le g^{-2}.
+\]
+Equality in the geometric mean bound forces equal part weights.
+A missing edge between consecutive parts would make the cost of
+deleting that pair strictly smaller. Conversely, in a blow-up with
+part weights $1/g$ choose one vertex independently in each part
+with probabilities $gx_v$. Sending total flow $1/g^2$ through
+the resulting cycles saturates each edge.
+\end{proof}
+
+\section{When the fractional bound gives a cut}\label{sec:transfer}
+
+Theorem~\ref{thm:degrees} gives a cut if $P_x=B_x$. We also obtain
+a cut when $P_x$ is large, by finding a $g$-cycle on which almost
+all vertices have two neighbors.
+
+\subsection{Integral covers}
+
+A signed graph is weakly bipartite if the cover polyhedron for its
+inconsistent cycles is integral. By Guenin's
+theorem~\cite{guenin2001characterization}, this is equivalent to
+excluding the all-odd $K_5$ as a signed minor. Here one may switch
+parities along cuts, delete edges and vertices, and contract
+parity-zero edges. In particular excluding $K_5$ as an ordinary
+minor suffices for any signing.
+
+\begin{corollary}\label{cor:integral}
+Under the hypotheses of Theorem~\ref{thm:degrees}, suppose $F$
+with all parities one has no odd $K_5$ signed minor. Then every
+blow-up of $F$ satisfies \eqref{eq:target}, with equality precisely
+for balanced blow-ups of $C_g$.
+\end{corollary}
+\begin{proof}
+Integrality gives $P_x=B_x$, since the support of any integral
+cover meets every odd cycle and the monochromatic edges of a
+coloring form such a cover. Apply Theorem~\ref{thm:degrees}
+with weights proportional to part sizes.
+\end{proof}
+
+If the compressed signed graph of Section~\ref{sec:subdivision}
+has an integral cover polyhedron, $s_e\ge2$ suffices for the
+subdivision bound. For $B_x>0$ the capacities $p_e^b$ give
+minimum cover cost one by compression, since a consistent signed
+graph can be colored along spanning trees. Duality gives a unit
+packing with $u_e\le p_e^b$. In \eqref{eq:pathbudget} we may
+now take $a=u_e$ and $t=\sqrt{u_e}$. The allocation at a vertex is
+feasible since $\sum_{e\ni v}u_e\le2$, and
+$1-2(1-a)/s\ge u_e$ gives $M\ge su_e$ for $s\ge2$.
+
+\paragraph{A strict gap at odd girths five and seven.}
+Start with $K_5$. Keep two incident edges at length one for $g=5$,
+or just one for $g=7$, and replace every other edge by a path of
+length three. The shortest subdivided triangle has length $g$, and
+cycles through all five original vertices are longer. Let $N$ be the
+order of the subdivision and use uniform vertex weights. Then
+\[
+ N^2P_x=10/3,\qquad N^2B_x=4 .
+\]
+Indeed, after scaling by $N^2$, sending $1/3$ around each subdivided
+triangle saturates all paths. Each odd cycle uses at least three of
+the ten paths, so this is optimal. All paths impose opposite colors
+at their ends, and a best cut of $K_5$ has six edges.
+
+\subsection{Extending a partial labeling}\label{sec:anchor}
+
+Write $x(U)=\sum_{v\in U}x_v$. If all but a small set of vertices
+can be labeled around $C_g$, we can compare the cost of edges
+violating the labels with the savings from missing edges between
+consecutive classes. Labels coming from a $g$-cycle allow a
+larger exceptional set.
+
+\begin{theorem}\label{thm:extend}
+Let $F$ have odd girth at least an odd $g\ge5$. Suppose one of
+the following holds for a set $Z\subseteq V(F)$.
+\begin{enumerate}
+\item[(i)] $F-Z$ admits a homomorphism to $C_g$ and $x(Z)\le1/(64g^5)$.
+\item[(ii)] $g\ge7$ and some $g$-cycle $C$ satisfies
+$Z=\{v:|N(v)\cap V(C)|<2\}$ and $x(Z)\le2/(3g^2)$.
+\end{enumerate}
+Then $B_x\le g^{-2}$, with equality precisely for blow-ups of
+$C_g$ whose parts have weight $1/g$.
+\end{theorem}
+\begin{proof}
+Assume $B_x\ge g^{-2}$, put $\epsilon=x(Z)$, and denote the
+classes of $F-Z$ by $A_i$ with $a_i=x(A_i)$. We show in each
+case that the labeling extends to a homomorphism on all of $F$.
+The weighted form of \eqref{eq:cyclic} then forces equality, all
+part weights equal and all consecutive pairs complete. The
+converse follows by sampling one vertex in each part as in the
+proof of Theorem~\ref{thm:degrees}.
+
+For any partial labeling, let $w_i$ be the weight of class $i$
+and $e_i$ the edge weight between classes $i$ and $i+1$. Let $R$
+bound the total weight of all other edges, including any incident
+to unlabeled vertices. Deleting those edges and a cheapest
+consecutive pair gives $g^{-2}\le B_x\le R+\min_i e_i$.
+If $t=g^2R<1$, every class is nonempty. Write
+$D_i=1-e_i/(w_iw_{i+1})$ for the missing fraction. Then
+\begin{equation}\label{eq:missing}
+ (1-t)^g\le\prod_i(g^2e_i)
+ =\Big(\prod_i gw_i\Big)^2\prod_i(1-D_i)
+ \le\exp\Big(-\sum_i D_i\Big).
+\end{equation}
+Here $\sum_i w_i\le1$. For any entry $z$ of the list $(gw_i)$,
+$\prod_i gw_i\le z e^{1-z}$ by $\log u\le u-1$ on the other entries.
+
+\paragraph{Case (i).}
+Only vertices of $Z$ are unlabeled. Edges incident to $Z$ have
+total weight at most $\epsilon$, so use \eqref{eq:missing} with
+$w_i=a_i$ and $R=\epsilon$. Put $D=\sum_iD_i$. We obtain
+$D\le2g^3\epsilon<1/4$, using $-\log(1-t)\le2t$ for
+$0\le t\le1/2$. Also $\prod_i ga_i\ge(1-g^2\epsilon)^{g/2}>9/10$.
+This implies $1/2<ga_i<2$, and the same bounds hold for the weights
+$w_i$ after assigning the vertices of $Z$ to arbitrary parts.
+Indeed the product can only increase. A sample of one vertex
+independently per old part, with probabilities proportional to
+$x$, fails to form a cycle with probability at most $D$.
+
+For $v\in Z$ put $p_i(v)=x(N(v)\cap A_i)/a_i$. If $i,j$ are distinct
+and do not differ by $\pm2$, then $p_i(v)p_j(v)\le D$. Otherwise
+some sampled cycle would have neighbors of $v$ in both positions,
+contrary to the gap argument on a $g$-cycle. Thus the indices with
+$p_i(v)>\sqrt D$ lie in some pair $\{k-1,k+1\}$, since the graph of
+steps of size two is itself a $g$-cycle. Assign $v$ to part $k$,
+choosing either possible center for one index and any center for none.
+
+Call $v$ strong if both $p_{k-1}(v)$ and $p_{k+1}(v)$ exceed $1/2$.
+Let $h$ be the weight of the other vertices in $Z$. A strong vertex
+has $p_j(v)\le2D$ outside the designated pair, since $j$ is
+incompatible with at least one of its two indices. Two adjacent
+strong vertices must have consecutive labels. Indeed, for any
+choice of one designated index at each end, the probability that the
+two sampled representatives are neighbors of their respective ends
+is greater than $1/4$ if the indices differ. Since $D<1/4$, some
+such sample forms a cycle. Equal indices would give a common
+neighbor and hence a triangle. The three-edge walk argument from
+Section~\ref{sec:neighbors} now applies to all four choices and
+forces consecutive labels. Consequently, deleting all edges that
+violate the labeling costs at most
+\begin{equation}\label{eq:repair}
+ 2\epsilon D+h\sqrt D+\epsilon h .
+\end{equation}
+The terms count edges from strong and other vertices to the old
+parts, and edges inside $Z$ incident to a vertex that is not strong.
+
+Let $D'_i$ be the missing fraction between enlarged parts $i,i+1$. Since
+$w_i/a_i\le1+2g\epsilon<\sqrt2$, the old missing edges contribute
+at least $D/2$ to $\sum_i D'_i$. Each vertex $v$ counted in $h$,
+assigned to $k$, misses at least half of one old neighboring part
+$A_j$. This contributes at least $x_v a_j/(2w_k w_j)\ge gx_v/8$.
+These missing pairs are distinct, so $\sum_i D'_i\ge K=D/2+gh/8$.
+After the deletions in \eqref{eq:repair}, a cheapest consecutive
+pair costs at most
+\[
+ \Big(\prod_i w_iw_{i+1}(1-D'_i)\Big)^{1/g}
+ \le g^{-2}e^{-K/g}\le g^{-2}-\frac{D}{4g^3}-\frac{h}{16g^2},
+\]
+where $0\le K/g\le1$. Finally $h\sqrt D\le D/(8g^3)+2g^3h^2$.
+Hence \eqref{eq:repair} is at most
+\[
+ \left(2\epsilon+\frac{1}{8g^3}\right)D+(2g^3+1)\epsilon h .
+\]
+Both coefficients are strictly smaller than the corresponding
+savings for $\epsilon\le1/(64g^5)$. Thus $D=h=0$ and the extended
+labeling is a homomorphism.
+
+\paragraph{Case (ii).}
+Write $C=(c_i)$ and take the classes $A_i$ of
+Section~\ref{sec:neighbors}, consisting of vertices adjacent to
+$c_{i-1}$ and $c_{i+1}$. In particular $c_i\in A_i$.
+
+For each $v\in Z$, the classes containing its neighbors are
+contained in some pair $A_{i-1},A_{i+1}$. Indeed, if $v$ has
+neighbors in distinct classes $A_p,A_q$, choose the orientation
+of the indices so that the forward distance $d$ from $p$ to $q$
+is odd. There is a four-step walk via $v$ from $c_{p+1}$ to
+$c_{q+1}$, so $d\ge g-4\ge3$. Using $c_{q-1}$ instead gives
+$d-2\ge g-4$. Hence $d=g-2$, and the graph of allowed pairs is
+a cycle. Give $v$ label $i$, breaking ties arbitrarily. All edges
+with at least one end outside $Z$ now have consecutive labels.
+
+For $v\in Z$ with label $i$ define
+\[
+ m_v=\sum_{j=i\pm1}\frac{x(A_j\setminus N(v))}{a_j}.
+\]
+For every edge $vu$ with nonconsecutive labels we claim
+$m_v+m_u\ge1$. Order the two labels $i,k$ so the forward
+distance $d$ is even, possibly zero. If $d=0$ or $2$, the
+vertices must have disjoint neighborhoods in $A_{i+1}$ since
+there is no triangle. Otherwise $4\le d\le g-3$. If $v$ has a
+neighbor in $A_{i+1}$ and $u$ one in $A_{k-1}$, there is a
+five-step walk from $c_{i+2}$ to $c_{k-2}$ via $vu$. Closing it
+with $d-4$ steps gives an odd closed walk of length $d+1<g$.
+Thus at least one of those two classes is missed altogether.
+Summing the claim over the nonconsecutive edges gives their cost
+\begin{equation}\label{eq:badcost}
+ R\le \epsilon\sum_{v\in Z}x_v m_v,\qquad R\le\epsilon^2/2 .
+\end{equation}
+
+Use \eqref{eq:missing} on the enlarged classes with
+$t=g^2R\le2/(9g^2)$. Then
+$\prod_j gw_j\ge(1-t)^{g/2}\ge1-1/(9g)\ge62/63$.
+Each $gw_j$ lies between $4/5$ and $6/5$, since the product
+is at most $z e^{1-z}$ for each entry $z$, and this function
+is less than $62/63$ outside that interval. In particular
+$a_j/w_j\ge1-5g\epsilon/4\ge7/8$.
+
+Count just the missing pairs between $Z$ and the old classes.
+Each deficit fraction in $m_v$ contributes that fraction times
+$x_v a_j/(w_iw_j)$ to $\sum_j D_j$, with $i$ the label of $v$.
+Hence
+\begin{equation}\label{eq:anchorsave}
+ \frac{35g}{48}\sum_{v\in Z}x_v m_v
+ \le\sum_j D_j\le -g\log(1-t)
+ \le \frac{g t}{1-t}\le\frac{16}{15}g^3 R .
+\end{equation}
+Combining \eqref{eq:badcost} and \eqref{eq:anchorsave} gives
+$R\le(512/525)R$, so $R=0$. The labels give a homomorphism on
+all of $F$.
+\end{proof}
+
+\subsection{A sufficient packing value}
+
+\begin{corollary}\label{cor:walkgap}
+Under the hypotheses of Theorem~\ref{thm:degrees} put
+\[
+ \epsilon_g=\begin{cases}
+  1/(64g^5)&g=5,\\
+  2/(3g^2)&g\ge7 .
+ \end{cases}
+\]
+If $P_x\ge 1/\big(g^2(1+\epsilon_g/2)\big)$, then $B_x\le g^{-2}$,
+with equality precisely for blow-ups of $C_g$ with part weights
+$1/g$. For $g\ge7$ the threshold is $1/(g^2+1/3)$.
+\end{corollary}
+\begin{proof}
+Suppose the conclusion fails. On each $g$-cycle $C$, the vertices
+with fewer than two neighbors on $C$ have total weight greater
+than $\epsilon_g$. Indeed the remaining vertices map to $C_g$
+by Section~\ref{sec:neighbors}, so otherwise we could apply
+Theorem~\ref{thm:extend}. Thus
+\[
+ \sum_{v\in C}d_v<2-\epsilon_g,\qquad
+ 2\sum_{v\in C}1/d_v>\frac{2g^2}{2-\epsilon_g}
+ >g^2(1+\epsilon_g/2).
+\]
+Longer odd cycles satisfy the same strict bound by \eqref{eq:toll}.
+Since there are only finitely many odd cycles, we can replace the
+denominator $g^2$ in \eqref{eq:length} by a number strictly larger
+than $g^2(1+\epsilon_g/2)$ and still have a fractional cover.
+Its cost contradicts the hypothesis by \eqref{eq:covercost}.
+\end{proof}
+
+\paragraph{Necessary conditions for a counterexample.}
+For $g=5$ write $M=\sum_{vw\in E(F)}x_vx_w$. If $2M>0.3197$,
+the computer-assisted density bound of Balogh, Clemen and
+Lidick\'y~\cite[Theorem~2(b)]{balogh2021max} gives $B_x\le1/25$.
+Apply it to large blow-ups for rational weights and then use
+continuity. Since $5P_x\le M$, a counterexample has
+$B_x/P_x>4000/3197>5/4$.
+
+For odd $7\le g\le21$, a counterexample requires
+$B_x/P_x>1+1/(3g^2)$ by Corollary~\ref{cor:walkgap}.
+In both ranges it must contain an odd $K_5$ signed minor by
+Corollary~\ref{cor:integral}. For smaller packings it remains to
+bound the cost $B_x-P_x$ of passing to an integral cover by
+$g^{-2}-P_x$.
+
+\appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
 We prove Theorem~\ref{thm:power} by growing a ball in the dual
@@ -648,28 +948,6 @@ $j_C=2$ also contains $z$. Averaging gives the desired bound since
 $p(z)\le h$ and the root cycles have total flow $h$.
 \end{proof}
 
-\paragraph{An example with equality in \eqref{eq:four}.}
-On vertices $o,a,b,d,e$ take the following signed graph. Lengths in
-the table are multiplied by $20$ and capacities by $3$.
-\[
- \begin{array}{c|rrrrrrr}
- \text{edge} & oa & ob & oe & ab & ad & bd & de\\ \hline
- \text{parity} &0&0&0&1&0&0&1\\
- 20l &3&3&3&14&3&3&11\\
- 3p  &2&1&1&2&2&1&1
- \end{array}
-\]
-An inconsistent cycle contains exactly one of $ab,de$. In the
-parity-zero subgraph the shortest distances between their ends are
-$6/20$ and $9/20$, respectively. Hence the lengths are feasible.
-Giving flow $1/3$ to each of $oabo$, $oadeo$ and $abda$ saturates
-every edge, with each cycle of length one. Use $oa$ as root edge
-and take $t/2=4/20$. The sphere cuts $ab$ twice and each of
-$ad,bd,de$ once. Here $v=4/3$. The four points on $ab,ad,bd$
-have total capacity $7/3=v+1$ and form exactly the exceptional
-set for $abda$. Thus the correction for exceptional cycles can
-be tight even with $v>1$.
-
 \subsection{The cost of a boundary}
 For numbers $p_i\in[0,h]$ of sum $s$ we have
 \begin{equation}\label{eq:cap}
@@ -707,7 +985,7 @@ the two selected pairs,
  s_1+s_2=2v,\qquad a_1+a_2\le v+1.
 \end{equation}
 Here and below $H$ in a numerical estimate denotes an upper bound
-on $h$. Section~\ref{sec:integer} will show that for $h\le511/512$
+on $h$. In Section~\ref{sec:integer} we show that for $h\le511/512$
 these constraints force $V$ to grow too fast. More precisely, we
 obtain a positive piecewise continuous function $F$ on $[0,1]$
 with $v\ge F(x)$ at regular $t$ and $\int_0^1 dx/F(x)<1$.
@@ -717,79 +995,12 @@ Since $V$ has positive slopes by \eqref{eq:rate}, this gives
   =\int_{1-V(1)}^1\frac{dx}{F(x)}
   \le\int_0^1\frac{dx}{F(x)}<1 .
 \]
-We finish the remaining range of $h$ before proving the integral
-estimate.
 
-\subsection{Concentrated flow}
-For $h>511/512$ put $\epsilon=1-h$. Since
-$\int_0^1(v-h)\,dt\le\epsilon$ and $v\ge h$, we can choose
-a regular $4/5<t<9/10$ with $v\le h+10\epsilon$.
-Put $\delta=1-t$. Let $z$ be a cut point whose edge has largest
-capacity among the cut points, say $r=1-y$. We will give the
-exterior a cheaper coloring before deciding how to orient the
-interior. This step is needed because the integral test deteriorates
-when $h$ tends to one.
+\subsection{Verifying the growth bound}\label{sec:integer}
 
-\paragraph{A second ball on the exterior.}
-Use the original metric for the closed ball of radius $\delta$
-about $z$. On the exterior induced graph, change the length of
-an edge to zero if its entire interval lies in this second ball.
-Divide the remaining lengths by $1-2\delta$.
-
-These lengths are dual feasible. To see this, label the vertices
-in the second ball by parities along shortest paths from $z$.
-Every edge wholly in the ball respects these labels by the
-same maximum-distance formula as before, since $2\delta<1$.
-For an interval containing $z$, split it there first. If an inconsistent
-cycle visits the ball, split it at successive vertices there. Some segment has parity different from the
-sum of its endpoint labels. This also covers a cycle visiting just
-one such vertex. None of the segment's edges was shortened, and its
-old length is at least $1-2\delta$, by closing it through $z$.
-A cycle avoiding the ball keeps at least its old length.
-
-The new dual cost on the exterior is at most
-\begin{equation}\label{eq:outside}
- W=\frac{\delta y+\epsilon}{1-2\delta}.
-\end{equation}
-Indeed, before division we can calculate the cost by adding the
-retained lengths on each packed cycle, weighted by its flow. This
-uses saturation on every positive-length edge. Cycles using the
-chosen root edge have total flow $h$. By isometry their portion
-outside the first ball has length $\delta$ and is a single arc up
-to its endpoints. If such a cycle also uses the edge of $z$, the
-closure of this arc contains $z$ and lies in the second ball.
-Every exterior edge on that cycle therefore received length zero.
-The flow avoiding the edge of $z$ is $1-r=y$ by saturation.
-Cycles avoiding the root edge have total flow $\epsilon$ and each
-contributes at most its full length one. This proves~\eqref{eq:outside}.
-
-By induction the exterior now costs at most $W^b$. Choose the group
-with smaller capacity sum for this new coloring. We still have the
-same $v$ and $r$. There are two cases.
-
-\begin{itemize}
-\item If $y\ge24\epsilon$, then $W\le(1/5+1/24)y/(3/5)<0.41y$
-for $y>0$, with $W=0$ for $y=0$. The first bound
-in~\eqref{eq:cap} with cap $r$ gives a total cost at most
-\[
- (1-y)^{b-1}(1+9\epsilon)+W^b
- \le 1-0.8y+9\epsilon+0.41y\le1 ,
-\]
-by concavity since $0.8\le b-1\le1$.
-\item If $y<24\epsilon$, then $W\le10\epsilon$. The bound for $k=1$
-in~\eqref{eq:cap} gives total cost at most
-\[
- h^b+2(10\epsilon)^b\le1-\epsilon+\epsilon=1 .
-\]
-Here $(10\epsilon)^{b-1}\le(10/512)^{4/5}\le1/20$.
-\end{itemize}
-This completes the induction and proves Theorem~\ref{thm:power}.\hfill$\square$
-
-\section{Verifying the growth bound}\label{sec:integer}
-
-Throughout this section $b=13/7$. We assume that each orientation
-group has power sum greater than $1-x^b$, as in the preceding
-section. We construct the required lower bound $F(x)$ on $v$.
+Keep $b=13/7$ and suppose that both orientation groups have
+power sum greater than $1-x^b$. We construct a positive lower
+bound $F(x)$ on $v$ with $\int_0^1 dx/F(x)<1$.
 
 \paragraph{Small capacities.}
 For $0<h\le1/4$ take $F(x)=\max\{h,(1-x^b)/h^{b-1}\}$ by
@@ -876,458 +1087,319 @@ The $152$ accepted intervals cover the range. The smallest certified
 difference between one and an upper sum is
 $18344/4294967296>0$. This proves the required strict bound.
 
-\section{Shorter paths and the general conjecture}\label{sec:gap}
+\subsection{Concentrated flow}
+For $h>511/512$ put $\epsilon=1-h$. Since
+$\int_0^1(v-h)\,dt\le\epsilon$ and $v\ge h$, we can choose
+a regular $4/5<t<9/10$ with $v\le h+10\epsilon$.
+Put $\delta=1-t$. Let $z$ be a cut point whose edge has largest
+capacity among the cut points, say $r=1-y$. We will give the
+exterior a cheaper coloring before deciding how to orient the
+interior. This reduces the cost of cycles that pass through both the
+root edge and the edge containing $z$.
 
-For a general subdivision put $L_k=\sum_e(1-s_e/k)_+$.
-The entropy estimate and the allocation estimate give different
-bounds when short paths are present.
+\paragraph{A second ball on the exterior.}
+Use the original metric for the closed ball of radius $\delta$
+about $z$. On the exterior induced graph, change the length of
+an edge to zero if its entire interval lies in this second ball.
+Divide the remaining lengths by $1-2\delta$.
 
-\begin{corollary}\label{cor:short}
-Let $G$ be a blow-up of a subdivision $F$ of odd girth at least $g$,
-with arbitrary positive path lengths. Then
-\[
- X_e(G)\le \exp\!\left(\frac{2L_{14}}{\mathrm e g}\right)\frac{n^2}{g^2},
- \qquad
- X_e(G)\le \frac{n^2}{(g-27L_{12}/40)^2}
- \quad\text{if }27L_{12}<40g.
-\]
-In particular the coefficient of $n^2/g^2$ tends to one if the
-number of paths shorter than twelve is $o(g)$.
-\end{corollary}
-\begin{proof}
-Assume $B_x>0$. For the first bound use $\eta(u)\le1/\mathrm e$
-in \eqref{eq:balance}, where $\mathrm e=\exp(1)$. This gives
-$\log\rho\le L_{14}/(\mathrm e S)\le L_{14}/(\mathrm e g)$.
+These lengths are dual feasible. To see this, label the vertices
+in the second ball by parities along shortest paths from $z$.
+Every edge wholly in the ball respects these labels by the
+same maximum-distance formula as before, since $2\delta<1$.
+For an interval containing $z$, split it there first. If an inconsistent
+cycle visits the ball, split it at successive vertices there. Some segment has parity different from the
+sum of its endpoint labels. This also covers a cycle visiting just
+one such vertex. None of the segment's edges was shortened, and its
+old length is at least $1-2\delta$, by closing it through $z$.
+A cycle avoiding the ball keeps at least its old length.
 
-For the second, keep the allocation \eqref{eq:budget}.
-Write $t=u^{1/7}$, $a=a(u)$ and $Q_s=1-2(1-a)/s$. For $2\le s<12$
-and $u>0$, we have $\sqrt{Q_{12}}\ge\sqrt t$. Thus
-\[
- su-M\le s u^{13/14}(\sqrt{Q_{12}}-\sqrt{Q_s})
- \le 2t^6(1-a)(1-s/12)
- \le \frac{27}{40}(1-s/12).
-\]
-In the last step we used $1-a\le(119/20)(1-t)$ and
-$\max_{0\le t\le1}t^6(1-t)=6^6/7^7$. For $s=1$, the amount
-$M=a(y_0+y_1)/2$ is at least $a u^{13/14}$, so
-$u-M\le t^6(1-a)\le27/80$. The case $u=0$ costs nothing.
-Summing gives $1/\sqrt{B_x}\ge S-27L_{12}/40$ and hence the result.
-\end{proof}
-
-\subsection{A limitation of choosing a better packing}
-
-Every graph occurs when $s_e=1$ for all $e$. For this case,
-\eqref{eq:balance} suggests looking for a unit packing with
-\begin{equation}\label{eq:attempt}
- \frac{b}{2}\sum_e\eta(u_e)
- \le \sum_v\eta(r_v)+S\left(\log(S/g)+\KL(m\Vert x)\right).
+The new dual cost on the exterior is at most
+\begin{equation}\label{eq:outside}
+ W=\frac{\delta y+\epsilon}{1-2\delta}.
 \end{equation}
-We show that no choice of the packing can ensure this sufficient
-condition, even for an equality example. The issue lies in replacing
-the full price by a power of the load.
+Indeed, before division we can calculate the cost by adding the
+retained lengths on each packed cycle, weighted by its flow. This
+uses saturation on every positive-length edge. Cycles using the
+chosen root edge have total flow $h$. By isometry their portion
+outside the first ball has length $\delta$ and is a single arc up
+to its endpoints. If such a cycle also uses the edge of $z$, the
+closure of this arc contains $z$ and lies in the second ball.
+Every exterior edge on that cycle therefore received length zero.
+The flow avoiding the edge of $z$ is $1-r=y$ by saturation.
+Cycles avoiding the root edge have total flow $\epsilon$ and each
+contributes at most its full length one. This proves~\eqref{eq:outside}.
 
-\begin{proposition}\label{prop:split}
-Replace one vertex of $C_g$ by two independent twins, giving each
-weight $1/(2g)$ and every other vertex weight $1/g$. Use the resulting
-graph itself as $H$, with all $s_e=1$. For every $b>1$ we have
-$B_x=g^{-2}$, but every unit packing with $u_e\le d_e^{1/b}$ violates
-\eqref{eq:attempt}.
-\end{proposition}
-\begin{proof}
-Merging the twins preserves the optimum, by the argument of
-Section~\ref{sec:entropy}. There are exactly two simple odd cycles.
-They use one twin each, with the remaining vertices common. The
-cycle going through both twins along their two common neighbors
-has length four. Put $p=2^{-1/b}\in(1/2,1)$. The four edges incident
-to the twins have capacity $p$, and the others have capacity one.
-Thus the two cycle probabilities are $a$ and $1-a$, where
-$1-p\le a\le p$. In particular the feasible interval is nonempty.
+By induction the exterior now costs at most $W^b$. Choose the group
+with smaller capacity sum for this new coloring. We still have the
+same $v$ and $r$. There are two cases.
 
-Write $J=\eta(a)+\eta(1-a)$. We have $S=g$,
-$\sum_e\eta(u_e)=2J$, $\sum_v\eta(r_v)=J$ and
-$g\KL(m\Vert x)=\log 2-J$. Consequently \eqref{eq:attempt}
-requires $bJ\le\log 2$. But both probabilities are at most $p$
-and at least one is strictly smaller. Thus
-$J>-\log p=(\log 2)/b$.
-\end{proof}
-
-The obstruction also holds with positive weights on any graph of
-odd girth $g$ containing two $g$-cycles that differ by replacing
-one vertex while retaining the rest of the cycle. These cycles
-induce the graph of Proposition~\ref{prop:split}, since shortest
-odd cycles are chordless and the two replacement vertices cannot
-be adjacent. Start with its weights and zero elsewhere, then
-approximate by positive weights. Indeed, if \eqref{eq:attempt}
-held along a sequence approaching these weights, compactness of
-the simplex of cycle laws would give a limiting unit packing on
-the induced graph. To see continuity of the right side, write it as
+\begin{itemize}
+\item If $y\ge24\epsilon$, then $W\le(1/5+1/24)y/(3/5)<0.41y$
+for $y>0$, with $W=0$ for $y=0$. The first bound
+in~\eqref{eq:cap} with cap $r$ gives a total cost at most
 \[
- \sum_v r_v\log\frac1{g x_v}.
+ (1-y)^{b-1}(1+9\epsilon)+W^b
+ \le 1-0.8y+9\epsilon+0.41y\le1 ,
 \]
-At vertices with $x_v\to0$ the load bound gives
-$2r_v=\sum_{e\ni v}u_e=O(x_v^{1/b})$ since $B_x\to g^{-2}$.
-Their contributions vanish, contradicting Proposition~\ref{prop:split}.
-
-\paragraph{The term that must be retained.}
-For arbitrary lengths, keeping the full path minimum in the proof
-of \eqref{eq:balance} adds the nonnegative term
+by concavity since $0.8\le b-1\le1$.
+\item If $y<24\epsilon$, then $W\le10\epsilon$. The bound for $k=1$
+in~\eqref{eq:cap} gives total cost at most
 \[
- \frac{b}{2S}\sum_{e:u_e>0}s_e u_e\log\frac{p_e}{u_e}
+ h^b+2(10\epsilon)^b\le1-\epsilon+\epsilon=1 .
 \]
-to its right side. For the twins this term is exactly
-$(bJ-\log 2)/g$, cancelling the entire deficit. When $s_e=1$
-everywhere and $d_{ij}=x_i x_j/B_x$, retaining the term gives an
-identity. The next section keeps the prices in a spectral estimate
-that is invariant under vertex splitting. We do not resolve the
-general conjecture or claim optimality of the threshold $12$.
+Here $(10\epsilon)^{b-1}\le(10/512)^{4/5}\le1/20$.
+\end{itemize}
+This completes the induction and proves Theorem~\ref{thm:power}.\hfill$\square$
 
-\section{A spectral test and the fractional problem}\label{sec:fractional}
+\section{Weights on odd closed walks}\label{sec:walkproof}
 
-The failure in Proposition~\ref{prop:split} suggests keeping the
-edge prices in the calculation. We first give a test invariant under
-splitting vertices. We then use a bound on the number of neighbors
-along an odd cycle to cover graphs with no subdivision hypothesis.
+Recall that the constraint in \eqref{eq:walkweights} counts
+positions on a walk, even when several positions represent the
+same vertex. We use this convention also for arcs and their
+intersections. Two arcs are edge-disjoint if they share no step
+in the cyclic list.
 
-\subsection{A test invariant under splitting vertices}
+\begin{proof}[Proof of Lemma~\ref{lem:walk}]
+We induct on $m$. Every odd closed walk contains an odd cycle, so
+$m\ge g$. Mark the positions adjacent to a given vertex $u$.
+Each odd gap between successive marks has length at least $g-2$,
+by closing it through $u$. In particular, for $m=g$ there are at
+most two marks for each $u$ and all weights may be one.
 
-Fix a nonbipartite graph $F$ and positive edge prices $d$. For a
-probability law on its simple odd cycles let $u_{ij}$ be the probability
-that the cycle contains $ij$. Define the symmetric matrix $W$ by
+\paragraph{Shortening a walk.}
+For two distinct positions with a common neighbor, consider the
+even arc joining them. Write $2h$ for the maximum length of such
+an arc. Positions two steps apart show $h\ge1$. Replacing an arc
+of length $2h$ by two steps through its common neighbor gives an
+odd closed walk $W'$ of length
 \[
- W_{ij}=u_{ij}/\sqrt{d_{ij}}\quad(ij\in E(F)),\qquad W_{ij}=0
- \quad\text{otherwise}.
+ m'=m-2h+2=g+2b,\qquad b\ge0.
 \]
-Let $R(F,d)$ be the minimum of the largest eigenvalue $\lambda(W)$
-over these cycle laws. We impose no upper bound on the individual
-loads beyond membership in this convex hull. For
-$d_{ij}=x_i x_j/B_x$, the unit vector with entries $\sqrt{x_i}$
-gives the Rayleigh quotient
-\begin{equation}\label{eq:rayleigh}
- 2S\sqrt{B_x}\le\lambda(W),\qquad S=\sum_{ij\in E(F)}u_{ij}\ge g .
+In particular $m\ge2h+3$. Each vertex marks at most $h+1$
+positions. Indeed, order the positions by steps of two modulo $m$.
+The circular distance of two marks in this order is at most $h$.
+Fix a mark at zero. Of the remaining possible positions
+$\pm1,\ldots,\pm h$, at most one in each pair $i,-(h+1-i)$,
+$1\le i\le h$, can be marked. These two are at distance $h+1$.
+
+Uniform weights $\sqrt{2/(h+1)}$ therefore give
+\begin{equation}\label{eq:uniformwalk}
+ Y^2=\frac{2m^2}{h+1}.
 \end{equation}
-In particular $R(F,d)\le2$ suffices for the conjecture at $x$.
-One can also use the weaker test $\lambda(W)\le2S/g$ on a particular law.
-
-\begin{proposition}\label{prop:splitmatrix}
-Replace each vertex $i$ by independent copies with proportions
-$\alpha_{ia}>0$, $\sum_a\alpha_{ia}=1$. Give the new edge between
-copies $ia,jb$ price $\alpha_{ia}\alpha_{jb}d_{ij}$.
-Then $R$ is unchanged.
-\end{proposition}
-\begin{proof}
-Let $U$ have one column per original vertex, with entries
-$U_{ia,i}=\sqrt{\alpha_{ia}}$ and zeros elsewhere. Its columns are
-orthonormal. Lift a cycle by choosing one copy independently at
-each vertex with the prescribed probabilities. The new matrix is
-$UWU^{\mathsf T}$, with the same largest eigenvalue.
-
-Conversely take any cycle law upstairs with matrix $W'$. In
-$U^{\mathsf T}W'U$ the numerator at entry $ij$ is the expected
-number of traversals of $ij$ by the projected odd closed walk, and
-the denominator is $\sqrt{d_{ij}}$. Select a simple odd cycle in
-each such walk. Its matrix is entrywise at most the compression.
-The largest eigenvalue of a nonnegative symmetric matrix is
-monotone under this order, since one may take absolute values in
-the Rayleigh quotient. Compression cannot increase the maximum
-quotient. This proves the reverse inequality.
-\end{proof}
-
-For a balanced $g$-cycle with prices one the test gives $R=2$.
-Proposition~\ref{prop:splitmatrix} therefore recovers equality for
-the split vertex in Proposition~\ref{prop:split}, as well as for
-arbitrary proportions within every part of a balanced blow-up.
-In the latter case $B_x$ is preserved by merging the copies.
-
-\subsection{The fractional odd-cycle packing bound}
-
-For a graph with vertex weights $x_i>0$ summing to one let $P_x$
-be the maximum total flow on simple odd cycles with capacities
-$x_i x_j$. Equivalently this is the minimum of
-$\sum_{ij}x_i x_j l_{ij}$ over nonnegative lengths summing to at
-least one on every odd cycle. In particular $P_x\le B_x$.
-
-\begin{theorem}\label{thm:fractional}
-Suppose $F$ has odd girth at least an odd $g\ge5$. Let $r$ be an
-even integer with $2\le r\le g-2$, and suppose there is no even
-cycle of length less than $r+2$. If $g\le4r$, then
-\[
- P_x\le 1/g^2 .
-\]
-Equality holds exactly when $F$ is a blow-up of $C_g$ and the
-parts all have weight $1/g$. In particular the fractional bound
-holds for $g=5,7$ without any restriction on even cycles, and for
-$g=9,11,13,15$ if there is no four-cycle.
-\end{theorem}
-
-\begin{proof}
-Assume $P_x>0$. Normalize an optimal packing to a probability
-distribution. Put $r_i=\Pr(i\in C)$ and $S=\EE |C|$. Then
-$\sum_{j\sim i}u_{ij}=2r_i$ and $u_{ij}\le x_i x_j/P_x$.
-We first show that for every vertex $i$ and every odd cycle $C$,
-\begin{equation}\label{eq:gaps}
- |N(i)\cap V(C)|\le 2+(|C|-g)/r .
+For a second bound take feasible weights of sum $Y'$ on $W'$.
+Keep their values on the unchanged positions, discarding the
+inserted position. Their sum $A$ is at least $Y'-1$. On the
+$2h-1$ omitted positions of $W$, when $h\ge2$, use weights
+$\sqrt{2/h}$ of sum $B$. This second vector is feasible on its
+own since no two consecutive positions have a common neighbor.
+Extend both vectors by zero, multiply them respectively by
+$A/\sqrt{A^2+B^2}$ and $B/\sqrt{A^2+B^2}$, and add. The supports
+are disjoint and the squared coefficients sum to one. Thus the
+result is feasible and
+\begin{equation}\label{eq:combine}
+ Y^2=A^2+B^2\ge (Y'-1)^2+2(2h-1)^2/h .
 \end{equation}
-If there are at least two neighbors, mark them on $C$. At least
-one gap between successive marks has odd length. An odd gap has
-length at least $g-2$ by closing through $i$. If $i\in C$ the
-unique gap containing $i$ in its interior has length two and is
-even. Every other even gap has length at least $r$, by closing
-through $i$ to obtain a simple even cycle. Further odd gaps have
-length at least $g-2\ge r$. Allowing one gap of length two and
-summing gives \eqref{eq:gaps}.
+The induction hypothesis gives $Y'\ge g$ when $h\ge2$.
+The last term in \eqref{eq:combine} is $8h-8+2/h$, which is
+at least $2g$ for $h\ge7$ and also for $h=6$ when $g\le19$.
+For $h=6,g=21$, on the eleven omitted positions give weight
+$57/100$ to the six odd positions and $63/100$ to the five even
+ones. A vertex cannot mark both parities, since this would make
+an odd closed walk of length at most eleven. Both
+$6(57/100)^2$ and $5(63/100)^2$ are at most two, while the new
+sum $B=657/100$ gives $B^2>42$. The same combination works.
 
-Take $d_{ij}=x_i x_j/P_x$ in the matrix definition, so that
-$W_{ij}\le\sqrt{u_{ij}}$. For $z_i=\sqrt{r_i}$ we have
+\paragraph{The cases left by the two estimates.}
+For $h=1$ use \eqref{eq:uniformwalk}. For $2\le h\le5$ the table
+lists the values of $b$ for which both
 \[
- (Wz)_i\le\sum_{j\sim i}\sqrt{u_{ij}r_j}
- \le \sqrt{2r_i\sum_{j\sim i}r_j}
- \le \sqrt{4+2(S-g)/r}\ z_i ,
+ 2(g+2h-2+2b)^2<(h+1)(g^2+1),\qquad (2h-1)^2<gh
 \]
-by Cauchy--Schwarz and the expectation of \eqref{eq:gaps}.
-We will also use the weighted bound
-\begin{equation}\label{eq:weightedgaps}
- 2S^2 P_x\le\sum_i x_i\sum_{j\sim i}r_j
- =\EE\sum_i x_i |N(i)\cap V(C)|.
+hold. These are exactly the cases where the preceding estimates
+alone do not give $Y^2\ge g^2+1$. Substitution for $0\le b\le4$
+suffices by monotonicity, since no entry contains $4$.
+\[
+\begin{array}{c|cccc}
+ g\backslash h&2&3&4&5\\ \hline
+ 5,7&-&-&-&-\\
+ 9&0&-&-&-\\
+ 11&0&0&-&-\\
+ 13&0&0&0&-\\
+ 15&0&0,1&0,1&-\\
+ 17&0&0,1&0,1&0,1,2\\
+ 19&0,1&0,1&0,1,2&0,1,2\\
+ 21&0,1&0,1,2&0,1,2,3&0,1,2,3
+\end{array}
+\]
+For $b>0$ we need a lower bound on the weight sum of a walk
+of length $g+2$, $g+4$ or $g+6$. For $b=0$ we select $g$
+positions using distances along the walk.
+
+\paragraph{Walks of length $g+2$ for $g\ge9$.}
+There are at most three marks for each vertex. Three must occupy
+alternate positions on a four-edge arc, by the odd gap bound.
+Two such arcs cannot be edge-disjoint in the cyclic list of steps.
+Replacing both by two-step walks would save four steps. Thus the
+starts of all these arcs lie within three steps of one another.
+They are contained in four consecutive positions, since $m>9$
+(fix one start and compare the furthest starts on either side).
+Index the starts in $[0,3]$ after rotation. Their arcs may
+occupy eight positions, but it suffices to reduce the weights on
+the middle four, $2,3,4,5$, to $1/\sqrt2$. Each triple of marks
+$i,i+2,i+4$ has two positions there and hence squared weight at
+most $1+2(1/2)=2$. This gives
+\begin{equation}\label{eq:plus2}
+ Y\ge g+2-4(1-1/\sqrt2)>g+7/10 .
 \end{equation}
-Indeed, for $y_i=\sqrt{x_i}$, apply
-$2y_i y_j\le x_i z_j/z_i+x_j z_i/z_j$ on each edge of positive
-load. The preceding calculation gives
-\[
- 2S\sqrt{P_x}=y^{\mathsf T}Wy
- \le\sum_{i:z_i>0}x_i (Wz)_i/z_i
- \le\sum_i x_i\sqrt{2\sum_{j\sim i}r_j}.
-\]
-Square and use Cauchy--Schwarz to get \eqref{eq:weightedgaps}.
 
-Rows with $z_i=0$ vanish. On the remaining rows, scaling by the
-positive diagonal with entries $z_i$ bounds the eigenvalue by the
-maximum row sum of the scaled matrix. By the Rayleigh quotient
-as in \eqref{eq:rayleigh}, now with $P_x$ in place of $B_x$,
-\[
- 4S^2 P_x\le\lambda(W)^2\le4+2(S-g)/r .
-\]
-The desired bound follows from
-\[
- 2r(S^2-g^2)-g^2(S-g)=(S-g)\big(2r(S-g)+g(4r-g)\big)\ge0.
-\]
+\paragraph{Walks of length $g+4$ for $g\ge17$.}
+Any set of at least three marks lies on alternate positions of
+a four- or six-edge arc joining its outermost marks. Indeed only
+one gap can be odd, since three odd gaps would require at least
+$3(g-2)$ steps. There are at most four marks, and four require a
+six-edge arc.
 
-If $P_x=g^{-2}$, then $S=g$ and all inequalities above are tight.
-The positive vector $\sqrt x$ attains the maximum Rayleigh quotient
-and is an eigenvector with eigenvalue two. Hence no row vanishes,
-and $Wz\le2z$ is an equality in every row by taking its inner
-product with $\sqrt x$. Thus each vertex has exactly two neighbors
-on every cycle of positive flow, by \eqref{eq:gaps} and $S=g$.
+If only four-edge arcs occur, there cannot be three edge-disjoint
+ones. A maximal edge-disjoint family therefore has at most two.
+Every other arc meets a member in an edge, so the union uses at
+most $2(4+3+3)=20$ edges. As $m\ge21$, cut at an unused edge.
+In the resulting line take the first start, group all starts
+within three steps to its right with it, and repeat. The first
+arcs of the groups are edge-disjoint, so at most two groups occur.
+Weighting at most sixteen positions by $\sqrt{2/3}$ and the
+others by one gives $Y\ge g+4-16(1-\sqrt{2/3})>g+7/10$.
 
-Fix one such $g$-cycle $(c_i)$ with cyclic indices. Each pair of
-neighbors on it has the form $c_{i-1},c_{i+1}$ by the gap argument.
-Assign the vertex to part $i$. Across an edge between parts $i,j$,
-the cycle indices of any two selected neighbors, one at each end,
-differ by $\pm1$ or $\pm3$ modulo $g$. Indeed the three-edge walk
-between them together with the even arc of the cycle has length at
-least $g$. Applying this to $i-j$ and $i-j\pm2$ forces
-$i-j=\pm1$. The graph therefore maps to $C_g$. With part weights
-$w_i$,
-\[
- g^{-2}=P_x\le B_x\le\min_i w_i w_{i+1}\le g^{-2}.
-\]
-The geometric mean argument gives equal weights, and a missing
-edge would give a strict improvement since all $x_i$ are positive.
-Conversely, sample one vertex independently per part with conditional
-probabilities $g x_i$. Putting total flow $1/g^2$ on the resulting
-cycles respects every capacity.
-\end{proof}
-
-\subsection{When the fractional bound gives a cut}
-
-A signed graph is weakly bipartite if the cover polyhedron for its
-inconsistent cycles is integral. By Guenin's
-theorem~\cite{guenin2001characterization}, this is equivalent to
-excluding the all-odd $K_5$ as a signed minor. Here one may switch
-parities along cuts, delete edges and vertices, and contract
-parity-zero edges. In particular excluding $K_5$ as an ordinary
-minor suffices for any signing.
-
-\begin{corollary}\label{cor:integral}
-Under the hypotheses of Theorem~\ref{thm:fractional}, suppose $F$
-with all parities one has no odd $K_5$ signed minor. Then every
-blow-up of $F$ satisfies \eqref{eq:target}, with equality precisely
-for balanced blow-ups of $C_g$.
-\end{corollary}
-\begin{proof}
-Integrality gives $P_x=B_x$, since the support of any integral
-cover meets every odd cycle and the monochromatic edges of a
-coloring form such a cover. Apply Theorem~\ref{thm:fractional}
-with weights proportional to part sizes.
-\end{proof}
-
-\paragraph{A strict gap at odd girths five and seven.}
-Start with $K_5$. Keep two incident edges at length one for $g=5$,
-or just one for $g=7$, and replace every other edge by a path of
-length three. The shortest subdivided triangle has length $g$, and
-cycles through all five original vertices are longer. Let $N$ be the
-order of the subdivision and use uniform vertex weights. Then
-\[
- N^2P_x=10/3,\qquad N^2B_x=4 .
-\]
-Indeed, after scaling by $N^2$, sending $1/3$ around each subdivided
-triangle saturates all paths. Each odd cycle uses at least three of
-the ten paths, so this is optimal. All paths impose opposite colors
-at their ends, and a best cut of $K_5$ has six edges. Thus even at
-these two girths, one cannot simply replace $B_x$ by $P_x$.
-
-\subsection{Extending a cut from most of the vertices}
-
-Even without integrality, a sufficiently large packing forces the
-desired cut. We first prove a statement independent of the packing.
-Write $x(U)=\sum_{v\in U}x_v$.
-
-\begin{theorem}\label{thm:extend}
-Let $F$ have odd girth at least an odd $g\ge5$. If $F-Z$ admits a
-homomorphism to $C_g$ for some $Z$ with $x(Z)\le1/(64g^5)$, then
-$B_x\le g^{-2}$. Equality holds precisely for blow-ups of $C_g$
-whose parts all have weight $1/g$.
-\end{theorem}
-\begin{proof}
-Suppose $B_x\ge g^{-2}$ and put $\epsilon=x(Z)$. Let $A_i$ be the
-fibers of the homomorphism, $a_i=x(A_i)$, with indices modulo $g$.
-Write $e_i$ for the total edge weight between $A_i$ and $A_{i+1}$.
-Deleting these edges and all edges incident to $Z$ gives
-$e_i\ge g^{-2}-\epsilon>0$. Define
-\[
- D_i=1-\frac{e_i}{a_i a_{i+1}},\qquad D=\sum_i D_i.
-\]
-A sample of one vertex independently per part, with probabilities
-proportional to $x$, fails to form a cycle with probability at most $D$.
-Moreover
-\[
- (1-g^2\epsilon)^g\le\prod_i(g^2 e_i)
- =\Big(\prod_i ga_i\Big)^2\prod_i(1-D_i)\le e^{-D}.
-\]
-Thus $D\le2g^3\epsilon<1/4$, using $-\log(1-t)\le2t$ for
-$0\le t\le1/2$. Also $\prod_i ga_i\ge(1-g^2\epsilon)^{g/2}>9/10$.
-This implies $1/2<ga_i<2$, and the same bounds hold for the weights
-$w_i$ after assigning the vertices of $Z$ to arbitrary parts.
-Indeed the product can only increase, and for any entry $t$ of
-either list of scaled weights the product is at most $t e^{1-t}$
-by $\log u\le u-1$ on the other entries.
-
-\paragraph{Assigning the remaining vertices.}
-For $v\in Z$ put $p_i(v)=x(N(v)\cap A_i)/a_i$. If $i,j$ are distinct
-and do not differ by $\pm2$, then $p_i(v)p_j(v)\le D$. Otherwise
-some sampled cycle would have neighbors of $v$ in both positions,
-contrary to the gap argument on a $g$-cycle. Thus the indices with
-$p_i(v)>\sqrt D$ lie in some pair $\{k-1,k+1\}$, since the graph of
-steps of size two is itself a $g$-cycle. Assign $v$ to part $k$,
-choosing either possible center for one index and any center for none.
-
-Call $v$ strong if both $p_{k-1}(v)$ and $p_{k+1}(v)$ exceed $1/2$.
-Let $h$ be the weight of the other vertices in $Z$. A strong vertex
-has $p_j(v)\le2D$ outside the designated pair, since $j$ is
-incompatible with at least one of its two indices. Two adjacent
-strong vertices must have consecutive labels. Indeed, for any
-choice of one designated index at each end, the probability that the
-two sampled representatives are neighbors of their respective ends
-is greater than $1/4$ if the indices differ. Since $D<1/4$, some
-such sample forms a cycle. Equal indices would give a common
-neighbor and hence a triangle. The three-edge walk argument from
-Theorem~\ref{thm:fractional} now applies to all four choices and
-forces consecutive labels. Consequently, deleting all edges that
-violate the labeling costs at most
-\begin{equation}\label{eq:repair}
- 2\epsilon D+h\sqrt D+\epsilon h .
+If a six-edge arc occurs, every other arc meets it in an edge,
+since disjoint replacements would save at least six steps. Two
+six-edge arcs have starts at distance at most four. A displacement
+of five would let us replace their union of eleven steps by five,
+using both shortcuts and one backward step in their overlap.
+Unwrap with the earliest six-edge start at zero and the latest
+at $w\le4$, possible since $m>12$. The six-edge arcs occupy at
+most $7+w\le11$ positions. Every four-edge arc must meet both
+extreme arcs in an edge, so its start belongs to $[w-3,5]$.
+Thus at most $7+w$ positions lie on the six-edge arcs, and
+outside their union there are at most $2(3-w)_+$ further covered
+positions. Use $1/\sqrt2$ on the six-edge arcs, $\sqrt{2/3}$ on
+the remaining covered positions, and one elsewhere. This gives
+\begin{equation}\label{eq:plus4}
+ Y\ge g+4-(7+w)(1-1/\sqrt2)-2(3-w)_+(1-\sqrt{2/3})>g+7/10 .
 \end{equation}
-The terms count edges from strong and other vertices to the old
-parts, and edges inside $Z$ incident to a vertex that is not strong.
+The last inequality follows by checking $w=0,3,4$, since the
+bound is piecewise linear in $w$.
 
-\paragraph{Savings on consecutive pairs.}
-Let $D'_i$ be the missing fraction between the enlarged parts,
-defined as for $D_i$ with $w$ replacing $a$. Since
-$w_i/a_i\le1+2g\epsilon<\sqrt2$, the old missing edges contribute
-at least $D/2$ to $\sum_i D'_i$. Each vertex $v$ counted in $h$,
-assigned to $k$, misses at least half of one old neighboring part
-$A_j$. This contributes at least $x_v a_j/(2w_k w_j)\ge gx_v/8$.
-These missing pairs are distinct, so $\sum_i D'_i\ge K=D/2+gh/8$.
-After the deletions in \eqref{eq:repair}, a cheapest consecutive
-pair costs at most
+\paragraph{Walks of length $g+6$ for $g=21$.}
+Here $m=27$. As before, each set of at least three marks lies
+on alternate positions of an arc of length four, six or eight
+with a two-step replacement. Start with weight one and lower the
+weight throughout such an arc to at most $\sqrt{2/3}$, $1/\sqrt2$
+or $\sqrt{2/5}$, respectively, taking the lowest applicable value.
+These weights are feasible. With one adjustment below we show
+that the total reduction is less than $11/2$, so $Y>g+1/2$. The three reductions per position are
+bounded above by $184,293,368$ thousandths, respectively.
+
+If there are only four-edge arcs, the loss is at most
+$27(184/1000)$. If the longest arcs have six edges, any two of
+these meet in an edge, so their starts lie in $[0,5]$ after a
+rotation. Together they occupy at most twelve positions. All
+four-edge arcs meeting the first six-edge arc are in $[-3,9]$.
+Their union with the six-edge arcs is contained in $[-3,11]$.
+The other four-edge arcs are disjoint from the first six-edge
+arc and hence pairwise meet in an edge, since otherwise we
+could save eight steps. For this last group use the middle four
+positions as in \eqref{eq:plus2} instead of reducing weights
+throughout its arcs. As always take the lowest applicable weight.
+The loss is at most $(12\cdot293+3\cdot184+4\cdot293)/1000$.
+
+Finally suppose an eight-edge arc occurs. Every other arc meets
+it in an edge. If an arc overlaps it in $c$ steps and extends
+$d$ steps past one end, then $c+d\le8$ and $d\le c+2$. Indeed
+using both shortcuts with $c$ backward steps would otherwise
+save more than six steps. It follows that $d\le5$ and, for
+arcs of length at most six, $d\le4$. The eight-edge arcs
+therefore have starts in $[0,w]$ with both extremes attained
+and $w\le5$. They cover $9+w$ positions. The shorter arcs
+meet both extremes and add at most $2(4-w)_+$ positions.
+For $w=0$ they add at most seven, since extending by four
+on both sides requires two disjoint six-edge arcs.
+The loss in thousandths is at most
 \[
- \Big(\prod_i w_iw_{i+1}(1-D'_i)\Big)^{1/g}
- \le g^{-2}e^{-K/g}\le g^{-2}-\frac{D}{4g^3}-\frac{h}{16g^2},
+ 368(9+w)+293\min\{7,2(4-w)_+\}\le5438.
 \]
-where $0\le K/g\le1$. Finally $h\sqrt D\le D/(8g^3)+2g^3h^2$.
-Hence \eqref{eq:repair} is at most
-\[
- \left(2\epsilon+\frac{1}{8g^3}\right)D+(2g^3+1)\epsilon h .
-\]
-Both coefficients are strictly smaller than the corresponding
-savings for $\epsilon\le1/(64g^5)$. Thus $D=h=0$ and the extended
-labeling is a homomorphism. Equality forces equal part weights
-and all consecutive pairs complete, as before. The converse follows
-by the weighted cycle calculation.
+This finishes the $g+6$ estimate.
+
+\paragraph{Using the shorter walks.}
+For $b=1,2$ and $h\ge3$ in the table, the preceding estimates
+for $g+2$ and $g+4$ give $Y'\ge g+7/10$. In \eqref{eq:combine}
+this gives $Y^2\ge(g-3/10)^2+50/3>g^2+1$. When $b=1,h=2$
+and $g\in\{19,21\}$, we apply the $g+4$ estimate to $W$ itself.
+For $b=3$ we have $h\ge4$ and $g=21$. Applying the $g+6$
+estimate to $W'$ gives $Y^2\ge(g-1/2)^2+49/2>g^2+1$.
+
+\paragraph{A shortcut directly to length $g$.}
+In all remaining cases $b=0$ and $g-2\ge2h+2$. Fix a maximum
+arc $I$ of length $2h$ with a two-step replacement. Every other
+even arc of length at least four with such a replacement meets
+$I$ in an edge, or both savings could be taken. The complementary
+arc has length $g-2>2h$. An arc extending beyond one end of $I$
+uses $c$ steps of $I$ and $d$ steps outside it, with $c+d\le2h$.
+We have $d\le c+2$. Otherwise we could traverse the union in
+$2+c+2$ steps, taking the two shortcuts with $c$ backward steps
+between them. This would save more than $2h-2$ steps, producing
+an odd closed walk shorter than $g$. Thus $d\le h+1$.
+
+Cut the cyclic list at a position on the complementary arc at
+least $h+1$ steps from either end. It lies in the interior of
+none of the arcs just considered. On the line of positions
+$0,\ldots,m$ keep the unit steps and add an edge of length two
+between any two positions of the same parity whose vertices have
+a common neighbor. Let $f(i)$ be distance from zero in this
+auxiliary graph. All paths from zero to $i$ have length congruent
+to $i$ modulo two and give walks of that length in $F$.
+Hence $f(m)\ge g$, with equality by the shortcut on $I$.
+Successive values differ by one. Select the first occurrence of
+each level $0,\ldots,g-1$ and give just these $g$ positions
+weight one.
+
+For any vertex with at least three marks there is exactly one
+odd gap, since $m<3(g-2)$. The complementary even arc has length
+at least four and is not cut in its interior. The marks on this
+arc have the same parity on the line, and their levels are
+pairwise within two. They occupy at most two distinct levels.
+If a mark at the cut is represented by $m$ instead of zero,
+its level $g$ is still distinct from the levels of all other
+selected positions. Thus at most two selected positions are
+marked in every case. This proves \eqref{eq:walkweights} and
+completes the induction.
 \end{proof}
 
-\begin{corollary}\label{cor:nearpack}
-Under the hypotheses of Theorem~\ref{thm:fractional}, if
-$g^2P_x\ge 1-1/(256g^5)$, then $B_x\le g^{-2}$, with equality
-precisely for balanced weighted blow-ups of $C_g$.
-\end{corollary}
-\begin{proof}
-Set $\delta=1-g^2P_x$ and $s=S-g$. For a cycle from the normalized
-packing, let
-\[
- L(C)=\sum_i x_i\big(2+(|C|-g)/r-|N(i)\cap V(C)|\big)\ge0.
-\]
-By \eqref{eq:weightedgaps},
-\[
- 0\le\EE L(C)\le 2+s/r-2S^2P_x
- \le 2\delta-\left(\frac{4(1-\delta)}g-\frac1r\right)s
- \le 2\delta-\frac{s}{2gr}.
-\]
-Here $4r-g\ge1$ by parity and $4r\delta\le1/2$. Thus
-$s\le4gr\delta\le1$. Longer odd cycles have length at least $g+2$,
-so the probability of a $g$-cycle is at least $1/2$. Some such
-cycle has $L(C)\le4\delta$. The vertices with fewer than two
-neighbors on it have total weight at most $4\delta\le1/(64g^5)$.
-The other vertices map to $C_g$ by the two-neighbor labeling in
-Theorem~\ref{thm:fractional}. Apply Theorem~\ref{thm:extend}.
-\end{proof}
+\section*{Verification}
 
-Thus for $g=5,7$ any counterexample must contain an odd $K_5$
-signed minor and satisfy
-\[
- g^2P_x<1-\frac{1}{256g^5}<1<g^2 B_x.
-\]
-It remains to control the integral cost when the packing is
-farther from the fractional optimum.
+The proof of Theorem~\ref{thm:power} uses the integer certificate
+in Appendix~\ref{sec:integer}. To reproduce it, run
+\texttt{python3 check\_four\_points.py}. The supplementary tests
+are independent of the proofs. One tests the signed packing
+inequality on five vertices (\texttt{check\_square\_packing.py}).
+The other tests the short-walk loss bounds in
+Appendix~\ref{sec:walkproof} (\texttt{check\_walk\_cover.py}).
 
-\section*{Verification and supplementary material}
-Section~\ref{sec:integer} uses a finite computation in the proof.
-Run \texttt{python3 check\_four\_points.py} to reproduce it with
-integer arithmetic. The separate test
-\texttt{check\_square\_packing.py} checks the packing inequality on
-five-vertex signed graphs with two prescribed capacity vectors.
-The proof does not rely on this test.
-
-The accompanying Lean~4 files verify selected inequalities.
-In \texttt{ChapterTwo.PowerCut} these include the bounds
-\eqref{eq:cap}, the summation leading to \eqref{eq:outside} given
-the bounds on individual cycles, and the last two cases of the
-rounding proof. The module \texttt{ChapterTwo.FourPoints} checks the
-counting and averaging in Lemma~\ref{lem:four} given the geometric
-incidence conditions, and proves \eqref{eq:paircap}. The module
-\texttt{ChapterTwo.CycleEntropy} covers
-the logarithmic path estimates, the entropy calculation given the
-visit and load bounds, the implication from the entropy inequality
-to the weighted cut bound, the short-path loss and the scalar entropy
-calculation in Proposition~\ref{prop:split}.
-The file \texttt{ChapterTwo.EndpointBudget} verifies
-\eqref{eq:budget}, the local product inequality for even paths, the
-scalar gain at length twelve, the last scalar implication of
-Theorem~\ref{thm:fractional}, the comparison of \eqref{eq:repair}
-with the savings in Theorem~\ref{thm:extend}, and the bound on the
-mean excess length in Corollary~\ref{cor:nearpack}.
-The graph constructions, metric
-arguments, stability proof and spectral estimates are hand proofs.
-The integer computation is independent of Lean.
+The Lean~4 files verify selected inequalities. In
+\texttt{ChapterTwo}, the modules \texttt{PowerCut} and
+\texttt{FourPoints} check the boundary estimates in
+Appendix~\ref{sec:power}, including the averaging argument in
+Lemma~\ref{lem:four} under its incidence conditions.
+\texttt{CycleEntropy} checks the entropy estimates used in
+Section~\ref{sec:stability}. \texttt{EndpointBudget} checks
+\eqref{eq:budget}, the local product bound for even paths, the
+gain at length twelve and the comparison of \eqref{eq:repair}
+with the savings in Theorem~\ref{thm:extend}(i).
+\texttt{WalkCover} checks the scalar inequalities and case table
+of Lemma~\ref{lem:walk}, the loss estimates given the arc counts
+and the final comparisons for Theorem~\ref{thm:extend}(ii) and
+Corollary~\ref{cor:walkgap} for $g\ge7$. The graph constructions,
+metric arguments, arc counts and stability argument are proved
+in the text. The integer certificate is independent of Lean.
 
 \bibliographystyle{plain}
 \bibliography{references}
