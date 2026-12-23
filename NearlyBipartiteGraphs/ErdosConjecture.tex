@@ -31,12 +31,15 @@ $g$, for odd $g\ge5$, can be made bipartite by deleting at most
 $n^2/g^2$ edges. We prove the bound for graphs that map to a
 subdivision of odd girth at least $g$ with each edge replaced by
 a path of length at least twelve. Equality holds precisely for
-balanced blow-ups of the $g$-cycle. For $5\le g\le21$ we also prove
-the fractional bound for all graphs of odd girth at least $g$
-by constructing a cover from reciprocal degrees. This gives the
-edge-deletion bound when the cover polyhedron is integral and,
-for $7\le g\le21$, whenever the fractional packing with unit
-capacities has value at least $n^2/(g^2+1/3)$.
+balanced blow-ups of the $g$-cycle. For every odd $g\ge5$ we prove
+the sharp fractional bound for all graphs of odd girth at least
+$g$, using a cover defined by reciprocal degrees. This proves the
+edge-deletion bound for graphs with no odd $K_5$ signed minor.
+Writing $p$ for the maximum fractional packing value with unit
+edge capacities divided by $n^2/g^2$, we prove the edge-deletion
+bound when $p\le1/29$ and, for $g\ge7$, when $p\ge1-1/(20g)$.
+The small-packing result follows from a logarithmic bound on the
+ratio of the integral and fractional costs.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -132,12 +135,7 @@ Conversely, deleting an integral cover leaves a bipartite graph, so
 the minimum integral cover cost is $B_x$.
 
 \begin{theorem}\label{thm:degrees}
-Suppose $F$ has odd girth at least an odd $g\ge5$. Assume either
-\begin{enumerate}
-\item[(i)] $g\le21$, or
-\item[(ii)] for some even $r$ with $2\le r\le g-2$ and $g\le4r$,
-$F$ has no even cycle of length less than $r+2$.
-\end{enumerate}
+Suppose $F$ has odd girth at least an odd $g\ge5$.
 For every positive vertex weight vector $x$ of sum one, set
 $d_v=\sum_{w\sim v}x_w$. The lengths
 \begin{equation}\label{eq:length}
@@ -145,7 +143,7 @@ $d_v=\sum_{w\sim v}x_w$. The lengths
  \qquad(vw\in E(F))
 \end{equation}
 form a fractional cover of the odd cycles. On every odd cycle
-longer than $g$ the lengths sum to at least $1+1/g^2$.
+longer than $g$ the lengths sum to at least $(1+1/(25g))^2$.
 Consequently $P_x\le g^{-2}$, with equality precisely for
 blow-ups of $C_g$ whose parts have weight $1/g$ each.
 \end{theorem}
@@ -153,6 +151,9 @@ blow-ups of $C_g$ whose parts have weight $1/g$ each.
 For $x_v=1/n$, multiplying $P_x$ by $n^2$ gives the packing value
 with unit edge capacities. Thus Theorem~\ref{thm:degrees} gives
 the conjectured bound for the fractional problem.
+For $p=g^2P_x>0$, Theorem~\ref{thm:round} gives
+$B_x/P_x\le15+4\log(1/p)$. We also show that this dependence on
+$p$ is optimal up to a constant factor as $p\to0$.
 
 \paragraph{Relation to known bounds.}
 Koml\'os~\cite{komlos1997covering} proved an upper bound of order
@@ -438,7 +439,7 @@ total cost of \eqref{eq:length} is
 To prove feasibility in \eqref{eq:lp} and the claimed surplus on
 longer cycles, it suffices to prove that every odd cycle $C$ satisfies
 \begin{equation}\label{eq:toll}
- 2\sum_{v\in C}\frac1{d_v}\ge g^2+\one_{\{|C|>g\}}.
+ 2\sum_{v\in C}\frac1{d_v}\ge \big(g+\tfrac1{25}\one_{\{|C|>g\}}\big)^2.
 \end{equation}
 
 \subsection{Neighbors on a cycle}\label{sec:neighbors}
@@ -463,64 +464,107 @@ Closing it with the even arc of $C$ shows that the two indices
 differ by $\pm1$ or $\pm3$ modulo $g$. Applying this restriction
 to $i-j$ and $i-j\pm2$ forces $i-j=\pm1$.
 
-Under hypothesis~(ii) of Theorem~\ref{thm:degrees} we can also
-handle longer cycles by counting gaps. With at least two marks,
-one gap is odd. If $u$ lies on the cycle, the gap through $u$
-has length two. Every other even gap has length at least $r$,
-since closing it through $u$ gives a simple even cycle. Further
-odd gaps have length at least $g-2\ge r$. Thus for $s=|C|-g$,
-\[
- |N(u)\cap V(C)|\le 2+s/r,\qquad \sum_{v\in C}d_v\le2+s/r .
-\]
-When $s\ge2$, Cauchy--Schwarz yields
-\[
- 2\sum_{v\in C}\frac1{d_v}-g^2
- \ge\frac{2(g+s)^2}{2+s/r}-g^2
- =\frac{s(2s+g(4-g/r))}{2+s/r}
- \ge\frac{2s^2}{2+s/2}>1.
-\]
-This proves \eqref{eq:toll} under~(ii).
+\subsection{Longer cycles}\label{sec:longer}
 
-\subsection{Longer cycles without a restriction on even cycles}
-
-Under hypothesis~(i), a vertex may have many neighbors on a long
-cycle. We assign weights to the positions so that every vertex
-sees at most two units of squared weight. We allow repeated visits
-to a vertex because replacing an arc by two steps through a common
-neighbor can produce a closed walk.
-
-For an odd closed walk $W=(v_i)_{i\in\mathbb Z/m\mathbb Z}$ say that
-$y$ is feasible if
+For an odd cycle $C$ of length $m>g$, number its vertices in cyclic
+order. A vertex of $F$ is said to mark the positions of its neighbors
+on $C$. We need weights on these positions satisfying
 \begin{equation}\label{eq:walkweights}
- 0\le y_i\le1,\qquad \sum_{i:v_i\sim u} y_i^2\le2
- \quad\text{for each vertex }u.
+ 0\le y_i\le1,\qquad \sum_{i:\,v_i\sim u}y_i^2\le2
+ \quad\text{for each }u\in V(F).
 \end{equation}
-Write $Y=\sum_i y_i$. Interchange the order of summation and use
-Cauchy--Schwarz to get
+As $\sum_i y_i^2d_{v_i}\le 2\sum_u x_u=2$, Cauchy--Schwarz gives
 \begin{equation}\label{eq:degreecover}
- \sum_i y_i^2d_{v_i}\le2,\qquad
- Y^2\le 2\sum_{i:y_i>0}\frac1{d_{v_i}} .
+ \Big(\sum_i y_i\Big)^2\le 2\sum_{v\in C}\frac1{d_v}.
 \end{equation}
 
 \begin{lemma}\label{lem:walk}
-If $5\le g\le21$ is odd and $F$ has odd girth at least $g$,
-every odd closed walk admits feasible weights with $Y\ge g$. If $m>g$, they may be
-chosen so that either $Y^2\ge g^2+1$ or exactly $g$ entries are one
-and the rest are zero.
+Every odd cycle of length $m>g$ admits weights satisfying
+\eqref{eq:walkweights} with sum at least $g+1/25$.
 \end{lemma}
+\begin{proof}
+Among arcs of even length whose distinct ends have a common
+neighbor, take a longest one, of length $2h$. We have $h\ge1$.
+The complementary arc has length $L=m-2h$. It is a shortest
+\emph{odd} arc whose ends have a common neighbor, and $L\ge g-2$.
 
-Appendix~\ref{sec:walkproof} proves the lemma by induction on $m$.
-The key step is to combine weights on the shortened walk with
-weights on the positions omitted by the shortcut. The two sets
-of positions are disjoint, so their squared contributions add.
+Each vertex marks at most $h+1$ positions. Indeed, order positions
+by steps of two modulo $m$. Two marks have circular distance at
+most $h$ in this order, by the choice of $2h$. With one mark at
+zero, at most one position of each pair $i,-(h+1-i)$,
+$1\le i\le h$, can be marked. Their circular distance is $h+1$
+since $m\ge2h+3$. If $h=1$, give every position weight one.
+Henceforth $h\ge2$.
+
+\paragraph{Selecting positions on the odd arc.}
+Write $v_0,\ldots,v_L$ along this arc. Let $f(t)$ be the minimum
+length of a walk from $v_0$ to $v_t$ of parity $t$. Consecutive
+values differ by one, by extending a walk with a single edge in
+either direction. We have $f(0)=0$ and $f(L)\ge g-2$, since a
+two-step return through the common neighbor closes an odd walk.
+Select the first occurrence of each level $0,\ldots,g-2$ to form
+a set $S$ of $g-1$ positions.
+
+Every vertex marks at most two positions of $S$. Marks of opposite
+parity on the arc must be its two ends by minimality of $L$,
+and then there is no third mark. For marks of the same parity,
+the two-step walk through their common neighbor shows that their
+levels differ by at most two. These levels also have the same parity, so at most two distinct
+levels can be represented.
+
+\paragraph{Counting pairs across the two arcs.}
+Index the internal positions of the even arc by $j=1,\ldots,2h-1$
+starting at $v_0$. For $0\le t\le L$ let $c_t$ count the indices
+$j$ for which the even arc between the two positions has length
+at most $2h$, capping this count at $h-1$. For fixed $j$ the
+possible $t$ satisfy either
+\[
+ t+j\le2h,\quad t\equiv j\pmod2,\qquad\text{or}\qquad
+ L-t\le j,\quad L-t\equiv j\pmod2 .
+\]
+These two lists have at most $h+1$ entries in total for odd $j$
+and $h+2$ for even $j$. At $t=1$ and $L-1$ all $h$ odd indices
+are possible, so the cap saves at least two. Consequently
+\begin{equation}\label{eq:paircount}
+ \sum_{t\in S} c_t\le h(h+1)+(h-1)(h+2)-2=2h^2+2h-4 .
+\end{equation}
+
+\paragraph{Assigning weights.}
+Give the $2h-1$ internal positions of the even arc weight $z$.
+On the odd arc use $1-\alpha c_t$ for $t\in S$ and zero elsewhere,
+where
+\[
+ z=\frac4{3h},\qquad
+ \alpha=\begin{cases}3/25& h=2,\\1/(2h^2)&h\ge3.\end{cases}
+\]
+These weights lie in $[0,1]$. For $0\le c\le h-1$ we have
+\begin{equation}\label{eq:localweight}
+ (1-\alpha c)^2\le1-\tfrac12 c z^2 .
+\end{equation}
+Indeed $2\alpha-(h-1)\alpha^2\ge8/(9h^2)$ by substitution.
+A vertex marks at most $h$ internal positions of the even arc
+because consecutive positions cannot share a neighbor. As
+$hz^2\le1$, one mark in $S$ causes no problem. If there are
+two marks $t,t'$ in $S$, the number of internal marks is at
+most $h-1$ by the bound on all marks. Each such mark forms an even arc of length at most $2h$ with
+each of $t,t'$, so their number is at most $\min(c_t,c_{t'})$. Adding \eqref{eq:localweight} at the two
+positions proves \eqref{eq:walkweights}.
+
+Finally the sum of the weights exceeds $g$ by at least
+\[
+ (2h-1)z-1-\alpha(2h^2+2h-4)
+ =\begin{cases}
+ 1/25 & h=2,\\
+ (2h-3)(h-2)/(3h^2)& h\ge3 .
+ \end{cases}
+\]
+The second expression is at least $1/9$.
+\end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:degrees}]
-It remains to check \eqref{eq:toll} under~(i) for $|C|>g$.
-Apply Lemma~\ref{lem:walk} to $C$. If $Y^2\ge g^2+1$,
-\eqref{eq:degreecover} suffices. Otherwise $Y=g$ and each omitted
-position adds at least two to the left side of \eqref{eq:toll}
-since $d_v\le1$. This proves feasibility in both cases, so
-\eqref{eq:covercost} gives $P_x\le g^{-2}$.
+For $|C|>g$, Lemma~\ref{lem:walk} and \eqref{eq:degreecover}
+give \eqref{eq:toll}. Together with the $g$-cycle case and
+\eqref{eq:covercost}, this proves $P_x\le g^{-2}$.
 
 If $P_x=g^{-2}$, every cycle in the support of an optimal packing
 must have cover length exactly one. By \eqref{eq:toll} it has length
@@ -547,7 +591,9 @@ the resulting cycles saturates each edge.
 
 Theorem~\ref{thm:degrees} gives a cut if $P_x=B_x$. We also obtain
 a cut when $P_x$ is large, by finding a $g$-cycle on which almost
-all vertices have two neighbors.
+all vertices have two neighbors. For small $P_x$ we bound the
+ratio $B_x/P_x$ by combining a flow in the ordinary graph with
+a cut in the fractional cover metric.
 
 \subsection{Integral covers}
 
@@ -608,17 +654,17 @@ larger exceptional set.
 Let $F$ have odd girth at least an odd $g\ge5$. Suppose one of
 the following holds for a set $Z\subseteq V(F)$.
 \begin{enumerate}
-\item[(i)] $F-Z$ admits a homomorphism to $C_g$ and $x(Z)\le1/(64g^5)$.
+\item[(i)] $F-Z$ admits a homomorphism to $C_g$ and $x(Z)\le1/(32g^3)$.
 \item[(ii)] $g\ge7$ and some $g$-cycle $C$ satisfies
-$Z=\{v:|N(v)\cap V(C)|<2\}$ and $x(Z)\le2/(3g^2)$.
+$Z=\{v:|N(v)\cap V(C)|<2\}$ and $x(Z)\le1/(10g)$.
 \end{enumerate}
 Then $B_x\le g^{-2}$, with equality precisely for blow-ups of
 $C_g$ whose parts have weight $1/g$.
 \end{theorem}
 \begin{proof}
 Assume $B_x\ge g^{-2}$, put $\epsilon=x(Z)$, and denote the
-classes of $F-Z$ by $A_i$ with $a_i=x(A_i)$. We show in each
-case that the labeling extends to a homomorphism on all of $F$.
+classes of $F-Z$ by $A_i$ with $a_i=x(A_i)$. We show that $F$
+admits a homomorphism to $C_g$.
 The weighted form of \eqref{eq:cyclic} then forces equality, all
 part weights equal and all consecutive pairs complete. The
 converse follows by sampling one vertex in each part as in the
@@ -642,15 +688,29 @@ $\prod_i gw_i\le z e^{1-z}$ by $\log u\le u-1$ on the other entries.
 \paragraph{Case (i).}
 Only vertices of $Z$ are unlabeled. Edges incident to $Z$ have
 total weight at most $\epsilon$, so use \eqref{eq:missing} with
-$w_i=a_i$ and $R=\epsilon$. Put $D=\sum_iD_i$. We obtain
-$D\le2g^3\epsilon<1/4$, using $-\log(1-t)\le2t$ for
-$0\le t\le1/2$. Also $\prod_i ga_i\ge(1-g^2\epsilon)^{g/2}>9/10$.
-This implies $1/2<ga_i<2$, and the same bounds hold for the weights
-$w_i$ after assigning the vertices of $Z$ to arbitrary parts.
-Indeed the product can only increase. A sample of one vertex
-independently per old part, with probabilities proportional to
-$x$, fails to form a cycle with probability at most $D$.
+$w_i=a_i$ and $R=\epsilon$. Since $t\le1/(32g)$, we have
+\[
+ D=\sum_i D_i\le -g\log(1-t)\le gt/(1-t)\le5/159,\qquad
+ \prod_i ga_i\ge\sqrt{1-gt}\ge\sqrt{31/32}.
+\]
+Thus $1/2<ga_i<3/2$, and the same bounds hold after assigning
+the vertices of $Z$ to arbitrary parts, since the product can
+only increase. A sample of one vertex independently per old part,
+with probabilities proportional to $x$, fails to form a cycle with
+probability at most $D$.
 
+For $g\ge7$ we reduce to case (ii). The expected weight of vertices
+in $F-Z$ missing at least one of their two neighboring representatives
+is at most $\sum_i(a_i+a_{i+1})D_i\le3D/g$ by a union bound.
+Condition on a successful sample. Some resulting $g$-cycle has
+exceptional weight at most
+\[
+ \epsilon+\frac{3D}{g(1-D)}
+ \le\frac1g\left(\frac1{800}+\frac{15}{154}\right)<\frac1{10g}.
+\]
+The proof of (ii) below is independent of (i).
+
+\paragraph{Case (i) at $g=5$.}
 For $v\in Z$ put $p_i(v)=x(N(v)\cap A_i)/a_i$. If $i,j$ are distinct
 and do not differ by $\pm2$, then $p_i(v)p_j(v)\le D$. Otherwise
 some sampled cycle would have neighbors of $v$ in both positions,
@@ -679,79 +739,101 @@ The terms count edges from strong and other vertices to the old
 parts, and edges inside $Z$ incident to a vertex that is not strong.
 
 Let $D'_i$ be the missing fraction between enlarged parts $i,i+1$. Since
-$w_i/a_i\le1+2g\epsilon<\sqrt2$, the old missing edges contribute
-at least $D/2$ to $\sum_i D'_i$. Each vertex $v$ counted in $h$,
-assigned to $k$, misses at least half of one old neighboring part
-$A_j$. This contributes at least $x_v a_j/(2w_k w_j)\ge gx_v/8$.
-These missing pairs are distinct, so $\sum_i D'_i\ge K=D/2+gh/8$.
-After the deletions in \eqref{eq:repair}, a cheapest consecutive
-pair costs at most
+$w_i/a_i\le1+2g\epsilon\le100/99$, the old missing edges
+contribute at least $0.98D$ to $\sum_i D'_i$. Each vertex $v$
+counted in $h$, assigned to $k$, misses at least half of one old
+neighboring part $A_j$. This contributes at least
+$x_v a_j/(2w_k w_j)\ge 0.33gx_v$. These missing pairs are
+distinct, so $\sum_i D'_i\ge K=0.98D+0.33gh$. After the deletions
+in \eqref{eq:repair}, a cheapest consecutive pair costs at most
 \[
  \Big(\prod_i w_iw_{i+1}(1-D'_i)\Big)^{1/g}
- \le g^{-2}e^{-K/g}\le g^{-2}-\frac{D}{4g^3}-\frac{h}{16g^2},
+ \le g^{-2}e^{-K/g}\le g^{-2}-0.9D/g^3-0.3h/g^2,
 \]
-where $0\le K/g\le1$. Finally $h\sqrt D\le D/(8g^3)+2g^3h^2$.
-Hence \eqref{eq:repair} is at most
-\[
- \left(2\epsilon+\frac{1}{8g^3}\right)D+(2g^3+1)\epsilon h .
-\]
-Both coefficients are strictly smaller than the corresponding
-savings for $\epsilon\le1/(64g^5)$. Thus $D=h=0$ and the extended
-labeling is a homomorphism.
+since $0\le K/g\le1/10$ and $1-e^{-s}\ge s-s^2/2$ for $s\ge0$.
+By $h\sqrt D\le D/160+40h^2$ and $h\le\epsilon\le1/4000$,
+\eqref{eq:repair} is at most $0.00675D+0.01025h$. Both coefficients
+are strictly smaller than the corresponding savings at $g=5$.
+Thus $D=h=0$ and the extended labeling is a homomorphism.
 
 \paragraph{Case (ii).}
 Write $C=(c_i)$ and take the classes $A_i$ of
 Section~\ref{sec:neighbors}, consisting of vertices adjacent to
 $c_{i-1}$ and $c_{i+1}$. In particular $c_i\in A_i$.
 
-For each $v\in Z$, the classes containing its neighbors are
-contained in some pair $A_{i-1},A_{i+1}$. Indeed, if $v$ has
-neighbors in distinct classes $A_p,A_q$, choose the orientation
-of the indices so that the forward distance $d$ from $p$ to $q$
-is odd. There is a four-step walk via $v$ from $c_{p+1}$ to
-$c_{q+1}$, so $d\ge g-4\ge3$. Using $c_{q-1}$ instead gives
-$d-2\ge g-4$. Hence $d=g-2$, and the graph of allowed pairs is
-a cycle. Give $v$ label $i$, breaking ties arbitrarily. All edges
-with at least one end outside $Z$ now have consecutive labels.
+Put $A=\bigcup_i A_i$, let $T$ consist of $A$ and its neighbors,
+and let $U=V(F)\setminus T$, of weight $u$. For each $v\in T\setminus A$,
+the classes containing its neighbors in $A$ are contained in
+some pair $A_{i-1},A_{i+1}$. Indeed, if $v$ has neighbors in
+distinct classes $A_p,A_q$, order them so that the forward
+distance $d$ from $p$ to $q$ is odd. There is a four-step walk
+via $v$ from $c_{p+1}$ to $c_{q+1}$, so $d\ge g-4\ge3$.
+Using $c_{q-1}$ instead gives $d-2\ge g-4$. Hence $d=g-2$,
+and the graph of allowed pairs is a cycle. Give $v$ label $i$,
+breaking ties arbitrarily. All edges meeting $A$ now have
+consecutive labels. Every vertex of $T$ with label $i$ has a
+two-step walk to $c_i$.
 
-For $v\in Z$ with label $i$ define
-\[
- m_v=\sum_{j=i\pm1}\frac{x(A_j\setminus N(v))}{a_j}.
-\]
-For every edge $vu$ with nonconsecutive labels we claim
-$m_v+m_u\ge1$. Order the two labels $i,k$ so the forward
-distance $d$ is even, possibly zero. If $d=0$ or $2$, the
-vertices must have disjoint neighborhoods in $A_{i+1}$ since
-there is no triangle. Otherwise $4\le d\le g-3$. If $v$ has a
-neighbor in $A_{i+1}$ and $u$ one in $A_{k-1}$, there is a
-five-step walk from $c_{i+2}$ to $c_{k-2}$ via $vu$. Closing it
-with $d-4$ steps gives an odd closed walk of length $d+1<g$.
-Thus at least one of those two classes is missed altogether.
-Summing the claim over the nonconsecutive edges gives their cost
-\begin{equation}\label{eq:badcost}
- R\le \epsilon\sum_{v\in Z}x_v m_v,\qquad R\le\epsilon^2/2 .
+Call a vertex of $T\setminus A$ weak if it misses one of its
+two neighboring old classes entirely. Write $h$ for the weight of
+weak vertices, so $h+u\le\epsilon$. Every edge in $T$ with
+nonconsecutive labels has a weak end. To see this, order its
+labels $i,k$ so that the forward distance $d$ is even. For
+$d=0,2$, two ends with neighbors in $A_{i+1}$ give a closed
+walk of length five via $c_i$. Otherwise $4\le d\le g-3$.
+Neighbors in $A_{i+1}$ and $A_{k-1}$ at the respective ends
+give a five-step walk from $c_{i+2}$ to $c_{k-2}$, closing to an
+odd walk of length $d+1<g$.
+
+\paragraph{The $g$ colorings.}
+For each $i$ color $C$ alternately except on $c_ic_{i+1}$ and
+give each vertex in $T$ the color of its label. If a walk of
+length $p$ joins two vertices of $C$, their colors violate the
+parity prescribed by the walk in at most $p$ of these colorings.
+Indeed the arc of parity $p$ between them has length at most $p$,
+since the other arc together with the walk has odd length at least
+$g$. For coincident vertices use the arcs of length zero and $g$.
+Failure occurs exactly when the exceptional edge is on the
+parity-$p$ arc.
+
+In particular each nonconsecutive edge in $T$ is monochromatic
+at most five times, using the two-step walks at its ends. Both ends lie in $T\setminus A$ and at least one is weak, so the
+total cost over all colorings of these edges is at most $5(\epsilon-u)h$. Appendix~\ref{sec:pivots}
+extends the colorings to $U$ with total cost at most $16\epsilon u$
+on edges meeting $U$. With $w_i,e_i$ computed on $T$, the resulting
+costs $e_i+R_i$ satisfy
+\begin{equation}\label{eq:sumerrors}
+ g^{-2}\le e_i+R_i,\qquad
+ \tau=g^2\sum_i R_i\le g^2\epsilon(16u+5h)
+ \le \tfrac85 gu+\tfrac12 gh\le\tfrac4{25}.
 \end{equation}
 
-Use \eqref{eq:missing} on the enlarged classes with
-$t=g^2R\le2/(9g^2)$. Then
-$\prod_j gw_j\ge(1-t)^{g/2}\ge1-1/(9g)\ge62/63$.
-Each $gw_j$ lies between $4/5$ and $6/5$, since the product
-is at most $z e^{1-z}$ for each entry $z$, and this function
-is less than $62/63$ outside that interval. In particular
-$a_j/w_j\ge1-5g\epsilon/4\ge7/8$.
-
-Count just the missing pairs between $Z$ and the old classes.
-Each deficit fraction in $m_v$ contributes that fraction times
-$x_v a_j/(w_iw_j)$ to $\sum_j D_j$, with $i$ the label of $v$.
-Hence
+\paragraph{Savings from missing pairs.}
+As $g^2 e_i\ge1-g^2R_i>0$, the product argument of
+\eqref{eq:missing} now gives
 \begin{equation}\label{eq:anchorsave}
- \frac{35g}{48}\sum_{v\in Z}x_v m_v
- \le\sum_j D_j\le -g\log(1-t)
- \le \frac{g t}{1-t}\le\frac{16}{15}g^3 R .
+ 1-\tau\le\prod_i(1-g^2R_i)\le\prod_i(g^2e_i)
+ =\Big(\prod_i gw_i\Big)^2\prod_i(1-D_i)
+ \le \exp\Big(-2gu-\sum_iD_i\Big),
 \end{equation}
-Combining \eqref{eq:badcost} and \eqref{eq:anchorsave} gives
-$R\le(512/525)R$, so $R=0$. The labels give a homomorphism on
-all of $F$.
+where $\sum_i w_i=1-u$. In particular
+$\prod_i gw_i\ge\sqrt{21/25}$. Since this product is at most
+$z e^{1-z}$ for any entry $z$, we have $1/2<gw_i<3/2$.
+It follows that $a_i/w_i\ge1-2g\epsilon\ge4/5$.
+Each weak vertex $v$ of label $i$ misses an old class $A_j$
+with $j=i\pm1$, contributing at least
+$x_v a_j/(w_iw_j)\ge8gx_v/15$ to the sum of missing fractions.
+These pairs are distinct.
+
+Set $a=gu$, $b=gh$, $s=2a+8b/15$. Since $a+b\le1/10$,
+Cauchy--Schwarz gives $s^2\le(4a+64b/225)/10$. Thus
+\[
+ \tau\ge1-e^{-s}\ge s-s^2/2\ge
+ \tfrac95a+\tfrac{584}{1125}b.
+\]
+Together with \eqref{eq:sumerrors} this forces $u=h=0$.
+All vertices have labels and every edge has consecutive labels,
+as required.
 \end{proof}
 
 \subsection{A sufficient packing value}
@@ -760,13 +842,13 @@ all of $F$.
 Under the hypotheses of Theorem~\ref{thm:degrees} put
 \[
  \epsilon_g=\begin{cases}
-  1/(64g^5)&g=5,\\
-  2/(3g^2)&g\ge7 .
+  1/(32g^3)&g=5,\\
+  1/(10g)&g\ge7 .
  \end{cases}
 \]
-If $P_x\ge 1/\big(g^2(1+\epsilon_g/2)\big)$, then $B_x\le g^{-2}$,
+If $P_x\ge (1-\epsilon_g/2)/g^2$, then $B_x\le g^{-2}$,
 with equality precisely for blow-ups of $C_g$ with part weights
-$1/g$. For $g\ge7$ the threshold is $1/(g^2+1/3)$.
+$1/g$.
 \end{corollary}
 \begin{proof}
 Suppose the conclusion fails. On each $g$-cycle $C$, the vertices
@@ -776,17 +858,240 @@ by Section~\ref{sec:neighbors}, so otherwise we could apply
 Theorem~\ref{thm:extend}. Thus
 \[
  \sum_{v\in C}d_v<2-\epsilon_g,\qquad
- 2\sum_{v\in C}1/d_v>\frac{2g^2}{2-\epsilon_g}
- >g^2(1+\epsilon_g/2).
+ 2\sum_{v\in C}1/d_v>\frac{g^2}{1-\epsilon_g/2}.
 \]
-Longer odd cycles satisfy the same strict bound by \eqref{eq:toll}.
-Since there are only finitely many odd cycles, we can replace the
-denominator $g^2$ in \eqref{eq:length} by a number strictly larger
-than $g^2(1+\epsilon_g/2)$ and still have a fractional cover.
+Longer odd cycles satisfy the same strict bound by \eqref{eq:toll},
+since $(1+1/(25g))^2(1-1/(20g))>1$. There are only finitely
+many odd cycles, so we can replace the denominator $g^2$ in
+\eqref{eq:length} by a number strictly larger than
+$g^2/(1-\epsilon_g/2)$ and still have a fractional cover.
 Its cost contradicts the hypothesis by \eqref{eq:covercost}.
 \end{proof}
 
-\paragraph{Necessary conditions for a counterexample.}
+\subsection{Rounding when the packing is small}\label{sec:small}
+
+We next bound the loss of integrality in terms of the fraction
+of the packing bound attained. Throughout, $\log$ is natural.
+
+\begin{theorem}\label{thm:round}
+Let $F$ have odd girth at least an odd $g\ge5$, let $x$ be positive
+vertex weights of sum one, and put $p=g^2P_x$. For $0<p\le1$,
+\begin{equation}\label{eq:rounded}
+ B_x\le P_x\min\left\{2+\tfrac65\log(1/P_x),
+                       15+4\log(1/p)\right\}.
+\end{equation}
+In particular $p\le1/29$ implies $B_x<1/g^2$ for all $g$.
+For $g=23$ it suffices that $p\le1/13$.
+\end{theorem}
+
+Both estimates use the region-growing method of Garg, Vazirani
+and Yannakakis~\cite{garg1996approximate}. The first starts the
+growth from a single neighborhood. To obtain a bound in terms
+of $p$ alone, we use a flow between sets far apart in the ordinary
+graph distance to find a large ball in the cover metric.
+
+\begin{proof}
+If $P_x=0$ the graph is bipartite. Otherwise $0<p\le1$ by
+Theorem~\ref{thm:degrees}. We prove each bound separately. Fix
+$(c,k,H)$ equal to $(2,6/5,1)$ or $(15,4,g^2)$, and suppose
+$B_x\le P_x(c+k\log(1/(HP_x)))$ fails. Choose a counterexample
+minimizing the number of vertices plus edges. Put $P=P_x$,
+$B=B_x$, $c_{vw}=x_vx_w$ and
+\[
+ a=c-k+k\log(1/(HP)),\qquad R=kP .
+\]
+Thus $B>aP+R$, and $a>2$ since $P\le1/25$ and $p\le1$. For any proper
+subgraph of total vertex weight $m$ and fractional packing value
+$Q$ with the original capacities, the coloring cost is at most
+\begin{equation}\label{eq:tangent}
+ Q\big(c+k\log(m^2/(HQ))\big)\le aQ+Rm^2 .
+\end{equation}
+Indeed, normalizing the weights divides both costs by $m^2$,
+so minimality gives the first bound. The second follows from $\log z\le z-1$ at
+$z=Pm^2/Q$. For $Q=0$ use zero cost directly.
+
+\paragraph{Consequences for cuts.}
+Write $\partial S$ for the weight of the edges leaving a set $S$
+of weight $b=x(S)$. For $0<b<1$, color the two induced sides
+separately and reverse one coloring if necessary to pay at most
+half the boundary. The two packing values sum to at most $P$,
+since we may combine the two packings.
+By \eqref{eq:tangent},
+\begin{equation}\label{eq:expansion}
+ \partial S>4Rb(1-b),\qquad
+ \partial S>2Rb(2-b)\quad\text{if $F[S]$ is bipartite}.
+\end{equation}
+The second bound saves the whole cost on $S$. In particular $F$
+is connected. Fix optimal lengths $l_e$ in \eqref{eq:lp}.
+Removing $e$ leaves a fractional cover of cost $P-c_el_e$.
+By \eqref{eq:tangent}, adding $e$ back at cost at most $c_e$
+shows that
+\begin{equation}\label{eq:shortmetric}
+ a l_e<1\qquad(e\in E(F)).
+\end{equation}
+
+\paragraph{Growing a ball in the cover metric.}
+Use shortest-path distances with edge lengths $l_e$, allowing
+zero distances. Fix a vertex and regard each edge as an interval
+of length $l_e$ and density $c_e$. Let $V(t)$ be the mass of the
+intervals within distance $t/2$ of the vertex, $0\le t\le1$.
+This function is continuous and piecewise linear, with $V(1)\le P$.
+Exclude the finitely many radii hitting a vertex or an interior
+maximum on an edge. Let $b$ be the vertex weight inside. There
+is a coloring of cost at most
+\[
+ V'(t)+a(P-V(t))+R(1-b)^2 .
+\]
+Indeed, the exterior has a cover of cost at most $P-V(t)$ and
+we use \eqref{eq:tangent} there. Color interior vertices by the
+parity of shortest paths to the center. An edge entirely inside
+the ball is satisfied, as otherwise there is an odd closed walk
+of length less than one. An edge cut once costs half its capacity
+on average over the two orientations of the interior. An edge
+cut twice costs at most its capacity. These charges sum to $V'(t)$,
+as detailed in Appendix~\ref{sec:power}.
+
+Thus $V'(t)>aV(t)+Rb(2-b)$. If the closed ball of radius $t_0/2$
+has vertex weight $M$ for some $0<t_0<1$, then $b\ge M$ for
+$t>t_0$. Integrating with factor $e^{-at}$ gives
+\begin{equation}\label{eq:growthmetric}
+ aP\ge RM(2-M)\big(e^{a(1-t_0)}-1\big).
+\end{equation}
+
+\paragraph{Starting from one neighborhood.}
+Take $(c,k,H)=(2,6/5,1)$ and $t_0=2/a$.
+By \eqref{eq:shortmetric} the ball contains its center and all
+its neighbors. The singleton case of \eqref{eq:expansion} gives
+$M\ge x_v+2R(2-x_v)\ge4R$ at each center $v$.
+Since $R=6P/5\le6/125$, we have $M(2-M)\ge7R$. Write
+$L=\log(1/P)$, so $a=(4+6L)/5$. By \eqref{eq:growthmetric},
+\[
+ e^{(L-6)/5}=P e^{a-2}\le P+\frac{a}{7k^2}
+ \le \frac1{25}+\frac a{10}.
+\]
+But $e^{(L-6)/5}=e^{-1/2} e^{L/5-7/10}
+\ge(3/5)(3/10+L/5)>1/25+a/10$, a contradiction.
+
+\paragraph{A flow in the ordinary graph.}
+Now take $(c,k,H)=(15,4,g^2)$, so $R=4p/g^2$ and
+$a=11+4\log(1/p)\ge11$.
+We claim that two sets $A,B'$ at ordinary distance at least an
+integer $d\ge1$ admit a flow of value $J$ between them, with edge
+capacities $c_e$, such that
+\begin{equation}\label{eq:flowbounds}
+ d^2J\ge p^2/32,\qquad g^2J\ge 11p^2/16 .
+\end{equation}
+By max-flow min-cut we need only bound every separating cut.
+If $b\le1/2$ denotes the weight of its smaller side, we can use
+the first bound in \eqref{eq:expansion}.
+
+For $g=5,7$ take the two disjoint neighborhoods of the ends of
+an edge and $d=1$. By the singleton case of \eqref{eq:expansion}
+each has weight at least $2R$. Hence
+$J\ge8R^2(1-2R)\ge (128\cdot17/25)p^2/g^4$, which suffices.
+
+For $g\ge9$ set $s=2\lceil g/16\rceil$. On a shortest odd cycle
+choose two vertices as far apart on the cycle as possible. Their
+graph distance is at least $(g-1)/2$, since a shorter path than
+both arcs would close an odd walk shorter than the cycle.
+Take the two balls of radius $s-1$ at these vertices. Put
+$d=(g+3)/2-2s$. We have
+\begin{equation}\label{eq:separation}
+ g/8\le s\le g/4,\qquad sd\ge g^2/37 .
+\end{equation}
+For $9\le g\le15$ use $s=2$. For $g\ge17$ the product $sd$
+is concave in $s$, and at the ends of $[g/8,(g+15)/8]$ it is
+$g(g+6)/32$ and $(g+15)(g-9)/32$ respectively.
+
+For the ball contained in the smaller side, let $b_j$ be the
+weight at distances less than $j$ from its center. Balls of
+radius at most $s-1$ are bipartite by the odd girth condition.
+For $0\le i\le s-2$ the boundary at radius $i$ lies between
+two consecutive layers. Thus
+\[
+ 2R b_{i+1}(2-b_s)
+ \le (b_{i+1}-b_i)(b_{i+2}-b_{i+1})
+ \le b_{i+1}\big(\sqrt{b_{i+2}}-\sqrt{b_i}\big)^2 .
+\]
+The slack in the last inequality is
+$(b_{i+1}-\sqrt{b_i b_{i+2}})^2$. Taking square roots after
+cancellation and summing at even $i$ gives
+$b_s\ge Rs^2(2-b_s)/2$. With $z=p(s/g)^2\le1/16$ this implies
+\[
+ b\ge b_s\ge\frac{4z}{1+2z}\ge\frac{32z}{9},\qquad
+ b(1-b)\ge\frac{32z}{9}\frac79\ge\frac{11z}4 .
+\]
+Hence $J\ge44p^2s^2/g^4$, giving \eqref{eq:flowbounds}
+by \eqref{eq:separation}.
+
+\paragraph{Transferring the flow to the cover metric.}
+Let $M$ be the maximum vertex weight of a closed ball of radius
+$3/(2a)$ in the shortest-path metric with edge lengths $l_e$.
+Allow zero distances. Decompose the flow into paths $Q$ from
+$A$ to $B'$ of amounts $f_Q$, discarding circulations. For their
+metric lengths $L_Q$ we have
+$\sum_Q f_Q=J$ and $\sum_Q f_QL_Q\le P$.
+
+Use the ordinary distance layers from $A$. On each path select
+its first crossing from layer $i$ to layer $i+1$ for
+$i=0,\ldots,d-1$. For a vertex $v$ of layer $i<d$ let $h_v$ be
+the total flow of selected crossings out of $v$ and $w_v$ the
+weight of its neighbors in layer $i+1$. Thus
+$h_v\le x_vw_v$ and $\sum_v h_v=dJ$. Cauchy--Schwarz gives
+\[
+ (dJ)^2\le \sum_v h_v^2/x_v
+ \le\sum_v h_vw_v
+ =\sum_Q f_Q\sum_{v\text{ selected on }Q}w_v .
+\]
+On a fixed path, group the selected tails according to the
+integer part of $2a$ times the metric length already traveled.
+There are at most $1+2aL_Q$ groups. All tails in one group lie
+within $1/(2a)$ of the first one. By \eqref{eq:shortmetric}
+their forward neighbors therefore lie in a single ball of radius
+$3/(2a)$. These neighbor sets are disjoint since they lie in
+different ordinary layers. Consequently
+\begin{equation}\label{eq:massflow}
+ (dJ)^2\le M(J+2aP),\qquad
+ M\ge\frac{p^2}{32(1+32a/(11p))}.
+\end{equation}
+
+Applying \eqref{eq:growthmetric} with $t_0=3/a$ gives
+$aP\ge RM(e^{a-3}-1)$. By \eqref{eq:massflow} and $R=4P$,
+\[
+ e^8=p^4e^{a-3}
+ \le p^4+8ap^2+\frac{256}{11}a^2p
+ \le 1+88+2816=2905 .
+\]
+Here $a\sqrt p\le11$ follows from $\log(1/\sqrt p)\le1/\sqrt p-1$.
+But $e^8>2905$, a contradiction. This proves \eqref{eq:rounded}.
+Finally $p(15+4\log(1/p))$ is increasing on $(0,1]$ and is
+less than one at $p=1/29$ since $\log 29<7/2$. The function
+$p(2+\tfrac65\log(g^2/p))$ is increasing there as well.
+For $g=23$ use $\log(13\cdot23^2)<9$ at $p=1/13$.
+\end{proof}
+
+\paragraph{Why a logarithm appears.}
+The order of the factor in \eqref{eq:rounded} is necessary as
+$p\to0$ with $g$ unbounded. For odd $g\ge5$ put $n=64^g$ and
+choose edges independently with probability $64/n$. The expected
+number of cycles shorter than $g$ is less than
+$\sum_{j=3}^{g-1}64^j<n/63$, and the expected number of edges
+is below $32n$. For a fixed two-coloring the expected number
+of monochromatic edges is at least $16(n-2)\ge15n$. The binomial
+lower-tail bound gives probability at most $e^{-6n/5}$ of fewer
+than $9n$ such edges. By Markov's inequality and a union bound
+over $2^n$ colorings, some graph has at most $40n$ edges, at most
+$n$ short cycles and at least $9n$ monochromatic edges in every
+coloring. Delete one edge of each short cycle. With uniform weights
+the remaining graph has
+\[
+ B_x\ge8/n,\qquad 1/n^2\le P_x\le40/(ng).
+\]
+The lower bound uses one odd cycle, which exists since $B_x>0$.
+Thus $p\le40g/n\to0$ and
+$B_x/P_x\ge g/5\ge\log(1/p)/45$.
+
+\subsection{Necessary conditions for a counterexample}
 For $g=5$ write $M=\sum_{vw\in E(F)}x_vx_w$. If $2M>0.3197$,
 the computer-assisted density bound of Balogh, Clemen and
 Lidick\'y~\cite[Theorem~2(b)]{balogh2021max} gives $B_x\le1/25$.
@@ -794,12 +1099,18 @@ Apply it to large blow-ups for rational weights and then use
 continuity. Since $5P_x\le M$, a counterexample has
 $B_x/P_x>4000/3197>5/4$.
 
-For odd $7\le g\le21$, a counterexample requires
-$B_x/P_x>1+1/(3g^2)$ by Corollary~\ref{cor:walkgap}.
+For every odd $g\ge7$, a counterexample requires
+$B_x/P_x>20g/(20g-1)$ by Corollary~\ref{cor:walkgap}.
 In both ranges it must contain an odd $K_5$ signed minor by
-Corollary~\ref{cor:integral}. For smaller packings it remains to
-bound the cost $B_x-P_x$ of passing to an integral cover by
-$g^{-2}-P_x$.
+Corollary~\ref{cor:integral}. By Theorem~\ref{thm:round}, the remaining
+range for $p=g^2P_x$ is
+\[
+ \frac1{29}<p\le\frac{3197}{4000}\quad(g=5),\qquad
+ \frac1{29}<p<1-\frac1{20g}\quad(g\ge7).
+\]
+One must also have $p(2+\tfrac65\log(g^2/p))>1$.
+The remaining problem is to bound $B_x-P_x$ by $g^{-2}-P_x$
+within these ranges.
 
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
@@ -1152,227 +1463,95 @@ Here $(10\epsilon)^{b-1}\le(10/512)^{4/5}\le1/20$.
 \end{itemize}
 This completes the induction and proves Theorem~\ref{thm:power}.\hfill$\square$
 
-\section{Weights on odd closed walks}\label{sec:walkproof}
+\section{Extending the cycle colorings}\label{sec:pivots}
 
-Recall that the constraint in \eqref{eq:walkweights} counts
-positions on a walk, even when several positions represent the
-same vertex. We use this convention also for arcs and their
-intersections. Two arcs are edge-disjoint if they share no step
-in the cyclic list.
+We prove the estimate used in Theorem~\ref{thm:extend}(ii).
+Recall that $U$ has weight $u$, no edges to $A$, and that every
+vertex of $T=V(F)\setminus U$ has a two-step walk to its label
+on $C$. We extend the $g$ colorings of $T$ so that the sum of
+the monochromatic edge costs on edges meeting $U$ is at most
+$16\epsilon u$. We may assume $u>0$.
 
-\begin{proof}[Proof of Lemma~\ref{lem:walk}]
-We induct on $m$. Every odd closed walk contains an odd cycle, so
-$m\ge g$. Mark the positions adjacent to a given vertex $u$.
-Each odd gap between successive marks has length at least $g-2$,
-by closing it through $u$. In particular, for $m=g$ there are at
-most two marks for each $u$ and all weights may be one.
+\paragraph{Choosing centers.}
+Use graph distances in $F$. For $v\in U$ put
+$k_v=\min\{\operatorname{dist}(v,T),g-1\}$, allowing infinite
+distance. Independently choose $\rho$ uniformly on $[0,1/2)$
+and a random ordering of $U$ by sampling without replacement,
+each time in proportion to the remaining vertex weights.
+Within any fixed nonempty subset the first vertex is distributed
+in proportion to its weight, by conditioning on the draws before
+the first hit. Let $p(v)$ be the first vertex of $U$ in the closed
+ball about $v$ of radius $\rho k_v$.
 
-\paragraph{Shortening a walk.}
-For two distinct positions with a common neighbor, consider the
-even arc joining them. Write $2h$ for the maximum length of such
-an arc. Positions two steps apart show $h\ge1$. Replacing an arc
-of length $2h$ by two steps through its common neighbor gives an
-odd closed walk $W'$ of length
-\[
- m'=m-2h+2=g+2b,\qquad b\ge0.
-\]
-In particular $m\ge2h+3$. Each vertex marks at most $h+1$
-positions. Indeed, order the positions by steps of two modulo $m$.
-The circular distance of two marks in this order is at most $h$.
-Fix a mark at zero. Of the remaining possible positions
-$\pm1,\ldots,\pm h$, at most one in each pair $i,-(h+1-i)$,
-$1\le i\le h$, can be marked. These two are at distance $h+1$.
+For each center $p$ with a path to $T$, choose a shortest path
+from $p$ to $T$. In every coloring alternate colors back along
+this path to determine the color of $p$. If no such path exists,
+prescribe an arbitrary color. Give $v$ the color prescribed at
+$p(v)$, flipped if $\operatorname{dist}(v,p(v))$ is odd. Only
+the color at $v$ is assigned by this rule. Vertices sharing a
+center and joined by an edge receive opposite colors, since
+otherwise the two paths to their center and the edge would form
+an odd closed walk of length less than $g$.
 
-Uniform weights $\sqrt{2/(h+1)}$ therefore give
-\begin{equation}\label{eq:uniformwalk}
- Y^2=\frac{2m^2}{h+1}.
+If $k_v<g-1$, the color at $v$ is obtained by alternation along
+a walk from $C$ of length at most
+$2+k_v+2\operatorname{dist}(v,p(v))\le 2+2k_v$.
+When $v$ has a neighbor in $T$, $k_v=1$ and $p(v)=v$, so the
+length is three. By the parity argument of
+Section~\ref{sec:anchor}, each edge between $U$ and $T$ is
+monochromatic at most six times. These edges cost at most
+$6u(\epsilon-u)$ in total. For $vw$ inside $U$ the number of
+monochromatic occurrences is at most
+\begin{equation}\label{eq:pivotcost}
+ 2(k_v+k_w)+5\le 4k_v+7,
 \end{equation}
-For a second bound take feasible weights of sum $Y'$ on $W'$.
-Keep their values on the unchanged positions, discarding the
-inserted position. Their sum $A$ is at least $Y'-1$. On the
-$2h-1$ omitted positions of $W$, when $h\ge2$, use weights
-$\sqrt{2/h}$ of sum $B$. This second vector is feasible on its
-own since no two consecutive positions have a common neighbor.
-Extend both vectors by zero, multiply them respectively by
-$A/\sqrt{A^2+B^2}$ and $B/\sqrt{A^2+B^2}$, and add. The supports
-are disjoint and the squared coefficients sum to one. Thus the
-result is feasible and
-\begin{equation}\label{eq:combine}
- Y^2=A^2+B^2\ge (Y'-1)^2+2(2h-1)^2/h .
-\end{equation}
-The induction hypothesis gives $Y'\ge g$ when $h\ge2$.
-The last term in \eqref{eq:combine} is $8h-8+2/h$, which is
-at least $2g$ for $h\ge7$ and also for $h=6$ when $g\le19$.
-For $h=6,g=21$, on the eleven omitted positions give weight
-$57/100$ to the six odd positions and $63/100$ to the five even
-ones. A vertex cannot mark both parities, since this would make
-an odd closed walk of length at most eleven. Both
-$6(57/100)^2$ and $5(63/100)^2$ are at most two, while the new
-sum $B=657/100$ gives $B^2>42$. The same combination works.
+using $|k_v-k_w|\le1$. If either distance is capped, the first
+bound already exceeds $g$.
 
-\paragraph{The cases left by the two estimates.}
-For $h=1$ use \eqref{eq:uniformwalk}. For $2\le h\le5$ the table
-lists the values of $b$ for which both
+\paragraph{Separation probability.}
+Orient an edge $vw$ inside $U$ from $v$ to $w$ and put
+$d=x(N(v)\cap U)>0$. Write $M(r)$ for the weight of $U$ within
+distance $r$ of $v$. Conditional on $\rho$, the first vertex of
+the union of the two balls in $U$ is one of the centers. Let
+$E_{vw}$ be the event that this vertex belongs only to the ball
+of $v$. For $r=\rho k_v\ge5/2$ both balls contain the ball about
+$v$ of radius $r-3/2$, since $\rho k_w\ge r-1/2$.
+Consequently
 \[
- 2(g+2h-2+2b)^2<(h+1)(g^2+1),\qquad (2h-1)^2<gh
+ \Pr(E_{vw}\mid\rho)
+ \le\frac{M(r)-M(r-3/2)}{M(r)}
+ \le\log M(r)-\log M(r-3/2).
 \]
-hold. These are exactly the cases where the preceding estimates
-alone do not give $Y^2\ge g^2+1$. Substitution for $0\le b\le4$
-suffices by monotonicity, since no entry contains $4$.
-\[
-\begin{array}{c|cccc}
- g\backslash h&2&3&4&5\\ \hline
- 5,7&-&-&-&-\\
- 9&0&-&-&-\\
- 11&0&0&-&-\\
- 13&0&0&0&-\\
- 15&0&0,1&0,1&-\\
- 17&0&0,1&0,1&0,1,2\\
- 19&0,1&0,1&0,1,2&0,1,2\\
- 21&0,1&0,1,2&0,1,2,3&0,1,2,3
-\end{array}
-\]
-For $b>0$ we need a lower bound on the weight sum of a walk
-of length $g+2$, $g+4$ or $g+6$. For $b=0$ we select $g$
-positions using distances along the walk.
-
-\paragraph{Walks of length $g+2$ for $g\ge9$.}
-There are at most three marks for each vertex. Three must occupy
-alternate positions on a four-edge arc, by the odd gap bound.
-Two such arcs cannot be edge-disjoint in the cyclic list of steps.
-Replacing both by two-step walks would save four steps. Thus the
-starts of all these arcs lie within three steps of one another.
-They are contained in four consecutive positions, since $m>9$
-(fix one start and compare the furthest starts on either side).
-Index the starts in $[0,3]$ after rotation. Their arcs may
-occupy eight positions, but it suffices to reduce the weights on
-the middle four, $2,3,4,5$, to $1/\sqrt2$. Each triple of marks
-$i,i+2,i+4$ has two positions there and hence squared weight at
-most $1+2(1/2)=2$. This gives
-\begin{equation}\label{eq:plus2}
- Y\ge g+2-4(1-1/\sqrt2)>g+7/10 .
+For smaller $r$ use one. Integrating over $0\le r<k_v/2$ gives
+\begin{equation}\label{eq:separate}
+ k_v\Pr(E_{vw})\le 5+3\log(u/d).
 \end{equation}
+Indeed the integral of the difference of logarithms from $5/2$
+to $k_v/2$, when this interval is nonempty, is the difference of
+two integrals over intervals of length $3/2$. The last interval
+has $M\le u$ and the first has $M\ge M(1)\ge d$.
 
-\paragraph{Walks of length $g+4$ for $g\ge17$.}
-Any set of at least three marks lies on alternate positions of
-a four- or six-edge arc joining its outermost marks. Indeed only
-one gap can be odd, since three odd gaps would require at least
-$3(g-2)$ steps. There are at most four marks, and four require a
-six-edge arc.
-
-If only four-edge arcs occur, there cannot be three edge-disjoint
-ones. A maximal edge-disjoint family therefore has at most two.
-Every other arc meets a member in an edge, so the union uses at
-most $2(4+3+3)=20$ edges. As $m\ge21$, cut at an unused edge.
-In the resulting line take the first start, group all starts
-within three steps to its right with it, and repeat. The first
-arcs of the groups are edge-disjoint, so at most two groups occur.
-Weighting at most sixteen positions by $\sqrt{2/3}$ and the
-others by one gives $Y\ge g+4-16(1-\sqrt{2/3})>g+7/10$.
-
-If a six-edge arc occurs, every other arc meets it in an edge,
-since disjoint replacements would save at least six steps. Two
-six-edge arcs have starts at distance at most four. A displacement
-of five would let us replace their union of eleven steps by five,
-using both shortcuts and one backward step in their overlap.
-Unwrap with the earliest six-edge start at zero and the latest
-at $w\le4$, possible since $m>12$. The six-edge arcs occupy at
-most $7+w\le11$ positions. Every four-edge arc must meet both
-extreme arcs in an edge, so its start belongs to $[w-3,5]$.
-Thus at most $7+w$ positions lie on the six-edge arcs, and
-outside their union there are at most $2(3-w)_+$ further covered
-positions. Use $1/\sqrt2$ on the six-edge arcs, $\sqrt{2/3}$ on
-the remaining covered positions, and one elsewhere. This gives
-\begin{equation}\label{eq:plus4}
- Y\ge g+4-(7+w)(1-1/\sqrt2)-2(3-w)_+(1-\sqrt{2/3})>g+7/10 .
-\end{equation}
-The last inequality follows by checking $w=0,3,4$, since the
-bound is piecewise linear in $w$.
-
-\paragraph{Walks of length $g+6$ for $g=21$.}
-Here $m=27$. As before, each set of at least three marks lies
-on alternate positions of an arc of length four, six or eight
-with a two-step replacement. Start with weight one and lower the
-weight throughout such an arc to at most $\sqrt{2/3}$, $1/\sqrt2$
-or $\sqrt{2/5}$, respectively, taking the lowest applicable value.
-These weights are feasible. With one adjustment below we show
-that the total reduction is less than $11/2$, so $Y>g+1/2$. The three reductions per position are
-bounded above by $184,293,368$ thousandths, respectively.
-
-If there are only four-edge arcs, the loss is at most
-$27(184/1000)$. If the longest arcs have six edges, any two of
-these meet in an edge, so their starts lie in $[0,5]$ after a
-rotation. Together they occupy at most twelve positions. All
-four-edge arcs meeting the first six-edge arc are in $[-3,9]$.
-Their union with the six-edge arcs is contained in $[-3,11]$.
-The other four-edge arcs are disjoint from the first six-edge
-arc and hence pairwise meet in an edge, since otherwise we
-could save eight steps. For this last group use the middle four
-positions as in \eqref{eq:plus2} instead of reducing weights
-throughout its arcs. As always take the lowest applicable weight.
-The loss is at most $(12\cdot293+3\cdot184+4\cdot293)/1000$.
-
-Finally suppose an eight-edge arc occurs. Every other arc meets
-it in an edge. If an arc overlaps it in $c$ steps and extends
-$d$ steps past one end, then $c+d\le8$ and $d\le c+2$. Indeed
-using both shortcuts with $c$ backward steps would otherwise
-save more than six steps. It follows that $d\le5$ and, for
-arcs of length at most six, $d\le4$. The eight-edge arcs
-therefore have starts in $[0,w]$ with both extremes attained
-and $w\le5$. They cover $9+w$ positions. The shorter arcs
-meet both extremes and add at most $2(4-w)_+$ positions.
-For $w=0$ they add at most seven, since extending by four
-on both sides requires two disjoint six-edge arcs.
-The loss in thousandths is at most
+\paragraph{Summing the costs.}
+The events $E_{vw}$ and $E_{wv}$ partition the event of distinct
+centers. In \eqref{eq:pivotcost} charge $4k_v$ in the first
+event and $4k_w$ in the second, and allow seven once per
+undirected edge. Write $d_v^U=x(N(v)\cap U)$ and
+$D=\sum_{v\in U} x_v d_v^U$. By \eqref{eq:separate} the expected
+total cost inside $U$ is at most
 \[
- 368(9+w)+293\min\{7,2(4-w)_+\}\le5438.
+ \sum_{v\in U:\,d_v^U>0}
+ x_vd_v^U\big(20+12\log(u/d_v^U)\big)+\tfrac72D
+ \le 6u^2+\tfrac{199}{10}D .
 \]
-This finishes the $g+6$ estimate.
-
-\paragraph{Using the shorter walks.}
-For $b=1,2$ and $h\ge3$ in the table, the preceding estimates
-for $g+2$ and $g+4$ give $Y'\ge g+7/10$. In \eqref{eq:combine}
-this gives $Y^2\ge(g-3/10)^2+50/3>g^2+1$. When $b=1,h=2$
-and $g\in\{19,21\}$, we apply the $g+4$ estimate to $W$ itself.
-For $b=3$ we have $h\ge4$ and $g=21$. Applying the $g+6$
-estimate to $W'$ gives $Y^2\ge(g-1/2)^2+49/2>g^2+1$.
-
-\paragraph{A shortcut directly to length $g$.}
-In all remaining cases $b=0$ and $g-2\ge2h+2$. Fix a maximum
-arc $I$ of length $2h$ with a two-step replacement. Every other
-even arc of length at least four with such a replacement meets
-$I$ in an edge, or both savings could be taken. The complementary
-arc has length $g-2>2h$. An arc extending beyond one end of $I$
-uses $c$ steps of $I$ and $d$ steps outside it, with $c+d\le2h$.
-We have $d\le c+2$. Otherwise we could traverse the union in
-$2+c+2$ steps, taking the two shortcuts with $c$ backward steps
-between them. This would save more than $2h-2$ steps, producing
-an odd closed walk shorter than $g$. Thus $d\le h+1$.
-
-Cut the cyclic list at a position on the complementary arc at
-least $h+1$ steps from either end. It lies in the interior of
-none of the arcs just considered. On the line of positions
-$0,\ldots,m$ keep the unit steps and add an edge of length two
-between any two positions of the same parity whose vertices have
-a common neighbor. Let $f(i)$ be distance from zero in this
-auxiliary graph. All paths from zero to $i$ have length congruent
-to $i$ modulo two and give walks of that length in $F$.
-Hence $f(m)\ge g$, with equality by the shortcut on $I$.
-Successive values differ by one. Select the first occurrence of
-each level $0,\ldots,g-1$ and give just these $g$ positions
-weight one.
-
-For any vertex with at least three marks there is exactly one
-odd gap, since $m<3(g-2)$. The complementary even arc has length
-at least four and is not cut in its interior. The marks on this
-arc have the same parity on the line, and their levels are
-pairwise within two. They occupy at most two distinct levels.
-If a mark at the cut is represented by $m$ instead of zero,
-its level $g$ is still distinct from the levels of all other
-selected positions. Thus at most two selected positions are
-marked in every case. This proves \eqref{eq:walkweights} and
-completes the induction.
-\end{proof}
+Here $d\log(u/d)\le u/2-3d/10$ follows from
+$\log 2<7/10$ and $\log z\le z-1$ at $z=u/(2d)$.
+Since $F[U]$ is triangle-free, the two neighborhood weights
+along an edge sum to at most $u$. Summing over edges with their
+weights gives
+$D^2/u\le\sum_v x_v(d_v^U)^2\le uD/2$, so $D\le u^2/2$.
+The expected cost is thus at most $16u^2$ inside $U$. Adding
+$6u(\epsilon-u)$ yields at most $16\epsilon u$, and some choice
+attains this bound or better.
 
 \section*{Verification}
 
@@ -1381,8 +1560,11 @@ in Appendix~\ref{sec:integer}. To reproduce it, run
 \texttt{python3 check\_four\_points.py}. The supplementary tests
 are independent of the proofs. One tests the signed packing
 inequality on five vertices (\texttt{check\_square\_packing.py}).
-The other tests the short-walk loss bounds in
-Appendix~\ref{sec:walkproof} (\texttt{check\_walk\_cover.py}).
+The other enumerates possible marks on short cycles to test the
+weights of Lemma~\ref{lem:walk} and checks the extension estimates
+on finite examples (\texttt{check\_walk\_cover.py}).
+The script \texttt{check\_flow\_rounding.py} tests the two
+distances and the grouping of crossings in Theorem~\ref{thm:round}.
 
 The Lean~4 files verify selected inequalities. In
 \texttt{ChapterTwo}, the modules \texttt{PowerCut} and
@@ -1391,15 +1573,18 @@ Appendix~\ref{sec:power}, including the averaging argument in
 Lemma~\ref{lem:four} under its incidence conditions.
 \texttt{CycleEntropy} checks the entropy estimates used in
 Section~\ref{sec:stability}. \texttt{EndpointBudget} checks
-\eqref{eq:budget}, the local product bound for even paths, the
-gain at length twelve and the comparison of \eqref{eq:repair}
-with the savings in Theorem~\ref{thm:extend}(i).
-\texttt{WalkCover} checks the scalar inequalities and case table
-of Lemma~\ref{lem:walk}, the loss estimates given the arc counts
-and the final comparisons for Theorem~\ref{thm:extend}(ii) and
-Corollary~\ref{cor:walkgap} for $g\ge7$. The graph constructions,
-metric arguments, arc counts and stability argument are proved
-in the text. The integer certificate is independent of Lean.
+\eqref{eq:budget}, the local product bound for even paths, and the
+gain at length twelve.
+\texttt{WalkCover} checks \eqref{eq:degreecover}, the weight inequalities
+in Lemma~\ref{lem:walk}, the numerical bounds in
+Appendix~\ref{sec:pivots}, and the final comparisons for
+both cases of Theorem~\ref{thm:extend} and Corollary~\ref{cor:walkgap}.
+\texttt{FlowRounding} checks the tangent bound, the layer and
+flow estimates under their counting hypotheses, and the final
+numerical contradiction in Theorem~\ref{thm:round}.
+The graph constructions, metric arguments, counting of pairs,
+probability estimates and stability argument are proved in the text.
+The integer certificate is independent of Lean.
 
 \bibliographystyle{plain}
 \bibliography{references}

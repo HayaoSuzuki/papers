@@ -67,6 +67,7 @@ public import ChapterTwo.FourPoints
 public import ChapterTwo.CycleEntropy
 public import ChapterTwo.EndpointBudget
 public import ChapterTwo.WalkCover
+public import ChapterTwo.FlowRounding
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

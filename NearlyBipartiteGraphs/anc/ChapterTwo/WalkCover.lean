@@ -30,126 +30,123 @@ theorem degree_cover {ι : Type*} (I : Finset ι) (y d : ι → ℝ)
   change 4*Y*Y ≤ _ at tot
   linarith only [tot,mul_le_mul_of_nonneg_left mass (sq_nonneg Y)]
 
-/-- A direct sum of two disjoint weight vectors has the claimed mass
-when scaled by their respective sums divided by the Euclidean norm. -/
-theorem combine {A B : ℝ} (hb : 0 < B) :
-    let c := √(A^2+B^2)
-    (A/c)^2 + (B/c)^2 = 1 ∧ ((A/c)*A+(B/c)*B)^2 = A^2+B^2 := by
-  let c := √(A^2+B^2)
-  have hc : 0 < c := by unfold c; positivity
-  have eq : c^2 = A^2+B^2 := sq_sqrt (by positivity)
-  change (A/c)^2 + (B/c)^2 = 1 ∧ ((A/c)*A+(B/c)*B)^2 = A^2+B^2
-  have val : A/c*A+B/c*B = c := by field_simp; linarith only [eq]
-  rw [val,div_pow,div_pow,← add_div,← eq,div_self (by positivity : c^2 ≠ 0)]
-  exact ⟨rfl,rfl⟩
+/-- Weighted incidence version of the cover inequality on a cycle.
+A row of a is the indicator of the neighbors of one vertex. -/
+theorem reciprocal_bound {ι V : Type*} (I : Finset ι) (U : Finset V)
+    (y d : ι → ℝ) (x : V → ℝ) (a : V → ι → ℝ)
+    (nonneg : ∀ u ∈ U, 0 ≤ x u) (unit : ∑ u ∈ U, x u = 1)
+    (pos : ∀ i ∈ I, 0 < d i)
+    (degree : ∀ i ∈ I, d i = ∑ u ∈ U, x u * a u i)
+    (localCap : ∀ u ∈ U, ∑ i ∈ I, a u i * (y i)^2 ≤ 2)
+    {b : ℝ} (hb : 0 ≤ b) (levels : b ≤ ∑ i ∈ I, y i) :
+    b^2 ≤ 2 * ∑ i ∈ I, 1 / d i := by
+  apply le_trans (pow_le_pow_left₀ hb levels 2)
+  apply degree_cover I y d pos
+  calc
+    _ = ∑ i ∈ I, ∑ u ∈ U, x u * (a u i * (y i)^2) := by
+      apply sum_congr rfl
+      intro i hi
+      rw [degree i hi, sum_mul]
+      simp only [mul_assoc]
+    _ = ∑ u ∈ U, x u * (∑ i ∈ I, a u i * (y i)^2) := by
+      rw [sum_comm]
+      simp only [mul_sum]
+    _ ≤ ∑ u ∈ U, x u * 2 := by
+      exact sum_le_sum fun u hu =>
+        mul_le_mul_of_nonneg_left (localCap u hu) (nonneg u hu)
+    _ = 2 := by rw [← sum_mul, unit, one_mul]
 
-/-- Entries of the table of remaining cases, by column. -/
-def listed (g h b : ℕ) : Bool :=
-  match h with
-  | 2 => decide ((b = 0 ∧ 9 ≤ g) ∨ (b = 1 ∧ 19 ≤ g))
-  | 3 => decide ((b = 0 ∧ 11 ≤ g) ∨ (b = 1 ∧ 15 ≤ g) ∨ (b = 2 ∧ g = 21))
-  | 4 => decide ((b = 0 ∧ 13 ≤ g) ∨ (b = 1 ∧ 15 ≤ g) ∨ (b = 2 ∧ 19 ≤ g) ∨ (b = 3 ∧ g = 21))
-  | 5 => decide ((b ≤ 2 ∧ 17 ≤ g) ∨ (b = 3 ∧ g = 21))
-  | _ => false
+/-- If three distinct positions on the complementary arc are marked,
+no two have an odd difference. A shorter odd gap would contradict L. -/
+theorem same_parity {a b c L : ℕ} (ab : a < b) (bc : b < c) (bound : c ≤ L)
+    (first : (b-a)%2 = 1 → L ≤ b-a)
+    (second : (c-b)%2 = 1 → L ≤ c-b) :
+    a%2 = b%2 ∧ b%2 = c%2 := by omega
 
-/-- True exactly when both general estimates fall short of g²+1. -/
-def remaining (g h b : ℕ) : Bool :=
-  decide (2*(g+2*h-2+2*b)^2 < (h+1)*(g^2+1) ∧ (2*h-1)^2 < g*h)
+/-- Distinct levels on three same-parity marked positions cannot fit
+in an interval of length two, in any order. -/
+theorem two_levels {i j k : ℕ} (ij : i%2 = j%2) (jk : j%2 = k%2)
+    (a : i ≤ j+2 ∧ j ≤ i+2) (b : j ≤ k+2 ∧ k ≤ j+2)
+    (c : i ≤ k+2 ∧ k ≤ i+2) : i = j ∨ i = k ∨ j = k := by omega
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
-theorem small_table : ∀ i : Fin 9, ∀ j : Fin 4, ∀ b : Fin 5,
-    remaining (5+2*i.val) (2+j.val) b.val =
-      listed (5+2*i.val) (2+j.val) b.val := by
-  decide +kernel
+/-- Sizes of the two parity lists for an internal position j.
+The cap on their total comes before restricting to selected levels. -/
+theorem pair_lists {h j : ℕ} (interior : 1 ≤ j ∧ j < 2*h) :
+    ((2*h-j)/2+1) + (j/2+1) = h+2-j%2 := by omega
 
-/-- Every later column entry is excluded by the comparison at b = 4. -/
-theorem table (i : Fin 9) (j : Fin 4) (b : ℕ) :
-    remaining (5+2*i.val) (2+j.val) b =
-      listed (5+2*i.val) (2+j.val) b := by
-  by_cases hb : b < 5
-  · exact small_table i j ⟨b,hb⟩
-  have done4 : ∀ i : Fin 9, ∀ j : Fin 4,
-      listed (5+2*i.val) (2+j.val) 4 = false := by decide +kernel
-  have doneB : listed (5+2*i.val) (2+j.val) b = false := by
-    have : j.val = 0 ∨ j.val = 1 ∨ j.val = 2 ∨ j.val = 3 := by omega
-    rcases this with h|h|h|h <;> simp [h,listed] <;> omega
-  rw [doneB]
-  have prev : remaining (5+2*i.val) (2+j.val) 4 = false :=
-    (small_table i j ⟨4,by decide⟩).trans (done4 i j)
-  simp only [remaining,decide_eq_false_iff_not] at prev ⊢
-  rintro ⟨a,d⟩
-  apply prev
-  refine ⟨lt_of_le_of_lt ?_ a,d⟩
-  exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left (by omega) _)
+theorem pair_count {h C : ℝ} (lists : C+2 ≤ h*(h+1)+(h-1)*(h+2)) :
+    C ≤ 2*h^2+2*h-4 := by linarith
 
-set_option maxRecDepth 8192 in
-/-- Each remaining entry meets the size and span conditions of the
-corresponding paragraph of the proof. -/
-theorem routes : ∀ i : Fin 9, ∀ j : Fin 4, ∀ k : Fin 4,
-    let g := 5+2*i.val
-    let h := 2+j.val
-    let b := k.val
-    listed g h b = true →
-      (b = 0 ∧ 2*h+2 ≤ g-2) ∨
-      (b = 1 ∧ 3 ≤ h ∧ 9 ≤ g) ∨
-      (b = 1 ∧ h = 2 ∧ 17 ≤ g) ∨
-      (b = 2 ∧ 3 ≤ h ∧ 17 ≤ g) ∨
-      (b = 3 ∧ 4 ≤ h ∧ g = 21) := by
-  decide +kernel
+def rate (h : ℝ) : ℝ := if h = 2 then 3/25 else 1/(2*h^2)
+def inside (h : ℝ) : ℝ := 4/(3*h)
 
-/-- Twice the squared weight in the middle-four construction. -/
-def twiceSquare (i : ℕ) : ℕ := if 2 ≤ i ∧ i ≤ 5 then 1 else 2
+/-- The per-mark deficit absorbs half the squared weight of every
+possible internal neighbor. -/
+theorem local_weight {h c : ℝ} (span : h = 2 ∨ 3 ≤ h) (lo : 0 ≤ c)
+    (hi : c ≤ h-1) :
+    0 ≤ 1-rate h*c ∧ 1-rate h*c ≤ 1 ∧
+    (1-rate h*c)^2 ≤ 1-c*(inside h)^2/2 := by
+  have hh : 2 ≤ h := by rcases span with h2|h3 <;> linarith
+  have pos : 0 < h := by linarith
+  have bounds : 0 ≤ rate h ∧ rate h*(h-1) ≤ 1 ∧
+      (inside h)^2/2 ≤ 2*rate h-(h-1)*(rate h)^2 := by
+    rcases span with h2|h3
+    · subst h
+      norm_num [rate,inside]
+    have hn : h ≠ 2 := by linarith
+    simp only [rate, ite_eq_right hn, inside]
+    refine ⟨by positivity, ?_, ?_⟩
+    · field_simp
+      nlinarith
+    · field_simp
+      nlinarith [sq_nonneg (h-3)]
+  obtain ⟨hr,hr1,hr2⟩ := bounds
+  refine ⟨by linarith [mul_le_mul_of_nonneg_left hi hr],
+    by linarith [mul_nonneg hr lo], ?_⟩
+  have h1 := mul_le_mul_of_nonneg_right hi (sq_nonneg (rate h))
+  have h2 := mul_le_mul_of_nonneg_right
+    (hr2.trans (sub_le_sub_left h1 _)) lo
+  linarith only [h2]
 
-theorem middle_four : ∀ i : Fin 4,
-    twiceSquare i.val + twiceSquare (i.val+2) + twiceSquare (i.val+4) = 4 := by
-  decide +kernel
-
-/-- Gain in the large-span cases including the parity split for h = 6. -/
-theorem large_span {g h : ℝ} (hg : g ≤ 21)
-    (span : 7 ≤ h ∨ (h = 6 ∧ g ≤ 19)) :
-    g^2+1 ≤ (g-1)^2 + 2*(2*h-1)^2/h := by
-  have hh : 6 ≤ h := by rcases span with hp|hp <;> linarith
+theorem one_mark {h : ℝ} (hh : 2 ≤ h) :
+    0 < inside h ∧ h*(inside h)^2 ≤ 1 := by
   have hp : 0 < h := by linarith
-  have gain : 8*h-8 ≤ 2*(2*h-1)^2/h := by
-    rw [le_div_iff₀ hp]
+  unfold inside
+  refine ⟨by positivity, ?_⟩
+  field_simp
+  linarith
+
+theorem two_marks {h c d j : ℝ} (span : h = 2 ∨ 3 ≤ h)
+    (hj : 0 ≤ j) (hc : j ≤ c) (hd : j ≤ d) (cc : c ≤ h-1) (dd : d ≤ h-1) :
+    (1-rate h*c)^2 + (1-rate h*d)^2 + j*(inside h)^2 ≤ 2 := by
+  have x := (local_weight span (hj.trans hc) cc).2.2
+  have y := (local_weight span (hj.trans hd) dd).2.2
+  linarith only [x,y,mul_le_mul_of_nonneg_right (add_le_add hc hd)
+    (sq_nonneg (inside h))]
+
+/-- Uniform gain for every span, independent of the girth and the
+excess length of the original cycle. -/
+theorem total_weight {h C g : ℝ} (span : h = 2 ∨ 3 ≤ h)
+    (cap : C ≤ 2*h^2+2*h-4) :
+    g+1/25 ≤ (g-1) - rate h*C + (2*h-1)*inside h := by
+  rcases span with h2|h3
+  · subst h
+    norm_num [rate,inside] at cap ⊢
     linarith
-  rcases span with h1|h1 <;> linarith
-
-theorem parity_split :
-    6*((57:ℝ)/100)^2 ≤ 2 ∧ 5*((63:ℝ)/100)^2 ≤ 2 ∧
-    21^2+1 ≤ (21-1:ℝ)^2+(6*(57/100)+5*(63/100))^2 := by
-  norm_num
-
-/-- Gains from the short walks of lengths g+2, g+4 and g+6. -/
-theorem short_gain {g h : ℝ} (hi : g ≤ 21) (hh : 3 ≤ h) :
-    g^2+1 ≤ (g-3/10)^2 + 2*(2*h-1)^2/h ∧
-    (4 ≤ h → g^2+1 ≤ (g-1/2)^2 + 2*(2*h-1)^2/h) := by
   have hp : 0 < h := by linarith
-  have a : 50/3 ≤ 2*(2*h-1)^2/h := by
-    rw [le_div_iff₀ hp]
-    nlinarith [sq_nonneg (h-3)]
-  constructor
-  · nlinarith
-  intro h4
-  have b : 49/2 ≤ 2*(2*h-1)^2/h := by
-    rw [le_div_iff₀ hp]
-    nlinarith [sq_nonneg (h-4)]
-  nlinarith
+  have hn : h ≠ 2 := by linarith
+  simp only [rate,ite_eq_right hn,inside]
+  field_simp
+  nlinarith only [cap,h3,sq_nonneg (h-3)]
 
-theorem weights :
-    (816:ℝ)/1000 ≤ √((2:ℝ)/3) ∧ (707:ℝ)/1000 ≤ √((1:ℝ)/2) ∧
-    (632:ℝ)/1000 ≤ √((2:ℝ)/5) := by
-  exact ⟨le_sqrt_of_sq_le (by norm_num),le_sqrt_of_sq_le (by norm_num),
-    le_sqrt_of_sq_le (by norm_num)⟩
-
-/-- Integer loss bounds in thousandths given the arc counts. -/
-theorem bonus :
-    4*293 < 1300 ∧ 16*184 < 3300 ∧
-    (∀ w : Fin 5, (7+w.val)*293 + 2*(3-w.val)*184 < 3300) ∧
-    27*184 < 5500 ∧ 12*293+3*184+4*293 < 5500 ∧
-    (∀ w : Fin 6, (9+w.val)*368 + min 7 (2*(4-w.val))*293 ≤ 5438) := by
-  decide +kernel
+/-- Sum the weights over the selected levels. -/
+theorem selected_weight {ι : Type*} (S : Finset ι) (c : ι → ℝ)
+    {h g : ℝ} (span : h = 2 ∨ 3 ≤ h) (levels : (S.card : ℝ) = g-1)
+    (pairs : (∑ t ∈ S, c t)+2 ≤ h*(h+1)+(h-1)*(h+2)) :
+    g+1/25 ≤ (∑ t ∈ S, (1-rate h*c t)) + (2*h-1)*inside h := by
+  rw [sum_sub_distrib, ← mul_sum]
+  simpa [levels] using
+    (total_weight (g := g) span (pair_count pairs))
 
 /-- The two four-step walks to the cycle force the two old labels
 to differ by two, with the odd orientation chosen for d. -/
@@ -160,35 +157,98 @@ theorem attachment {g d : ℕ} (hg : 7 ≤ g) (oddg : Odd g) (odd : Odd d)
   obtain ⟨b,hb⟩ := odd
   omega
 
-/-- A second shortcut at a length-g compression cannot reach past
-the first h+1 steps of the complementary arc. -/
-theorem reach {h c d : ℕ} (span : c+d ≤ 2*h)
-    (noShorter : d ≤ c+2) : d ≤ h+1 := by
+/-- The new surplus on a long cycle is larger than the one needed
+in the near-extremal packing argument. -/
+theorem long_gap {g ε : ℝ} (hg : 5 ≤ g) (size : ε ≤ 1/(10*g)) :
+    g^2 < (g+1/25)^2 * (1-ε/2) := by
+  have hp : 0 < g := by linarith
+  have h : g^2 < (g+1/25)^2 * (1-1/(10*g)/2) := by
+    field_simp
+    nlinarith
+  exact h.trans_le (mul_le_mul_of_nonneg_left (by linarith)
+    (sq_nonneg (g+1/25)))
+
+theorem short_gap {g D T ε : ℝ} (hg : 0 < g) (hd : 0 < D)
+    (deficit : D < 2-ε) (cs : g^2 ≤ T*D) :
+    g^2 < 2*T*(1-ε/2) := by
+  have ht : 0 < T := pos_of_mul_pos_left
+    (lt_of_lt_of_le (by positivity : 0 < g^2) cs) hd.le
+  linarith only [cs,mul_lt_mul_of_pos_left deficit ht]
+
+/-- Conditioning the product sample on a cycle leaves sufficiently
+little weight without two neighbors. Here e is g times the old mass. -/
+theorem sample_bound {D e : ℝ} (hd : D ≤ 5/159) (he : e ≤ 1/800) :
+    e + 3*D/(1-D) < 1/10 := by
+  have den : 0 < 1-D := by linarith
+  have bound : 3*D/(1-D) ≤ 15/154 := by
+    rw [div_le_iff₀ den]
+    linarith
+  linarith
+
+theorem repair_five {D h ε : ℝ} (hd : 0 ≤ D) (hh : 0 ≤ h)
+    (sub : h ≤ ε) (size : ε ≤ 1/4000) (defect : 0 < D+h) :
+    2*ε*D + h*√D + ε*h < 0.9*D/5^3+0.3*h/5^2 := by
+  have cross := sq_nonneg (√D-80*h)
+  rw [sub_sq,sq_sqrt hd] at cross
+  have cost : 2*ε*D+h*√D+ε*h ≤ 0.00675*D+0.01025*h := by
+    linarith only [cross,mul_le_mul_of_nonneg_right size hd,
+      mul_le_mul_of_nonneg_right size hh,
+      mul_le_mul_of_nonneg_right (sub.trans size) hh]
+  linarith
+
+/-- Same-center edges cannot close an odd walk. All lengths
+are integers, and both radii are strictly below (g-1)/2. -/
+theorem center_parity {g a b : ℕ} (ra : 2*a < g-1) (rb : 2*b < g-1)
+    (girth : (a+b+1)%2 = 1 → g ≤ a+b+1) : a%2 ≠ b%2 := by
   omega
 
-/-- Once the missing pairs have been counted, the inconsistent
-edges among exceptional vertices must have zero cost. -/
-theorem repair {g R m ε : ℝ} (hg : 0 < g) (hr : 0 ≤ R) (hm : 0 ≤ m)
-    (size : ε ≤ 2/(3*g^2)) (bad : R ≤ ε*m)
-    (missing : 35*g/48*m ≤ 16/15*g^3*R) : R = 0 := by
-  have bound := bad.trans (mul_le_mul_of_nonneg_right size hm)
-  field_simp at bound
-  have h := mul_le_mul_of_nonneg_left bound hg.le
-  have zero : g^3*R ≤ 0 := by linarith only [h,missing]
-  exact le_antisymm (le_of_mul_le_mul_left (by simpa using zero : g^3*R ≤ g^3*0)
-    (by positivity)) hr
+/-- The radius loss across one edge is at most 3/2. -/
+theorem radius_loss {ρ k l r : ℝ} (lo : 0 ≤ ρ) (hi : ρ ≤ 1/2)
+    (adj : k ≤ l+1) (inner : r ≤ ρ*k-3/2) : r+1 ≤ ρ*l := by
+  linarith only [hi, inner, mul_le_mul_of_nonneg_left adj lo]
 
-/-- A deficit of more than 2/(3g²) on a shortest cycle gives
-strictly more than g²+1/3 in the reciprocal-degree sum. -/
-theorem cover_gap {g D T : ℝ} (hg : 0 < g) (hd : 0 < D)
-    (deficit : D < 2-2/(3*g^2)) (cs : g^2 ≤ T*D) :
-    g^2+1/3 < 2*T := by
-  have hp : 0 < g^2+1/3 := by positivity
-  have m := mul_lt_mul_of_pos_left deficit hp
-  have less : (g^2+1/3)*(2-2/(3*g^2)) ≤ 2*g^2 := by
-    field_simp
-    linarith
-  apply lt_of_mul_lt_mul_right _ hd.le
-  linarith only [m,less,cs]
+/-- Contributions to the count of monochromatic occurrences. -/
+theorem cost_per_edge {k l : ℕ} (near : l ≤ k+1) :
+    2*(k+l)+5 ≤ 4*k+7 := by omega
+
+theorem directed_cost {k p d u L : ℝ} (hd : 0 ≤ d)
+    (separation : k*p ≤ 5+3*L) (tangent : d*L ≤ u/2-3*d/10) :
+    d*(4*k*p)+7*d/2 ≤ 6*u+199/10*d := by
+  linarith only [mul_le_mul_of_nonneg_left separation hd,tangent]
+
+theorem inside_cost {D u R : ℝ} (hu : 0 < u)
+    (triangle : D^2 ≤ u^2*D/2) (bound : R ≤ 6*u^2+199/10*D) :
+    R ≤ 16*u^2 := by
+  have hd : D ≤ u^2/2 := by
+    by_contra! h
+    have hpos : 0 < D := lt_trans (by positivity : 0 < u^2/2) h
+    linarith only [mul_lt_mul_of_pos_left h hpos,triangle]
+  linarith only [hd,bound,sq_nonneg u]
+
+theorem all_costs {u ε h g R : ℝ} (hg : 0 < g) (hu : 0 ≤ u)
+    (hh : 0 ≤ h) (size : u+h ≤ ε) (cap : ε ≤ 1/(10*g))
+    (cost : R ≤ 16*u^2+6*u*(ε-u)+5*(ε-u)*h) :
+    g^2*R ≤ 8/5*(g*u)+1/2*(g*h) ∧ g*u+g*h ≤ 1/10 := by
+  have gu : g*ε ≤ 1/10 := by field_simp at cap; linarith
+  have hu' : 0 ≤ ε-u := by linarith
+  have hr : R ≤ ε*(16*u+5*h) := by
+    linarith only [cost,mul_nonneg hu hu',mul_nonneg hu hh]
+  constructor
+  · have c := mul_le_mul_of_nonneg_right gu
+      (by positivity : 0 ≤ g*(16*u+5*h))
+    linarith only [c,mul_le_mul_of_nonneg_left hr (sq_nonneg g)]
+  · linarith only [gu,mul_le_mul_of_nonneg_left size hg.le]
+
+/-- The savings from omitted vertices and missing pairs rule out any
+positive weak or distant mass. Here a = g*u and b = g*h. -/
+theorem repair {a b τ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (small : a+b ≤ 1/10) (cost : τ ≤ 8/5*a+1/2*b)
+    (saving : 2*a+8/15*b-(2*a+8/15*b)^2/2 ≤ τ) :
+    a = 0 ∧ b = 0 := by
+  have cs : (2*a+8/15*b)^2 ≤ (4*a+64/225*b)/10 := by
+    have m := mul_le_mul_of_nonneg_right small (by positivity : 0 ≤ 4*a+64/225*b)
+    linarith only [m,mul_nonneg ha hb]
+  have bound : 9/5*a+584/1125*b ≤ τ := by linarith only [cs,saving]
+  constructor <;> linarith
 
 end MasterThesis.WalkCover

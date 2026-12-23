@@ -1,108 +1,146 @@
-"""Independent checks for the short-walk estimates in ErdosConjecture.tex.
+"""Finite checks for Lemma 6 and Appendix B of ErdosConjecture.tex.
 
-An arc is a block of cyclic steps admitting a two-step replacement.
-Only necessary restrictions on these arcs are used, so unrealizable
-configurations are allowed. All reductions are rounded up to thousandths.
+The first test relaxes the graph conditions to pairwise constraints on
+marked positions. The second integrates the two-ball separation probability
+on sample graphs. Neither test is needed in the general proofs.
 """
 
+from fractions import Fraction
 from itertools import combinations
 
-LOSS = {4: 184, 6: 293, 8: 368}
 
+def check_marks(m, h):
+    """Test every possible set of positive-weight marks, up to two on S."""
+    length = m - 2*h
+    arc = range(length + 1)
+    inner = range(length + 1, m)
 
-def block(start, length, n):
-    return sum(1 << (i % n) for i in range(start, start + length))
+    def compatible(i, j):
+        gap = abs(i - j)
+        return (m - gap if gap % 2 else gap) <= 2*h
 
+    # Scale every weight to an integer. The worst total is attained
+    # for g = L+2 with every position on the odd arc selected:
+    # removing a position decreases the sum by at most one.
+    scale = 75 if h == 2 else 6*h*h
+    penalty = 9 if h == 2 else 3
+    counts = [min(h-1, sum(compatible(i, j) for j in inner)) for i in arc]
+    weights = [scale-penalty*c for c in counts] + [4*scale//(3*h)]*(2*h-1)
+    if sum(counts) > 2*h*h+2*h-4 or 25*sum(weights) < (25*(length+2)+1)*scale:
+        raise ArithmeticError(("insufficient mass", m, h, counts))
+    if not all(0 <= y <= scale for y in weights):
+        raise ArithmeticError(("invalid weights", m, h))
 
-def loss(arcs):
-    """The next position after the last edge belongs to the arc as well."""
-    occupied = 0
+    # Extend each choice on the odd arc by all compatible subsets on
+    # the even arc. Do not assume a bound on their cardinality.
+    neighbors = [sum(1 << j for j in inner if j != i and compatible(i, j))
+                 for i in range(m)]
+
+    def visit(rest, cost):
+        if cost > 2*scale*scale:
+            raise ArithmeticError(("excess squared weight", m, h, cost))
+        total = 1
+        while rest:
+            bit = rest & -rest
+            rest ^= bit
+            j = bit.bit_length() - 1
+            total += visit(rest & neighbors[j], cost + weights[j]**2)
+        return total
+
     total = 0
-    for length, _, positions in sorted(arcs, reverse=True):
-        total += LOSS[length] * (positions & ~occupied).bit_count()
-        occupied |= positions
+    for k in range(3):
+        for marks in combinations(arc, k):
+            if k == 2 and not compatible(*marks):
+                continue
+            rest = sum(1 << j for j in inner)
+            for i in marks:
+                rest &= neighbors[i]
+            total += visit(rest, sum(weights[i]**2 for i in marks))
     return total
 
 
-def middle(arcs, n):
-    """Find four consecutive positions hitting each marked triple twice."""
-    if not arcs:
-        return []
-    triples = []
-    for _, edges, _ in arcs:
-        start = next(i for i in range(n) if block(i, 4, n) == edges)
-        triples.append(sum(1 << ((start + d) % n) for d in (0, 2, 4)))
-    for i in range(n):
-        positions = block(i, 4, n)
-        if all((p & positions).bit_count() >= 2 for p in triples):
-            # Give these positions the same weight as for a six-edge arc.
-            return [(6, 0, positions)]
-    raise ArithmeticError(("no suitable middle block", arcs, n))
+def check_centers(g, tail, anchors):
+    """A g-cycle with a pendant path, attached to T at chosen indices.
 
+    Vertex i at an attachment meets a terminal of label i-1. All
+    attachments thus agree with the natural map of the cycle to C_g.
+    Empty anchors test the distance cap in a component disjoint from T.
+    """
+    n = g + tail
+    vertices = range(n)
+    edges = [(i, (i+1) % g) for i in range(g)]
+    edges += [(i-1, i) for i in range(g, n)]
+    weight = [1 + (i*i + 3*i + g) % 11 for i in vertices]
+    mass = sum(weight)
+    adj = [set() for _ in vertices]
+    for v, w in edges:
+        adj[v].add(w)
+        adj[w].add(v)
 
-def compatible(a, b, excess):
-    # Use both shortcuts in cyclic order, reversing any overlapping steps.
-    # With a nested pair the test is vacuous.
-    overlap = (a[1] & b[1]).bit_count()
-    return a[0] + b[0] - 4 - 2 * overlap <= excess
+    def distances(v):
+        result = [n]*n
+        result[v] = 0
+        queue = [v]
+        for a in queue:
+            for b in adj[a]:
+                if result[b] == n:
+                    result[b] = result[a] + 1
+                    queue.append(b)
+        return result
 
+    dist = [distances(v) for v in vertices]
+    k = [min([g-1] + [dist[v][a]+1 for a in anchors]) for v in vertices]
+    # Represent the g colors at a vertex by the bits of one integer.
+    all_bits = (1 << g)-1
+    cycle = [0]
+    for i in range(g-1):
+        cycle.append(cycle[-1] ^ all_bits ^ (1 << i))
+    center_color = [0]*n
+    for p in vertices:
+        if anchors:
+            a = min(anchors, key=lambda i: dist[p][i])
+            center_color[p] = cycle[a-1] ^ (all_bits if (dist[p][a]+1) % 2 else 0)
 
-def families(chosen, candidates, excess):
-    """Enumerate by increasing index, pruning impossible pairs and triples."""
-    yield chosen
-    for i, a in enumerate(candidates):
-        if any(not compatible(a, b, excess) for b in chosen):
-            continue
-        outside = [b for b in chosen if not b[1] & a[1]]
-        if any(not b[1] & c[1] and a[0] + b[0] + c[0] - 6 > excess
-               for b, c in combinations(outside, 2)):
-            continue
-        yield from families(chosen + [a], candidates[i + 1:], excess)
+    def color(v, p):
+        return center_color[p] ^ (all_bits if dist[v][p] % 2 else 0)
 
+    for a in anchors:
+        if g-(color(a, a) ^ cycle[a-1]).bit_count() > 6:
+            raise ArithmeticError(("attachment", g, a))
 
-def check(g, excess, longest):
-    n = g + excess
-
-    def arcs(length):
-        return [(length, block(i, length, n), block(i, length + 1, n))
-                for i in range(n)]
-
-    # Rotate one longest arc to start at zero. In the six-step excess
-    # case with longest length four, even lowering every position works.
-    root, *others = arcs(longest)
-    if longest == 4 and excess == 6:
-        return n * LOSS[4]
-    if longest == 8:
-        others.extend(arcs(6))
-    small = arcs(4) if longest > 4 else []
-    worst = 0
-    for fixed in families([root], others, excess):
-        # Pessimistically include every compatible short arc. For excess
-        # six with longest length six, the ones outside the root must
-        # also intersect pairwise, or three disjoint savings exceed six.
-        possible = [a for a in small if all(compatible(a, b, excess) for b in fixed)]
-        if excess == 2:
-            worst = max(worst, loss(middle(fixed, n)))
-        elif longest == 6 and excess == 6:
-            inside = [a for a in possible if a[1] & root[1]]
-            outside = [a for a in possible if not a[1] & root[1]]
-            for extra in families([root], outside, excess):
-                worst = max(worst, loss(fixed + inside + middle(extra[1:], n)))
-        else:
-            worst = max(worst, loss(fixed + possible))
-    return worst
+    total = Fraction(0)
+    for v, w in edges:
+        # Integrate over every interval where these two balls are fixed.
+        points = sorted({Fraction(1, 2)} | {Fraction(i, k[t]) for t in (v, w)
+                                           for i in range((k[t]+1)//2)})
+        prob = [Fraction(0), Fraction(0)]
+        for left, right in zip(points, points[1:]):
+            a, b = [{p for p in vertices if dist[t][p] <= left*k[t]} for t in (v, w)]
+            union = sum(weight[p] for p in a | b)
+            for i, diff in enumerate((a-b, b-a)):
+                prob[i] += 2*(right-left)*sum(weight[p] for p in diff)/union
+            for p in a:
+                for q in b:
+                    errors = g-(color(v, p) ^ color(w, q)).bit_count()
+                    if errors > (0 if p == q else 2*(k[v]+k[w])+5):
+                        raise ArithmeticError(("color", g, v, w, p, q))
+        for t, probability in zip((v, w), prob):
+            d = sum(weight[j] for j in adj[t])
+            if 10*d*k[t]*probability > 41*d+15*mass:
+                raise ArithmeticError(("separation", g, t))
+        total += weight[v]*weight[w]*(2*(k[v]+k[w])+5)*sum(prob)
+    if total > 16*mass**2:
+        raise ArithmeticError(("total cost", g, tail, anchors))
+    return len(edges)
 
 
 def main():
-    for length, reduction in LOSS.items():
-        if (1000 - reduction) ** 2 * (length // 2 + 1) > 2 * 1000**2:
-            raise ArithmeticError("rounding in the wrong direction")
-    for excess, first, limit in [(2, 9, 1300), (4, 17, 3300), (6, 21, 5500)]:
-        for g in range(first, 22, 2):
-            bounds = [check(g, excess, h) for h in range(4, excess + 3, 2)]
-            if max(bounds) >= limit:
-                raise ArithmeticError((g, excess, bounds, limit))
-            print(f"g={g:2}, m=g+{excess}, losses in thousandths {bounds} < {limit}")
+    cases = [(m, h) for m in range(7, 30, 2) for h in range(2, (m-1)//2)]
+    cases += [(39, 5), (45, 7), (63, 8), (101, 4)]
+    print(f"{len(cases)} spans, {sum(check_marks(*c) for c in cases)} mark sets")
+    examples = [(g, tail, anchors) for g in (7, 9, 21, 23, 41)
+                for tail, anchors in [(0, ()), (g, (0,)), (3, (1, g//2, g-1))]]
+    print(f"{len(examples)} extensions, {sum(check_centers(*c) for c in examples)} edges")
 
 
 if __name__ == "__main__":
