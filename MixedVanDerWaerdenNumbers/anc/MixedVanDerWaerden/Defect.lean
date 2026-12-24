@@ -1217,7 +1217,49 @@ theorem moser_linear_jump {m : ℕ} (hm : 1 ≤ m) :
   dsimp only
   exact ⟨by omega,(moser_first_jump hm).2.2⟩
 
-/-! ### Three surplus points -/
+/-! ### Sparse surplus tables -/
+
+/-- Four surplus points in dimension four. Unless the tables lift
+or split into one word and a star, every layer has at most k²+2 hits.
+The axis selections can be arbitrary. -/
+theorem four_surplus_layers {C : Finset (Fin 4 → Fin k)} (hk : 0 < k)
+    (size : #C = k^3+4) (A : Fin 4 → Finset (Fin 4 → Fin k))
+    (sub : ∀ i, A i ⊆ C) (core : ∀ i, CoreAt (A i) i) :
+    let D := fun i => C \ A i
+    ProjectionLift D 4 ∨ StarRemainder D 4 ∨
+      ∀ (r : Fin 4) (a : Fin k), #(C.filter fun x => x r = a) ≤ k^2+2 := by
+  dsimp only
+  rw [← or_assoc]
+  by_cases layers : ∀ (r : Fin 4) (a : Fin k), #(C.filter fun x => x r = a) ≤ k^2+2
+  · exact Or.inr layers
+  push Not at layers
+  obtain ⟨r,a,large⟩ := layers
+  obtain ⟨i,ir,_⟩ := spare_index (d := 4) (by decide) r r r
+  let P (x : Fin 4 → Fin k) := x r = a
+  have layer : CoreAt (univ.filter P) r := by
+    refine ⟨fun x => ⟨a,by simp [P]⟩,?_⟩
+    intro x u v hu hv
+    simp only [mem_filter,P,update_self] at hu hv
+    exact hu.2.trans hv.2.symm
+  have count : #((A i).filter P) = k^2 := by
+    apply Nat.eq_of_mul_eq_mul_right hk
+    rw [core_count (core i) P (by simp [P,ir]),core_size layer hk,← pow_succ]
+  have diff : (C \ A i).filter P = C.filter P \ (A i).filter P := by
+    ext
+    simp only [mem_filter,mem_sdiff]
+    tauto
+  left
+  refine classify_four_dominant rfl ?_ ?_ (i := i) (r := r) (a := a) ir.symm ?_
+  · intro j l Q dec hj hl
+    exact common_projection hk (sub j) (sub l) (core j) (core l) Q hj hl
+  · intro j
+    rw [card_sdiff_of_subset (sub j),core_size (core j) hk,size]
+    exact Nat.add_sub_cancel_left _ _
+  · change 3 ≤ #((C \ A i).filter P)
+    rw [diff,card_sdiff_of_subset (filter_subset_filter P (sub i)),count]
+    change k^2+2 < #(C.filter P) at large
+    omega
+
 
 /-- The three surplus rows of arbitrary axis selections either lift
 to three words or form the exceptional four-dimensional star. -/

@@ -877,52 +877,98 @@ only the two patterns at these hits. Apply \eqref{witness}.
 
 \subsection{Reconstructing the surplus points}
 
-For each $i$ consider a table of words on all coordinates except $i$.
-Call the tables \emph{compatible} if, for any $i\ne j$, deleting $j$
-from table $i$ and $i$ from table $j$ gives the same multiset.
-A \emph{lift} is a multiset of full words whose projections give
-these tables. In particular the tables $\pi_i(D_i)$ are compatible.
+Table $i$ lists words on all coordinates except $i$, with repetitions
+allowed. The tables are \emph{compatible} if deleting $j$ from table
+$i$ and $i$ from table $j$ gives the same multiset for each $i\ne j$.
+A \emph{lift} is a multiset of full words whose projections give the
+tables. A word is \emph{common} if its projection occurs in each table.
+Removing one copy of each of these projections preserves compatibility.
+
+For words $p,q$ with $p_j\ne q_j$ for all $j$, form a \emph{star}
+by taking in table $i$ all $d-1$ single changes of $\pi_i(p)$,
+one for each $j\ne i$, replacing $p_j$ by $q_j$.
 
 \begin{theorem}\label{reconstruction}
-Let $d\geq4$. Compatible tables with $n$ rows each, $1\leq n\leq3$,
-have a lift except in the following case. We have $n=3$, $d=4$
-and there are words $p,q$
-with $p_j\ne q_j$ for every $j$. In table $i$ the three rows are
-obtained from $\pi_i(p)$ by changing exactly one coordinate $j\ne i$
-to $q_j$, once for each $j$.
+Let $d\geq4$. In compatible tables with $n\leq 2d-5$ rows each,
+remove common words until none remains. The tables left are empty
+or form a star. Thus a lift always exists for $n<d-1$, and at
+$n=d-1$ the stars are exactly the exceptions. The bound $2d-5$
+for this removal procedure is sharp even over a binary alphabet.
 \end{theorem}
 \begin{proof}
-Seek a word $p$
-whose projection occurs in every table. If each coordinate is
-constant wherever retained, compatibility gives such a word.
+We first show that $0<n<d-1$ guarantees a common word.
+Induct on $n$, allowing $d\geq3$. If a coordinate $r$ is constant
+wherever retained, extend any row of table $r$ by that letter.
+Compatibility makes the resulting word common.
 
-Otherwise take any varying coordinate $r$. Some letter occurs exactly
-once there. It singles out one row in every table except table $r$.
-These rows agree on their overlaps, since after any two other
-coordinates are deleted the letter still singles out the same row.
-They specify a full word $p$, as $d\geq4$.
+Otherwise, choose in column $r$ a letter occurring $m$ times with
+$1\leq m\leq n/2$. The count is independent of the table containing
+$r$. Restrict to these rows in all tables except table $r$ and
+suppress the fixed column. The resulting $d-1$ tables are compatible.
+As $m<n$ and $m<d-2$, induction gives a common word. Restoring the fixed
+letter gives a word $p$ common to all tables except possibly table $r$.
+If $\pi_r(p)$ is missing, comparison with table $j$ forces in table
+$r$ a row differing from $\pi_r(p)$ only at $j$, for each $j\ne r$.
+These $d-1$ rows are distinct, a contradiction.
 
-If $\pi_r(p)$ is absent, for every $j\ne r$ comparison with table $j$
-forces a row of table $r$ differing from $\pi_r(p)$ only at $j$.
-The $d-1$ required rows are distinct. Hence $n=3$ and $d=4$, and they
-exhaust table $r$. Whenever we find a common word we can remove one
-copy from each table and repeat, preserving compatibility. With one
-or two rows the obstruction is impossible.
+Now suppose that $0<n\leq2d-5$ and no word is common. For any $r$,
+the same choice gives $m\leq d-3$, so the argument just proved
+again supplies $p$ and forces $d-1$ distinct rows in table $r$.
+In particular $n\geq d-1$. Each letter of $\pi_r(p)$ occurs at
+least $d-2>n/2$ times in its column. Thus all words common to the
+tables other than $r$ agree off $r$.
 
-Suppose now there is no common word. The three rows just found
-show that every coordinate other than $r$ also varies. Repeating the
-argument for each coordinate gives the same description in every
-table. In each retained coordinate $j$ the centre letter occurs twice
-and the changed letter once. Compatibility makes these two letters
-independent of the table, giving the claimed $p,q$.
+Consider any set of letters in column $r$ with total multiplicity
+$m\leq d-3$. Restrict the other tables to these letters, keeping
+$r$ as a column present in every table. The argument for fewer than
+$d-2$ rows still applies with such an extra column. Indeed, each
+comparison retains it, so it is carried along unchanged. If $m\geq2$,
+we can remove two common words in succession from these restricted
+tables. They agree off $r$ by the strict majority just proved.
+Comparison with each table $j\ne r$ therefore requires at least two
+rows in table $r$ differing from the same centre only at $j$.
+This would give $n\geq2(d-1)$. Hence $m\leq1$.
 
-Conversely, deleting two coordinates in this example leaves the
-centre once and each possible single change once, in either order
-of deletion. A common word would differ from $p$ in exactly one
-place after every deletion. Deleting a changed or an unchanged
-coordinate gives different counts, and neither zero nor four changes
-works. Thus the example has no lift.
+We use one further observation, valid for any $n$. If all but at most
+one occurrence in column $r$ have letter $a$, extend each row of
+table $r$ by $a$. For each $j\ne r$, match the rows of tables $r,j$
+bijectively on their shared coordinates. At most one matched row in
+table $j$ fails to have $a$ at $r$. Thus if $n>d-1$ at least one
+extension is common.
+
+In the present case every column has a majority letter occurring
+at least $d-2$ times. All other letters together occur at most
+$n-(d-2)\leq d-3$ times, hence at most once. The observation gives
+$n\leq d-1$, so $n=d-1$. The forced rows now exhaust each table.
+The majority and exceptional letters in each column are independent
+of the table by compatibility. They give the words $p,q$ of a star.
+
+Conversely, on deleting two coordinates from a star we see the
+centre once and each remaining change once, in either order.
+A common word would have exactly one difference from $p$ after
+every deletion. A word with both a changed and an unchanged position
+gives two different counts, and neither zero nor $d$ changes works.
+
+For sharpness let $p$ be the zero word and let $q$ have ones exactly
+at $a,b$. The union of their binary neighbours has $2d-2$ words,
+since two neighbours are shared. For table $i$, remove the two
+words obtained by toggling $i$ in $p,q$, then delete $i$.
+The tables are compatible, since the two removed words project
+to $p,q$ with the same coordinates deleted in either comparison.
+Table $a$ forces a common word to have exactly one $1$ outside
+$\{a,b\}$, say at $j$. Table $j$ then forces different bits at
+$a,b$, whereas deleting any other coordinate outside $\{a,b\}$
+forces equal bits there. Hence these $2d-4$ rows admit no removal.
 \end{proof}
+
+\paragraph{Four surplus points in dimension four.}
+If $|C|=k^3+4$ and some layer $x_r=a$ has at least $k^2+3$ hits,
+the letter $a$ occurs at least three times in column $r$.
+Indeed, each axis $i\ne r$ retains exactly $k^2$ hits in that layer.
+The observation in the proof gives a common word. The remaining
+three rows lift or form a star. Thus for a $516$-point cover at
+side eight, either the tables lift, they consist of one word and
+a star, or every layer has at most $66$ hits.
 
 \subsection{At most three surplus points}
 
@@ -1579,9 +1625,15 @@ is used in \texttt{moser\_first\_jump}. In \texttt{Four.lean},
 \texttt{cube\_four\_lower} and \texttt{moser\_four} prove Theorem~\ref{four}.
 
 \paragraph{Projections (Section~\ref{sec:surplus}).}
-The three-row case of Theorem~\ref{reconstruction} uses
-\texttt{classify\_three\_projections}, \texttt{star\_not\_triple}
-and \texttt{star\_compatible\_example} in \texttt{Projections.lean}.
+In \texttt{Projections.lean}, \texttt{terminal\_projection\_star}
+and \texttt{classify\_sparse\_projections} give the stopping rule
+and decomposition in Theorem~\ref{reconstruction}.
+The threshold for a lift follows from \texttt{lift\_below\_star},
+\texttt{star\_not\_lift} and \texttt{compatible\_star}.
+Sharpness is \texttt{sparse\_limit\_sharp}. The omitted coordinate
+distinguishes repeated rows in a table, enlarging the alphabet
+if needed. The application to four surplus points is
+\texttt{four\_surplus\_layers} in \texttt{Defect.lean}.
 Lemma~\ref{neighbours} is in \texttt{Neighbours.lean}.
 In \texttt{Defect.lean}, \texttt{single\_surplus},
 \texttt{double\_surplus} and \texttt{triple\_surplus} give
