@@ -163,6 +163,16 @@ Run `python3 -B check_two_samples.py` for the 11,970 Bernstein coefficients,
 90-vertex example. After recoloring, the function
 `two_sample_cut(colors, x, adj)` returns the cost and the set of red vertices.
 
+Theorem 28 uses the third moment of common neighbor masses in four
+equal independent classes. If every vertex sees the same fixed fraction
+of each other class, at most `0.03987 n²` deletions suffice. The theorem
+also gives a variance bound for unequal degrees. It uses one cut per root.
+[FourColors.lean](NearlyBipartiteGraphs/anc/ChapterTwo/FourColors.lean)
+checks the sum-of-squares identity and scalar inequalities.
+Run `python3 -B check_four_colors.py` for the 360 Bernstein coefficients,
+the weighted five-vertex tests and an example with 680 vertices.
+The function `four_cut(colors, x, adj)` returns a cost and a red set.
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh

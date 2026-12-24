@@ -31,21 +31,20 @@ $g$, for odd $g\ge5$, can be made bipartite by deleting at most
 $n^2/g^2$ edges. We prove the bound for graphs that map to a
 subdivision of odd girth at least $g$ with each edge replaced by
 a path of length at least twelve. Equality holds precisely for
-balanced blow-ups of the $g$-cycle. For every odd $g\ge5$ we prove
-the sharp fractional bound for all graphs of odd girth at least
-$g$, using a cover defined by reciprocal degrees. This proves the
-edge-deletion bound for graphs with no odd $K_5$ signed minor.
-Writing $p$ for the maximum fractional packing value with unit
-edge capacities divided by $n^2/g^2$, we prove the edge-deletion
-bound when $p\le1/6$ and, for $g\ge7$, when $p\ge1-1/(14g)$.
-The first range extends to $1/5$ for $g\ge29$ and to $2/9$ for
-$g\ge81$. For triangle-free graphs, the bound holds if removing
-at most $8\%$ of the vertices leaves a graph mapping to $C_5$.
-It also holds for a partition with triangle-free simple quotient
-of order at most $17$ if each part containing an edge has size at
-most $0.08n$. For a proper three-coloring with at least $40\%$ of
-each vertex's neighbors in each of the other two classes, we prove
-the bound $0.0398n^2$ for triangle-free graphs.
+balanced blow-ups of the $g$-cycle. Reciprocal degrees yield the sharp
+fractional bound for every odd $g\ge5$, proving the conjecture
+for graphs with no odd $K_5$ signed minor. For a maximum fractional
+packing with unit edge capacities of value $p n^2/g^2$, we prove
+the bound when $p\le1/6$ and, for $g\ge7$, when $p\ge1-1/(14g)$.
+The first range extends to $1/5$ for $g\ge29$ and $2/9$ for
+$g\ge81$. For triangle-free graphs, the bound holds if deleting
+at most $0.08n$ vertices leaves a graph mapping to $C_5$, or if
+a partition has triangle-free simple quotient of order at most
+$17$ and each part containing an edge has size at most $0.08n$.
+A proper three-coloring with at least $40\%$ of each vertex's
+neighbors in each other class gives $0.0398n^2$. For four equal
+independent classes we use a third moment to obtain $0.03987n^2$
+when each vertex sees the same fixed fraction of each other class.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -3522,6 +3521,332 @@ After two iterations $m=23$ and $|E(L)|=71$. The resulting graph
 has $460$ vertices and $50m^2+m+|E(L)|=26544$ edges. Each class
 cut costs $5361$ edges against the allowance of $8464$.
 
+\section{Four colors and the third moment of common neighborhoods}
+\label{sec:fourcolors}
+
+The attachment estimates favor vertices that see one main class.
+We now treat a different case in which the fourth class sees the
+other three in nearly equal proportions. We use one cut per vertex.
+The key estimate projects a third moment onto a function of the
+edges spanned by three sampled vertices.
+
+Let $G$ be triangle-free with positive vertex weights of sum one.
+Suppose that $V_1,\ldots,V_4$ are independent sets partitioning
+the vertices, each of mass $1/4$. For $v\in V_i$ write
+\[
+ p_{vj}=4x(N(v)\cap V_j)\quad(j\ne i),\qquad
+ p_v=\tfrac13\sum_{j\ne i}p_{vj}=\tfrac43 d_v,\qquad
+ p=\sum_v x_v p_v .
+\]
+Define two variances by
+\[
+ V=\sum_i\sum_{v\in V_i}\frac{x_v}3\sum_{j\ne i}(p_{vj}-p)^2,
+ \qquad S=\sum_v x_v(p_v-p)^2 .
+\]
+In particular $0\le S\le V$ and $p\le2/3$ by weighted Mantel.
+
+\begin{theorem}\label{thm:fourcolors}
+If $V+100S\le1/5000$, then
+\begin{equation}\label{eq:fourcolorbound}
+ B_x(G)\le\frac{3987}{100000}+\frac58(V+100S)
+          \le\frac{7999}{200000}<\frac1{25}.
+\end{equation}
+One can take the cheapest of the $|V(G)|$ root cuts below.
+In particular if $p_{vj}=p$ for every $v$ and every other class
+$j$, the bound is $0.03987$.
+\end{theorem}
+
+For a regular graph with unit weights before normalization,
+$S=0$ and $\sqrt V$ is the root mean square deviation of the
+fractions of the three other classes seen by each vertex.
+A counterexample must have $\sqrt V>1/\sqrt{5000}$ for every
+proper four-coloring with equal class sizes.
+
+\subsection{Root cuts and the second moment}\label{sec:fourmoment}
+
+Choose $i$ uniformly, and take $r,s$ independently in $V_i$
+and $u,v,w$ independently in its complement, always with the
+conditional vertex weights and with replacement. Unless specified
+otherwise $\EE$ includes the choice of $i$. Write $A_{uv}$ for
+adjacency and put
+\[
+ C_{rs}=\EE_u A_{ru}A_{su},\quad t=C_{rs}/p,\quad
+ d=\frac{p_r+p_s-2p}{2p},\quad M_j=\EE t^j .
+\]
+We may assume $p>0$. Thus $0\le t\le1+d$ and $p(1+d)\le1$.
+Color $N(r)$ red, all other vertices blue, and recolor the
+vertices of $V_i$ optimally. The mean initial cost is
+$3p/8-9(p^2+S)/16$. The gain at $s$ is
+$3x_s(p_s-2C_{rs})_+/4$. Averaging the two orders of $r,s$
+by convexity, the mean final cost $B$ satisfies
+\begin{equation}\label{eq:fourroot}
+ B\le\frac{3p}8-\frac9{16}(p^2+S)
+       -\frac{3p}{16}\EE(1+d-2t)_+ .
+\end{equation}
+Since $\EE C_{rs}=\EE_{i,u}p_{ui}^2=p^2+V$, we have
+$M_1=p+V/p$. For $p\le3/10$ dropping the positive part in
+\eqref{eq:fourroot} gives $B\le3p(1-p)/16+3V/8$, which suffices.
+Henceforth $3/10\le p\le2/3$.
+
+For vertices $u,v$ outside $V_i$ let $C^i_{uv}=\EE_r A_{ru}A_{rv}$.
+Let $\EE_{\ne}$ denote conditioning $u,v$ to be in different
+classes of the complement. Define
+\[
+ m=\frac{p^2-V}{1-p},\qquad H=M_2-m,\qquad h=\frac{p^2}{1-p}.
+\]
+We claim
+\begin{equation}\label{eq:fourvariance}
+ 0\le\EE_{\ne}(C^i_{uv}-h(1-A_{uv}))^2
+ \le\EE_{\ne}(C^i_{uv})^2-p^2m\le p^2H.
+\end{equation}
+Indeed, $\EE_{\ne}A_{uv}=p$ and
+$\EE_{\ne} C^i_{uv}=p^2+3S/2-V/2$ by averaging the products
+$p_{rj}p_{rk}$ over distinct $j,k\ne i$. Also
+$A_{uv} C^i_{uv}=0$. This proves the first comparison after
+expansion. For the last comparison, fix $r,s$ and let $a,b,c$
+be their common neighbor fractions in the three other classes.
+Then
+\[
+ \EE_{\ne}(C^i_{uv})^2
+  =\EE_{i,r,s}(ab+bc+ca)/3
+  \le\EE_{i,r,s}((a+b+c)/3)^2=p^2M_2 .
+\]
+This counts the two orders of the intermediate vertices of a
+closed walk of length four.
+
+For motivation, if $V=0$, the quadratic minorant
+$(1-2t)(1-t)$ from Section~\ref{sec:threecuts} gives the upper
+estimate $3p/16-3p^3/(8(1-p))$ after using $M_2\ge m$.
+At $p=1/3$ this is $1/24$. We next use triples of intermediate
+vertices to recover the missing gain.
+
+\subsection{A cubic estimate from paths on three vertices}
+\label{sec:cubicprojection}
+
+For fixed $i$ put $f_r(u)=A_{ru}-p$ and define the array
+$T(u,v,w)=\EE_r f_r(u)f_r(v)f_r(w)$. Its squared norm is
+\begin{equation}\label{eq:fourgram}
+ \EE T^2
+ =\EE_{i,r,s}\bigl(\EE_u f_r(u)f_s(u)\bigr)^3
+ =p^3\EE(t-p-2pd)^3 .
+\end{equation}
+The first equality expands the square using two roots and then
+factors the three independent sums. Denote the last expectation
+by $\Gamma$.
+
+Let $e=A_{uv}+A_{vw}+A_{wu}$. Since $e\in\{0,1,2\}$, the
+function $W=3-11e+29\binom e2$ takes the values $3,-8,10$.
+The term $\binom e2$ counts the three possible choices of the
+middle of a path, including the case of repeated endpoints.
+Set $Z=\sqrt{SV}$. We prove
+\begin{align}
+ \EE W^2&\le 9+110p-76p^2/3,\label{eq:fournorm}\\
+ \EE TW&\ge \frac{116}3p^3(2p^2-M_2-13V/4)
+                   -(69+261p^2)Z .\label{eq:fourpath}
+\end{align}
+
+For $u$ outside $V_i$ write
+\[
+ z_u=p_{ui}-p,\quad \epsilon_u=p_u-p,\quad
+ b_u=\EE_v A_{uv}=q+\eta_u,\qquad
+ q=2p/3,\quad \eta_u=\epsilon_u-z_u/3 .
+\]
+Here $\EE z_u^2=V$, $\EE\epsilon_u z_u=S$ and
+$\EE\eta_u^2=S/3+V/9\le4V/9$. Using
+$W^2=9+55e-19\binom e2$, $\EE e=3q$ and
+$\EE\binom e2=3\EE b_v^2\ge3q^2$ gives \eqref{eq:fournorm}.
+
+To estimate the constant and linear terms of $W$, note that
+$|\EE T|=|\EE\epsilon_r^3|\le S\le Z$.
+For the edge term use $A_{uv}A_{ru}A_{rv}=0$. Averaging over
+$w$ first gives
+\[
+ \EE T A_{uv}
+ =\EE_{i,r}\epsilon_r
+ \left[-2p\bigl(qp_r+\EE_u A_{ru}\eta_u\bigr)
+            +p^2\bigl(q+\EE_u\eta_u\bigr)\right].
+\]
+The constant terms vanish against $\epsilon_r$. By
+Cauchy--Schwarz and $\|\eta\|_2\le 2\sqrt V/3$ the absolute
+value is at most $2pqS+(2p+p^2)2Z/3\le 2Z$.
+
+For the path term, on $A_{uv}A_{vw}=1$ triangle-freeness gives
+\[
+ T=-p C^i_{uw}+2p^3+p^2(z_u+z_v+z_w).
+\]
+First,
+\[
+ \EE A_{uv}A_{vw}C^i_{uw}
+ =\EE_{i,r,v}(\EE_u A_{uv}A_{ru})^2
+ \le\tfrac49\EE_{\ne}(C^i_{uv})^2\le\tfrac49p^2 M_2 .
+\]
+Indeed, if $v\in V_j$, the inner average is the sum of the two
+common neighbor fractions of $r,v$ in the classes other than
+$i,j$, divided by three. Bound its square by twice the sum of
+the two squares divided by nine, then relabel the three distinct
+classes.
+
+The linear error on paths has the expansion
+\begin{align*}
+ \EE A_{uv}A_{vw}(z_u+z_v+z_w)
+ &=4q(S-V/3)+\EE z_v\eta_v^2 + 2\EE z_u A_{uv}\eta_v\\
+ &\ge -5pV/3-3Z .
+\end{align*}
+For the inequality use $z_v\ge-p$ and
+$|\EE z_u A_{uv}\epsilon_v|\le Z$. Also
+$\EE z_u A_{uv} z_v\le\EE z_u^2 b_u\le pV+Z$
+by $2z_uz_v\le z_u^2+z_v^2$, $b_u\le p+\epsilon_u$
+and $z_u^4\le z_u^2$.
+Since $\EE A_{uv}A_{vw}\ge q^2+V/9$, we obtain
+\[
+ \EE T A_{uv}A_{vw}
+ \ge \tfrac49 p^3(2p^2-M_2-13V/4)-3p^2 Z .
+\]
+Adding the three paths, three edges and constant with the
+coefficients of $W$ proves \eqref{eq:fourpath}.
+
+Finally $\EE(T-W/540)^2\ge0$. With $\lambda=58/405$ set
+\[
+ \gamma=\lambda(2p^2-m-13V/4)
+      -\frac{9+110p-76p^2/3}{540^2p^3}.
+\]
+By \eqref{eq:fourgram}--\eqref{eq:fourpath} we have
+\begin{equation}\label{eq:fourthird}
+ \Gamma\ge\gamma-\lambda H-\frac{69+261p^2}{270p^3} Z .
+\end{equation}
+
+\subsection{Controlling unequal degrees}\label{sec:fourdegrees}
+
+The two estimates we need for the terms linear in $d$ are
+\begin{align}
+ |\EE dt| &\le (1+p)Z/p^2, \label{eq:fourmixed}\\
+ |\EE dt^2| &\le 2\sqrt{SH}/p^2+
+              (2p+1)Z/(p(1-p)).\notag
+\end{align}
+By symmetry either occurrence of $d$ in these expectations can
+be replaced by $\epsilon_r/p$. For the first bound use
+$\EE_s C_{rs}=pp_r+\EE_u A_{ru} z_u$ and Cauchy--Schwarz.
+
+For the second, put
+\[
+ F_r=\EE_s C_{rs}^2,\qquad
+ D_r=\EE_{u,v\mid i,\ne} A_{ru}A_{rv} C^i_{uv},\qquad
+ \ell_r=\EE_{u,v\mid i,\ne} A_{ru}A_{rv}.
+\]
+The conditional expectations fix $i$ and require $u,v$ to
+belong to different classes. The comparison on $a,b,c$ in
+Section~\ref{sec:fourmoment} works for each $r$, giving
+$0\le F_r-D_r\le1$. Its mean is at most $p^2H$ by
+\eqref{eq:fourvariance}. Thus $\|F-D\|_2\le p\sqrt H$,
+with the norm over $i,r$. Also $\|D-h\ell\|_2\le p\sqrt H$
+by conditional Cauchy--Schwarz in \eqref{eq:fourvariance},
+since $A_{ru}A_{rv}$ vanishes on edges $uv$.
+Expanding the products $p_{rj}p_{rk}$ shows
+$\ell_r=p^2+2p\epsilon_r+g_r$ where
+$|g_r|\le\frac13\sum_{j\ne i}(p_{rj}-p)^2\le1$.
+Consequently $\|g\|_2\le\sqrt V$, and
+\[
+ |\EE\epsilon_r F_r|
+ \le 2p\sqrt{SH}+h(2pS+Z).
+\]
+Divide by $p^3$ and use $S\le Z$ to finish \eqref{eq:fourmixed}.
+
+\subsection{The gain from recoloring}\label{sec:fourfinish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fourcolors}]
+Take $a=1/12$. Since $t\le1+d$ and $d\le7/3$,
+\begin{equation}\label{eq:fourminorant}
+ (1+d-2t)_+\ge 1+d-2t+
+       \frac{(2t-1-d)(t-a-d)^2}{(1-a)^2}.
+\end{equation}
+Indeed when $2t>1+d$ we have $|t-a-d|\le1-a$.
+For $f=12p-5$ and $b=5/2-24p^2$, the numerator expands as
+\begin{align*}
+ (2t-1-d)(t-a-d)^2={}&2(t-p-2pd)^3+(6p-4/3)t^2\\
+ &+(13/72-6p^2)t+2p^3-1/144\\
+ &+d(ft^2+bt+12p^3-25/144)+d^2 R,\\
+ R={}&(4-24p^2)t+24p^3-7/6+(16p^3-1)d .
+\end{align*}
+We have $R\ge-5$. Indeed $R$ is affine on the triangle
+$0\le t\le 1+d\le1/p$ in the variables $t,d$. Its values at
+the three corners are
+\[
+ 8p^3-1/6,\qquad 8p^3-1/6+16p^2-1/p,\qquad
+ 8p^3-1/6+16p^2-24p+3/p .
+\]
+Use $16p^2-24p\ge-9$ and $3/10\le p\le2/3$.
+
+Set $k=6p-4/3-2\lambda>0$. Substituting \eqref{eq:fourthird}
+leaves $kH$ in the lower bound for the expected numerator.
+This covers the term involving $\sqrt{SH}$ in \eqref{eq:fourmixed}
+by
+\[
+ 2|f|\sqrt{SH}/p^2\le kH+ f^2 S/(p^4 k).
+\]
+Using $\EE d=0$, $\EE d^2\le S/p^2$ and $Z\le V/72+18S$, we get
+\begin{align*}
+ \EE(1+d-2t)_+ &\ge 1-2M_1+\frac{J-E}{(1-a)^2},\\
+ J&=(6p-4/3)m+2\gamma+(13/72-6p^2)M_1+2p^3-1/144,\\
+ E&=\left(\frac{69+261p^2}{135p^3}+
+     \frac{|f|(2p+1)}{p(1-p)}+\frac{|b|(1+p)}{p^2}\right)(V/72+18S)\\
+ &\hspace{12mm}+\left(\frac{f^2}{p^4 k}+\frac5{p^2}\right)S .
+\end{align*}
+
+Insert this bound into \eqref{eq:fourroot} and drop $-9S/16$.
+To compare with \eqref{eq:fourcolorbound}, check both signs for
+each absolute value in $E$ and the three corners
+$(V,S)=(0,0),(1/5000,0),(0,1/500000)$ by affinity.
+Multiply the target minus the resulting upper bound by
+$p^3(1-p)k$. Each polynomial has degree at most nine.
+As in Section~\ref{sec:threepoly}, expand in the Bernstein
+basis, now of degree nine. For each corner in order, the table
+gives the smallest coefficient over the four sign choices,
+multiplied by $10^{10}$ and rounded down.
+\[
+\begin{array}{c|rrr}
+ p&1&2&3\\\hline
+ {[3/10,1/3]}&175&172&631\\
+ {[1/3,17/50]}&131&100&992\\
+ {[17/50,2/3]}&3357&3058&5212
+\end{array}
+\]
+This proves the bound in all cases.
+\end{proof}
+
+\subsection{An example requiring four colors}\label{sec:fourexample}
+
+Let $F$ be the Vega graph $\Upsilon_7$ with the integer weights
+$\omega_{00}$ in {\L}uczak, Polcyn and Reiher~\cite[Section~4.1,
+Fact~4.2]{luczak2021vega}. Its blow-up has $170$ vertices and
+is $57$-regular. Take four copies of the vertex set of this
+blow-up. Two vertices are adjacent precisely when their copies
+are different and their base vertices are adjacent in $F$.
+The resulting graph is triangle-free and has $680$ vertices,
+each with $57$ neighbors in each of the other three copies.
+Here $V=S=0$ and $2|E|/680^2=171/680$. The cheapest root cut
+costs $15042$ against the allowance of $18496$.
+
+For completeness, the finite check below rules out three colors
+on the $28$ vertices of $F$. In any three-coloring of the product,
+choose one representative of each base vertex in each copy.
+At each base vertex some color repeats among its four representatives.
+Choosing such a color would give a three-coloring of $F$, since
+repeated colors at adjacent base vertices can be realized in
+different copies.
+
+Theorem~\ref{thm:seventeen} does not cover this graph. The base
+contains the Andr\'asfai graph on $\mathbb Z/20\mathbb Z$ with
+steps $7,\ldots,13$. It embeds in the product by using different
+copies for the three independent intervals $[0,6],[7,13],[14,19]$.
+Any two distinct residues are joined by a walk of length three,
+since the triple sum of the step interval is $[21,39]$.
+Identifying them in a triangle-free target would give a closed
+walk of length three. Thus at least $20$ images are necessary.
+
+Deleting one edge between the two unit-weight vertices $x,y$ of
+$F$ in copies one and two gives an irregular example with
+$V+100S=34919/30067560000$ and a root cut of cost $15041$.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -4071,6 +4396,13 @@ It checks the initial mean and recoloring gain by enumeration on the
 same extensions with three weight vectors, and verifies the
 minimum cost in the $90$-vertex example.
 
+For Section~\ref{sec:fourcolors} run \texttt{python3 check\_four\_colors.py}.
+It checks the $360$ coefficients by rational interpolation, tests the
+root cost on all $247$ triangle-free subgraphs of a labeled
+$K_{2,1,1,1}$ with class weights $(1+2,3,3,3)$ and expands the
+triples directly on the $176$ cases with $p\ge3/10$. It also checks
+the Vega construction and its perturbation.
+
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
@@ -4128,6 +4460,12 @@ in Theorem~\ref{thm:attachments} and Proposition~\ref{prop:matched}.
 given the five scalar bounds, the local degree estimate,
 its sum, the conditional mean comparison and the final
 comparisons for \eqref{eq:twosamples}.
+\texttt{FourColors} checks the finite-sum factorization in
+\eqref{eq:fourgram}, the comparisons between two and three
+classes of intermediate vertices, the square estimate against
+$W/540$, \eqref{eq:fourminorant}, its expansion and the
+remainder, projection and product estimates. The graph averages and variance
+estimates in Section~\ref{sec:fourcolors} are proved in the text.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

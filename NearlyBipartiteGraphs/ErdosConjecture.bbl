@@ -43,6 +43,12 @@ J{\'a}nos Koml{\'o}s.
 \newblock Covering odd cycles.
 \newblock {\em Combinatorica}, 17(3):393--400, 1997.
 
+\bibitem{luczak2021vega}
+Tomasz {\L}uczak, Joanna Polcyn, and Christian Reiher.
+\newblock {Andr\'asfai} and {Vega} graphs in {Ramsey--Tur\'an} theory.
+\newblock {\em Journal of Graph Theory}, 98(1):57--80, 2021.
+\newblock \href{https://arxiv.org/abs/2002.01498}{arXiv:2002.01498}.
+
 \bibitem{messuti2016structure}
 Silvia Messuti and Mathias Schacht.
 \newblock On the structure of graphs with given odd girth and large minimum degree.
