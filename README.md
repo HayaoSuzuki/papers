@@ -98,7 +98,16 @@ checks the corresponding inequalities. Run `python3 -B check_block_rounding.py`
 for the two-center obstruction and circulant distributions. The C++ check
 above verifies the optimal edgewise probabilities for both circulants.
 
-Theorem 19 gives a sufficient condition on ordinary minors by matching
+Theorem 19 chooses the root of a coloring by vertex weight. For graphs
+mapping to the 40- or 55-vertex circulant, the cut bound holds up to
+densities 0.283174 and 0.282065, respectively. The corresponding limits
+on density after completing all allowed pairs are 0.286873 and 0.284213.
+[RootedCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/RootedCuts.lean)
+checks the averaging, parity split and threshold comparisons. Run
+`python3 -B check_rooted_cuts.py` for the eight integer certificates and
+the obstruction to using a single cubic certificate on 40 vertices.
+
+Theorem 20 gives a sufficient condition on ordinary minors by matching
 colors on one or two shared vertices.
 [MinorEntropy.lean](NearlyBipartiteGraphs/anc/ChapterTwo/MinorEntropy.lean)
 checks the entropy and rounding calculations. Run `python3 -B check_separators.py`

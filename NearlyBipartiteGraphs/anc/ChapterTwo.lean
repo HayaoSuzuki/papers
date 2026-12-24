@@ -72,6 +72,7 @@ public import ChapterTwo.Counterexamples
 public import ChapterTwo.FractionalCore
 public import ChapterTwo.MinorEntropy
 public import ChapterTwo.BlockRounding
+public import ChapterTwo.RootedCuts
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

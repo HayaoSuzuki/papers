@@ -2255,8 +2255,177 @@ encoded by one. Discard a branch if some other string already wins
 on a fully known prefix. For any random cut the expected cost is at
 least $m$, so some edge is monochromatic with probability at least
 $m/W=\rho_J$. The step costs here are independent edge costs.
-The conclusion limits uniform edgewise guarantees, leaving open
-improvements that use products of vertex weights.
+The conclusion limits simultaneous guarantees on individual edges.
+The next argument uses their common dependence on the vertex weights.
+
+\subsection{Choosing the root by vertex weight}\label{sec:rooted}
+
+Fix a homomorphism from the original weighted graph to $F_k$, for
+$k=40$ or $55$. Let $z_i$ be the mass mapped to vertex $i$, and
+$c_{ij}$ the total edge mass mapped to $ij$. Thus
+\[
+ 0\le c_{ij}\le z_i z_j,\qquad
+ M=\sum_{ij\in E(F_k)}c_{ij},\qquad
+ \widehat M=\sum_{ij\in E(F_k)}z_i z_j .
+\]
+The difference $\widehat M-M$ is the cost of completing all allowed
+pairs. The argument uses only these capacity inequalities and
+therefore also applies to the retained projections below.
+
+\begin{theorem}\label{thm:rooted}
+For either target, $B_x\le1/25$ if at least one of the two bounds
+in its row holds.
+\[
+\begin{array}{c|cc}
+ k& 2M\ \text{at most}& 2\widehat M\ \text{at most}\\\hline
+ 40 &0.283174&0.286873\\
+ 55 &0.282065&0.284213
+\end{array}
+\]
+For complete blow-ups with arbitrary vertex weights,
+$B_x\le0.28295M$ for $F_{40}$ and $B_x\le0.28427M$ for $F_{55}$.
+\end{theorem}
+
+\begin{proof}
+Choose a root $r$ with probability $z_r$, an independent uniform
+sign $\sigma\in\{-1,1\}$ and an independent random mask $m$.
+Give $r+i$ the color of bit $\sigma i\bmod k$ of $m$, and pull
+this coloring back. Let $p_{ij}$ be the probability that bits
+$\sigma i$ and $\sigma j$ agree. A heavy vertex now influences the
+cost both as an endpoint and through the choice of root.
+
+For parameters $a,b,h$ put $w_{ij}=\max(p_{ij},h)-a$. Since
+$p c\le a y-h(y-c)+(\max(p,h)-a)y$ for $0\le c\le y$, averaging gives
+\[
+ B_x\le a\widehat M-h(\widehat M-M)+
+ \sum_r z_r \sum_{ij\in E(F_k)}w_{ij}z_{r+i}z_{r+j}.
+\]
+Write $s=\sum_i z_i$ and $v_r=(z_{r+i})_i$. To bound the last
+sum by $b$ when $s=1$, we check that every coefficient of
+\begin{equation}\label{eq:rooted}
+ b s^3-\sum_r z_r\left(v_r^{\mathsf T}Qv_r+
+ \sum_{ij\in E(F_k)}w_{ij}z_{r+i}z_{r+j}\right)-L(z)
+\end{equation}
+is nonnegative, where $Q$ is positive semidefinite and $L(z)$
+is nonnegative in the case under consideration. This gives
+\[
+ B_x\le a\widehat M+b-h(\widehat M-M).
+\]
+
+For fixed masks and a fixed parity case, one can search for these
+bounds by semidefinite programming. Impose the coefficient inequalities
+using $w_{ij}\ge p_{ij}-a$ and $w_{ij}\ge h-a$ with a nonnegative multiplier
+for the parity correction. Minimize $a m+b$ at a chosen mass $m$.
+The table gives exact decimals. Each row uses its own distribution and matrix. The first three rows for each order
+have $L=0$. In the last two rows for $k=40$ put
+$d=\sum_i(-1)^i z_i$.
+\[
+\begin{array}{c|l|rrr|r}
+ k&\text{case}&a&b&h&\text{masks}\\\hline
+ 40&\text{ratio}&0.28295&0&0.225&143\\
+   &\text{actual mass}&0.254682&0.0039403&0.254682&91\\
+   &\text{completed mass}&0.233512&0.00650747&0.105&37\\
+   &|d|\le0.41s&0.23346&0.0065133&0.1&37\\
+   &|d|\ge0.41s&0.23385&0.0064571&0.1&36\\\hline
+ 55&\text{ratio}&0.28427&0&0.239&285\\
+   &\text{actual mass}&0.260704&0.00323225&0.260704&149\\
+   &\text{completed mass}&0.2534831&0.003978395&0.153&101
+\end{array}
+\]
+For the two cases depending on $d$, let $u$ be the mass in
+residue class zero modulo four minus that in class two, and
+$v$ the mass in class one minus that in class three. Put
+\[
+ A=s(u^2+v^2),\qquad C=d(u^2-v^2).
+\]
+If $|d|\le0.41s$ then $C\le0.41A$. Otherwise $sd^2\ge0.41^2s^3$.
+Use the respective corrections
+\[
+ L=0.000564(0.41A-C),\qquad
+ L=0.0002715(sd^2-0.41^2s^3).
+\]
+To expand $A,C,sd^2$ as sums over $r,i,j$ of $z_r z_{r+i}z_{r+j}$,
+use the multipliers $\cos(\pi i/2)$, $\cos(\pi(i+j)/2)$ and
+$(-1)^i$, respectively. Indeed, with $\omega=\sqrt{-1}$ we have
+$\sum_i z_i\omega^i=u+\omega v$. The first two expansions take
+the real parts of $s|u+\omega v|^2$ and $d(u+\omega v)^2$.
+
+For the integer check let $S=10^{10}$. The file
+\texttt{rooted\_cuts.txt} gives mask multiplicities summing to $S$
+and the upper triangle of $2SQ$ in each row. Count both signs to get
+$2Sp_{ij}$. Check positive semidefiniteness by symmetric elimination
+and multiply \eqref{eq:rooted} by $2S$. Collect terms by sorting the
+three vertex indices, including repetitions. The quadratic form
+uses ordered pairs and each edge occurs once for each root.
+The minimum coefficients in table order are
+$0, 1406, 289, 986, 1365, 0, 1364, 224$.
+
+The ratio rows improve on the optimal edgewise factors when
+$M=\widehat M$. The actual mass rows have $h=a$, so that
+$B_x\le aM+b$. For $F_{55}$ use the completed mass row for
+the second bound. For $F_{40}$ use the two cases for $d$.
+Substitution gives the stated thresholds.
+\end{proof}
+
+\paragraph{Using the bound in a block.}
+Suppose the retained projections in $J$ are all-odd after switching
+and their union maps to $F_k$. Let $z_i$ now be the total mass of
+the contracted components of $J$ mapped to $i$, extending the map
+arbitrarily to unused vertices. Put $s=\sum_i z_i$ and
+$U_J=\sum_{ij\in E(F_k)}z_i z_j$. Charge each projected step of a
+retained cycle $C$ its weight $\lambda_C$. The charges sum to $K_J$.
+Those mapped to $ij$ sum to at most $z_i z_j$, since each step
+comes from an original edge, and its total load is at most the
+product of its endpoint weights. Thus for $s>0$ we can normalize
+masses by $s$ and charges by $s^2$. Pulling the coloring back gives
+\[
+ t_J+b_J\le a U_J+b s^2-h(U_J-K_J)
+\]
+for each applicable row, with zero cost if $s=0$.
+In particular, in \eqref{eq:localbudget} we can replace the
+edgewise estimate $\rho_J K_J$ by the minimum of this estimate
+and the applicable right sides. The actual mass rows improve
+$\rho_J K_J$ whenever $(\rho_J-a)K_J>b s^2$.
+
+\paragraph{Why split by parity?}
+For $F_{40}$ the unconditional completed mass row suffices up to
+$2\widehat M=0.286859$. Even allowing all masks and any positive
+semidefinite $Q$, the test \eqref{eq:rooted} with $L=0$ cannot
+give $a\widehat M+b\le1/25$ throughout $2\widehat M\le0.286860$.
+This limitation concerns the coefficient test for a single choice
+of parameters and mask distribution.
+
+Indeed, the final matrix $H$ in \texttt{rooted\_cuts.txt} is
+symmetric, entrywise nonnegative and positive semidefinite, with
+$H_{ij}=H_{-i,j-i}$. It satisfies
+\[
+ T=\sum_{i,j}H_{ij}=1000000009893,\qquad
+ U=\sum_{ij\in E(F_{40})}H_{ij}=143429980480 .
+\]
+Every two-coloring has monochromatic cost greater than
+$\lfloor T/25\rfloor=40000000395$ for edge costs $H_{ij}$.
+Use the branching bound of Section~\ref{sec:circulants}, fixing one
+color by complementation only. Translation need not preserve these costs.
+
+Define a linear functional on cubic monomials by
+$z_r z_{r+i} z_{r+j}\mapsto H_{ij}/(40T)$. Symmetry and the identity
+for $H$ make this independent of the ordering of the three factors.
+It takes $s^3$ to one and $s\widehat M$ to $U/T$. Applying it to
+\eqref{eq:rooted} with $L=0$ yields
+\[
+ aU/T+b\ \ge\
+ \frac{\operatorname{tr}(QH)+\sum_{ij\in E(F_{40})}p_{ij}H_{ij}}{T}
+ >\frac1{25}.
+\]
+The trace is nonnegative by positive semidefiniteness. The other
+term averages the costs of actual colorings, and
+$0.286859<2U/T<0.286860$.
+
+This functional takes \emph{both} parity corrections to negative
+values, as can be checked with the same three multipliers.
+No single vertex weighting can do this. The two cases in
+Theorem~\ref{thm:rooted} exclude this obstruction and reach
+$0.286873$.
 
 \subsection{Gluing cuts across two vertices}\label{sec:glue}
 
@@ -2911,6 +3080,8 @@ probabilities and the eight rows of the integer calculation.
 For Section~\ref{sec:pivot} run \texttt{python3 check\_block\_rounding.py}
 to verify the two-center example and the circulant distributions.
 The step costs are checked by \texttt{check\_circulant\_cuts.cpp}.
+For Section~\ref{sec:rooted} run \texttt{python3 check\_rooted\_cuts.py}
+with \texttt{rooted\_cuts.txt} in the same directory.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -2950,6 +3121,9 @@ the distance and single-change calculations on a lifted circuit,
 the incidence sums and numerical implications in
 Theorem~\ref{thm:pivot} and Corollary~\ref{cor:pivot}, and the
 local degree criterion assuming the cut and Cauchy--Schwarz bounds.
+\texttt{RootedCuts} checks the averaging and capacity inequalities,
+the implication from the cubic bound and nonnegative quadratic forms,
+the parity split, block rescaling and density comparisons.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 
