@@ -131,6 +131,15 @@ python3 -B check_fourier_cuts.py
 python3 -B check_pair_cuts.py
 ```
 
+Theorem 24 constructs at most `n+3` cuts from a proper three-coloring
+of a triangle-free graph. If each vertex has at least 40% of its neighbors
+in each of the other two classes, one cut leaves at most `0.0398 n²`
+monochromatic edges. With equal class sizes 37.5% suffices.
+[ThreeColors.lean](NearlyBipartiteGraphs/anc/ChapterTwo/ThreeColors.lean)
+checks the gain from recoloring, the sum over vertex pairs and the
+scalar bounds. Run `python3 -B check_three_colors.py` to verify the
+630 Bernstein coefficients and test the coloring procedures.
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh

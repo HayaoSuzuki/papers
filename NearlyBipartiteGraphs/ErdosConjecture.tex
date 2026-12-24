@@ -39,13 +39,13 @@ Writing $p$ for the maximum fractional packing value with unit
 edge capacities divided by $n^2/g^2$, we prove the edge-deletion
 bound when $p\le1/6$ and, for $g\ge7$, when $p\ge1-1/(14g)$.
 The first range extends to $1/5$ for $g\ge29$ and to $2/9$ for
-$g\ge81$. For triangle-free graphs, a known density theorem yields
-the bound if deleting at most $8\%$ of the vertices leaves a graph
-mapping to $C_5$. We also prove it by computer-assisted enumeration
-for graphs mapping to a triangle-free graph of order at most $17$.
-We extend this last result to partitions with the same simple
-quotient if each part containing an edge has mass at most $8\%$.
-We also bound the rounding loss for fractional odd-cycle covers.
+$g\ge81$. For triangle-free graphs, the bound holds if removing
+at most $8\%$ of the vertices leaves a graph mapping to $C_5$.
+It also holds for a partition with triangle-free simple quotient
+of order at most $17$ if each part containing an edge has size at
+most $0.08n$. For a proper three-coloring with at least $40\%$ of
+each vertex's neighbors in each of the other two classes, we prove
+the bound $0.0398n^2$ for triangle-free graphs.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -2834,6 +2834,257 @@ effective mass exceeds $1999$. The only part containing an edge
 has mass $99/2000<2/25$. We have
 $2U/T^2<2\cdot576832/1999^2<0.288886$, which proves the bound.
 
+\section{From three colors to two via four-cycles}\label{sec:three}
+
+For $g=5$ we give a cut bound in terms of a proper three-coloring.
+It uses the two neighbor masses at each vertex and allows the
+three color classes to have different sizes. The proof counts
+closed walks of length four, including walks with repeated vertices.
+The count enters with a negative sign in the upper bound on the
+cost of a coloring.
+
+Let $G$ be triangle-free with positive vertex weights $x_v$ of sum
+one. Fix a partition into three independent sets $V_1,V_2,V_3$,
+with masses $a_i$. For $v\in V_i$ write $d_{vj},d_{vk}$ for the
+masses of its neighbors in the other two classes. Put
+\[
+ d_v=d_{vj}+d_{vk},\qquad
+ e_v=\frac{|d_{vj}-d_{vk}|}{d_v},\qquad
+ T_h=\sum_v x_v d_v(e_v-h)_+ ,
+\]
+where $e_v=0$ for isolates and $u_+=\max(0,u)$.
+
+\begin{theorem}\label{thm:three}
+For $h=1/5$, or for $h=1/4$ if $a_1=a_2=a_3=1/3$, we have
+\begin{equation}\label{eq:three}
+ B_x(G)\le \frac{199}{5000}+\frac34 T_h .
+\end{equation}
+In particular $B_x(G)\le 0.0398$ if each nonisolated vertex
+has between $40\%$ and $60\%$ of its neighbor mass in each of
+the other two classes. For equal class masses this interval widens
+to $[3/8,5/8]$. One of the $|V(G)|+3$ cuts in
+Section~\ref{sec:threecuts} achieves the bound in \eqref{eq:three}.
+\end{theorem}
+
+For an arbitrary partition into three sets, delete all internal edges
+of total weight $J$ and compute $T_h$ on the remaining graph. Thus
+\begin{equation}\label{eq:threebudget}
+ J+\tfrac34 T_h\le1/5000 \quad\Longrightarrow\quad B_x(G)\le1/25 .
+\end{equation}
+For a proper three-coloring a counterexample therefore requires
+$T_h>1/3750$. Conversely, a large total imbalance is also useful for
+finding a cut, as the first estimate below shows.
+
+\subsection{Two ways to choose the cut}\label{sec:threecuts}
+
+Let $B$ be the least cost among the three extensions and the
+$|V(G)|$ recolorings defined below. Thus $B_x(G)\le B$. Put
+\[
+ D_i=\sum_{v\in V_i}x_v d_v,\qquad D=\sum_i D_i=2M,\qquad
+ \Delta=\sum_v x_v d_v e_v,\qquad H=\sum_i a_i D_i .
+\]
+Color two classes oppositely, and let each vertex of the remaining
+class $V_i$ choose the cheaper color. The cost is
+$\sum_{v\in V_i} x_v d_v(1-e_v)/2$. Averaging the three choices gives
+\begin{equation}\label{eq:threefirst}
+ B\le(D-\Delta)/6 .
+\end{equation}
+
+For the second cut, choose a root $r$ with probability $x_r$.
+Color its neighborhood red and everything else blue.
+Since $N(r)$ is independent the cost before any changes is
+$M-\sum_{v\sim r}x_v d_v$. Recolor the vertices in the class of $r$
+optimally. They were all blue and the changes are independent.
+For $s$ in this class write $c_{rs}$ for the common neighbor mass.
+The gain at $s$, divided by $x_s$, is at least
+\[
+ (d_s-2c_{rs})_+\ \ge\ d_s-3c_{rs}+2c_{rs}^2/d_s .
+\]
+Indeed the right side is $(d_s-2c_{rs})(1-c_{rs}/d_s)$.
+Use zero for a term with zero denominator. Write $r\equiv s$ for
+membership in the same color class. Define
+\[
+ P=\sum_{r\equiv s} x_r x_s c_{rs}^2/d_s ,
+\]
+summing over ordered pairs, including $r=s$.
+Each common neighbor $v$ contributes $x_v(d_{vj}^2+d_{vk}^2)$ to
+$\sum_{r\equiv s}x_r x_s c_{rs}$. Since
+$2(d_{vj}^2+d_{vk}^2)=d_v^2(1+e_v^2)$, averaging gives
+\begin{equation}\label{eq:threesecond}
+ B\le D/2-H+\tfrac12\sum_v x_v d_v^2(1+3e_v^2)-2P .
+\end{equation}
+
+For example take vertices $(i,j)\in\{1,2,3\}\times\mathbb Z/5\mathbb Z$
+and join vertices with different first coordinates and second
+coordinates differing by $\pm1$. The first coordinate gives a
+proper coloring and the second gives a map to $C_5$.
+With unit weights the three extensions each cost $10$ edges.
+The neighborhood cut costs $30-4^2=14$ before recoloring.
+In the root class, two vertices have no common neighbors with the
+root and gain four each. The other three gain zero, giving cost $6$
+against the conjectured allowance of $9$.
+
+\subsection{Counting walks by the other pair of vertices}\label{sec:threemoment}
+
+For each pair $u\in V_j$, $v\in V_k$ with $j<k$, let $i$ be
+the remaining index and put
+\[
+ f_{uv}=\sum_{r\in V_i:\ r\sim u,\ r\sim v} x_r/\sqrt{d_r}.
+\]
+In particular $f_{uv}=0$ on edges by triangle-freeness.
+Write $\mathcal N$ for the unordered nonedges between different
+classes. We claim
+\begin{equation}\label{eq:threewalk}
+ P\ge 4\sum_{uv\in\mathcal N}x_u x_v f_{uv}^2 .
+\end{equation}
+To see this, fix $r,s\in V_i$ of positive degree. Let $p,q$ be
+the masses of their common neighbors in $V_j,V_k$. Average the two
+orders of $r,s$ and use
+\[
+ \frac{(p+q)^2}{2}\left(\frac1{d_r}+\frac1{d_s}\right)
+ \ge \frac{4pq}{\sqrt{d_r d_s}} .
+\]
+Expand $pq$ by choosing one common neighbor from each of the other
+classes. Summing first over $r,s$ gives exactly the square in
+\eqref{eq:threewalk}. The walk is $r,u,s,v,r$.
+
+We lower-bound the squares using the degree at each endpoint.
+Let $\lambda=18/25$, $c=17/40$, $u_0=1/40$. Choose a number
+$g_v\in[0,u_0]$ for each vertex. For $f=f_{uv}$,
+\[
+ 8f^2\ge 4\lambda f+8(g_u+g_v)f-\lambda^2/2
+          -\sum_{w\in\{u,v\}}(2\lambda g_w+4g_w^2).
+\]
+The difference is $(4f-\lambda-2g_u-2g_v)^2/2+2(g_u-g_v)^2$.
+Let $\alpha\le\min_i a_i$ and set
+\[
+ E=\sum_i(a_i-1/3)^2,\quad y_v=\sqrt{d_v},\quad
+ R(y,e)=(1+e)(c-(1-e)y)_+ + (1-e)(c-(1+e)y)_+ .
+\]
+For $d=y^2$ put
+\[
+ G(d,g)=4g\bigl(cd-(\lambda/2+g)(1-\alpha-d)\bigr).
+\]
+Multiplying the square estimate by $x_u x_v$ and using
+\eqref{eq:threewalk} gives
+\begin{align}
+ 2P\ \ge\ &-\frac{\lambda^2}{2}\left(\frac13-\frac D2-\frac E2\right)
+ \label{eq:threeestimate}\\
+ &+\sum_v x_v\left[\lambda d_v y_v(1-e_v^2)
+                +G(d_v,g_v)-2u_0 d_v R(y_v,e_v)\right].\notag
+\end{align}
+
+Here are the sums in detail. The total mass of $\mathcal N$ is
+$\sum_{j<k}a_j a_k-M=1/3-D/2-E/2$. At each vertex $v\in V_i$
+the mass of nonneighbors in the other classes is
+$1-a_i-d_v\le1-\alpha-d_v$. The term $4\lambda f$ at a root $r$
+contributes $4\lambda x_r d_{rj}d_{rk}/y_r
+=\lambda x_r d_r y_r(1-e_r^2)$. For the term $8(g_u+g_v)f$,
+order the two classes so that $d_{rj}\ge d_{rk}$.
+Each neighbor $u\in V_j$ contributes
+\[
+ 8x_r x_u g_u d_{rk}/y_r =
+ 4x_r x_u g_u(1-e_r)y_r .
+\]
+Replace $g_u(1-e_r)y_r$ by the lower bound
+$cg_u-u_0(c-(1-e_r)y_r)_+$. In $V_k$ use the same bound with
+$e_r$ replaced by $-e_r$. The terms in $cg_u$ sum to
+$4c\sum_u x_u g_u d_u$. At $r$ the subtracted terms sum to
+$2u_0 x_r d_r R(y_r,e_r)$, proving \eqref{eq:threeestimate}.
+
+\subsection{Class masses and the numerical bound}\label{sec:threepoly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three}]
+We may assume $B>199/5000$. Before recoloring, the cut at $N(v)$
+leaves only edges on its complement. Recoloring cannot increase the
+cost, so by weighted Mantel
+$B\le(1-d_v)^2/4$. Thus $d_v<0.61$. The first procedure gives
+$2B\le D_i\le 0.61a_i$ for each class, hence $a_i>0.13$.
+
+Use the parameters in the following table, taking $g_v=0$ for
+$y_v<s$ and $g_v=u_0$ otherwise.
+\[
+\begin{array}{c|ccc}
+ h&\alpha&\rho&s\\\hline
+ 1/5 & 0.13 & 1/30 &0.643\\
+ 1/4 & 1/3 & 0    &0.563
+\end{array}
+\]
+The benefit of increasing $g_v$ at high degrees is that the linear
+term in $G$ increases while the mass of nonneighbors decreases.
+
+We first bound the contribution of unequal class sizes by
+\begin{equation}\label{eq:threeclass}
+ D/3-H-\lambda^2 E/4
+ \le \rho\Delta + T_h/(12\lambda^2).
+\end{equation}
+For the second row the left side vanishes. For the first, let
+$m_i$ be the edge mass between the two classes other than $V_i$,
+so $D_i=M-m_i$. The three cyclic differences $m_j-m_k$ have
+absolute sum at most $\Delta$ by the triangle inequality applied
+in each class. Their sum is zero, hence their squares sum to at most
+$\Delta^2/2$. Consequently
+\[
+ 3\sum_i(D_i-D/3)^2=\sum_{j<k}(m_j-m_k)^2\le \Delta^2/2 .
+\]
+By Cauchy--Schwarz, $|D/3-H|\le\sqrt{E/6}\,\Delta$.
+Completing the square gives an upper bound of
+$\Delta^2/(6\lambda^2)$ on the left of \eqref{eq:threeclass}.
+Since $\Delta\le D\le1/2$ by Mantel and
+$\Delta\le D/5+T_h$, we have
+$\Delta^2\le\Delta/10+T_h/2$. This proves \eqref{eq:threeclass}.
+
+Take \eqref{eq:threesecond} with weight $A=2/5$ and
+\eqref{eq:threefirst} with weight $1-A$. For $d=y^2$ and $g$
+chosen by the table, define
+\begin{align*}
+ F(y,e)={}&\lambda^2(1/6-d/4)+d^2/2-\lambda d y-G(d,g)\\
+          &+d\left[(3d/2+\lambda y)e^2+\rho e+2u_0 R(y,e)\right],\\
+ \Phi(y,e)={}&d/6+A F(y,e)-(1-A)de/6.
+\end{align*}
+Substituting \eqref{eq:threeestimate} and \eqref{eq:threeclass}
+gives
+\[
+ B\le\sum_v x_v\Phi(y_v,e_v)+\frac{A}{12\lambda^2}T_h.
+\]
+It suffices to check
+\begin{equation}\label{eq:threepoint}
+ \Phi(y,e)\le 199/5000+(17/25)y^2(e-h)_+
+ \quad (0\le y\le0.782,\quad 0\le e\le1)
+\end{equation}
+since $0.782^2>0.61$ and $17/25+A/(12\lambda^2)<3/4$.
+
+For $e\ge0$ the function $R$ is the maximum of
+\[
+ 0,\qquad (1+e)c-(1-e^2)y,\qquad 2c-2(1-e^2)y .
+\]
+Indeed the first positive part in its definition becomes active
+before the second as $y$ decreases. The left side of
+\eqref{eq:threepoint} is convex in $e$ and the right side is affine
+on each side of $h$. Check $e=0,h,1$ and all three expressions for
+$R$. The right side minus the left side is now a polynomial of
+degree at most four on each interval with endpoints
+\[
+ 0,\quad 0.30,\quad 0.36,\quad 0.40,\quad 0.43,\quad
+ 0.48,\quad s,\quad 0.782 .
+\]
+Check both choices of $g$ at $s$ using the adjoining intervals.
+For an interval $[a,b]$ write the polynomial at $a+(b-a)t$ as
+$\sum_{i=0}^4 q_i t^i$. Its coefficients in the nonnegative basis
+$\binom4k t^k(1-t)^{4-k}$ are
+$\sum_{i=0}^k q_i\binom ki/\binom4i$ by the binomial theorem.
+For each interval the least of the $45$ coefficients, multiplied
+by $10^6$ and rounded down, is given below.
+\[
+\begin{array}{c|rrrrrrr}
+ h&1&2&3&4&5&6&7\\\hline
+ 1/5&611&99&11&19&13&17&138\\
+ 1/4&611&99&11&19&13&17&147
+\end{array}
+\]
+All are positive, proving \eqref{eq:threepoint} and the theorem.
+\end{proof}
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -3368,6 +3619,10 @@ The first checks identifications on all labeled triangle-free graphs
 of orders two through six and the $2000$-vertex example.
 The Fourier calculation and its interval bounds are detailed
 in \texttt{FOURIER\_CUTS.md}.
+For Theorem~\ref{thm:three}, \texttt{python3 check\_three\_colors.py}
+verifies the $630$ Bernstein coefficients in rational arithmetic.
+It also tests the two coloring estimates with two weight vectors
+on all $1699$ triangle-free subgraphs of a fixed labeled $K_{2,2,2}$.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -3415,6 +3670,10 @@ Mantel, the effective mass sum and cost transfer, the integer comparison
 for identification, the weighted short-path bounds given the cost of
 the lift, the harmonic split given the modulus bound and
 the deductions from the quartic certificate for cuts and blocks.
+\texttt{ThreeColors} checks the recoloring gain, the moment
+comparison summed over a class, the entry and endpoint inequalities,
+the variance identity, the class error given Cauchy--Schwarz and
+the final scalar comparisons given the polynomial bound.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 
