@@ -36,4 +36,10 @@ Silvia Messuti and Mathias Schacht.
 \newblock On the structure of graphs with given odd girth and large minimum degree.
 \newblock \href{https://arxiv.org/abs/1602.03904}{arXiv:1602.03904}, 2016.
 
+\bibitem{samal2015cubical}
+Robert {\v{S}}{\'a}mal.
+\newblock Cubical coloring --- fractional covering by cuts and semidefinite programming.
+\newblock {\em Discrete Mathematics \& Theoretical Computer Science}, 17(2), 2015.
+\newblock \href{https://doi.org/10.46298/dmtcs.2134}{doi:10.46298/dmtcs.2134}.
+
 \end{thebibliography}

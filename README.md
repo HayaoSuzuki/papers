@@ -55,6 +55,22 @@ python3 check_flow_rounding.py
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.
 Run `python3 check_counterexamples.py` for the explicit examples.
+
+For triangle-free graphs, Theorem 11 proves the cut bound if removing at most
+8% of the vertices leaves a graph mapping to a pentagon. Theorem 12 covers
+graphs of any order mapping to a triangle-free graph on at most 17 vertices.
+[FractionalCore.lean](NearlyBipartiteGraphs/anc/ChapterTwo/FractionalCore.lean)
+checks the inequalities used in both proofs. To reproduce the enumeration
+and check all 25,379 nonbipartite supports with integer arithmetic, run
+
+```sh
+c++ -std=c++17 -O3 search_bipartization.cpp -o /tmp/nbg-search
+/tmp/nbg-search 5 17 /tmp/nbg-supports.txt
+c++ -std=c++17 -O3 find_cut_covers.cpp -o /tmp/nbg-covers
+/tmp/nbg-covers < /tmp/nbg-supports.txt > /tmp/nbg-bases.txt
+python3 check_cut_covers.py /tmp/nbg-supports.txt /tmp/nbg-bases.txt
+```
+
 For the two circulants in Section 4.6, run the checks below.
 [Counterexamples.lean](NearlyBipartiteGraphs/anc/ChapterTwo/Counterexamples.lean)
 checks the fixed-order inequalities, the bounds for alternating weights and
