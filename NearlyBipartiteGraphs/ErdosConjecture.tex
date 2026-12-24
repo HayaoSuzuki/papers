@@ -43,10 +43,9 @@ $g\ge81$. For triangle-free graphs, a known density theorem yields
 the bound if deleting at most $8\%$ of the vertices leaves a graph
 mapping to $C_5$. We also prove it by computer-assisted enumeration
 for graphs mapping to a triangle-free graph of order at most $17$.
-We relate rounding to relative entropy. In any triangle-free
-counterexample, every optimal cover leaves a block of order at
-least eight containing an odd $K_5$ signed minor after deleting
-unit edges and contracting zero edges.
+We bound the rounding loss after contracting zero-length edges of
+an optimal cover. It vanishes if the projected circuits on at least
+three vertices in each block share a vertex.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -1814,7 +1813,9 @@ follow from $B_x>1/25$ and $P\le3197/100000$.
 
 For triangle-free graphs we can remove the seven-vertex exception.
 The key is that a block incurring a large loss needs capacity both
-inside the contracted components and between every pair of them.
+inside groups of contracted components and between every pair of
+groups. This also works on larger blocks when the packed circuits
+admit a common labeling.
 
 Take any optimal cover and packing as above, with no restriction on
 the blocks of $H$. A packed cycle containing a unit edge has no
@@ -1830,9 +1831,20 @@ weights. Let $t_J$ be their total mass and put
  D_J=b_J-t_J/5 .
 \]
 Thus $b_J$ is the extra cost over the packing and $D_J$ the extra
-cost over the factor $6/5$ on these circuits. Put
+cost over the factor $6/5$ on these circuits.
+
+We allow the following reduction to seven labels. Switch at a
+subset of the vertices of $J$ and give each vertex one of seven
+labels, allowing repetitions. Read each retained circuit on its
+labels, erasing even steps within a label. Require that what remains
+is an odd loop, two parallel edges of opposite signs, or an all-odd
+triangle on three distinct labels. The same switching and labeling
+must work for all the retained circuits in the block. For example,
+if they are all-odd triangles, a proper seven-coloring of the union
+of their edges suffices. Write $\mathcal L$ for the blocks of order
+at least eight admitting no such reduction and put
 \[
- L=\sum_{J:\,|V(J)|\ge8}\max\{0,D_J\}.
+ L=\sum_{J\in\mathcal L}\max\{0,D_J\}.
 \]
 
 \begin{theorem}\label{thm:large}
@@ -1842,8 +1854,8 @@ For every triangle-free $F$,
                          \tfrac{11}{10}P+\tfrac3{625}\right\}.
 \]
 If $B_x>1/25$ then $L>33/10^6$ for every optimal cover and packing.
-In that case some block of $H$ has at least eight vertices,
-contains an odd $K_5$ signed minor and has $D_J>0$.
+In that case some block in $\mathcal L$ contains an odd $K_5$
+signed minor and has $D_J>0$.
 \end{theorem}
 
 \begin{proof}
@@ -1858,15 +1870,21 @@ as in Corollary~\ref{cor:collision}. The same replacement argument
 applies regardless of the other blocks. In every case except the
 all-odd $K_7$ case, the distribution from Theorem~\ref{thm:charge}
 gives expected cost at most $6/5$ on each retained circuit, since
-it remains tight. Thus $D_J\le0$ there.
+it remains tight. Thus $D_J\le0$ there. In the all-odd $K_7$
+case each retained circuit is an all-odd triangle after switching,
+so the seven vertices themselves supply the labels.
 
 \paragraph{Capacity within one exceptional block.}
-Fix a block of order at most seven with $D_J>0$. Drop the subscript
-$J$ on $b,t,D$. With the minimizing metric and its switching, all
-retained circuits are all-odd triangles. Thus $b$ is twice the
-minimum monochromatic triangle mass.
-Write $s=\sum_{i\in V(J)}s_i$ and let $u$ be the sum after omitting
-any one component. We claim
+Fix $J\notin\mathcal L$ with $D_J>0$ and use the seven labels.
+Coloring the labels costs one violation on each loop or opposite
+pair. Let $t$ be the mass giving triangles and $b$ twice the minimum
+monochromatic triangle mass. Pulling back a coloring gives
+$b_J\le b$, while $t\le t_J$. Thus $D=b-t/5\ge D_J$ and
+$b-t/10\ge b_J-t_J/10$.
+
+In this calculation $s_i$ denotes the combined mass of all components
+with label $i$, $s=\sum_{i=1}^7 s_i$ and $u$ is the sum after
+omitting any one label. We claim
 \begin{equation}\label{eq:blockmass}
  D\le\tfrac9{4000}s^2,\qquad D\le\tfrac9{2000}u^2,\qquad
  b-t/10\le\tfrac3{625}s^2 .
@@ -1880,15 +1898,15 @@ if it contains both and $1/10$ otherwise. Hence
  b\le 2\big((t-a_{ij})/10+2a_{ij}/5\big),\qquad
  a_{ij}\ge 5D/3 .
 \]
-This mass uses edges of $F$ between the two components.
-Let $W_i$ be twelve times the total capacity of zero edges in
-component $i$. For any set $I$ of $k$ components of $J$ put
+This mass uses edges of $F$ between the two label classes.
+Let $W_i$ be twelve times the total capacity of all edges of $F$
+within class $i$. For any set $I$ of $k$ labels put
 $W(I)=\sum_{i\in I} W_i$ and $s(I)=\sum_{i\in I}s_i$. We have
 \begin{equation}\label{eq:blockpair}
  W_i\le3s_i^2,\qquad
  W(I)+10k(k-1)D\le3s(I)^2 .
 \end{equation}
-Indeed the induced subgraph on these components has edge mass at
+Indeed the induced subgraph on these classes has edge mass at
 least $W(I)/12+\binom{k}{2}5D/3$ and at most $s(I)^2/4$ by
 Mantel's theorem applied to blow-ups and continuity.
 
@@ -1896,7 +1914,8 @@ The uniform cut gives $b\le2t/7$, so $t\ge35D/3$.
 From the one- and two-mark rows in Corollary~\ref{cor:collision},
 the mass avoiding any one mark is at least $(15b-2t)/4$, and
 that avoiding any two marks is at least $10D/3$. Each original cycle
-projecting to a triangle uses at least two zero edges in its three components. Therefore
+giving a triangle has just three edges between classes, so at least
+two edges lie within its three classes. Therefore
 \begin{equation}\label{eq:tails}
  W(I)\ \ge\
  \begin{cases}
@@ -1907,17 +1926,17 @@ projecting to a triangle uses at least two zero edges in its three components. T
 \end{equation}
 
 \paragraph{Integer check of \eqref{eq:blockmass}.}
-Scale the component weights so that $s=200$ for the first and
+Scale the class weights so that $s=200$ for the first and
 third bounds, or $u=200$ for the second. Scale capacities and
 packing masses quadratically. A failure of the first or second
 bound gives $D>90$ or $D>180$, respectively. A failure of the
 third gives $b-t/10>192$, so $t>1000$ by $b\le2t/7$.
 Also $t\le s^2/25=1600$ by Theorem~\ref{thm:degrees} applied to
-the original cycles inside the seven components. Split this last
+the original cycles inside the seven classes. Split this last
 range into intervals $[q,q+100]$. Then $D>192-(q+100)/10$.
 
 The following check excludes the indicated lower bounds $d,q$ on
-$D,t$ for a set of $m$ components of mass $200$. The last column
+$D,t$ for $m$ classes of total mass $200$. The last column
 counts all recursive calls, including those rejected immediately.
 \[
 \begin{array}{r|rr|r@{\qquad}r|rr|r}
@@ -1949,7 +1968,7 @@ would reach an unrejected state at $k=1$. None does, as checked
 by \texttt{check\_block\_mass.py}. This proves \eqref{eq:blockmass}.
 
 \paragraph{Combining the blocks.}
-Let $\mathcal E$ consist of the blocks of order at most seven with
+Let $\mathcal E$ consist of the blocks outside $\mathcal L$ with
 $D_J>0$. If it is empty then $B_x\le6P/5+L$. Otherwise choose
 a block in $\mathcal E$ of largest mass $S$ as root. Traverse
 the block tree from it, rooting other connected components
@@ -1961,8 +1980,9 @@ between two remaining components. Hence $t_J\le u_J^2/4$ by
 the packing constraints and the triangle-free edge bound.
 
 For $J\in\mathcal E$ other than the root, \eqref{eq:blockmass}
-gives $D_J\le9u_J^2/2000$ and $D_J\le9S^2/4000$. Taking their
-geometric mean gives $D_J\le2Su_J/625$. Thus
+gives $D_J\le9u_J^2/2000$ and $D_J\le9S^2/4000$. Indeed omitting
+the entire label of the parent vertex can only decrease $u_J$.
+Taking the geometric mean gives $D_J\le2Su_J/625$. Thus
 \[
  B_x-\tfrac65P-L\le \tfrac9{4000}S^2+
  \min\left\{\tfrac2{625}S(1-S),\tfrac9{2000}(1-S)^2\right\}.
@@ -1984,6 +2004,259 @@ counterexample $P\le3197/100000$ by Section~\ref{sec:tests},
 so the two expressions in the maximum are at most $39964/10^6$
 and $39967/10^6$, respectively.
 \end{proof}
+
+\subsection{Rounding at a vertex and on a family of blocks}\label{sec:pivot}
+
+We now give sufficient conditions that do not limit the number of
+vertices or labels in a block. Return to arbitrary odd $g\ge5$.
+Use the original optimal lengths, before any replacement by a metric
+vertex. Write $\mathcal C_J$ for the cycles retained in $J$ and $k_C$
+for the number of edges of the projection of $C$. Let $\mathcal H$
+consist of all blocks containing an odd $K_5$ signed minor.
+For a family $\mathcal S\subseteq\mathcal H$ put
+\[
+ \mathcal C(\mathcal S)=\bigcup_{J\in\mathcal S}\mathcal C_J,\qquad
+ R(\mathcal S)=\sum_{i\in\bigcup_{J\in\mathcal S}V(J)}s_i^2,\qquad
+ X(\mathcal S)=\sum_{C\in\mathcal C(\mathcal S)}\lambda_C(k_C-3).
+\]
+Here $s_i$ again refers to a single zero-length component. Count
+each component only once in $R$. Let $u_J$ be the total component
+mass of $J$ after omitting its heaviest vertex. For $r\in V(J)$ let
+\[
+ H_J(r)=\sum_{\substack{C\in\mathcal C_J\\
+                    \text{projection misses }r}}\lambda_C(k_C-1).
+\]
+
+\begin{theorem}\label{thm:pivot}
+Partition $\mathcal H$ arbitrarily into $\mathcal U,\mathcal R,\mathcal A$.
+Then
+\[
+ B_x-P\le
+ \frac18\sum_{J\in\mathcal U}u_J^2
+ +\frac{R(\mathcal R)+4(g-2)X(\mathcal R)}{8(g-3)}
+ +\sum_{J\in\mathcal A}\min_{r\in V(J)}H_J(r).
+\]
+In particular $B_x=P$ if in each block of $\mathcal H$ some vertex
+meets every retained circuit.
+\end{theorem}
+\begin{proof}
+It suffices to bound $\sum_{J\in\mathcal H}b_J$ by the argument of
+Theorem~\ref{thm:large}. For either of the first two families, color
+each vertex independently and uniformly. A projection with $k_C$
+edges has $k_C/2$ expected violations, irrespective of its signs.
+
+In $J\in\mathcal U$ at least $k_C-2$ of these edges avoid the
+heaviest vertex, since the projection is a circuit. The corresponding
+original edges have both ends in a set of weight $u_J$. Hence
+\[
+ 2b_J\le\sum_{C\in\mathcal C_J}\lambda_C(k_C-2)\le u_J^2/4
+\]
+by the edge capacities and Mantel's theorem.
+
+For $C\in\mathcal C(\mathcal R)$ let $z_C$ count its original zero
+edges. Since $z_C+k_C\ge g$,
+\[
+ (g-3)(k_C-2)\le z_C+(g-2)(k_C-3).
+\]
+Summed with weights $\lambda_C$, the term $z_C$ contributes at most
+$R(\mathcal R)/4$. Indeed all these zero edges are in components
+counted by $R$, and the original packing respects their capacities
+even at a cut vertex shared by several blocks. This gives the
+second term.
+
+Finally fix $r$ in a block of $\mathcal A$. In the parity double
+cover, an edge $ij$ with sign $\sigma$ joins $(i,a)$ to
+$(j,a+\sigma\bmod 2)$ for both values of $a$, with its original
+length. Color each vertex by the index of its lift nearer to $(r,0)$,
+breaking ties arbitrarily. If there is no retained circuit meeting
+$r$, the bound is immediate.
+
+A retained circuit through $r$ lifts to a path of length one from
+$(r,0)$ to $(r,1)$. This path is shortest, since any shorter one
+would be an inconsistent closed walk of length less than one.
+At distance $t$ along it, the two lifts of the current vertex have
+distances $t$ and $1-t$ from $(r,0)$. Indeed the prefix and the
+sheet exchange of the reversed suffix give these upper bounds,
+and their sum must be at least one. All steps have positive length.
+Thus the path goes from the chosen lifts to the opposite lifts
+exactly once, even in the presence of a tie at $1/2$. This change
+is exactly a violation. Every circuit meeting $r$ therefore costs
+one, and each missed circuit costs at most $k_C$. The colors match
+between blocks after whole-block flips, which proves the bound.
+\end{proof}
+
+\paragraph{Choosing the partition.}
+For fixed packing and cover, a minimum cut gives the least upper
+bound in the theorem multiplied by $h=8(g-3)$. Use one node
+per block in $\mathcal H$ and one per component. For each block $J$
+add an arc from the source of capacity
+$\min\{(g-3)u_J^2,h\min_r H_J(r)\}$ and an arc to the sink of
+capacity $4(g-2)X(\{J\})$. Each component $i$ has an arc to the sink
+of capacity $s_i^2$. Add arcs from $J$ to every $i\in V(J)$ of
+capacity larger than the sum of the source capacities. In a minimum
+cut the blocks on the source side form $\mathcal R$ and force all
+their components onto that side. Placing just those components
+there pays exactly $R(\mathcal R)$, while each excluded block pays
+the cheaper of its two alternatives.
+
+\paragraph{One or two vertices.}
+For an example of unbounded order, take $K_m$, $m\ge3$, with a distinguished
+vertex $r$. Replace each edge by a path of length three, using
+$m-2$ internally disjoint copies instead for each edge incident
+with $r$. Use unit capacities and put length $1/3$ on the middle
+edge of each path and zero on the other two. Every odd cycle uses
+at least three paths. For each pair $i,j$
+away from $r$ pack one cycle along $rijr$, using the copy of $ri$
+indexed by $j$ and the copy of $rj$ indexed by $i$. This saturates
+every edge and all projections meet $r$. Both optima are
+$\binom{m-1}2$, even though $H$ contains the all-odd $K_m$.
+
+If all retained circuits in a block are triangles with a common
+switching making their edges odd, it suffices that two vertices
+together meet every triangle. Color those vertices red and all
+others blue. Every triangle has both colors.
+
+For general signs two vertices need not suffice, even for projections
+that are all triangles. Take two disjoint triples of leaves, each
+joined internally by paths of length three. Join each of two centers
+$r,s$ to every leaf, using single edges except from $s$ to the
+second triple, where the paths have length two. All path interiors
+are private. This gives a triangle-free graph on $23$ vertices.
+
+With unit edge capacities put length $1/3$ on one edge of every
+path, including the single edges, and zero elsewhere. Each cycle
+uses at least three paths. The twelve cycles given by one center
+and two leaves of the same triple are odd. Packing each with
+weight $1/2$ saturates every edge, so the optimum is six.
+Every projection meets $r$ or $s$. With endpoint colors fixed,
+each path costs exactly its parity violation under optimal extension.
+If every projection had one violation, two equally colored leaves
+in the first triple would force equal center colors, while the second
+triple forces opposite colors. Three violations on one circuit raise
+the cost to at least seven. Two red centers and two blue leaves per
+triple with the rest red attain seven.
+
+\begin{corollary}\label{cor:pivot}
+For a triangle-free graph it suffices for $B_x\le1/25$ that
+\[
+ 2\sum_{J\in\mathcal U}u_J^2+R(\mathcal R)+12 X(\mathcal R)
+       +16\sum_{J\in\mathcal A}\min_r H_J(r)\le 803/6250
+\]
+for some partition as in Theorem~\ref{thm:pivot}. In particular,
+each of the following conditions suffices on its own.
+\begin{enumerate}
+\item $\sum_{J\in\mathcal H}u_J^2\le803/12500$.
+This holds if any zero-length component has mass at least $3/4$.
+\item All retained circuits in $\mathcal H$ are triangles and
+$\sum_i s_i^2\le803/6250$.
+\item All retained circuits in $\mathcal H$ are triangles that can
+simultaneously be switched to all-odd triangles, and some component
+has mass at least $5/8$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Suppose $B_x>1/25$. Then $P\le3197/100000$ by
+Section~\ref{sec:tests}, giving the criterion by
+Theorem~\ref{thm:pivot}. For the first case, root the block forest
+at the specified component in its connected part, using any vertex
+in each other part. Removing the vertex towards the root in each
+block leaves disjoint sets avoiding that component. Removing a
+heaviest vertex leaves at most as much mass, so
+$\sum u_J^2\le(\sum u_J)^2\le1/16$. The second case has $X=0$.
+
+For the third case fix the heavy component red and color the others
+red independently with probability $1/5$. Let $t$ be the total
+retained mass in $\mathcal H$ and $h$ the mass avoiding that component.
+The original cycles counted by $h$ are supported on weight at most
+$3/8$, so $h\le(3/8)^2/25$ by Theorem~\ref{thm:degrees}.
+Twice the expected monochromatic triangle mass bounds the excess, so
+\[
+ B_x-P\le 2\left(\frac{t-h}{25}+\frac{1+64}{125}h\right)
+ \le\frac{9947}{1250000}<\frac1{25}-\frac{3197}{100000}.
+\]
+This is again a contradiction.
+\end{proof}
+
+\paragraph{Paying for the cut from the original degrees.}
+The term involving $Q_C$ in Proposition~\ref{prop:incidence}
+measures the slack on an individual pentagon. We can use this
+slack locally, even if the whole packing is concentrated in a
+single block. Define
+\[
+ A_J=\sum_{C\in\mathcal C_J}\lambda_C\sum_{v\in C}\frac1{d_v},
+ \qquad N_J=\sum_{C\in\mathcal C_J}\lambda_C|C|,\qquad
+ K_J=\sum_{C\in\mathcal C_J}\lambda_C k_C .
+\]
+It suffices that every $J\in\mathcal H$ satisfy
+\begin{equation}\label{eq:localbudget}
+ g^2(t_J+b_J)\le 2 A_J .
+\end{equation}
+Indeed by \eqref{eq:length} and the packing constraints,
+$\sum_{J\in\mathcal H}(2A_J-g^2t_J)\le1-g^2P$.
+Each omitted cycle contributes nonnegative slack to the same sum
+over the full packing. Summing \eqref{eq:localbudget} gives the claim.
+
+Suppose a distribution of cuts violates each edge of the retained
+projections in $J$ with probability at most $\rho_J$. Put
+$D_J^*=\sum_{C\in\mathcal C_J}\lambda_C\sum_{v\in C}d_v$.
+We have $t_J+b_J\le \rho_J K_J$ and $N_J^2\le A_JD_J^*$ by
+Cauchy--Schwarz. Hence a sufficient condition for \eqref{eq:localbudget}
+when $t_J>0$ is
+\[
+ \rho_J\,\frac{K_J}{N_J}\,\frac{D_J^*}{N_J}\le\frac2{g^2}.
+\]
+The two ratios measure the fraction of steps retained and the mean
+weighted degree at an original cycle position, respectively. When the cycles
+are pentagons, $D_J^*/N_J$ is $2/5$ times the weighted mean of $Q_C$.
+
+\paragraph{Cuts for the two circulants.}
+Suppose that after switching, the retained projections in a block
+are all-odd and their union maps to $F_{40}$ or $F_{55}$
+of Section~\ref{sec:circulants}. The following weighted masks followed
+by a uniform cyclic shift give $\rho_J=659/2315$ or $30683/107265$,
+respectively. Pull the coloring back along the map and undo the switches.
+\[
+\begin{array}{r|r@{\qquad}r|r}
+ \multicolumn{2}{c}{F_{40}}&\multicolumn{2}{c}{F_{55}}\\
+ \text{weight}&\text{mask}&\text{weight}&\text{mask}\\\hline
+ 490&\mathtt{2aaaa55555}&23075&\mathtt{15555555555555}\\
+ 441&\mathtt{2aad52ad55}&20275&\mathtt{152a952ad56ad5}\\
+ 775&\mathtt{15ce338ce3}&32656&\mathtt{3a2e0f87c3e1f}\\
+ 245&\mathtt{4ad52acab5}&6294&\mathtt{2555556aad5555}\\
+ 364&\mathtt{ccb32cd532}&3459&\mathtt{68ba345d1726c5}\\
+ &&21506&\mathtt{1aab55a552a955}
+\end{array}
+\]
+Summing weighted monochromatic counts for each step gives $26360$
+for all five steps of $F_{40}$ and $1687565$ for all steps of
+$F_{55}$ except step three, which gives $1667199$. Divide by
+$40\cdot2315$ or $55\cdot107265$. In particular, if the original
+graph itself maps to either circulant, the same distributions give
+$B_x\le \rho_J M$ directly for arbitrary weights. Thus $B_x\le1/25$
+when $2M\le926/3295$ or $2M\le42906/153415$, respectively.
+
+These two edgewise probabilities are best possible. In step order
+assign the following nonnegative costs, constant under translation.
+The table gives the minimum monochromatic cost $m$ and total cost $W$.
+\[
+\begin{array}{c|l|r|r}
+ n&\text{step costs}&m&W\\\hline
+ 40&(112,64,141,58,88)&5272&18520\\
+ 55&(9075,0,9735,5511,3520,12909,2156)&675026&2359830
+\end{array}
+\]
+The first mask in each column above attains $m$. To check the lower
+bound, branch on vertex colors as in Section~\ref{sec:circulants}.
+Fix vertex zero red. For each starting vertex record whether it
+agrees with the vertices at offsets $d,2d,3d,4d,1$, in that order,
+where $d=8$ or $22$, respectively. By translation we may assume
+the string at zero is lexicographically largest, with agreement
+encoded by one. Discard a branch if some other string already wins
+on a fully known prefix. For any random cut the expected cost is at
+least $m$, so some edge is monochromatic with probability at least
+$m/W=\rho_J$. The step costs here are independent edge costs.
+The conclusion limits uniform edgewise guarantees, leaving open
+improvements that use products of vertex weights.
 
 \subsection{Gluing cuts across two vertices}\label{sec:glue}
 
@@ -2635,6 +2908,9 @@ arithmetic and computes the marked triple probabilities and the conditional
 minima in both examples. For Theorem~\ref{thm:large} run
 \texttt{python3 check\_block\_mass.py}. It checks the merged pair
 probabilities and the eight rows of the integer calculation.
+For Section~\ref{sec:pivot} run \texttt{python3 check\_block\_rounding.py}
+to verify the two-center example and the circulant distributions.
+The step costs are checked by \texttt{check\_circulant\_cuts.cpp}.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -2669,6 +2945,11 @@ For Theorem~\ref{thm:large} it checks the pair and subset
 inequalities, the two rejection tests and the interval update,
 the summation and interpolation bounds for nonroot blocks and the
 final comparisons under the stated estimates.
+\texttt{BlockRounding} checks the comparisons for seven labels,
+the distance and single-change calculations on a lifted circuit,
+the incidence sums and numerical implications in
+Theorem~\ref{thm:pivot} and Corollary~\ref{cor:pivot}, and the
+local degree criterion assuming the cut and Cauchy--Schwarz bounds.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

@@ -1,4 +1,4 @@
-"""Check the component mass bounds for seven-vertex signed blocks.
+"""Check the mass bounds for a reduction to seven labels.
 
 All weights in a row sum to 200. Costs and packing masses are scaled
 quadratically. Only integer inequalities are used in the exclusion test.
@@ -22,10 +22,10 @@ def merged_pair():
 
 
 def exclude(size, d, t):
-    """Rule out 'size' components of total mass 200.
+    """Rule out 'size' label classes of total mass 200.
 
     d and t are lower bounds for the excess over 6/5 and the projected
-    triangle mass. Charge is twelve times the capacity of zero edges.
+    triangle mass. Charge is twelve times the edge capacity within classes.
     """
     required = {7: 24*t, 6: 90*d + 6*t, 5: 80*d}
 

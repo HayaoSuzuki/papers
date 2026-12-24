@@ -88,8 +88,18 @@ Theorem 16 shows that in a triangle-free counterexample every optimal cover
 leaves a block of order at least eight containing an odd K₅ signed minor
 after deleting unit edges and contracting zero edges. Run
 `python3 -B check_block_mass.py` for the eight integer checks on component
-weights. Theorem 17 gives a sufficient condition on ordinary minors by
-matching colors on one or two shared vertices.
+weights. Theorem 16 also allows blocks of arbitrary order whose retained
+circuits reduce to seven labels. Theorem 17 gives three bounds on the
+rounding loss. In particular the loss vanishes when the retained circuits
+in each block have a common vertex. Corollary 18 gives explicit sufficient
+conditions for triangle-free graphs.
+[BlockRounding.lean](NearlyBipartiteGraphs/anc/ChapterTwo/BlockRounding.lean)
+checks the corresponding inequalities. Run `python3 -B check_block_rounding.py`
+for the two-center obstruction and circulant distributions. The C++ check
+above verifies the optimal edgewise probabilities for both circulants.
+
+Theorem 19 gives a sufficient condition on ordinary minors by matching
+colors on one or two shared vertices.
 [MinorEntropy.lean](NearlyBipartiteGraphs/anc/ChapterTwo/MinorEntropy.lean)
 checks the entropy and rounding calculations. Run `python3 -B check_separators.py`
 for the metric polytope, marked triangles, local cut distributions and

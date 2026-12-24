@@ -133,8 +133,8 @@ theorem merged_pair {b t a : ℝ}
     (cut : b ≤ 2*((t-a)/10 + 2*a/5)) :
     5*(b-t/5) ≤ 3*a := by linarith
 
-/-- W is twelve times the total zero-edge capacity in the indicated
-components. The bound on each pair and the triangle-free edge bound
+/-- W is twelve times the total capacity within the indicated label
+classes. The bound on each pair and the triangle-free edge bound
 hold simultaneously on any k of them. -/
 theorem subset_capacity {W k d a s : ℝ}
     (pairs : k*(k-1)/2*(5*d/3) ≤ a)
@@ -142,7 +142,7 @@ theorem subset_capacity {W k d a s : ℝ}
     W + 10*k*(k-1)*d ≤ 3*s^2 := by
   linarith
 
-/-- Charges forced on all seven, any six and any five components. -/
+/-- Charges forced on all seven, any six and any five label classes. -/
 theorem tail_requirements {b t H K W₇ W₆ W₅ : ℝ}
     (one : b ≤ 2*((t-H)/15 + H/5))
     (two : b ≤ 2*((t-K)/10 + K/4))
