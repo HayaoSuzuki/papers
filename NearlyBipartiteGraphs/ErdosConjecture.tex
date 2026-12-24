@@ -3240,6 +3240,233 @@ $1151/3240000$ and $743/29160000$ in the second. Each is at
 least $1/50000$, proving \eqref{eq:attachments}.
 \end{proof}
 
+\subsection{Sampling twice in each class}\label{sec:twosamples}
+
+The class cut in Theorem~\ref{thm:attachments} leaves every edge
+inside $X$ with equal labels uncut. We now allow vertices to change
+sides. Two samples per class will make the change probabilities
+quadratic in the missing proportions
+\[
+ t_v=3m_v=1-3p_v,\qquad
+ L=\sum_{v\in X}x_vq_vt_v^2 .
+\]
+We keep the normalization $x(Y)=1$ and $x(V_i)=1/3$.
+
+\begin{theorem}\label{thm:twosamples}
+For each row of the table, if $1/5\le r\le R$, then
+\begin{equation}\label{eq:twosamples}
+ B_x(G)\le\frac{(1+r)^2}{25}-\frac1{50000}
+       +T_h+\frac35\left(Q-\frac8{25}L-\kappa U\right).
+\end{equation}
+Here $T_h$ uses only the edges of $G[Y]$.
+\[
+\begin{array}{c|ccc}
+ & R & h & \kappa\\\hline
+ 1&1/2&1/10&3/128\\
+ 2&5/9&1/10&0\\
+ 3&1/2&1/7&0
+\end{array}
+\]
+\end{theorem}
+
+In particular \eqref{eq:attachments} now holds up to $r=1/2$
+by Theorem~\ref{thm:attachments} and row one. With unit weights
+this allows $|X|\le n/3$. If $Q=0$, row two extends this to
+$|X|\le5n/14$. For $n/6\le |X|\le n/3$ and $Q=0$, row three
+only requires each vertex in $Y$ to have at least $3/7$ of its
+neighbors within $Y$ in each other class to get the conjectured
+bound. None of these conclusions needs a coloring of $G[X]$.
+
+\begin{proof}
+Choose one of the three classes uniformly to be red and leave the
+other two blue. Initially put $v\in X$ opposite $V_{i(v)}$.
+In each $V_i$ independently draw two vertices with replacement
+according to the weights $3x_y$. Flip $v$ if it misses both
+samples of its preferred class. This happens with probability
+$t_v^2$. Conditional on a flip, an edge to another class costs a
+third of its weight on average, down from two thirds. The expected
+cost between $X$ and $Y$ is therefore
+\[
+ 2Q/3-L/3+\sum_{v\in X}x_v(1-t_v)t_v^2/3 .
+\]
+For an edge within $X$ let $s,t$ be its endpoints' missing
+proportions. With different labels the two flips are independent.
+With equal labels the preferred neighborhoods are disjoint, so
+$s+t\ge1$ and the fraction missed by both is $s+t-1$.
+The two probabilities of leaving the edge uncut are
+\[
+ c(s,t)=
+ \begin{cases}
+ (1+s^2+t^2-2s^2t^2)/3 &\text{for different labels},\\
+ 1-s^2-t^2+2(s+t-1)^2 &\text{for equal labels}.
+ \end{cases}
+\]
+
+Use the root procedure of Section~\ref{sec:attachments} with
+probability $A$ and this new class cut with probability $w=1-A$.
+For each row take the following parameters, in the same order.
+\[
+\begin{array}{c|rrrrrr}
+ & A & \lambda & \text{switch} & b & \beta & \delta\\\hline
+ 1&0.414&0.717&0.573&0.04046&0.06005&0.0104\\
+ 2&0.405&0.725&0.574&0.04057&0.06055&0.0112\\
+ 3&0.400&0.742&0.578&0.04158&0.06022&0.0100
+\end{array}
+\]
+The mean cost on $Y$ is at most $b+T_h$ by the calculation for
+\eqref{eq:attachmentcore}, with $h$ replacing $1/10$.
+We include the polynomial checks below.
+
+\paragraph{Splitting an edge cost between its endpoints.}
+For $0\le t\le1$ put
+\[
+ g(t)=t\bigl(A-6\kappa/5-2wt(1-t)\bigr),\qquad
+ P(t)=2\sqrt{A\left(\beta+\frac{g(t)}{6R}\right)} .
+\]
+Here $g(t)\ge0$ since $2t(1-t)\le1/2$ and $A-6\kappa/5\ge w/2$.
+We claim that both cases above satisfy
+\begin{equation}\label{eq:sampleedge}
+ A+w c(s,t)\le P(s)+P(t).
+\end{equation}
+For equal labels we use two lower bounds, each valid on $[0,1]$,
+\[
+ P(t)\ge (1+A)/4+2(t-1/2)/25,\qquad
+ P(t)\ge 3t/5-1/10 .
+\]
+Indeed, put $u=s+t-1$. Since $s^2+t^2\ge(1+u)^2/2$, the left
+side of \eqref{eq:sampleedge} is at most
+$(1+A)/2+w(3u^2/2-u)$. For $0\le u\le2/3$ use the first bound.
+For $2/3\le u\le1$ use the second, since
+$w(1/2+3u/2)\ge3/5$.
+
+For different labels define
+$D(t)=P(t)-(1+2A)/6-wt^2/3$. We use the bounds
+\[
+ D(t)\ge
+ \begin{cases}
+ \delta & 0\le t\le2/5,\\
+ 0 & 2/5\le t\le1/2,\\
+ -\delta & 1/2\le t\le1 .
+ \end{cases}
+\]
+Order the endpoints so $s\le t$. We need
+$D(s)+D(t)+2ws^2t^2/3\ge0$. This follows at once if
+$s\le2/5$ or $t\le1/2$. Otherwise $st\ge1/5$ when $s\le1/2$
+and $st\ge1/4$ when $s>1/2$. The last term then covers $\delta$
+and $2\delta$, respectively, since $48\delta\le w$.
+
+\paragraph{Summing the costs.}
+Write $d'_v=z_v/r$ for the normalized degree in $X$. The root
+procedure leaves mean internal cost $J-S/r$. Summing
+\eqref{eq:sampleedge} over the edges of $X$ absorbs $AJ$ and
+the internal cost of the sampled cuts with weight $w$. The term
+$-AS/r$ remains. Including the crossing costs, we obtain
+\begin{align*}
+ B_x(G)\le{}& b+T_h+Ar/6+(2/3-A/6)Q-wL/3\\
+ &+\sum_{v\in X}x_v\left[
+ r\bigl(P(t_v)d'_v-A(d'_v)^2\bigr)
+ +w(1-t_v)t_v^2/3-At_v/6\right].
+\end{align*}
+For $t=t_v$ the bracket is at most
+\[
+ \frac{rP(t)^2}{4A}+w(1-t)t^2/3-At/6
+ =\beta r-\kappa t/5-(1-r/R)g(t)/6
+ \le\beta r-\kappa t/5 .
+\]
+Now $\sum_{v\in X}x_vt_v=3U$, $2/3-A/6\le3/5$ and
+$w/3\ge24/125$. In every row,
+\[
+ b+Ar/6+\beta r^2\le (1+r)^2/25-1/50000 .
+\]
+It suffices to check the endpoints $1/5,R$ since $\beta>1/25$.
+These inequalities give \eqref{eq:twosamples}.
+
+\paragraph{Polynomial checks.}
+For $Y$ use $e=h,1$, all three expressions
+for the positive parts and the grid $0,0.01,\ldots,0.82$ in $y$
+with the switch inserted. For each lower bound $f(t)$ on $P(t)$
+check $P(t)^2-f(t)^2\ge0$ with step $0.01$ on its interval.
+Here are the minimum Bernstein coefficients as in
+Section~\ref{sec:threepoly}, scaled by $10^6$ and rounded down.
+The five columns after $Y$ cover the three bounds for $D$ and
+the two affine bounds in order.
+\[
+\begin{array}{c|r|rrr|rr}
+ &Y&[0,0.4]&[0.4,0.5]&[0.5,1]&\text{first}&\text{second}\\\hline
+ 1&28&175&114&251&90&42062\\
+ 2&26&205&836&271&821&34335\\
+ 3&25&252&518&122&252&40052
+\end{array}
+\]
+\end{proof}
+
+\paragraph{Finding the cut.}
+Fix one pair at a time, minimizing the conditional mean. This
+cannot increase the mean, which averages over the pairs in that
+class. For fixed labels the flips are known and for the others
+use the probabilities above. After testing at most
+$\sum_i|V_i|^2$ pairs, compare the three choices of red class
+with the root procedure.
+
+\paragraph{A further saving from recoloring.}
+For a choice $j$ of red class, let $\sigma_j(i)$ be $1$ for $i=j$
+and $-1$ otherwise. Give $v\in V_i$ its initial sign
+$\mu_j(v)=\sigma_j(i)$. For $u\in X$ its expected sign is
+$\mu_j(u)=(2t_u^2-1)\sigma_j(i(u))$. Define
+\[
+ H_j(v)=\mu_j(v)\sum_{u\sim v} x_u\mu_j(u)\quad(v\in Y),\qquad
+ G_*=\frac13\sum_{j=1}^3\max_i\sum_{v\in V_i}x_v(H_j(v))_+ .
+\]
+The right side of \eqref{eq:twosamples} can be reduced by
+$(1-A)G_*$. Indeed, for each $j$ choose a maximizing class and
+flip its vertices with $H_j(v)>0$. The expected gain at $v$ is
+$x_v H_j(v)$, since this is the expected weight of incident
+monochromatic edges minus the expected weight of incident cut
+edges. The chosen vertices are independent, so their gains add.
+When fixing sample pairs we may reoptimize after each choice,
+using the actual signs for the labels already fixed. The mean
+cost for the previous choice of vertices averages to its current
+value, and reoptimizing can only lower that average.
+
+\paragraph{A strict improvement.}
+Replace each vertex of the $15$-vertex graph of
+Section~\ref{sec:threecuts} by four independent copies, giving
+$|Y|=60$. For each $V_i$ add a separate $K_{4,6}$. Its side
+of size four sees a single vertex of $V_i$ and its side of size
+six sees the other $19$. Join each side of the first
+$K_{4,6}$ completely to the sides of the same size in the other
+two copies. These $104$ edges preserve triangle-freeness since
+$G[X]$ is bipartite and different labels see disjoint classes.
+There are $90$ vertices and $480+3(24+4+114)+104=1010$ edges,
+so $2|E(G)|/90^2$ lies in $(0.2486,0.3197)$.
+
+The best original class cut costs $160+3\cdot24=232$ with $V_1$
+red. Keeping $V_1$ red and taking both samples among the $19$
+vertices in each class cuts every edge within $X$ and gives cost
+$160+3\cdot4=172$.
+
+Every root recoloring of $Y$ costs $96$ and leaves eight red
+vertices in each class other than the root class. In the root
+class there are between eight and sixteen red vertices, allowing
+either choice at ties. Even if we color $X$ freely, each vertex on
+a side of size six has at least seven neighbors of each color in
+a nonroot class, or at least three of each in the root class.
+Thus the cost is at least $96+2\cdot6\cdot7+6\cdot3=198$.
+
+Choose all three single neighbors with second coordinate zero.
+In the sampled cut flip those in $V_2,V_3$. They are nonadjacent
+and each sees eight red and eight blue vertices in $Y$, so each
+flip saves four edges. This gives $164$.
+
+An exhaustive check gives the same minimum. The graph
+has a partition into $24$ independent sets of twins, obtained
+by splitting off the three single neighbors from the $15$ sets
+in $Y$ and taking the six sides in $X$. Each set can be made
+monochromatic without increasing the cost since all its vertices
+face the same choice. The verification below branches on these
+$24$ colors and discards a branch when its assigned vertices
+already cost at least the best complete coloring found.
+
 \subsection{When the labels also give a proper coloring}
 
 \begin{proposition}\label{prop:matched}
@@ -3838,6 +4065,11 @@ checks the $300$ Bernstein coefficients and the endpoint bounds.
 It tests the cuts on all $523$ triangle-free extensions of a fixed
 six-cycle by two labeled vertices with two choices of weights,
 and constructs the $460$-vertex example.
+For Theorem~\ref{thm:twosamples}, \texttt{python3 check\_two\_samples.py}
+checks $11970$ Bernstein coefficients and the endpoint comparisons.
+It checks the initial mean and recoloring gain by enumeration on the
+same extensions with three weight vectors, and verifies the
+minimum cost in the $90$-vertex example.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -3892,6 +4124,10 @@ the final scalar comparisons given the polynomial bound.
 \texttt{Attachments} checks the local degree inequality, its sum,
 the mixture given the two cut bounds, and the scalar comparisons
 in Theorem~\ref{thm:attachments} and Proposition~\ref{prop:matched}.
+\texttt{TwoSamples} checks the two cases of \eqref{eq:sampleedge}
+given the five scalar bounds, the local degree estimate,
+its sum, the conditional mean comparison and the final
+comparisons for \eqref{eq:twosamples}.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

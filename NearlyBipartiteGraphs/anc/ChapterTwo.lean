@@ -76,6 +76,7 @@ public import ChapterTwo.RootedCuts
 public import ChapterTwo.PartitionCuts
 public import ChapterTwo.ThreeColors
 public import ChapterTwo.Attachments
+public import ChapterTwo.TwoSamples
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

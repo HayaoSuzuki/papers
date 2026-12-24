@@ -151,6 +151,18 @@ checks the cost inequalities. Run `python3 -B check_attachments.py` for
 the 300 Bernstein coefficients, all 523 triangle-free extensions of a
 fixed six-cycle by two labeled vertices and the 460-vertex example.
 
+Theorem 26 samples two vertices with replacement from each class.
+Under the same hypotheses the outside set may have size up to
+`5n/14`. For sizes between `n/6` and `n/3` the internal neighbor
+fraction can be relaxed to `3/7`. The weighted bound also permits
+some neighbors in other classes.
+[TwoSamples.lean](NearlyBipartiteGraphs/anc/ChapterTwo/TwoSamples.lean)
+checks the edge and vertex inequalities given the polynomial bounds.
+Run `python3 -B check_two_samples.py` for the 11,970 Bernstein coefficients,
+1,569 weighted tests and an exact minimum of 164 deletions on a
+90-vertex example. After recoloring, the function
+`two_sample_cut(colors, x, adj)` returns the cost and the set of red vertices.
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh

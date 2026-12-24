@@ -29,32 +29,39 @@ def core_cost(y, e, a, lam, g):
     return (1-a)*d/6 + a*root
 
 
+def core_check(a, lam, switch, b, h, cuts):
+    """Check the core polynomials on a grid containing the switch point."""
+    require(switch in cuts and cuts[0] == 0 and cuts[-1]**2 > Q(2, 3), "degree grid")
+    minima = []
+    for left, right in zip(cuts, cuts[1:]):
+        require(left < right, "intervals")
+        g = U if left >= switch else Q(0)
+        values = []
+        for e in (h, Q(1)):
+            rows = []
+            for j, intercept in enumerate((0, (1+e)*C, 2*C)):
+                p = [b-a*(lam**2/6+4*g*(lam/2+g)*Q(2, 3)), Q(0),
+                     e-h-Q(1, 6)+a*(lam**2/4-2*U*intercept+4*g*(C+lam/2+g)),
+                     a*(lam+2*U*j)*(1-e**2), -a*(1+3*e**2)/2]
+                row = bernstein(p, left, right)
+                values.extend(row)
+                rows.append(p)
+            for k in range(6):
+                y = left+(right-left)*k/5
+                best = min(sum(v*y**i for i, v in enumerate(p)) for p in rows)
+                require(best == b+(e-h)*y*y-core_cost(y, e, a, lam, g),
+                        "expansion of the core cost")
+        require(len(values) == 30 and min(values) > 0, "Bernstein coefficient")
+        minima.append(int(10**6*min(values)))
+    return minima
+
+
 def certificate():
     require(Q(817, 1000)**2 > Q(2, 3), "degree coverage")
     for lo, hi, a, lam, switch, b in ROWS:
         require(0 < a < 1, "mixture")
         cuts = [Q(0), Q(35, 100), Q(42, 100), Q(48, 100), switch, Q(817, 1000)]
-        minima = []
-        for left, right in zip(cuts, cuts[1:]):
-            require(left < right, "intervals")
-            g = U if left >= switch else Q(0)
-            values = []
-            for e in (H, Q(1)):
-                rows = []
-                for j, intercept in enumerate((0, (1+e)*C, 2*C)):
-                    p = [b-a*(lam**2/6+4*g*(lam/2+g)*Q(2, 3)), Q(0),
-                         e-H-Q(1, 6)+a*(lam**2/4-2*U*intercept+4*g*(C+lam/2+g)),
-                         a*(lam+2*U*j)*(1-e**2), -a*(1+3*e**2)/2]
-                    row = bernstein(p, left, right)
-                    values.extend(row)
-                    rows.append(p)
-                for k in range(6):
-                    y = left+(right-left)*k/5
-                    best = min(sum(v*y**i for i, v in enumerate(p)) for p in rows)
-                    require(best == b+(e-H)*y*y-core_cost(y, e, a, lam, g),
-                            "expansion of the core cost")
-            require(len(values) == 30 and min(values) > 0, "Bernstein coefficient")
-            minima.append(int(10**6*min(values)))
+        minima = core_check(a, lam, switch, b, H, cuts)
         eta = Q(2, 3)-a/6
         gamma = a/2-(1-a)*hi/(2*a)
         require(0 < eta <= Q(3, 5) and gamma >= eta*Q(3, 128), "attachment error")
@@ -148,16 +155,14 @@ def test_graph(colors, x, adj):
     return costs, error
 
 
-def small():
+def extensions():
     # Every extension of a fixed six-cycle by two labeled vertices.
     base = [{(v+1) % 6, (v-1) % 6} for v in range(6)]
-    test_graph([0, 1, 2]*2, [Q(1, 6)]*6, base)
     sets = []
     for mask in range(64):
         s = {i for i in range(6) if mask >> i & 1}
         if all(not (s & base[i]) for i in s):
             sets.append(s)
-    count = exact = 0
     for u, v, edge in product(sets, sets, (False, True)):
         if edge and u & v:
             continue
@@ -167,6 +172,14 @@ def small():
         if edge:
             adj[6].add(7)
             adj[7].add(6)
+        yield adj
+
+
+def small():
+    base = [{(v+1) % 6, (v-1) % 6} for v in range(6)]
+    test_graph([0, 1, 2]*2, [Q(1, 6)]*6, base)
+    count = exact = 0
+    for adj in extensions():
         for pair in ((1, 5), (4, 6)):
             _, error = test_graph([0, 1, 2]*2, [5]*6+list(pair), adj)
             exact += int(error == 0)
