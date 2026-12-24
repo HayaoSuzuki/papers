@@ -43,8 +43,10 @@ $g\ge81$. For triangle-free graphs, a known density theorem yields
 the bound if deleting at most $8\%$ of the vertices leaves a graph
 mapping to $C_5$. We also prove it by computer-assisted enumeration
 for graphs mapping to a triangle-free graph of order at most $17$.
-We relate the rounding loss on signed minors to relative entropy
-and glue cut distributions across separators of order two.
+We relate rounding to relative entropy. In any triangle-free
+counterexample, every optimal cover leaves a block of order at
+least eight containing an odd $K_5$ signed minor after deleting
+unit edges and contracting zero edges.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -1576,8 +1578,9 @@ respectively. The program checks each coloring it finds directly.
 
 We give two ways to use a decomposition. The first compares the
 loss on a signed minor with an entropy identity for the original
-packing. The second constructs a distribution of cuts by matching
-their restrictions to pairs of vertices.
+packing. For triangle-free graphs the capacity constraints then
+force a large block in any counterexample. The second constructs a
+distribution of cuts by matching their restrictions to pairs of vertices.
 
 \subsection{An entropy identity for a packing}\label{sec:entropy}
 
@@ -1724,10 +1727,7 @@ packed cycle is tight,
 \[
  \frac{B_x}P\le\frac65+\frac3{35}f .
 \]
-Thus in a triangle-free counterexample every optimal cover must
-leave either a block on at least eight vertices with an odd $K_5$
-signed minor, or $f>5726/9591$ by the ratio bound in
-Section~\ref{sec:tests}. For arbitrary $g$, Jensen's inequality gives the sufficient
+For arbitrary $g$, Jensen's inequality gives the sufficient
 condition $\EE_p Q_C\le 1/(1+R)$ directly from the term
 $-\EE_p\log Q_C$. In particular with $A=\varnothing$ admissible
 it suffices that $\EE_p Q_C\le7/9$, or $5/6$ if $f=0$.
@@ -1808,6 +1808,181 @@ original zero edges, all outside the components in $U$. The
 zero edges in component $i$ are bipartite and have total capacity
 at most $s_i^2/4$. Summing gives the claim. The numerical bounds
 follow from $B_x>1/25$ and $P\le3197/100000$.
+\end{proof}
+
+\subsection{A necessary large block in every optimal cover}\label{sec:large}
+
+For triangle-free graphs we can remove the seven-vertex exception.
+The key is that a block incurring a large loss needs capacity both
+inside the contracted components and between every pair of them.
+
+Take any optimal cover and packing as above, with no restriction on
+the blocks of $H$. A packed cycle containing a unit edge has no
+other positive edge. Every other packed cycle projects to a single
+inconsistent circuit in one block, by tightness. Opposite parallel
+pairs always contribute one violation. In each block $J$ retain just
+the projected circuits on at least three vertices, with their packing
+weights. Let $t_J$ be their total mass and put
+\[
+ b_J=\min_c\sum_{C\text{ retained in }J}\lambda_C
+        \big(\#\text{violations on the projection of }C
+                      \text{ under }c-1\big),\qquad
+ D_J=b_J-t_J/5 .
+\]
+Thus $b_J$ is the extra cost over the packing and $D_J$ the extra
+cost over the factor $6/5$ on these circuits. Put
+\[
+ L=\sum_{J:\,|V(J)|\ge8}\max\{0,D_J\}.
+\]
+
+\begin{theorem}\label{thm:large}
+For every triangle-free $F$,
+\[
+ B_x\le L+\max\left\{\tfrac65P+\tfrac1{625},
+                         \tfrac{11}{10}P+\tfrac3{625}\right\}.
+\]
+If $B_x>1/25$ then $L>33/10^6$ for every optimal cover and packing.
+In that case some block of $H$ has at least eight vertices,
+contains an odd $K_5$ signed minor and has $D_J>0$.
+\end{theorem}
+
+\begin{proof}
+By saturation of positive edges and matching colors at cut vertices,
+\[
+ B_x\le P+\sum_J b_J,\qquad \sum_J t_J\le P .
+\]
+A block without an odd $K_5$ signed minor has $b_J=0$ by Guenin's
+theorem, since the parallel pairs cost exactly their mass.
+On a block of order at most seven choose a minimizing metric vertex
+as in Corollary~\ref{cor:collision}. The same replacement argument
+applies regardless of the other blocks. In every case except the
+all-odd $K_7$ case, the distribution from Theorem~\ref{thm:charge}
+gives expected cost at most $6/5$ on each retained circuit, since
+it remains tight. Thus $D_J\le0$ there.
+
+\paragraph{Capacity within one exceptional block.}
+Fix a block of order at most seven with $D_J>0$. Drop the subscript
+$J$ on $b,t,D$. With the minimizing metric and its switching, all
+retained circuits are all-odd triangles. Thus $b$ is twice the
+minimum monochromatic triangle mass.
+Write $s=\sum_{i\in V(J)}s_i$ and let $u$ be the sum after omitting
+any one component. We claim
+\begin{equation}\label{eq:blockmass}
+ D\le\tfrac9{4000}s^2,\qquad D\le\tfrac9{2000}u^2,\qquad
+ b-t/10\le\tfrac3{625}s^2 .
+\end{equation}
+
+Let $a_{ij}$ be the mass of triangles containing the pair $i,j$.
+Identify $i,j$ and take a uniform three-against-three cut of the
+six points. A triangle is monochromatic with probability $2/5$
+if it contains both and $1/10$ otherwise. Hence
+\[
+ b\le 2\big((t-a_{ij})/10+2a_{ij}/5\big),\qquad
+ a_{ij}\ge 5D/3 .
+\]
+This mass uses edges of $F$ between the two components.
+Let $W_i$ be twelve times the total capacity of zero edges in
+component $i$. For any set $I$ of $k$ components of $J$ put
+$W(I)=\sum_{i\in I} W_i$ and $s(I)=\sum_{i\in I}s_i$. We have
+\begin{equation}\label{eq:blockpair}
+ W_i\le3s_i^2,\qquad
+ W(I)+10k(k-1)D\le3s(I)^2 .
+\end{equation}
+Indeed the induced subgraph on these components has edge mass at
+least $W(I)/12+\binom{k}{2}5D/3$ and at most $s(I)^2/4$ by
+Mantel's theorem applied to blow-ups and continuity.
+
+The uniform cut gives $b\le2t/7$, so $t\ge35D/3$.
+From the one- and two-mark rows in Corollary~\ref{cor:collision},
+the mass avoiding any one mark is at least $(15b-2t)/4$, and
+that avoiding any two marks is at least $10D/3$. Each original cycle
+projecting to a triangle uses at least two zero edges in its three components. Therefore
+\begin{equation}\label{eq:tails}
+ W(I)\ \ge\
+ \begin{cases}
+ 24t & k=7,\\
+ 90D+6t & k=6,\\
+ 80D & k=5 .
+ \end{cases}
+\end{equation}
+
+\paragraph{Integer check of \eqref{eq:blockmass}.}
+Scale the component weights so that $s=200$ for the first and
+third bounds, or $u=200$ for the second. Scale capacities and
+packing masses quadratically. A failure of the first or second
+bound gives $D>90$ or $D>180$, respectively. A failure of the
+third gives $b-t/10>192$, so $t>1000$ by $b\le2t/7$.
+Also $t\le s^2/25=1600$ by Theorem~\ref{thm:degrees} applied to
+the original cycles inside the seven components. Split this last
+range into intervals $[q,q+100]$. Then $D>192-(q+100)/10$.
+
+The following check excludes the indicated lower bounds $d,q$ on
+$D,t$ for a set of $m$ components of mass $200$. The last column
+counts all recursive calls, including those rejected immediately.
+\[
+\begin{array}{r|rr|r@{\qquad}r|rr|r}
+ m&d&q&\text{calls}&m&d&q&\text{calls}\\\hline
+ 7&90&1050&16317&7&62&1200&27680\\
+ 6&180&2100&1654&7&52&1300&24310\\
+ 7&82&1000&47248&7&42&1400&17794\\
+ 7&72&1100&26460&7&32&1500&14728
+\end{array}
+\]
+Sort the $m$ masses in decreasing order. For the remaining $k$
+entries keep upper bounds $r,h$ on their sum and maximum, and a
+lower bound $w$ on their combined $W$. Start at $(m,200,200,0)$.
+Raise $w$ to at least zero and, for $k=7,6,5$, to at least the
+bound in \eqref{eq:tails} with $D,t$ replaced by $d,q$.
+Reject the state if
+\[
+ w+10k(k-1)d>3r^2\qquad\text{or}\qquad w>3rh .
+\]
+These tests follow from \eqref{eq:blockpair} and
+$\sum_{i\in I}s_i^2\le rh$. Otherwise try each integer
+$0\le v\le\min(h,r)$ and recurse at
+\[
+ (k-1,\ r-v,\ v+1,\ w-3(v+1)^2).
+\]
+Taking $v$ to be the floor of the largest remaining mass preserves
+all bounds for the shorter list. Thus every feasible real vector
+would reach an unrejected state at $k=1$. None does, as checked
+by \texttt{check\_block\_mass.py}. This proves \eqref{eq:blockmass}.
+
+\paragraph{Combining the blocks.}
+Let $\mathcal E$ consist of the blocks of order at most seven with
+$D_J>0$. If it is empty then $B_x\le6P/5+L$. Otherwise choose
+a block in $\mathcal E$ of largest mass $S$ as root. Traverse
+the block tree from it, rooting other connected components
+arbitrarily. In each other block $J$ omit the cut vertex towards
+its parent, if present, and write $u_J$ for the remaining mass.
+These remaining sets are pairwise disjoint and avoid the chosen
+root, so $\sum u_J\le1-S$. Every retained circuit has an edge
+between two remaining components. Hence $t_J\le u_J^2/4$ by
+the packing constraints and the triangle-free edge bound.
+
+For $J\in\mathcal E$ other than the root, \eqref{eq:blockmass}
+gives $D_J\le9u_J^2/2000$ and $D_J\le9S^2/4000$. Taking their
+geometric mean gives $D_J\le2Su_J/625$. Thus
+\[
+ B_x-\tfrac65P-L\le \tfrac9{4000}S^2+
+ \min\left\{\tfrac2{625}S(1-S),\tfrac9{2000}(1-S)^2\right\}.
+\]
+Including the root term, the first bound is increasing on $[0,3/5]$
+and the second is convex on $[3/5,3/4]$.
+Checking the endpoints bounds the right side by $1/625$ throughout.
+
+For $S\ge3/4$ use the third bound in \eqref{eq:blockmass} at
+the root. In every other block, after subtracting the contribution
+to $L$, the excess over $t_J/10$ in $b_J$ is at most
+$9u_J^2/2000+t_J/10\le3u_J^2/100$. Therefore
+\[
+ B_x-\tfrac{11}{10}P-L\le
+ \tfrac3{625}S^2+\tfrac3{100}(1-S)^2\le\tfrac3{625}
+\]
+by convexity on $[3/4,1]$. This proves the bound. In a
+counterexample $P\le3197/100000$ by Section~\ref{sec:tests},
+so the two expressions in the maximum are at most $39964/10^6$
+and $39967/10^6$, respectively.
 \end{proof}
 
 \subsection{Gluing cuts across two vertices}\label{sec:glue}
@@ -2457,7 +2632,9 @@ full rank of the tight equations and pairwise distinct multisets
 of incident tight triangle counts. Completeness uses the published
 orbit count. It checks the proposed cut distributions by integer
 arithmetic and computes the marked triple probabilities and the conditional
-minima in both examples.
+minima in both examples. For Theorem~\ref{thm:large} run
+\texttt{python3 check\_block\_mass.py}. It checks the merged pair
+probabilities and the eight rows of the integer calculation.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -2488,6 +2665,10 @@ entropy, the summation of the rounding costs and their final
 comparison, interpolation at a separator and the marginal calculation
 for conditional sampling. It also checks the comparisons in
 Corollary~\ref{cor:collision} given the cut and capacity bounds.
+For Theorem~\ref{thm:large} it checks the pair and subset
+inequalities, the two rejection tests and the interval update,
+the summation and interpolation bounds for nonroot blocks and the
+final comparisons under the stated estimates.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

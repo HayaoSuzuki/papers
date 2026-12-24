@@ -84,9 +84,12 @@ c++ -std=c++17 -O3 check_circulant_cuts.cpp -o /tmp/nbg-cuts
 ```
 
 Section 5 relates the entropy of the packing to rounding on a signed minor.
-For triangle-free graphs Theorem 16 gives a sufficient condition on ordinary
-minors. It constructs a distribution separating each edge with probability
-3/4 by matching colors on one or two shared vertices.
+Theorem 16 shows that in a triangle-free counterexample every optimal cover
+leaves a block of order at least eight containing an odd K₅ signed minor
+after deleting unit edges and contracting zero edges. Run
+`python3 -B check_block_mass.py` for the eight integer checks on component
+weights. Theorem 17 gives a sufficient condition on ordinary minors by
+matching colors on one or two shared vertices.
 [MinorEntropy.lean](NearlyBipartiteGraphs/anc/ChapterTwo/MinorEntropy.lean)
 checks the entropy and rounding calculations. Run `python3 -B check_separators.py`
 for the metric polytope, marked triangles, local cut distributions and
