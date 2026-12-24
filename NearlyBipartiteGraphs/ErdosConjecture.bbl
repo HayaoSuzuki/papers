@@ -1,9 +1,21 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{balogh2021max}
 J{\'o}zsef Balogh, Felix~Christian Clemen, and Bernard Lidick{\'y}.
 \newblock Max cuts in triangle-free graphs.
 \newblock \href{https://arxiv.org/abs/2103.14179}{arXiv:2103.14179}, 2021.
+
+\bibitem{deza2001skeleton}
+Antoine Deza, Komei Fukuda, Dmitrii Pasechnik, and Masanori Sato.
+\newblock On the skeleton of the metric polytope.
+\newblock In {\em Discrete and Computational Geometry}, volume 2098 of {\em Lecture Notes in Computer Science}, pages 125--136. Springer, 2001.
+\newblock \href{https://www.cas.mcmaster.ca/~deza/lncs2001.pdf}{Author's copy}.
+
+\bibitem{ding2013octahedron}
+Guoli Ding.
+\newblock A characterization of graphs with no octahedron minor.
+\newblock {\em Journal of Graph Theory}, 74(2):143--162, 2013.
+\newblock \href{https://doi.org/10.1002/jgt.21699}{doi:10.1002/jgt.21699}.
 
 \bibitem{erdos1988make}
 Paul Erd{\H{o}}s, Ralph Faudree, J{\'a}nos Pach, and Joel Spencer.

@@ -83,6 +83,15 @@ c++ -std=c++17 -O3 check_circulant_cuts.cpp -o /tmp/nbg-cuts
 /tmp/nbg-cuts
 ```
 
+Section 5 relates the entropy of the packing to rounding on a signed minor.
+For triangle-free graphs Theorem 16 gives a sufficient condition on ordinary
+minors. It constructs a distribution separating each edge with probability
+3/4 by matching colors on one or two shared vertices.
+[MinorEntropy.lean](NearlyBipartiteGraphs/anc/ChapterTwo/MinorEntropy.lean)
+checks the entropy and rounding calculations. Run `python3 -B check_separators.py`
+for the metric polytope, marked triangles, local cut distributions and
+examples showing the limits of this method.
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh

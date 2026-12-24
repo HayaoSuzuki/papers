@@ -43,6 +43,8 @@ $g\ge81$. For triangle-free graphs, a known density theorem yields
 the bound if deleting at most $8\%$ of the vertices leaves a graph
 mapping to $C_5$. We also prove it by computer-assisted enumeration
 for graphs mapping to a triangle-free graph of order at most $17$.
+We relate the rounding loss on signed minors to relative entropy
+and glue cut distributions across separators of order two.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -1570,6 +1572,371 @@ as $(0,d)$ with $d\in S_k$ and enumerate all three remaining
 vertices in cyclic order. This gives $856$ and $3301$ cases,
 respectively. The program checks each coloring it finds directly.
 
+\section{Odd minors and the cost of rounding}\label{sec:minor}
+
+We give two ways to use a decomposition. The first compares the
+loss on a signed minor with an entropy identity for the original
+packing. The second constructs a distribution of cuts by matching
+their restrictions to pairs of vertices.
+
+\subsection{An entropy identity for a packing}\label{sec:entropy}
+
+Fix an optimal packing $\lambda$ of value $P=P_x>0$.
+Choose $C$ with probability $p_C=\lambda_C/P$, retaining only
+cycles of positive probability. For $|C|=g$ take $y_{Cv}=1$ on
+$C$, and for longer cycles use Lemma~\ref{lem:walk}. Write
+\[
+ S_C=\sum_{v\in C}y_{Cv}\ge g,\qquad
+ Q_C=\tfrac12\sum_{v\in C}y_{Cv}^2 d_v\le1 .
+\]
+The last inequality follows by averaging \eqref{eq:walkweights}.
+Choose a position $v$ on $C$ with law $a_C(v)=y_{Cv}/S_C$.
+We compare this law with $b_C(v)=y_{Cv}^2d_v/(2Q_C)$.
+Let $\mu$ be the vertex marginal, $h_v=\sum_{C\ni v}p_C$ and
+$r_v=2P h_v/(x_vd_v)$ when $\mu_v>0$. The capacity bound at $v$
+gives $r_v\le1$. On cycles through $v$ compare the two laws
+\[
+ k_v(C)=p_C a_C(v)/\mu_v,\qquad j_v(C)=p_C/h_v .
+\]
+The first conditions on selecting the position $v$, the second
+on the cycle containing $v$.
+
+\begin{proposition}\label{prop:incidence}
+With expectations over the laws just defined,
+\begin{align*}
+ \log\frac1{g^2P}
+ &=\KL(\mu\Vert x)+
+   \EE_{\mu}\big[\KL(k_v\Vert j_v)-\log r_v\big]\\
+ &\quad+\EE_p\big[2\log(S_C/g)-\log Q_C+\KL(a_C\Vert b_C)\big].
+\end{align*}
+Each term on the right is nonnegative.
+\end{proposition}
+\begin{proof}
+At each incidence of positive probability the product
+\[
+ \frac{\mu_v}{x_v}\frac{k_v(C)}{j_v(C)}
+ \frac1{r_v}\frac{S_C^2}{g^2 Q_C}\frac{a_C(v)}{b_C(v)}
+ =\frac1{g^2P}
+\]
+follows by cancellation. Take logarithms and average with
+weights $p_Ca_C(v)$. Nonnegativity follows from the bounds on
+$S_C,Q_C,r_v$ and Gibbs' inequality.
+\end{proof}
+
+For the two uniform circulants in Section~\ref{sec:circulants}
+the packing consists of pentagons saturating every edge.
+Regularity gives $\mu=x$, $r_v=1$, $a_C=b_C$ and $k_v=j_v$.
+Only $-\log Q_C$ contributes. On a pentagon $2Q_C$ is the expected
+number of neighbors on $C$ of a vertex sampled from $x$.
+For $F_{40}$ and $F_{55}$ we get $Q_C=5/8$ and $7/11$,
+respectively. Thus the vertex marginal alone misses the entire
+slack, even when it is large.
+
+\subsection{Charging the loss to a signed minor}\label{sec:charge}
+
+Take optimal lengths $0\le l_e\le1$ in \eqref{eq:lp}. Delete the
+edges of length one. The zero-length edges form a bipartite graph,
+so switch parities to make them even and contract them. Retain
+parallel edges with their individual costs. Discard even loops.
+The remaining lengths cover every inconsistent cycle in the
+resulting signed minor $H$, since it lifts to an odd closed walk
+by inserting paths of length zero. In particular no odd loop remains.
+
+Let $A\subseteq E(H)$ be such that each block of $H-A$ either
+has no odd $K_5$ signed minor or has at most seven vertices.
+Here a block is a maximal $2$-connected subgraph, with bridges
+counted separately. Give each edge of $H-A$ a coefficient $\gamma_e$
+according to its block. Use zero in the first case, $1/5$ in the
+remaining blocks, and raise $1/5$ to $2/7$ if the block contains
+an all-odd $K_7$ up to switching. Use original edge identities
+when counting on $C$ and put
+\[
+ R=\EE_p\left[
+  \sum_{e\in C\cap A}(1-l_e)+
+  \sum_{e\in C\cap E(H-A)}\gamma_e l_e
+ \right].
+\]
+
+\begin{theorem}\label{thm:charge}
+We have $B_x\le P(1+R)$. In particular $B_x\le1/g^2$ if
+$\log(1+R)$ is at most the sum of any selection of the nonnegative
+terms in Proposition~\ref{prop:incidence}.
+\end{theorem}
+\begin{proof}
+On each block we will bound the coloring cost by $1+\gamma_e$
+times the cost of the restricted lengths. For $\gamma_e=0$ this
+is Guenin's theorem. Otherwise pad the block to seven vertices
+with isolated vertices.
+
+We first extend the lengths to distances $t_{ij}$ satisfying the
+triangle inequalities and the perimeter bound two on every
+triple. We require $t_{ij}\le l_e$ for every even edge $e=ij$ and
+$1-t_{ij}\le l_e$ for every odd one. Process each pair $i,j$ in
+turn. Let $D_0,D_1$ be the shortest lengths of walks between them
+of even and odd parity in the current graph, allowing infinity.
+Since $D_0+D_1\ge1$, choose $t_{ij}\in[0,1]$ between $1-D_1$
+and $D_0$. Add an even and an odd parallel edge of lengths $t_{ij}$
+and $1-t_{ij}$. An inconsistent cycle using both has length one,
+and one using just one has length at least one by the walk bounds.
+This preserves feasibility at every step. The four inconsistent
+triangles on each triple give the claimed inequalities.
+
+These distances lie in the metric polytope on seven points.
+It suffices by convexity to round its vertices. Permuting labels
+and switching across a cut (replacing $t$ by $1-t$ there) together
+with the edge signs preserves the comparison. There are thirteen
+vertex orbits~\cite[Table~1]{deza2001skeleton}. For twelve of them
+the integer check in \texttt{check\_separators.py} gives a distribution
+of cuts with separation probabilities $s_{ij}$ satisfying
+\[
+ s_{ij}\le\tfrac65 t_{ij},\qquad
+ 1-s_{ij}\le\tfrac65(1-t_{ij})
+\]
+simultaneously on every pair. Thus either sign costs at most
+$6/5$ of its allowed length in expectation.
+
+In the last orbit take $t_{ij}=2/3$ throughout. If a pair has
+no odd edge, identify its ends and use a uniform three-against-three
+cut on the six points. The identified pair costs zero, and every
+other pair is separated with probability $3/5$, as required.
+If every pair has an odd edge we have an all-odd $K_7$. A uniform
+three-against-four cut separates each pair with probability $4/7$,
+giving the factor $9/7$ for odd edges and at most this for even
+edges. Both factors $6/5$ and $9/7$ are sharp by the subdivisions
+of $K_5$ and $K_7$ in Sections~\ref{sec:integral} and~\ref{sec:tests}.
+
+Match colors at cut vertices by complementing entire blocks.
+Pay for $A$ and the unit-length edges in full, expand the
+contractions and undo the switches. The excess over $P$ is at most
+\[
+ \sum_{e\in A}x_ix_j(1-l_e)+
+ \sum_{e\in E(H-A)}x_ix_j\gamma_e l_e ,
+\]
+where $i,j$ are the original ends of $e$. Every such edge has
+positive length, so complementary slackness gives
+$x_ix_j=P\sum_{C\ni e}p_C$. Thus the excess is at most $PR$.
+The last assertion follows on taking logarithms.
+\end{proof}
+
+If $A=\varnothing$ is admissible, let $f$ be the fraction of $P$
+spent by the cover on blocks with coefficient $2/7$. Since each
+packed cycle is tight,
+\[
+ \frac{B_x}P\le\frac65+\frac3{35}f .
+\]
+Thus in a triangle-free counterexample every optimal cover must
+leave either a block on at least eight vertices with an odd $K_5$
+signed minor, or $f>5726/9591$ by the ratio bound in
+Section~\ref{sec:tests}. For arbitrary $g$, Jensen's inequality gives the sufficient
+condition $\EE_p Q_C\le 1/(1+R)$ directly from the term
+$-\EE_p\log Q_C$. In particular with $A=\varnothing$ admissible
+it suffices that $\EE_p Q_C\le7/9$, or $5/6$ if $f=0$.
+
+\paragraph{Concentration after contraction.}
+Write $s_i$ for the total vertex weight of the $i$th component
+of the zero-length edges, including singletons. The probability
+that two independent samples from $x$ land in the same component
+is $\sum_i s_i^2$. Its negative logarithm is the order-two
+R\'enyi entropy of the component distribution.
+
+\begin{corollary}\label{cor:collision}
+Suppose $A=\varnothing$ is admissible in Theorem~\ref{thm:charge}.
+For any set $U$ of $k\le2$ components, put $c_0=35$, $c_1=20$,
+$c_2=10$. Then
+\[
+ \sum_{i\notin U}s_i^2\ge \frac{4(g-3)c_k}{3}\,(B_x-\tfrac65P).
+\]
+In particular for a triangle-free counterexample the three sums
+are strictly greater than $2863/18750$, $818/9375$ and $409/9375$,
+respectively, even when the largest components are omitted.
+\end{corollary}
+\begin{proof}
+Put $\delta=B_x-6P/5$. For each block with coefficient $2/7$
+choose a minimizing metric vertex as in the preceding proof.
+We may replace the lengths in any subset of these blocks by the
+induced lengths. No replacement can save cost.
+Indeed, these lengths still cover all odd cycles of $F$. A cycle
+avoiding unit edges projects to an inconsistent closed walk and
+contains an inconsistent circuit in a single block. Any saving
+would therefore contradict optimality. Use the same packing, which
+remains tight for the new lengths.
+
+Only blocks rounded from the constant $2/3$ metric with all seven
+vertices and all odd pairs present after switching need the larger
+factor. Call these blocks exceptional, of total cover cost $T$.
+Replace the lengths only there, giving odd edges length $1/3$
+and even edges length $2/3$.
+A packed cycle using an exceptional edge projects, after omitting
+zero edges, to just one inconsistent circuit in that block.
+Indeed the circuit already has length at least one, the packed
+cycle is tight, and no further positive edge is possible. Thus the projection is either an
+opposite pair of parallel edges or an all-odd triangle. Each
+exceptional edge is saturated, so $T$ is exactly the mass of
+these packed cycles. By the same summation their coloring cost
+is the packing-weighted sum of the numbers of violations on the
+projections.
+
+A parallel pair contributes one violation. A triangle contributes
+one plus twice the indicator that it is monochromatic. Mark the
+vertices belonging to $U$ in each exceptional block, padding with
+arbitrary further marks to reach $k$ there. Let $T_k$ be the
+packing mass of projected triangles avoiding all marks, for
+$k=1,2$. Each row below uses a random cut into three and four
+vertices. The entries are the probabilities of a monochromatic
+triangle according to its number of marks.
+\[
+\begin{array}{l|ccc}
+ &0&1&2\\ \hline
+ \text{uniform cut}&1/7&-&-\\
+ \text{one mark on the smaller side}&1/5&1/15&-\\
+ \text{two marks}&1/4&1/10&1/10
+\end{array}
+\]
+In the last row put both marks on the smaller side with
+probability $1/2$ and separate them otherwise. Sample uniformly
+within each case. Counting triples gives the table. Rounding all
+other blocks with factor at most $6/5$ yields
+\[
+ \delta\le\tfrac3{35}T,\qquad
+ \delta\le-\tfrac1{15}(T-T_1)+\tfrac15T_1,\qquad
+ \delta\le\tfrac3{10}T_2.
+\]
+Thus $T\ge35\delta/3$, $T_1\ge20\delta/3$ and $T_2\ge10\delta/3$.
+
+Take $T_0=T$. Every cycle counted by $T_k$ has at least $g-3$
+original zero edges, all outside the components in $U$. The
+zero edges in component $i$ are bipartite and have total capacity
+at most $s_i^2/4$. Summing gives the claim. The numerical bounds
+follow from $B_x>1/25$ and $P\le3197/100000$.
+\end{proof}
+
+\subsection{Gluing cuts across two vertices}\label{sec:glue}
+
+We now work with ordinary minors of the original graph.
+A tree decomposition has a set of vertices (a bag) at each node
+of a tree. Every edge lies in a bag and the bags containing each
+vertex form a nonempty subtree. Complete the intersection with
+each neighboring bag to a clique inside the bag. The resulting
+graph, including these extra edges, is called its torso.
+
+\begin{theorem}\label{thm:separator}
+Suppose a triangle-free graph $F$ has a tree decomposition in which
+adjacent bags meet in at most two vertices. Suppose each torso
+has at most seven vertices or has no $K_5$ minor. There is a
+random cut separating the ends of every edge with probability
+$3/4$. In particular $B_x\le1/25$.
+The same conclusions hold if $F$ has no $3$-connected minor on
+eight vertices containing $K_5$ as a minor.
+\end{theorem}
+
+\begin{proof}
+In a bag demand separation probability $3/4$ on original edges
+and a probability in $[1/4,1/2]$ on added edges. We can prescribe
+any allowed probability on one specified pair of the torso.
+
+For a bag of size at most seven, pad with isolated vertices to
+order seven. Impose the interval constraint on \emph{all} nonedges
+of the induced graph. It suffices to check the two endpoints of
+the interval for one designated nonedge, then mix the distributions.
+If no nonedge is designated, any of these distributions works.
+We check the $107$ triangle-free graphs of order seven up to
+isomorphism. Starting with one vertex, add a vertex with every
+possible independent neighborhood. Deleting the last vertex shows
+completeness, and comparing all labelings in degree order removes
+isomorphic copies. For the $3092$ choices of graph, nonedge and
+endpoint, the checker verifies positive integer weights on cuts
+by summing the weights separating each pair.
+
+For a $K_5$-minor-free torso, assign $3/4$ on original edges and
+$1/2$ on all other pairs except the prescribed one. These
+separations $t_{ij}$ on the complete graph satisfy the triangle
+inequalities and the perimeter bound two on each triple. Indeed
+at most two entries are $3/4$, and at most one is below $1/2$.
+Their restriction to the torso is a convex combination of cuts.
+To see this, consider any linear objective, written up to an
+additive constant as a nonnegative cost for violating prescribed
+edge parities. Use lengths $t_{ij}$ on even edges and $1-t_{ij}$
+on odd edges. They cover inconsistent cycles. On a triangle this
+is exactly one of the four inequalities just checked. For a longer
+cycle split along a chord, giving the two copies opposite parities
+so both smaller cycles are inconsistent. Their chord lengths sum
+to one, proving the assertion by induction. Guenin's theorem
+therefore supplies a coloring of cost at most the objective at
+$t$ for every objective. Separation proves the convex hull claim.
+
+Root the tree. In each bag symmetrize the distribution by a fair
+global flip. On an intersection of size two the separation
+probability now determines the entire joint law. Prescribe the
+parent's probability in the child and sample conditionally on
+the shared colors. Singletons are uniform and disjoint bags need
+no matching. This preserves all bag marginals. The resulting cut
+gives $B_x\le M/4$ and hence the bound by Section~\ref{sec:tests}.
+
+For the last assertion split first at cut vertices and into
+components, then split a $2$-connected piece at a separating
+pair, adding the edge on that pair to both sides. Each side with
+this edge is a minor, by contracting a path through the opposite
+side, and remains $2$-connected since paths avoiding any given
+vertex can use the added edge in place of an excursion.
+The pieces strictly decrease in order. Join the two decompositions
+at bags containing the added edge. Thus each final torso is a
+minor and is either $3$-connected or has at most three vertices.
+If a $3$-connected torso of order at least eight contains $K_5$
+as a minor, apply Seymour's splitter theorem in the form of
+\cite[Lemma~4.1]{ding2013octahedron}. Starting from $K_5$, each
+step adds an edge or splits a vertex while retaining a simple
+$3$-connected minor of the torso. No intermediate graph is a
+wheel since it contains $K_5$ as a minor. The sequence therefore
+reaches order eight, a contradiction.
+\end{proof}
+
+\paragraph{Sharpness of the cut guarantee.}
+For a graph with two nonadjacent terminals let $W$ be its total
+edge cost. Record the minimum of four times the monochromatic
+cost minus $W$ for equal and unequal terminal colors as a pair
+$(D_0,D_1)$. When substituting graphs on pairs of vertices, give
+each copy private internal vertices. For a fixed coloring of
+the outer vertices add the corresponding $D_i$ for each copy
+and count a direct edge of cost $w$ as $3w$ or $-w$. Minimizing
+is exact since the copies extend independently. Attachments on
+nonedges preserve triangle-freeness.
+
+Start with a three-edge path of unit vertex weights, giving
+$(W,D_0,D_1)=(3,1,-3)$. Keep both terminal weights equal to one.
+For the next graph take $K_{4,3}$ with one edge removed, using
+its ends as terminals. Give the other five vertices weight $1/2$.
+Within each side attach a copy of the preceding graph to every
+pair of nonterminals, halving all its vertex weights. The four
+copies each contribute a quarter of their former costs. Checking
+the $2^6$ outer colorings up to complementation gives
+\[
+ (W,1,-3)\longmapsto(W+4,1,-3).
+\]
+Thus the minimum monochromatic fraction tends to $1/4$ since after $r$ steps it is $r/(4r+3)$, even
+with product costs. All bags have order at most seven.
+
+With eight vertices per bag the bound $W/4$ can fail for unrestricted
+edge costs. Use the following three levels, starting with paths of
+lengths two and three with unit edge costs.
+\begin{enumerate}
+\item On sides $\{0,1,4,5\}$ and $\{2,3,6,7\}$ of $K_{4,4}$ omit
+$02,13$. Give edges $06,07,24,25$ cost two and the rest cost one.
+Attach a two-edge path at $13$ and three-edge paths at $45,67$.
+At terminals $0,2$ the triple is $(26,6,-14)$.
+\item In $K_{4,4}$ omit one edge and use its ends as terminals.
+Give all remaining edges cost five. Within each side attach the
+first graph to every pair of nonterminals. The triple is
+$(231,21,-39)$.
+\item Give every edge of $K_{4,4}$ cost fifteen. Attach the
+second graph to every pair within each side. The total cost is
+$3012$ and the minimum excess is $12$, giving minimum
+monochromatic cost $756>3012/4$.
+\end{enumerate}
+Each computation uses only $2^7$ outer colorings. This disproves
+the uniform cut guarantee for bags of order eight. The construction
+uses independent edge costs and gives no violation of
+Conjecture~\ref{conj:erdos}.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -2083,6 +2450,14 @@ and tight rows. The Python checker reconstructs integer multipliers
 by fraction-free elimination and checks their signs, the positive
 total cut weight and every edge inequality. It also verifies the
 obstruction for unrestricted edge costs.
+For Theorems~\ref{thm:charge} and~\ref{thm:separator} run
+\texttt{python3 check\_separators.py} with Python 3.10 or later.
+It verifies the thirteen representatives by checking feasibility,
+full rank of the tight equations and pairwise distinct multisets
+of incident tight triangle counts. Completeness uses the published
+orbit count. It checks the proposed cut distributions by integer
+arithmetic and computes the marked triple probabilities and the conditional
+minima in both examples.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -2107,7 +2482,13 @@ and the cost comparisons for the five enlarged parts.
 \texttt{FractionalCore} checks the rescaling identities, degree
 deficit estimates and final inequalities of Theorem~\ref{thm:frac-core},
 and the implication from the cut inequalities to the cost bound
-in Theorem~\ref{thm:seventeen}. The density theorem, graph enumeration,
+in Theorem~\ref{thm:seventeen}. \texttt{MinorEntropy} checks the
+logarithmic identity at each incidence, nonnegativity of relative
+entropy, the summation of the rounding costs and their final
+comparison, interpolation at a separator and the marginal calculation
+for conditional sampling. It also checks the comparisons in
+Corollary~\ref{cor:collision} given the cut and capacity bounds.
+The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 
 \bibliographystyle{plain}
