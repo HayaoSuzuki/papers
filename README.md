@@ -140,6 +140,17 @@ checks the gain from recoloring, the sum over vertex pairs and the
 scalar bounds. Run `python3 -B check_three_colors.py` to verify the
 630 Bernstein coefficients and test the coloring procedures.
 
+Theorem 25 extends the cut to a triangle-free graph with up to a
+quarter of its vertices outside the three-colored subgraph. The three
+classes must have equal size. It suffices that each vertex inside has at
+least 45% of its internal neighbors in each other class and that each
+outside vertex meets at most one class. The outside graph can have
+arbitrarily high chromatic number.
+[Attachments.lean](NearlyBipartiteGraphs/anc/ChapterTwo/Attachments.lean)
+checks the cost inequalities. Run `python3 -B check_attachments.py` for
+the 300 Bernstein coefficients, all 523 triangle-free extensions of a
+fixed six-cycle by two labeled vertices and the 460-vertex example.
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh

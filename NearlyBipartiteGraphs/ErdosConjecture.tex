@@ -3085,6 +3085,216 @@ by $10^6$ and rounded down, is given below.
 All are positive, proving \eqref{eq:threepoint} and the theorem.
 \end{proof}
 
+\section{Extending cuts beyond a three-colored subgraph}\label{sec:attachments}
+
+Suppose that only an induced subgraph admits the coloring used in
+Section~\ref{sec:three}. A vertex outside this subgraph can be put
+opposite a whole color class if we keep that class monochromatic.
+Two adjacent vertices that favor the same class have disjoint
+neighborhoods there. We use the missing edges to that class to pay
+for edges left uncut outside the subgraph.
+
+Let $G$ be triangle-free, with vertex set $Y\sqcup X$ and positive
+weights. Normalize the mass of $Y$ to one and write $r=x(X)$, so
+that the target for the sum of monochromatic edge weights is now
+$(1+r)^2/25$. Suppose that $Y$ is partitioned into three independent
+sets $V_1,V_2,V_3$ of mass $1/3$ each. Compute $d_v,e_v$ and
+$T=T_{1/10}$ as in Section~\ref{sec:three} using only $G[Y]$.
+
+For $v\in X$ choose a label $i(v)$ maximizing $x(N(v)\cap V_i)$.
+Let $p_v$ be this maximum and $q_v$ the mass of the neighbors of
+$v$ in the other two classes combined. Put
+\[
+ m_v=1/3-p_v,\qquad U=\sum_{v\in X}x_vm_v,\qquad
+ Q=\sum_{v\in X}x_vq_v .
+\]
+
+\begin{theorem}\label{thm:attachments}
+If $0\le r\le1/3$, the cuts below give
+\begin{equation}\label{eq:attachments}
+ B_x(G)\le\frac{(1+r)^2}{25}-\frac1{50000}
+        +T+\frac35\left(Q-\frac3{128}U\right)_+ .
+\end{equation}
+In particular, the conjectured bound holds if each vertex in $Y$
+has at least $45\%$ of its neighbor mass within $Y$ in each of the
+other two classes, and $Q\le 3U/128$. There is no restriction on
+the chromatic number of $G[X]$.
+\end{theorem}
+
+With unit vertex weights before normalization, $r\le1/3$ means
+$|X|\le n/4$. When the two error terms vanish we obtain
+$X_e(G)\le n^2/25-|Y|^2/50000$. In particular $Q=0$ whenever
+each vertex of $X$ sees at most one class in $Y$.
+
+\subsection{Two cuts of the three-colored subgraph}
+
+Color one class red uniformly at random and the other two blue.
+The mean cost in $Y$ is $C=D/6$ since an edge is monochromatic
+with probability $1/3$. Write $R_0$ for the mean cost of the
+root recolorings in Section~\ref{sec:threecuts}, also within $Y$.
+We claim that
+\begin{equation}\label{eq:attachmentcore}
+ (1-A)C+A R_0\le b+T
+\end{equation}
+with the following parameters.
+\[
+\begin{array}{c|cccc}
+ r&A&\lambda&s&b\\\hline
+ {[0,1/5]}&23/50&0.68&0.566&0.03998\\
+ {[1/5,1/3]}&4/9&0.69&0.568&0.0402
+\end{array}
+\]
+
+The averaging argument in \eqref{eq:threesecond} bounds $R_0$.
+Here $H=D/3$ and $E=0$. The proof of \eqref{eq:threeestimate}
+works for any nonnegative $\lambda,c,u_0$ and $0\le g_v\le u_0$.
+Use $c=0.39$, $u_0=0.02$, $\alpha=1/3$ and $\rho=0$ in the
+function $F$ of Section~\ref{sec:threepoly}, taking $g_v=0$ for
+$y_v<s$ and $g_v=u_0$ otherwise. Substitution gives
+\[
+ R_0\le D/6+\sum_{v\in Y}x_v F(y_v,e_v).
+\]
+Since $d_v\le 2/3<0.817^2$, it suffices to check
+\[
+ y^2/6+A F(y,e)\le b+y^2(e-1/10)_+
+ \qquad (0\le y\le0.817,\quad 0\le e\le1).
+\]
+The left side is convex and nondecreasing in $e$ by the maximum
+formula for $R(y,e)$. Check $e=1/10,1$ and the three expressions
+for $R$ on the intervals with endpoints
+$0,0.35,0.42,0.48,s,0.817$. As in Section~\ref{sec:threepoly},
+expand the difference in the Bernstein basis of degree four.
+The smallest of the $30$ coefficients on each interval, multiplied
+by $10^6$ and rounded down, is as follows.
+\[
+\begin{array}{c|rrrrr}
+ A&1&2&3&4&5\\\hline
+ 23/50&152&14&38&9&19\\
+ 4/9&389&191&146&40&48
+\end{array}
+\]
+This proves \eqref{eq:attachmentcore}.
+
+\subsection{The cost of restoring the other vertices}
+
+\begin{proof}[Proof of Theorem~\ref{thm:attachments}]
+For $r=0$ use \eqref{eq:attachmentcore} directly. Let $r>0$ and
+write $J$ for the edge weight in $X$ and $K$ for the weight of its
+edges whose endpoints have the same label. Put
+$z_v=x(N(v)\cap X)$ and $S=\sum_{v\in X}x_vz_v^2$.
+
+In the first cut put each $v\in X$ opposite $V_{i(v)}$. Its edges
+to the other classes are monochromatic with probability $2/3$.
+An edge within $X$ costs its full weight for equal labels and a
+third of its weight on average otherwise. This gives mean cost
+\[
+ C+2Q/3+J/3+2K/3 .
+\]
+If $uv$ contributes to $K$, its endpoints have disjoint
+neighborhoods in their preferred class, so $m_u+m_v\ge1/3$.
+Summing over these edges gives
+\[
+ K\le 3\sum_{v\in X}x_vm_vz_v .
+\]
+
+For a root recoloring of $Y$, independently choose $w\in X$ with
+probability $x_w/r$. Color $N(w)\cap X$ red and the rest of $X$
+blue. The red set is independent, so the weight cut in $X$ is
+$\sum_{v\in N(w)\cap X}x_v z_v$, of mean $S/r$.
+Flip all colors in $X$ with probability $1/2$. Each edge from
+$X$ to $Y$ now has equal chances of being cut or left uncut.
+The mean cost is
+\[
+ R_0+(r/3-U+Q)/2+J-S/r .
+\]
+For a deterministic choice, minimize the two internal costs
+separately over their respective roots, then take the cheaper
+orientation of $X$. Compare this cut with the three class cuts.
+
+Mix the first procedure with probability $1-A$ and the second
+with probability $A$. Put $k=(1+2A)/6$ and $\eta=2/3-A/6$.
+By \eqref{eq:attachmentcore} and $\sum_{v\in X}x_vz_v=2J$,
+the minimum cost is at most
+\[
+ b+T+Ar/6+\eta Q-AU/2+
+ \sum_{v\in X}x_v\left[k z_v-Az_v^2/r+2(1-A)m_vz_v\right].
+\]
+Complete the square in $z$ and use the chord between $m=0$ and
+$m=1/3$ for the convex quadratic in $m$ to obtain
+\[
+ kz-Az^2/r+2(1-A)mz
+ \le\frac{r}{4A}\bigl[k+2(1-A)m\bigr]^2
+ \le\frac{k^2r}{4A}+\frac{(1-A)r}{2A}m .
+\]
+Here $k+(1-A)/3=1/2$. Summing yields
+\[
+ B_x(G)\le b+T+Ar/6+\frac{k^2r^2}{4A}+\eta Q-\gamma U,
+ \qquad \gamma=A/2-\frac{(1-A)r}{2A}.
+\]
+In both rows $0\le\eta\le3/5$ and $\gamma\ge3\eta/128$ by
+checking the right endpoint. The difference
+$(1+r)^2/25-b-Ar/6-k^2r^2/(4A)$ is concave since $k^2/(4A)$
+equals $32/575$ and $289/5184$, respectively. Its endpoint values
+are $1/50000$ and $209/3450000$ in the first row, and
+$1151/3240000$ and $743/29160000$ in the second. Each is at
+least $1/50000$, proving \eqref{eq:attachments}.
+\end{proof}
+
+\subsection{When the labels also give a proper coloring}
+
+\begin{proposition}\label{prop:matched}
+Suppose a triangle-free graph of total mass one is partitioned into
+six independent sets $V_i,X_i$ for $1\le i\le3$, with no edges
+from $X_i$ to $V_j$ for $i\ne j$. Then
+\[
+ W=\sum_i x(X_i)x(V_i)\ge797/20000
+ \quad\Longrightarrow\quad B_x(G)\le1/25 .
+\]
+\end{proposition}
+\begin{proof}
+Complete each pair $X_i,V_i$. Any triangle meeting both sides
+would have two vertices in the same independent set. Write $M$
+for the new total edge weight. If $M>3197/20000$, apply the
+density theorem of Balogh, Clemen and Lidick\'y as in
+Section~\ref{sec:tests}. Otherwise color one $V_i$ red and the
+other two blue, putting each $X_j$ opposite $V_j$. The mean cost
+over the three choices is $(M-W)/3\le1/25$. A cut of the completed
+graph costs at most as much on the original graph.
+\end{proof}
+
+Return to the normalization $x(Y)=1$ with equal class masses.
+If $T=Q=0$ and each set $X_i$ of vertices labeled $i$ is independent,
+the conjectured bound holds for $0\le r\le6$, allowing $X$ to have
+up to $6/7$ of the total mass. Indeed use
+Theorem~\ref{thm:attachments} for $r\le1/5$. After normalizing
+the full mass to one, $W=r/(3(1+r)^2)\ge797/20000$ for
+$1/5\le r\le6$, by concavity of $r/3-797(1+r)^2/20000$
+and evaluation at the endpoints.
+
+\subsection{Examples with unbounded chromatic number}
+
+Take any triangle-free graph $L$ on $m$ vertices. For $Y$ replace
+each vertex of the $15$-vertex example in
+Section~\ref{sec:threecuts} by $m$ independent copies and each
+edge by a complete bipartite graph between the corresponding sets.
+Take $X$ to be the disjoint union of $L$ and $4m$ isolated vertices.
+Join each of these $4m$ vertices to all of $V_1$, and each vertex
+of $L$ to a different single vertex of $V_1$. The result is
+triangle-free with $n=20m$, $r=1/3$ and $T=Q=0$ after rescaling.
+All labels are equal, so if $L$ has an edge they do not give a
+proper coloring of $X$.
+
+For example, start with $C_5$ and iterate the Mycielski construction.
+Add a copy of each vertex adjacent to all its original neighbors,
+and one vertex adjacent to all copies. This preserves triangle-freeness.
+In a proper coloring, each original vertex of the last vertex's
+color can take the color of its copy. These original vertices are
+independent, so this would color the original graph with one fewer
+color. Thus the chromatic numbers are unbounded.
+After two iterations $m=23$ and $|E(L)|=71$. The resulting graph
+has $460$ vertices and $50m^2+m+|E(L)|=26544$ edges. Each class
+cut costs $5361$ edges against the allowance of $8464$.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -3623,6 +3833,11 @@ For Theorem~\ref{thm:three}, \texttt{python3 check\_three\_colors.py}
 verifies the $630$ Bernstein coefficients in rational arithmetic.
 It also tests the two coloring estimates with two weight vectors
 on all $1699$ triangle-free subgraphs of a fixed labeled $K_{2,2,2}$.
+For Section~\ref{sec:attachments}, \texttt{python3 check\_attachments.py}
+checks the $300$ Bernstein coefficients and the endpoint bounds.
+It tests the cuts on all $523$ triangle-free extensions of a fixed
+six-cycle by two labeled vertices with two choices of weights,
+and constructs the $460$-vertex example.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -3674,6 +3889,9 @@ the deductions from the quartic certificate for cuts and blocks.
 comparison summed over a class, the entry and endpoint inequalities,
 the variance identity, the class error given Cauchy--Schwarz and
 the final scalar comparisons given the polynomial bound.
+\texttt{Attachments} checks the local degree inequality, its sum,
+the mixture given the two cut bounds, and the scalar comparisons
+in Theorem~\ref{thm:attachments} and Proposition~\ref{prop:matched}.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 
