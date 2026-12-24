@@ -114,6 +114,23 @@ checks the entropy and rounding calculations. Run `python3 -B check_separators.p
 for the metric polytope, marked triangles, local cut distributions and
 examples showing the limits of this method.
 
+Section 6 extends the bound to triangle-free graphs partitioned into
+parts whose simple quotient is triangle-free of order at most 17.
+Only parts containing an edge need the 8% mass limit. Proposition 22
+counts the short paths needed in a smallest counterexample. Theorem 23
+samples two vertices and raises the completed density limits for the
+two circulants to 0.288886 and 0.285004. It also credits missing edges.
+[PartitionCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/PartitionCuts.lean)
+checks the mass and cost inequalities. The
+[Fourier notes](NearlyBipartiteGraphs/FOURIER_CUTS.md) explain the cubic
+calculation. Run the following checks in `NearlyBipartiteGraphs/`.
+
+```sh
+python3 -B check_partition_cuts.py
+python3 -B check_fourier_cuts.py
+python3 -B check_pair_cuts.py
+```
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh

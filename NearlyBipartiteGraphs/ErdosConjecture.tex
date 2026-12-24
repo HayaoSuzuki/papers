@@ -43,9 +43,9 @@ $g\ge81$. For triangle-free graphs, a known density theorem yields
 the bound if deleting at most $8\%$ of the vertices leaves a graph
 mapping to $C_5$. We also prove it by computer-assisted enumeration
 for graphs mapping to a triangle-free graph of order at most $17$.
-We bound the rounding loss after contracting zero-length edges of
-an optimal cover. It vanishes if the projected circuits on at least
-three vertices in each block share a vertex.
+We extend this last result to partitions with the same simple
+quotient if each part containing an edge has mass at most $8\%$.
+We also bound the rounding loss for fractional odd-cycle covers.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -2554,6 +2554,286 @@ the uniform cut guarantee for bags of order eight. The construction
 uses independent edge costs and gives no violation of
 Conjecture~\ref{conj:erdos}.
 
+\section{Cuts for partitions with internal edges}\label{sec:parts}
+
+A homomorphism partitions the vertices into independent sets.
+We now allow edges inside the parts. In a triangle-free graph,
+these edges force a reduction in the capacities between parts.
+We first quantify this reduction, then use it with cuts chosen
+by sampling two vertices.
+
+\subsection{Changing the mass of a part}\label{sec:partmass}
+
+Let $G$ be triangle-free with vertex weights of sum one. Partition
+its vertices into parts indexed by $V(F)$, allowing empty parts.
+Write $z_i$ for the mass of part $i$, $I_i$ for the total weight
+of its internal edges and $c_{ij}$ for the weight between two
+distinct parts. Put
+\[
+ t_i=\sqrt{z_i^2-2I_i},\qquad T=\sum_i t_i,\qquad I=\sum_i I_i .
+\]
+Let $R$ be the sum of $c_{ij}$ over unordered nonedges of $F$.
+In particular, $R=0$ when $F$ is the simple quotient obtained by
+ignoring internal edges and merging parallel edges.
+
+\begin{theorem}\label{thm:partmass}
+For all distinct parts $c_{ij}\le t_i t_j$. With $y_i=t_i/T$,
+\begin{equation}\label{eq:partmass}
+ B_x(G)\le I+R+T^2 B_y(F),\qquad
+ T^2\le 1-2\sum_{i:z_i>0} I_i/z_i .
+\end{equation}
+In particular, if $R=0$, $B_y(F)\le 1/g^2$ and $z_i\le 2/g^2$
+whenever $I_i>0$, then $B_x(G)\le 1/g^2$.
+\end{theorem}
+\begin{proof}
+Weighted Mantel gives $4I_i\le z_i^2$, so $t_i$ is positive on
+every part of positive mass. Discard empty parts. On the union of
+parts $i,j$, divide the original vertex weights by $t_i,t_j$,
+respectively. Applying weighted Mantel again yields
+\[
+ 4\left(\frac{I_i}{t_i^2}+\frac{I_j}{t_j^2}
+       +\frac{c_{ij}}{t_i t_j}\right)
+ \le \left(\frac{z_i}{t_i}+\frac{z_j}{t_j}\right)^2.
+\]
+Substituting $2I_i=z_i^2-t_i^2$ and the corresponding identity for
+$j$ gives
+\[
+ \frac{c_{ij}}{t_i t_j}\le
+ 1-\frac14\left(\frac{z_i}{t_i}-\frac{z_j}{t_j}\right)^2 .
+\]
+Lift an optimal coloring of $F$ by giving each part a single color.
+The edges charged to $F$ cost at most $T^2 B_y(F)$, and the other
+edges cost at most $I+R$. By Cauchy--Schwarz,
+$T^2\le(\sum_i z_i)\sum_i t_i^2/z_i=1-2\sum_i I_i/z_i$.
+Under the size hypothesis this is at most $1-g^2 I$.
+\end{proof}
+
+In particular, for $g=5$ the bound holds if the simple quotient
+is triangle-free of order at most $17$ and every part containing
+an edge has mass at most $8\%$. Indeed Theorem~\ref{thm:seventeen}
+applies to blow-ups of the quotient, and continuity allows real
+weights. There is no size constraint on independent parts.
+The same argument works for quotients satisfying
+Theorem~\ref{thm:separator}. In \eqref{eq:partmass} one may iterate
+the reduction when the next quotient is also triangle-free.
+
+The constant $2/g^2$ is sharp for the test $T^2+g^2 I\le1$ alone.
+If only one part, of fixed mass $z>2/g^2$, contains edges, then
+\[
+ \frac{1-T^2}{I}=\frac{2(1+T)}{z+\sqrt{z^2-2I}}
+ \longrightarrow \frac2z<g^2 \quad\text{as } I\downarrow0 .
+\]
+A single edge with both endpoint weights tending to zero realizes
+this limit. This says nothing about sharpness of the cut bound.
+
+\subsection{Identifying vertices after cutting short paths}\label{sec:shortpaths}
+
+There is a second way to control the cost of passing to a quotient.
+We give a necessary condition on the original unweighted graph.
+
+\begin{proposition}\label{prop:shortpaths}
+Suppose $G$ is a counterexample to Conjecture~\ref{conj:erdos} of
+minimum order $n$ for a fixed $g$. For $U\subseteq V(G)$ of size
+$r\ge2$, let $k$ be the minimum number of edges meeting all paths
+between distinct members of $U$ of length two or of odd length
+less than $g$. Then
+\[
+ k\ge 1+\lfloor n^2/g^2\rfloor-\lfloor(n-r+1)^2/g^2\rfloor.
+\]
+In particular, for $g=5$ every pair of vertices is joined by at least
+$1+\lfloor n^2/25\rfloor-\lfloor(n-1)^2/25\rfloor$ edge-disjoint
+paths of length at most three.
+\end{proposition}
+\begin{proof}
+Delete a minimum hitting set and identify all of $U$ to one vertex.
+Paths of lengths one and two were hit, so no loops or parallel edges
+arise. A shorter odd cycle through the new vertex lifts either to
+an old cycle or to a path of the same length between distinct
+members of $U$. Both are impossible. Apply minimality to the
+quotient and lift its coloring, paying at most $k$ more edges.
+
+For $g=5$ and $U=\{u,v\}$ the minimum hitting size equals
+\[
+ \one_{uv\in E(G)}+|N(u)\cap N(v)|+\nu(G[A,B]),
+\]
+where $A=N(u)\setminus(N(v)\cup\{v\})$, $B=N(v)\setminus(N(u)\cup\{u\})$
+and $\nu$ is the maximum matching size between the two sets.
+Indeed each path of length three uses a middle edge from $A$
+to $B$, by triangle-freeness. A matching gives edge-disjoint paths,
+also disjoint in edges from all shorter paths. Conversely a vertex
+cover of the bipartite middle edges specifies edges incident to $u$
+or $v$ meeting all the length-three paths. K\H{o}nig's theorem
+gives a cover of size $\nu$.
+\end{proof}
+
+\paragraph{Weighted counterexamples.}
+For $g=5$ suppose $B_x(G)>1/25$ with the fewest possible vertices
+of positive weight among triangle-free weighted graphs of mass one.
+Discard vertices of weight zero. For distinct vertices $u,v$ of
+weights $0<a\le b$, let $C$ be the mass of their common neighbors
+and $\tau$ the least weight of edges meeting all paths of length
+three from $u$ to $v$. Put $e=\one_{uv\in E(G)}$. Then
+\[
+ \tau+a(C+eb)>\frac{a(2-a)}{25}.
+\]
+Indeed, delete a set of cost $\tau$ and identify $u,v$, dropping
+the possible loop and merging parallel edges. The quotient is
+triangle-free. Give the merged vertex weight $b$, keeping all other
+weights. Its total mass is $1-a$, so by minimality its cut cost is
+at most $(1-a)^2/25$. This pays for every surviving edge in the
+lift except for the possible edge $uv$ and an excess of at most
+$aC$ at common neighbors. The displayed inequality follows.
+
+If $u,v$ are nonadjacent, assigning the merged vertex weight $a+b$
+instead gives $B_x(G)\le1/25+\tau$. Thus every nonadjacent pair
+is joined by a path of length three, even if it has common neighbors.
+If $uv$ is an edge in no four-cycle, then $C=\tau=0$. Consequently
+$a+25b>2$, so $b>1/13$. At most twelve vertices have such weight.
+They meet every edge lying in no four-cycle of $G$.
+
+\subsection{Weighting a coloring by two sampled vertices}\label{sec:paircuts}
+
+The parity split of Section~\ref{sec:rooted} uses one relation among
+the entries of a tensor of vertex weights. In general let $z_i$ be
+nonnegative weights of sum one on a cyclic group, and let
+$Z_k=\sum_i z_i\omega^{ki}$ where $\omega$ is a root of unity of order
+dividing the group order. Direct multiplication gives
+\[
+ \sum_{r,i,j}z_r z_{r+i}z_{r+j}\omega^{ki+\ell j}
+ = Z_k Z_\ell\overline{Z_{k+\ell}} .
+\]
+Thus either $|Z_{2k}|^2\ge t^2$ or
+$\operatorname{Re}(Z_k^2\overline{Z_{2k}})\le t|Z_k|^2$
+for any $t>0$. The parity case uses $\omega=\sqrt{-1}$ and $k=1$.
+The supplementary Fourier calculation uses two successive tests of
+this form. It raises the two completed density limits to $0.286912$
+and $0.284226$. We give stronger limits below using a quartic
+inequality with no case split.
+
+Consider any template $F$ with a nonnegative charge $c_e\le z_i z_j$
+on each edge $e=ij$. Let $B(c)$ be the minimum monochromatic charge
+and put $M=\sum_e c_e$, $\widehat M=\sum_e z_i z_j$.
+For each ordered pair of vertices $r,u$, give colorings $m$ of $F$
+nonnegative multipliers $\lambda_{ru,m}$. Write $w_{ru}$ for their sum
+and $p_{ru,e}$ for the sum over colorings monochromatic on $e$.
+Put
+\[
+ W=\sum_{r,u}w_{ru}z_rz_u,\qquad
+ P_e=\sum_{r,u}p_{ru,e}z_rz_u .
+\]
+If $W>0$, choose $(r,u,m)$ with probability
+$\lambda_{ru,m}z_rz_u/W$. Repetitions $r=u$ are allowed.
+This also describes a way of finding the multipliers. If $B(c)>1/25$
+then each coloring costs more than $1/25$. Multiply these inequalities
+by $z_r z_u$ and search for a nonnegative combination. For fixed masks, maximizing
+$d$ subject to nonnegativity of the multipliers, positive
+semidefiniteness of $Q$ and the coefficient inequalities below
+is a semidefinite program. We check the resulting bounds on
+$w_{ru}$ and $p_{ru,e}$ separately.
+
+\begin{theorem}\label{thm:paircuts}
+For the two templates there are multipliers giving $\ell\le W\le h$
+and
+\begin{equation}\label{eq:paircuts}
+ W\bigl(B(c)-1/25\bigr)\le
+ \widehat M-\theta(\widehat M-M)-d/2
+\end{equation}
+with the following parameters.
+\[
+\begin{array}{c|rrrr|r}
+ F&d&\theta&\ell&h&\text{mask entries}\\\hline
+ F_{40}&0.288886&0.553&4.38&4.79&1294\\
+ F_{55}&0.285004&0.640&3.88&4.36&4342
+\end{array}
+\]
+In particular $2((1-\theta)\widehat M+\theta M)\le d$ suffices for
+$B(c)\le 1/25$.
+\end{theorem}
+
+\begin{proof}
+We verify $w_{ru}\in[\ell,h]$ and $p_{ru,e}\ge\theta$ for every
+pair and edge. Write $s=\sum_i z_i$, temporarily allowing arbitrary
+total mass. With $v_r=(z_{r+i})_i$ as before, the certificate gives
+a positive semidefinite matrix $Q$ such that the polynomial
+\begin{equation}\label{eq:quartic}
+ s^2(\widehat M-ds^2/2)
+ -s\sum_r z_r v_r^{\mathsf T}Qv_r
+ -\sum_{ij\in E(F)}P_{ij}z_i z_j
+ +s^2 W/25
+\end{equation}
+has nonnegative coefficients. For $s=1$ we obtain
+\[
+ W B(c)\le\sum_e P_e c_e
+ \le\sum_{ij\in E(F)}P_{ij}z_i z_j-\theta(\widehat M-M)
+ \le W/25+\widehat M-d/2-\theta(\widehat M-M).
+\]
+
+Here are details of the finite certificate. Let $S=10^9$.
+The files \texttt{pair\_cuts\_40.txt} and \texttt{pair\_cuts\_55.txt}
+start with the upper triangle of an integer matrix $J$.
+Check $J$ by symmetric elimination and use
+$Q_{ij}=(J_{ij}+J_{-i,-j})/(2S)$. Each remaining row gives an offset
+$a$, a hexadecimal mask $m$ and a positive integer $b$.
+For every $r$ and both signs $\sigma$, color $r+i$ by bit $\sigma i$
+of $m$ with indices taken modulo the order. Add $b/(4S)$ to the
+multiplier of this coloring for both orders of the pair
+$(r,r+\sigma a)$. Count the two orders even for $a=0$.
+
+Multiply \eqref{eq:quartic} by $100S$. Expand over ordered quadruples,
+using each edge once in the edge sums, and collect by sorting the
+four vertex indices. The two checks give respectively $123410$ and
+$424270$ coefficients, with minima $29616$ and $42996$.
+\end{proof}
+
+\paragraph{Applying the estimate to a partition.}
+With the notation of Theorem~\ref{thm:partmass}, put
+$U=\sum_{ij\in E(F)}t_i t_j$ and $m=\sum_{ij\in E(F)}c_{ij}$.
+Use $z_i=t_i/T$ in Theorem~\ref{thm:paircuts}, with charges
+$c_{ij}/T^2$. Multiplying by $T^2$ yields
+\begin{equation}\label{eq:pairpart}
+ W(B_x(G)-I-R-T^2/25)\le U-\theta(U-m)-dT^2/2 .
+\end{equation}
+In particular if $R=0$ and every part containing an edge has mass
+at most $2/25$, then $2U\le dT^2$ suffices.
+
+For a block as in Section~\ref{sec:rooted} take the mass $s$ of the
+block (assume $s>0$), the completed edge mass $U_J$ and the actual charge $K_J$.
+Apply \eqref{eq:paircuts} directly to the normalized charges.
+Then $W(t_J+b_J-s^2/25)\le U_J-\theta(U_J-K_J)-ds^2/2$.
+Thus for $g=5$, \eqref{eq:localbudget} follows if
+\[
+ U_J-\theta(U_J-K_J)-ds^2/2
+ \le \min_{\alpha\in\{\ell,h\}}\alpha(2A_J-s^2)/25 .
+\]
+The two endpoints allow the quantity $2A_J-s^2$ to have either sign.
+
+\paragraph{An example with no map to the template.}
+In $F_{40}$ replace vertices in
+\[
+ \{0,1,3,6,7,10,11,18,19,21,22,25,26,28,29,30,31,37,38,39\}
+\]
+by $99$ vertices each and the others by singletons. Start with the
+complete blow-up. In part zero join two vertices $a,b$, keeping
+for $a$ only the neighbors in parts indexed by $S_{40}$ and for
+$b$ only those indexed by $-S_{40}$. This graph is triangle-free
+because the two sets are disjoint. It has $2000$ vertices and
+$576137$ edges, against $576832$ edges before the change.
+
+The ordinary vertices still contain $F_{40}$. This template has no
+twins and every distinct nonadjacent pair has a common neighbor,
+as one checks from the steps. Hence every endomorphism preserves
+nonadjacency by triangle-freeness, and identifying two vertices
+would make them twins. It is therefore an automorphism. After
+composing with its inverse, any map of the example to $F_{40}$ would
+fix the displayed copy. Each of $S_{40}$ and $-S_{40}$ has zero as
+its only common neighbor, forcing both $a$ and $b$ to map to zero.
+
+Nevertheless the partition applies. In units of one vertex the
+effective mass of part zero is $\sqrt{99^2-2}>98$, so the total
+effective mass exceeds $1999$. The only part containing an edge
+has mass $99/2000<2/25$. We have
+$2U/T^2<2\cdot576832/1999^2<0.288886$, which proves the bound.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -3082,6 +3362,12 @@ to verify the two-center example and the circulant distributions.
 The step costs are checked by \texttt{check\_circulant\_cuts.cpp}.
 For Section~\ref{sec:rooted} run \texttt{python3 check\_rooted\_cuts.py}
 with \texttt{rooted\_cuts.txt} in the same directory.
+For Section~\ref{sec:parts} run \texttt{check\_partition\_cuts.py},
+\texttt{check\_fourier\_cuts.py} and \texttt{check\_pair\_cuts.py}.
+The first checks identifications on all labeled triangle-free graphs
+of orders two through six and the $2000$-vertex example.
+The Fourier calculation and its interval bounds are detailed
+in \texttt{FOURIER\_CUTS.md}.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -3124,6 +3410,11 @@ local degree criterion assuming the cut and Cauchy--Schwarz bounds.
 \texttt{RootedCuts} checks the averaging and capacity inequalities,
 the implication from the cubic bound and nonnegative quadratic forms,
 the parity split, block rescaling and density comparisons.
+\texttt{PartitionCuts} checks the two-part inequality assuming weighted
+Mantel, the effective mass sum and cost transfer, the integer comparison
+for identification, the weighted short-path bounds given the cost of
+the lift, the harmonic split given the modulus bound and
+the deductions from the quartic certificate for cuts and blocks.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 
