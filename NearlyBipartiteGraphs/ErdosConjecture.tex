@@ -37,12 +37,10 @@ fractional odd-cycle packing value $pn^2/g^2$ with unit capacities,
 we prove the bound for $p\le1/6$ and, if $g\ge7$, for $p\ge1-1/(14g)$.
 For triangle-free graphs we prove the conjecture whenever deleting
 at most $10^{-6}n^2$ edges gives a three-colorable graph. The proof
-combines simultaneous switches in two classes, exact six-vertex
-certificates and a known density theorem. The bound also holds if
-removing $0.08n$ vertices gives a graph mapping to $C_5$.
-Four equal independent classes
-give $0.03987n^2$ when every vertex sees the same fraction of each
-other class.
+combines simultaneous switches with six-vertex certificates and a
+density theorem. Without a prescribed coloring, we obtain
+$X_e<0.03999n^2$ if an independent set has size at least $0.463n$
+or the degree standard deviation is at least $\sqrt{0.006}\,n$.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -4666,6 +4664,194 @@ switch for the first and third classes costs $315$, below
 $91^2/25$. With unit multiplicities both switching rules leave
 $10$ edges for every pair, while a rooted rule leaves only $6$.
 
+\section{Cuts without a prescribed coloring}\label{sec:degreecuts}
+
+The last two vertices sampled in a rooted cut test an edge.
+We now use the earlier draws to exploit either a single independent
+set or the variation of the degrees. No proper coloring is required.
+Let $\alpha_x$ be the maximum weight of an independent set and put
+\[
+ D=\sum_v x_vd_v,\qquad
+ T=\sum_v x_v(d_v-D)^2+\frac13(D-11/40)^2 .
+\]
+Here $d_v=\sum_{u\sim v}x_u$, so $D$ is twice the edge mass.
+
+\begin{theorem}\label{thm:degreecuts}
+Let $G$ be triangle-free with positive vertex weights of sum one.
+Then
+\[
+ \alpha_x\ge 463/1000\quad\text{or}\quad T\ge 3/500
+ \qquad\Longrightarrow\qquad B_x(G)<3999/100000 .
+\]
+In particular, either a vertex of degree at least $0.463n$ or
+a degree standard deviation of at least $\sqrt{0.006}\,n$ suffices
+for $X_e(G)<0.03999n^2$.
+\end{theorem}
+
+\begin{proof}
+Write $b=3999/100000$. In the first case mark an independent set
+of weight exactly $a=463/1000$. To do this, take vertices of the
+given set in order up to mass $a$, splitting the last vertex if
+necessary into two nonadjacent twins of the required weights. The
+minimum cost is unchanged. A cut lifts to the split graph, and in
+the other direction assigning both twins the cheaper of their two
+colors cannot increase the cost.
+
+\paragraph{The samples.}
+For the independent set take six independent draws with law $x$,
+numbered $1,\ldots,6$. Add a fixed position $0$ adjacent precisely
+to the draws from the marked set. In the degree test take eight
+independent draws numbered $0,\ldots,7$ with no fixed position.
+Write $m=7,8$ respectively for the total number of positions and
+$e_{ij}$ for the adjacency indicator. Repeated draws of a vertex
+are nonadjacent. Both diagrams are triangle-free, including at the
+fixed position because the marked set is independent.
+
+Encode a diagram by giving $ij$, $i<j$, bit $\binom j2+i$,
+starting at bit zero. Denote by $H_{r,t}$ the indicator that the
+first $r$ positions have code $t$. The fixed position, when present,
+is always one of these roots. For each vertex $v$ of the
+graph, including vertices drawn as roots, let $L(v)$ be
+the integer whose bit $i$ records adjacency to position $i<r$.
+Adjacency to the fixed position means membership in the marked set.
+
+\paragraph{Cut and square terms.}
+Each line $\mathtt{C}\ r\ t\ M\ w$ specifies a cut. Give $v$ the
+color at bit $L(v)$ of $M$, with unspecified high bits zero.
+Writing $c_j$ for the color at draw $j$, use the term
+\[
+ w H_{r,t}\left(\tfrac12 e_{r,r+1}\one_{\{c_r=c_{r+1}\}}-b\right).
+\]
+The half accounts for the two orders of an edge. If all listed
+cuts cost at least $b$ on their specified root events, these
+terms have nonnegative expectations since $w>0$.
+
+For a line $\mathtt{Q}\ r\ t\ u_1\ f_1\ u_2\ f_2\ \ldots$ put
+$k=(m-r)/2$. Append to the roots the next $k$ or the last $k$
+positions. In each case keep the root order and minimize the
+diagram code over all orders of the appended positions. Call the
+two codes $U,V$. Set $f(u_i)=f_i$ and $f=0$ elsewhere. Use
+\[
+                       H_{r,t}f(U)f(V).
+\]
+Given the roots the two factors are independent with the same
+law. Their mean product is the square of their common mean.
+
+\paragraph{Relations specific to each test.}
+In the marked case each $\mathtt{E}\ t\ w$ contributes
+$w H_{6,t}(e_{06}-a)$. The fresh draw is marked with probability
+$a$ independently of the first five draws, so either sign of $w$
+is allowed. In the degree case the single extra term is
+\[
+ w\left(e_{01}e_{02}-e_{01}e_{23}
+       +\tfrac13(e_{01}-11/40)(e_{23}-11/40)-3/500\right).
+\]
+The wedge has expectation $\sum_v x_vd_v^2$ and the disjoint
+edges have product mean $D^2$. Thus this term has expectation
+$w(T-3/500)\ge0$.
+
+\paragraph{Exact verification.}
+The files \texttt{independent\_cuts.txt} and
+\texttt{variance\_cuts.txt} start with the test name, the threshold
+$a$ or $3/500$ scaled by $10^5$, and the multiplier of the degree
+term (zero for the marked test). Divide the sum of all terms by
+$10^{24}$. Its expectation must be nonnegative under the cut
+assumption. On the other hand, within each orbit of diagrams
+under permutations of the sampled positions, every labeling has
+the same probability. The marker stays fixed. For each test let
+$U_*$ be the largest orbit average of this scaled sum.
+\[
+\begin{array}{l|rr|rrr|r}
+ &\text{diagrams}&\text{orbits}&\mathtt C&\mathtt Q&\mathtt E&
+                  \lfloor-10^9 U_*\rfloor\\\hline
+ \text{marked}&133501&431&69&246&111&360\\
+ \text{degrees}&4682270&410&65&334&0&2419
+\end{array}
+\]
+For reproducibility, extend one representative of each smaller
+orbit by a vertex with any independent neighborhood. Every diagram
+arises up to relabeling, by deleting the last position. Generate
+the entire orbit by adjacent transpositions of the sampled positions
+and discard every extension in that orbit before continuing. Sum
+over all distinct labelings, clearing denominators by $600000$
+before the final scaling. Both upper bounds are strictly negative.
+This proves that some listed cut on an event of positive probability
+has cost below $b$. The last assertion uses independence of each
+neighborhood.
+\end{proof}
+
+\paragraph{Finding the cut.}
+For a given independent set there are at most four sampled roots.
+The degree test uses at most six. For each rule enumerate ordered
+root tuples with replacement, rejecting prefixes as soon as they
+disagree with the rule. Evaluate the cut on the whole graph,
+merging any split twins. The last two positions used for verification
+need not be enumerated.
+
+\paragraph{Two graphs separating the tests.}
+Apply the Mycielski construction twice to $C_5$. At each step add
+one independent shadow per old vertex, adjacent to its old
+neighbors, and a new apex adjacent to all new shadows. This
+preserves triangle-freeness and raises the chromatic number by
+one. Indeed one new color suffices. Conversely, remove the apex
+color from the old vertices by giving each old vertex of that color
+the color of its shadow. This preserves properness since the
+recolored vertices were independent.
+
+There are $23$ vertices after two steps. In the first example
+duplicate the second apex and the shadow of the first apex. In
+the second add two copies of one original pentagon vertex. Copies
+are independent twins. Both graphs have $25$ vertices, chromatic
+number five and density strictly between $0.2486$ and $0.3197$.
+\[
+\begin{array}{c|c|c|r|r}
+ &D&\alpha_x&75000000T&\text{cut cost in edges}\\\hline
+ 1&178/625&12/25&427873&20\\
+ 2&174/625&11/25&456097&24
+\end{array}
+\]
+The threshold in column four is $450000$. To compute $\alpha_x$,
+enumerate the $103$ independent sets of the first Mycielskian.
+For each, add either all copies of the second apex or all compatible
+new shadows, whichever is larger. Only the first test applies in
+row one and only the second in row two.
+
+The shift by $11/40$ can matter. Starting again with the $23$
+vertices, add two copies of the second apex and one copy of the
+shadow of a first-step shadow. Now $D=99/338$ and
+$\alpha_x=12/26<0.463$. The degree variance is below $0.00593$,
+whereas $T=827041/137092800>0.006$. The degree test produces a
+cut of cost $27$ edges on these $26$ vertices.
+
+\paragraph{Consequences for a counterexample.}
+Every set of weight at least $0.463$ must span edges of weight
+strictly greater than $10^{-5}$. Otherwise delete those edges,
+apply the marked test and restore them at cost at most $10^{-5}$.
+For $u,v$ put $c_{uv}=x(N(u)\cap N(v))$. In $N(u)\cup N(v)$
+every edge joins the two exclusive neighborhoods. Consequently
+every vertex cover of those edges has weight strictly greater than
+\[
+                  d_u+d_v-c_{uv}-0.463 ,
+\]
+since its complement in the union is independent. If the union
+has weight at least $0.463$, the sum of $x_i x_j$ over walks
+$u,i,j,v$ exceeds $10^{-5}$. Each internal edge contributes in
+exactly one order.
+
+One may also choose a counterexample with
+\[
+                 0.16<4B_x\le d_v<0.463\qquad\text{for every }v .
+\]
+Indeed maximize $B_x$ on the closed weight simplex of a counterexample
+and discard zero weights. A maximum exists by continuity. Lower
+$x_v$ by $t\in(0,x_v)$ and normalize the remaining mass. In a
+minimum cut for the new weights, at most half the original neighbor
+mass of $v$ is on its own side, by optimality at $v$. Undo the
+normalization and restore the missing mass at $v$. Maximality gives
+$B_x\le (1-t)^2 B_x+td_v/2$. Divide by $t$ after subtraction and let
+$t$ tend to zero. The upper bound holds for every counterexample
+by Theorem~\ref{thm:degreecuts}.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -5250,6 +5436,11 @@ It shares the file reader, enumerates the outcomes and permutations
 independently, scores the complete ordered tuples on all $729$ words
 and checks exact agreement of all eleven upper bounds.
 
+For Theorem~\ref{thm:degreecuts}, run
+\texttt{python3 -B check\_degree\_cuts.py}. It verifies both orbit
+bounds by integer arithmetic and constructs the three example cuts. The input files are \texttt{independent\_cuts.txt} and
+\texttt{variance\_cuts.txt}.
+
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
@@ -5329,6 +5520,10 @@ the clipped pair inequality given the three gain bounds, the
 averaging in \eqref{eq:clip} given the moment expansion and the
 final cost comparison after restoring the deleted edges. The interpretation
 of these quantities as graph cuts is proved in the text.
+\texttt{DegreeCuts} checks the split and merge inequalities for
+twins, the zero mean for a fresh marker, the degree moment
+identity and the scalar deductions for edge restoration, vertex
+covers and minimum degree under the perturbation inequality.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

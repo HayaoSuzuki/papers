@@ -75,6 +75,21 @@ ordered samples. [SwitchCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/SwitchCu
 checks the quartic estimate, the pair and averaging inequalities under
 their stated hypotheses, and the final cost comparison.
 
+[Theorem 34](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=65) gives
+**$X_e<0.03999n^2$ without a prescribed coloring** for triangle-free graphs
+with an independent set of size at least $0.463n$, or with
+$\operatorname{Var}(d_v)+(D-11/40)^2/3\ge 3/500$, where $d_v=\deg(v)/n$
+and $D$ is the mean of the $d_v$.
+Run `python3 -B check_degree_cuts.py` to verify the
+[independent set](NearlyBipartiteGraphs/independent_cuts.txt) and
+[degree](NearlyBipartiteGraphs/variance_cuts.txt) certificates by integer
+arithmetic. The [checker](NearlyBipartiteGraphs/check_degree_cuts.py)
+also constructs cuts on three five-chromatic graphs. Its
+`degree_cut(weights, adj, independent=None)` takes a specified independent
+set for the first test and uses the degree test when the set is omitted.
+[DegreeCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/DegreeCuts.lean)
+checks the weight splitting, moment identities and scalar deductions.
+
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.
 Run `python3 check_counterexamples.py` for the explicit examples.
