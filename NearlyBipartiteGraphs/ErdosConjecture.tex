@@ -35,10 +35,10 @@ equality. Reciprocal degrees give the sharp fractional bound for
 all $g$, settling the case of no odd $K_5$ signed minor. For maximum
 fractional odd-cycle packing value $pn^2/g^2$ with unit capacities,
 we prove the bound for $p\le1/6$ and, if $g\ge7$, for $p\ge1-1/(14g)$.
-For triangle-free graphs we prove the conjecture whenever deleting
-at most $10^{-6}n^2$ edges gives a three-colorable graph. The proof
-combines simultaneous switches with six-vertex certificates and a
-density theorem. Without a prescribed coloring, we obtain
+For triangle-free graphs we prove the conjecture if deleting at
+most $10^{-6}n^2$ edges gives a three-colorable graph, if the
+fractional chromatic number is at most $2.7$, or if deleting at
+most $8.53\%$ of the vertices reduces it to at most $2.5$. We get
 $X_e<0.03999n^2$ if an independent set has size at least $0.463n$
 or the degree standard deviation is at least $\sqrt{0.006}\,n$.
 \end{abstract}
@@ -4852,6 +4852,251 @@ $B_x\le (1-t)^2 B_x+td_v/2$. Divide by $t$ after subtraction and let
 $t$ tend to zero. The upper bound holds for every counterexample
 by Theorem~\ref{thm:degreecuts}.
 
+\section{Fractional colorings and exceptional vertices}\label{sec:fractionalcuts}
+
+We extend Theorem~\ref{thm:frac-core} in two directions. First
+we allow a larger fractional chromatic number, even if different
+vertices have different probabilities of being covered. Then we
+bound the cost of putting an exceptional set on one side of a cut
+using a fractional vertex cover of its internal edges. Throughout
+this section $G$ is triangle-free, the positive weights $x_v$ sum
+to one, and $D=2M$ as in Section~\ref{sec:degreecuts}.
+
+\subsection{One weight vector for all independent sets}
+
+Put $p=10/27$, $\eta=46/10^7$ and $b=0.03999$. Write
+$u_+=\max\{0,u\}$ and $y(S)=\sum_{v\in S}y_v$.
+
+\begin{theorem}\label{thm:fractionalcuts}
+Let $I$ be a random independent set and $a_v=\Pr(v\in I)$. If
+\[
+              \sum_v x_v(p-a_v)_+\le\eta ,
+\]
+then $B_x\le 1/25$, with $B_x<b$ when $D\le 0.3197$.
+In particular the conjecture holds if $\chi_f(G)\le 1/(p-\eta)$,
+or if deleting vertices of total weight at most $10^{-5}$ leaves
+a graph of fractional chromatic number at most $27/10$.
+
+Conversely, in any counterexample there are weights $0\le y_v\le x_v$
+such that \emph{every} independent set $S$ satisfies
+\begin{equation}\label{eq:dual-independent}
+                 y(S)<p\,y(V)-\eta .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $D>h=0.3197$ apply the density theorem as in
+Section~\ref{sec:tests}. Suppose $D\le h$ and $B_x\ge b$.
+It suffices to construct $y$ satisfying \eqref{eq:dual-independent}.
+Indeed, taking $S=I$ gives
+\[
+ \eta<p\,y(V)-\EE y(I)=\sum_v y_v(p-a_v)
+                    \le\sum_v x_v(p-a_v)_+ .
+\]
+The two special cases give deficits of at most $\eta$ and
+$p\cdot10^{-5}<\eta$, respectively.
+
+If $D\le l=0.308$, take $y_v=x_vd_v$. Cutting off $S$ costs
+$D/2-y(S)$ since $S$ is independent. Thus
+$y(S)\le D/2-b<pD-\eta$, as required.
+
+\paragraph{Scoring a vertex by five more draws.}
+Let $l\le D\le h$. Use the seven positions of the marked test
+in Section~\ref{sec:degreecuts}, marking an arbitrary independent
+set $S$ of any weight. Temporarily forget position zero. Renumber
+the six draws from zero and minimize their code over permutations
+of the last five, keeping the first draw fixed. Call the result $t$.
+For the row $\mathtt F\ t\ w$ of \texttt{fractional\_cuts.txt}
+put $f(t)=w/R$, where $R=10^{24}$. We have $|f(t)|\le1$.
+Define
+\[
+ z_v=\EE[f(t)\mid\text{draw 1 is }v].
+\]
+The key is that $z_v$ is independent of the choice of $S$.
+Restoring the marker, the signed term has expectation
+\[
+ \EE\big[f(t)(e_{01}-p)\big]
+       =\sum_v x_v z_v(\one_{\{v\in S\}}-p).
+\]
+
+\paragraph{Bounding the signed term.}
+Add to it the following terms divided by $R$.
+Use the $\mathtt C$ and $\mathtt Q$ rows of the same file exactly
+as in Section~\ref{sec:degreecuts}. The header gives $10^4l,10^4h$,
+$10^6b$ and a positive integer $w_0$ after the test name. Include
+\[
+ w_0(e_{12}-l)(h-e_{34}),\qquad
+ w H_{5,t}(h-e_{56})\quad\text{for each row }\mathtt H\ t\ w .
+\]
+The first has expectation $w_0(D-l)(h-D)\ge0$. In the second
+the two fresh draws are independent of the first five positions,
+and $w>0$. Thus all added terms have nonnegative expectations.
+
+Average the sum over permutations of \emph{all six} draws with
+the marker fixed. The $111$ rows of type $\mathtt F$ account
+for all $5789$ labeled diagrams on six draws. With $73$ cuts,
+$209$ squares and six $\mathtt H$ rows, the largest orbit
+average $U_*$ on the $133501$ seven-position diagrams satisfies
+\[
+         \lfloor-10^9 U_*\rfloor=4643,\qquad U_*<-\eta .
+\]
+This is an integer calculation over the $431$ orbits of
+Section~\ref{sec:degreecuts}, clearing denominators by $27\cdot10^8$
+before division by $R$ and the orbit size. Exchangeability now gives
+\[
+        \sum_{v\in S} x_v z_v < p\sum_v x_v z_v-\eta .
+\]
+Set $y_v=x_v(z_v)_+$. Apply the last inequality to the independent
+set $S\cap\{v:z_v>0\}$ and increase the total on the right to
+$y(V)$. This proves \eqref{eq:dual-independent}.
+\end{proof}
+
+To find the coefficients, we used a semidefinite program to choose
+square terms, then a linear program to minimize the largest orbit
+average with those directions fixed. Only the integer coefficients
+and the orbit sums enter the proof.
+
+\paragraph{Finding a cut from a distribution.}
+Thin the sampled set to marginals $\min(a_v,p)$ by retaining each
+selected vertex with probability $\min(1,p/a_v)$. A single uniform
+random number suffices for all retention decisions, so each input
+set yields at most $|V|+1$ possibilities. For $D\le l$ try cutting
+off each resulting set. For $l<D\le h$ try the listed cuts with
+each resulting marker and at most four ordered roots. If none
+costs less than $b$, the low-density argument gives a contradiction
+for $D\le l$. For $l<D\le h$ the signed term averaged over the
+thinned sets is at least $-\eta$ since $|z_v|\le1$, contradicting
+the orbit bound.
+
+\paragraph{A four-chromatic example.}
+The graph in \texttt{check\_fractional\_cuts.py} is a blow-up of
+an $18$-vertex graph. It has $74$ vertices, $847$ edges and
+independence number $32$. Here $0.308<D<0.3197$ and $T<0.006$,
+so neither test in Theorem~\ref{thm:degreecuts} applies.
+Enumerating independent sets of the base verifies that four are
+needed to cover it. The base has a family of $27$ independent sets,
+with repetitions, covering each vertex ten times. Conversely,
+integer weights of sum $27$ give every independent set weight at
+most ten. Taking expectations gives $\chi_f=27/10$. The same
+holds on the blow-up by lifting the sets and restricting to a copy
+of the base. Each edge is monochromatic for seven of the $27$
+cuts that separate one set from its complement. Their average
+cost $7\cdot847/27$ exceeds $74^2/25$. The rooted search gives
+a cut of cost $210$.
+
+\paragraph{Testing a single neighborhood.}
+For $l<D\le h$ one can compute the weights $y_v=x_v(z_v)_+$
+without a fractional coloring. If just one independent set $S$
+satisfies $y(S)\ge p\,y(V)-\eta$, the proof gives a cut of cost
+below $b$ using only the marker $S\cap\{v:y_v>0\}$. Indeed the
+orbit estimate for that marker alone would imply the opposite
+strict inequality. In particular, testing all $S=N(u)$ takes
+polynomial time. One can sum over the unordered multisets of
+five further draws with their multinomial factors to compute $z_v$.
+
+For an example, label the vertices of a graph by the four-bit
+integers $0,\ldots,15$. Join two when their bitwise exclusive
+or belongs to $\{1,2,4,8,15\}$. No two of these differences
+sum in $\mathbb F_2^4$ to a member of the set, so the graph is triangle-free.
+Give vertices $0,2$ multiplicities $2,3$ respectively and all
+others multiplicity one. The resulting graph has $19$ vertices
+and $57$ edges. The base has independence number five and each
+vertex lies in five of its sixteen neighborhoods. Thus the
+fractional chromatic number is $16/5$ both before and after the
+blow-up.
+
+Cutting off any independent set costs at least $15>19^2/25$.
+To check this it suffices to enumerate independent sets of the
+base, since completing each part met by the set can only decrease
+the cost. Yet on the weighted base
+\[
+       0.370945<\frac{y(N(2))}{y(V)}<0.370946 .
+\]
+The search returns the red parts $\{1,2,4,7,8,11,12,15\}$, with
+just $12$ monochromatic edges. With all multiplicities one the
+test fails. Translations preserve the scores, $y(V)>0.062$
+and each neighborhood has share $5/16$. Both examples on this
+base are already covered by Theorem~\ref{thm:seventeen}.
+
+\subsection{A fractional vertex cover on the exceptional set}
+
+For a set $Z$ of weight $s$ write $K$ for the edge mass in $G[Z]$,
+$r_v=x(N(v)\cap Z)$ and $J=\sum_{v\in Z}x_vd_v$. Putting all of
+$Z$ on one side makes its internal edges monochromatic. We need
+to limit $K$ when $J$ is large.
+
+\begin{theorem}\label{thm:exceptional}
+Suppose $x(Z)\le0.0853$ and $\chi_f(G-Z)\le5/2$. Then
+$B_x\le1/25$, with $B_x<0.039999$ if $D\le0.3197$.
+In particular $X_e\le n^2/25$ if removing at most $8.53\%$ of
+the vertices leaves a graph mapping to $C_5$.
+\end{theorem}
+
+\begin{proof}
+As before we need only treat $D\le0.3197$. Suppose
+$B_x\ge b'=0.039999$. By Theorem~\ref{thm:degreecuts} every
+$d_v$ is below $\Delta=0.463$. Write $\ell_v=\Delta-d_v$.
+For each edge $uv$ give the disjoint independent sets $N(u),N(v)$
+opposite colors and color the remaining vertices independently
+and uniformly. This gives
+\[
+ 2B_x\le\Delta(1-d_u-d_v),\qquad
+ \ell_u+\ell_v\ge 2\Delta-1+2b'/\Delta>c=0.0985 .
+\]
+Thus $f_v=\min\{1,\ell_v/c\}$ is a fractional vertex cover on $Z$,
+meaning $f_u+f_v\ge1$ for each internal edge. Put
+$m=\sum_{v\in Z}x_v f_v$ and $k=\min\{m,s/2\}$. We claim that
+\begin{equation}\label{eq:cover-mass}
+                J\le\Delta s-ck,\qquad K\le k(s-k).
+\end{equation}
+The first inequality follows by summing $\ell_v\ge cf_v$ over
+$Z$ with weights $x_v$. The second holds for any fractional
+vertex cover with values in $[0,1]$. Indeed, summing at the
+ends of the internal edges gives
+\[
+ \sum_{v\in Z}x_v r_v=2K,\qquad
+ \sum_{v\in Z}x_v f_v r_v\ge K,\qquad
+ \sum_{v\in Z}x_v r_v^2
+ =\sum_{uv\in E(G[Z])}x_ux_v(r_u+r_v)\le sK .
+\]
+The last step uses triangle-freeness. For $m\ge s/2$ the
+Cauchy--Schwarz inequality gives $4K^2\le s^2K$. For $m<s/2$
+expand the square below, using the three estimates and $f_v^2\le f_v$:
+\[
+ 0\le\sum_{v\in Z}x_v\big(r_v-m-(s-2m)f_v\big)^2
+      \le s\big(m(s-m)-K\big).
+\]
+This proves \eqref{eq:cover-mass}. The edge bound is sharp when
+$G[Z]$ is complete bipartite and the cover is the smaller side.
+
+If $\chi_f(G-Z)\le q$, color $Z$ and a random independent set of
+$G-Z$ with marginals $1/q$ red and the rest blue. Since the edge
+mass crossing $Z$ is $J-2K$, the calculation in
+Theorem~\ref{thm:frac-core} gives
+\[
+ q B_x\le(q-2)M+(3-q)J+2(q-2)K .
+\]
+For $q=5/2$ this yields
+\begin{align*}
+ 5B_x &\le M+J+2K
+       \le 3197/20000+\Delta s+(2s-c)k-2k^2\\
+      &\le 3197/20000+0.463\cdot0.0853+0.0721^2/8\\
+      &=0.19999370125<5b' .
+\end{align*}
+This is a contradiction. For a map to $C_5$, take the inverse
+image of a uniform nonadjacent pair.
+\end{proof}
+
+More generally, for $2\le q<3$ and $\chi_f(G-Z)\le q$, a
+counterexample must satisfy, for some $0\le k\le s/2$,
+\[
+ \frac{q}{25}<
+ (q-2)\frac{3197}{20000}
+ +(3-q)(0.463s-0.0985k)+2(q-2)k(s-k).
+\]
+For example, at $q=2$ every deletion that leaves a bipartite
+graph must remove weight greater than $80/463$.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -5441,6 +5686,14 @@ For Theorem~\ref{thm:degreecuts}, run
 bounds by integer arithmetic and constructs the three example cuts. The input files are \texttt{independent\_cuts.txt} and
 \texttt{variance\_cuts.txt}.
 
+For Theorem~\ref{thm:fractionalcuts}, run
+\texttt{python3 -B check\_fractional\_cuts.py}. This verifies the
+orbit bound in \texttt{fractional\_cuts.txt} using the enumeration
+and cut and square expansions of \texttt{check\_degree\_cuts.py}.
+It checks the coloring and fractional coloring of the $18$-vertex
+base, computes the local weights on the $16$-vertex base and
+constructs both example cuts.
+
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
@@ -5524,6 +5777,11 @@ of these quantities as graph cuts is proved in the text.
 twins, the zero mean for a fresh marker, the degree moment
 identity and the scalar deductions for edge restoration, vertex
 covers and minimum degree under the perturbation inequality.
+\texttt{FractionalCuts} checks the averaging of the signed term,
+truncation and deficit inequalities, the low-density comparison,
+and the estimates for exceptional vertices given the cut and
+incidence bounds. These include both cases of the edge bound in
+\eqref{eq:cover-mass} for $s>0$ and the comparison at $q=2$.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

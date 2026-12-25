@@ -90,6 +90,27 @@ set for the first test and uses the degree test when the set is omitted.
 [DegreeCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/DegreeCuts.lean)
 checks the weight splitting, moment identities and scalar deductions.
 
+[Theorem 35](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=67) proves
+the conjecture for triangle-free graphs with **fractional chromatic
+number at most 2.7**. It allows a small weighted shortfall in the
+probability that a vertex belongs to a random independent set.
+Run `python3 -B check_fractional_cuts.py` to verify the
+[coefficients](NearlyBipartiteGraphs/fractional_cuts.txt) on all 431
+orbits and reproduce the cuts on 74 and 19 vertices.
+The [checker](NearlyBipartiteGraphs/check_fractional_cuts.py) provides
+`fractional_cut(weights, adj, cover=None)` for $D\le 0.3197$.
+With a cover, pass pairs of independent sets and multiplicities.
+Without one, it computes vertex weights from six draws and returns
+`None` if no neighborhood meets the sufficient condition.
+
+[Theorem 36](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=69)
+raises the deletion allowance in Theorem 11 from 8% to **8.53%**
+when the remaining graph has fractional chromatic number at most
+2.5, including graphs mapping to a pentagon.
+[FractionalCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/FractionalCuts.lean)
+checks the averaging, truncation and deficit estimates and the
+exceptional-set inequalities under their stated hypotheses.
+
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.
 Run `python3 check_counterexamples.py` for the explicit examples.

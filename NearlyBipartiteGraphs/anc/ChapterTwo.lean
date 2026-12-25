@@ -81,6 +81,7 @@ public import ChapterTwo.FourColors
 public import ChapterTwo.BalancedCuts
 public import ChapterTwo.SwitchCuts
 public import ChapterTwo.DegreeCuts
+public import ChapterTwo.FractionalCuts
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching
