@@ -15,6 +15,21 @@ The full project in `anc/` includes the supporting lemmas. The two thesis chapte
 retain their theorem numbering. If a proof changes, update the corresponding listing in
 `main.tex` and its source link.
 
+### Python research environment
+
+The papers share a [uv](https://docs.astral.sh/uv/) environment for symbolic
+algebra, graph analysis and numerical optimization. From the repository root,
+create `.venv` with Python 3.14 and run a sample verification.
+
+```sh
+uv sync --locked
+uv run --locked python -B NearlyBipartiteGraphs/check_common_cuts.py
+```
+
+Use `uv add` or `uv remove` to change dependencies and commit
+`pyproject.toml` and `uv.lock` together. The standalone verification
+commands below still work without activating the shared environment.
+
 ### Building an article
 
 Run the following commands inside the article directory. The included `main.bbl`
