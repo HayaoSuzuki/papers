@@ -244,6 +244,11 @@ def read_blocks(path):
                 result.append(dict(kind=tag, range=[lo, hi, 0, bound], interval=interval,
                                    variance=0, flip=flip, cuts=[], squares=[], zero=[]))
                 basis = None
+            elif tag == 'weighted':
+                limits, multipliers = args
+                result.append(dict(kind=tag, range=limits, multipliers=multipliers,
+                                   cuts=[], squares=[], zero=[]))
+                basis = None
             elif tag == 'zero':
                 result[-1]['zero'].append(args)
             elif tag == 'cut':
@@ -317,12 +322,14 @@ def star_statistics(colors, x, adj):
     return Q(tail, 5*n*n), joint/n, Q(mass, n)
 
 
-def degrees(colors, x, adj):
+def degrees(colors, x, adj, *, balanced=True):
     """Validate the hypotheses and return raw degrees and normalized density."""
     n = sum(x)
     require(len(colors) == len(x) == len(adj) and min(x) > 0 and
-            all(3*sum(w for c, w in zip(colors, x) if c == i) == n for i in CLASSES),
-            'class weights')
+            set(colors) <= set(CLASSES), 'class weights')
+    if balanced:
+        require(all(3*sum(w for c, w in zip(colors, x) if c == i) == n for i in CLASSES),
+                'unequal classes')
     require(all(i in adj[j] and colors[i] != colors[j] and not (nb & adj[j])
                 for i, nb in enumerate(adj) for j in nb), 'triangle-free proper coloring')
     d = [sum(x[j] for j in nb) for nb in adj]
@@ -359,8 +366,10 @@ def restricted_cut(colors, x, adj):
     return rooted_cut(colors, x, adj, record)
 
 
-def rooted_cut(colors, x, adj, record):
-    allowed = record['range'][-1]*sum(x)**2
+def rooted_cut(colors, x, adj, record, *, bound=None):
+    if bound is None:
+        bound = Q(record['range'][-1], 100000)
+    allowed = bound*sum(x)**2
     edges = [(i, j, x[i]*x[j]) for i, nb in enumerate(adj) for j in nb if i < j]
     rules = defaultdict(list)
     for word, pat, red, weight in record['cuts']:
@@ -381,7 +390,7 @@ def rooted_cut(colors, x, adj, record):
                 for rule in choices:
                     red = {v for v, state in enumerate(states) if state in rule}
                     cost = sum(w for i, j, w in edges if (i in red) == (j in red))
-                    if 100000*cost < allowed:
+                    if cost < allowed:
                         return cost, red
     raise ArithmeticError('no certified cut found')
 
@@ -397,10 +406,10 @@ def switches(colors, x, adj):
     The first two candidates for a pair move only one class. The third
     starts from the fractional switches and rounds both classes.
     """
-    size = Q(sum(x), 3)
     groups = [{v for v, c in enumerate(colors) if c == i} for i in CLASSES]
     for i, j in PAIRS:
         left, right = groups[i], groups[j]
+        size = sum(x[v] for v in left)
         red = left | right
         gain = {v: sum(x[w] if w in red else -x[w] for w in adj[v]) for v in red}
         for side in (left, right):
@@ -514,11 +523,10 @@ def example():
             adj[19].remove(0)
 
 
-from check_balanced import *
 def check_switches(colors, x, adj):
     """Recompute all nine costs and the expectation by counting edges."""
-    n = sum(x)
     groups = [{v for v, c in enumerate(colors) if c == i} for i in CLASSES]
+    sizes = [sum(x[v] for v in group) for group in groups]
     choices = switches(colors, x, adj)
     squared = 0
     for i, j in PAIRS:
@@ -528,25 +536,26 @@ def check_switches(colors, x, adj):
         for v in SLOTS:
             if v in red:
                 diff = sum(x[w] if w in red else -x[w] for w in adj[v])
-                prob[v] = Q(3*max(0, diff), n)
+                prob[v] = Q(max(0, diff), sizes[j if v in groups[i] else i])
             else:
                 prob[v] = 0
         blue = {v: prob[v] if v in red else 1 for v in SLOTS}
         expected = sum(x[v]*x[w]*(blue[v]*blue[w]+(1-blue[v])*(1-blue[w]))
                        for v in SLOTS for w in adj[v] if v < w)
         gains = []
-        for side in (groups[i], groups[j]):
+        linear = 0
+        for side, other in ((groups[i], sizes[j]), (groups[j], sizes[i])):
             gains.append(base-cut_cost(x, adj, next(choices)))
-            require(gains[-1] == Q(n, 3)*sum(x[v]*prob[v] for v in side),
+            require(gains[-1] == other*sum(x[v]*prob[v] for v in side),
                     'one-sided gain')
+            linear += other*sum(x[v]*prob[v]**2 for v in side)
         cost = cut_cost(x, adj, next(choices))
-        linear = Q(n, 3)*sum(x[v]*prob[v]**2 for v in red)
-        squared += linear
-        require(cost <= expected <= base-linear+Q(18, n*n)*gains[0]*gains[1],
+        squared += sizes[i]*sizes[j]*linear
+        require(cost <= expected <= base-linear+Q(2, sizes[i]*sizes[j])*gains[0]*gains[1],
                 'conditional expectation and collision bound')
-    direct = sum(x[v]*abs(sum(x[w] if colors[w] == (colors[v]+1) % 3 else -x[w]
-                              for w in adj[v]))**2 for v in SLOTS)
-    require(squared == Q(3*direct, n), 'signed star normalization')
+    direct = sum(sizes[colors[v]]*x[v]*sum(x[w] if colors[w] == (colors[v]+1) % 3 else -x[w]
+                                          for w in adj[v])**2 for v in SLOTS)
+    require(squared == direct, 'signed star normalization')
 
 
 def switch_examples():

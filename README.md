@@ -194,6 +194,24 @@ checks the two rounding steps and the pair and average inequalities.
 checks the signed star inequalities, averaging and cut extraction given
 the certificate bound.
 
+[Theorem 32](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=60) proves
+**`X_e ≤ n²/25` for every triangle-free graph with a proper three-coloring
+whose class sizes differ by at most one**. For arbitrary class masses
+`z₀, z₁, z₂` of sum one, let `s` be the sum of the three squared pairwise
+differences. The bound is `B_x < min(0.0401, 0.03999 + s/50)`.
+For an equitable coloring with equal vertex weights, `n²s` is either
+zero or two, so `25 X_e < n² + 1`. Integrality gives the claim.
+
+Run `python3 -B check_unequal.py` to verify the eleven blocks of
+[unequal_cuts.txt](NearlyBipartiteGraphs/unequal_cuts.txt).
+The function `unequal_cut(colors, x, adj)` in
+[check_unequal.py](NearlyBipartiteGraphs/check_unequal.py) returns
+the cost and a red vertex set for any class sizes. The checker compares
+the orbit expansion with direct vertex draws and tests 3,398 weighted
+graphs. [SwitchCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/SwitchCuts.lean)
+checks the scaling, the sum over class pairs, the identity for `s`
+and the final integer deduction.
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh

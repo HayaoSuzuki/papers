@@ -36,10 +36,11 @@ all $g$, settling the case of no odd $K_5$ signed minor. For maximum
 fractional odd-cycle packing value $pn^2/g^2$ with unit capacities,
 we prove the bound for $p\le1/6$ and, if $g\ge7$, for $p\ge1-1/(14g)$.
 For triangle-free graphs the bound holds if removing $0.08n$ vertices
-suffices to obtain a graph mapping to $C_5$. For every triangle-free graph with
-three equal independent classes we prove the strict bound
-$0.03999n^2$ by switching two classes and using a finite certificate
-for rooted cuts. Four equal independent classes
+suffices to obtain a graph mapping to $C_5$. For triangle-free graphs
+with a proper three-coloring, switching two classes and using rooted
+cuts gives $X_e<0.0401n^2$. We prove the conjecture for equitable
+three-colorings and obtain $X_e<0.03999n^2$ for equal classes.
+Four equal independent classes
 give $0.03987n^2$ when every vertex sees the same fraction of each
 other class.
 \end{abstract}
@@ -3844,7 +3845,7 @@ Deleting one edge between the two unit-weight vertices $x,y$ of
 $F$ in copies one and two gives an irregular example with
 $V+100S=34919/30067560000$ and a root cut of cost $15041$.
 
-\section{Balanced three-colorings with arbitrary neighbor proportions}
+\section{Three-colorings with arbitrary neighbor proportions}
 \label{sec:balanced}
 
 The estimates in Sections~\ref{sec:three} and~\ref{sec:fourcolors}
@@ -3874,6 +3875,8 @@ of Section~\ref{sec:threecuts} and all the rooted rules listed in
 Theorems~\ref{thm:balanced} and~\ref{thm:joint} describe this
 restricted family. Section~\ref{sec:switch} uses the same method
 of verification with a different family of cuts.
+Section~\ref{sec:unequal} then removes the equal-mass hypothesis and
+proves the conjectured bound for equitable three-colorings.
 
 \begin{theorem}\label{thm:balanced}
 We have $B_{\rm r}<0.04054$. If $D\le0.266$ or
@@ -4343,6 +4346,168 @@ $9z_i z_j\le9z_1z_2$. Thus
 Consequently any counterexample with a proper three-coloring must
 have $z_1z_2>4000/(9\cdot3999)$ for every such coloring with
 nonempty classes.
+
+\subsection{Unequal classes and equitable colorings}\label{sec:unequal}
+
+Bounding all edges by the largest of the three rescaling factors can lose
+too much even when the class sizes differ by one. We keep the original
+weights throughout. The resulting loss is quadratic in the differences
+of the class masses.
+
+\begin{theorem}\label{thm:unequal}
+Let $G$ be triangle-free with positive vertex weights of sum one.
+For any proper three-coloring with class masses $z_0,z_1,z_2$, put
+\[
+ s=\sum_{i<j}(z_i-z_j)^2=3\sum_i z_i^2-1 .
+\]
+Then
+\begin{equation}\label{eq:unequal}
+ B_x(G)<\min\{0.0401,\ 0.03999+s/50\} .
+\end{equation}
+In particular $s\le1/2000$ gives $B_x(G)<1/25$.
+For equal vertex weights, if $G$ admits an equitable three-coloring
+(the class sizes differ by at most one), then $X_e(G)\le n^2/25$.
+\end{theorem}
+
+\begin{proof}
+An empty class gives a bipartite graph, so assume all $z_i>0$.
+We use the constant threshold $b=0.0401$ for all $s$, and also
+$b=0.03999+s/50$ when $s\le c=0.0055$. These two thresholds
+coincide at $c$. Fix an applicable threshold and assume that all
+the cuts used below cost at least $b$.
+
+\paragraph{Switching with the original weights.}
+Put $d_j(v)=\sum_{w\sim v,\ w\in V_j}x_w$ and
+$m_{ij}=\sum_{v\in V_i}x_v d_j(v)$. Start with $V_i,V_j$ red
+and $V_k$ blue. For $v\in V_i$ set $r_{ij}(v)=(d_j(v)-d_k(v))_+$.
+Define $r_{ji}$ on $V_j$ by interchanging $i,j$. Moving only the
+vertices with positive gain in $V_i$ saves
+$L_{ij}=\sum_{v\in V_i}x_v r_{ij}(v)$. Thus both $L_{ij}$ and
+$L_{ji}$ are at most $h_{ij}=m_{ij}-b$.
+
+Switch independently with probabilities $r_{ij}(v)/z_j$ in $V_i$
+and $r_{ji}(w)/z_i$ in $V_j$. These lie in $[0,1]$. Round as in
+Section~\ref{sec:switch}, first switching $v\in V_i$ precisely if
+\[
+ z_i(d_j(v)-d_k(v))>
+ 2\sum_{w\sim v,\ w\in V_j}x_w r_{ji}(w).
+\]
+Then optimize each vertex of $V_j$ with the first choices fixed.
+The expected saving is at most the saving after rounding, hence at
+most $h_{ij}$. The correction for edges with both ends switched is
+at most $2L_{ij}L_{ji}/(z_i z_j)$. Multiplying by $z_i z_j$ gives
+\[
+ z_i\sum_{v\in V_i}x_v r_{ij}(v)^2+
+ z_j\sum_{w\in V_j}x_w r_{ji}(w)^2
+ \le z_i z_j h_{ij}+2h_{ij}^2 .
+\]
+The two terms for $V_i$ from different pairs have the same factor
+$z_i$. Adding the three inequalities therefore gives
+\begin{equation}\label{eq:weighted-switch}
+ R=27\sum_{i<j}(z_i z_j h_{ij}+2h_{ij}^2)-Z\ge0,\qquad
+ Z=27\sum_i z_i\sum_{v\in V_i}x_v(d_j(v)-d_k(v))^2,
+\end{equation}
+where in $Z$ the indices $j,k$ are the other two classes.
+
+\paragraph{Sampling the colors as well as the vertices.}
+Name the classes by one uniform permutation as before. Draw all
+vertices independently with law $x$. For a word $w$ of length $a$
+and a test $E$ on the draws write
+\[
+ [w;E]=3^a\Pr(\text{the color word is }w,\ E).
+\]
+Omit $E$ for the sure event. To pad a query by one position use
+$[w;E]=\frac13\sum_{i=0}^2[wi;E]$. In particular $[w]$ may differ
+from one. For a rooted rule with pattern $E$ on $w$ and cost $C$,
+its contribution is
+\[
+ 3^a\EE[\one_{\{\text{word }w,\ E\}}(C-b)]
+ =\frac19\sum_{i<j}[wij; E,\ \text{last edge monochromatic}]-b[w;E].
+\]
+The test requires an edge and equal cut colors. In a conditional
+square with $a$ roots multiply each additional word probability by
+$3^{(6-a)/2}$ and the root event by $3^a$. Its two-copy expansion
+then uses exactly the same pattern coefficients as before with the
+new six-position brackets.
+
+Write $ij$ in a test for adjacency of positions $i,j$, numbered
+from zero. Set $q=3\sum_{i<j}m_{ij}$, so $0\le q\le3/4$ by weighted
+Mantel. Averaging over the names gives
+\[
+\begin{aligned}
+ q&=[01;01], &
+ q^2&=\tfrac13\sum_{i<j}[01ij;01,23],\\
+ s&=[00]-1, &
+ s[w;E]&=\tfrac13\sum_i[wii;E]-[w;E].
+\end{aligned}
+\]
+Indeed the extra two draws have equal class with probability
+$\sum_i z_i^2$ for every naming. This last rule also evaluates
+$s^2$, $sq$ and the variable part of $b[w;E]$ using at most six
+draws. With $t=9b$, the switching inequality expands as
+\[
+\begin{aligned}
+ R&=[0101;01]-t[01]+2\bigl([0101;01,23]-2tq+t^2\bigr)-Z,\\
+ Z&=2\bigl([0011;02,03]-[0012;02,03]\bigr).
+\end{aligned}
+\]
+Here $[01]=1-s/2$. In $Z$, position $1$ supplies the factor $z_i$
+of the center's class.
+
+\paragraph{One normalization for all words.}
+Use the same $307$ orbits as in Section~\ref{sec:balanced}.
+For each shape $\lambda$ take the sorted word $w_\lambda$.
+Let $P_O$ be its bracket for the event that the labeled outcome is
+in orbit $O$. In the order $600,510,420,411,330,321,222$, the counts
+$N_\lambda$ of six-letter words are $3,36,90,90,60,360,90$.
+All words of a shape have equal mass by uniform naming and exchangeability.
+Consequently $\sum_\lambda N_\lambda\sum_{O\text{ of shape }\lambda}P_O=729$.
+For the sum of all contributions, let $c_H$ denote the coefficient
+of the bracket for labeled outcome $H$ after reordering to the
+sorted word. By uniformity within each orbit the upper bound is now
+\[
+ U=\max_{\lambda,O}\frac{729}{N_\lambda |O|}\sum_{H\in O}c_H .
+\]
+
+Each block of \texttt{unequal\_cuts.txt} combines rooted contributions,
+conditional squares, $R$, $(q-l)(h-q)$ and, for the variable threshold,
+$s(c-s)$. Write $b=b_0+b_1s$.
+The \texttt{weighted} header gives $(1000l,1000h,10^6 b_0,10^6 b_1,10^5 c)$
+and the scalar multipliers in the stated order. A zero cap means
+that there is no restriction on $s$. The cut and square formats and scales are as
+in Theorem~\ref{thm:balanced}. There are no signed marginal rows.
+The integer calculation in \texttt{check\_unequal.py} gives
+\[
+\begin{array}{c|c|rr|r}
+ b&1000q&\text{cuts}&\text{squares}&\lfloor-10^9 U\rfloor\\\hline
+ 0.0401 &[0,430]&44&253&3680\\
+        &[430,450]&44&246&3079\\
+        &[450,500]&47&245&7417\\
+        &[500,550]&44&204&58193\\
+        &[550,750]&61&226&3884\\\hline
+ 0.03999+s/50 &[0,425]&41&260&3313\\
+        &[425,435]&36&263&694\\
+        &[435,442]&36&263&17\\
+        &[442,450]&36&261&512\\
+        &[450,500]&40&257&2627\\
+        &[500,750]&58&235&7210
+\end{array}
+\]
+Every row contradicts nonnegativity of the sum under the assumption
+on the cut costs. Both lists cover the full range of $q$, proving
+\eqref{eq:unequal}.
+
+Finally, for an equitable coloring, $n^2s$ is the sum of the
+three squared class-size differences, hence either $0$ or $2$.
+Thus $25X_e(G)<0.99975n^2+1\le n^2+1$. Integrality gives the claim.
+\end{proof}
+
+The pentagon with classes of sizes $2,2,1$ satisfies $X_e=1=n^2/25$.
+For an example where the rooted step is needed, take the $15$-vertex
+graph of Section~\ref{sec:threecuts}, double every vertex and add
+one more copy of $(1,0)$. The classes have sizes $11,10,10$.
+The best of the nine switches costs $40$ edges against the allowance
+$31^2/25$. A rooted rule gives a cut of cost $24$.
 
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
@@ -4911,6 +5076,12 @@ $150$-, $75$- and $60$-vertex blow-ups and both $54$-vertex examples.
 The tests also compare the nine cuts with the independent switching
 expectations on the weighted six-vertex graphs.
 
+For Theorem~\ref{thm:unequal}, run \texttt{python3 -B check\_unequal.py}
+with \texttt{unequal\_cuts.txt} in the same directory. It checks all
+eleven blocks, compares the scalar terms, every rooted rule and
+three conditional squares with direct draws, and tests the cut search
+on $3398$ weighted graphs and the two equitable examples.
+
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
@@ -4982,7 +5153,9 @@ in terms of $M$ and the final subtraction in Theorem~\ref{thm:joint}
 given the two estimates from cuts.
 \texttt{SwitchCuts} verifies the rounding of the bilinear gain, the
 bound on the correction term, the pair inequality given the three
-gain bounds and the averaging in \eqref{eq:switch}. The interpretation
+gain bounds and the averaging in \eqref{eq:switch}. It also verifies
+the scaling and sum in \eqref{eq:weighted-switch}, the identity for
+$s$ and the integer deduction given $n^2s\le2$. The interpretation
 of these quantities as graph cuts is proved in the text.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.

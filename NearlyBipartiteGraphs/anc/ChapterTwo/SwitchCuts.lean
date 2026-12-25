@@ -143,5 +143,51 @@ theorem average (p q r t a b c d e f : ℝ)
         ((a+f)+(b+c)+(d+e))/3 := by
   linarith only [pq, qr, rp]
 
+/-- Clear the two class masses after applying pair_bound with
+within-class weights and gains normalized by the opposite mass. -/
+theorem rescale_pair (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (x : ι → ℝ) (y : κ → ℝ) (d : ι → ℝ) (e : κ → ℝ) (h : ℝ)
+    (bound : (∑ i ∈ I, x i*(max 0 (d i))^2) + (∑ j ∈ J, y j*(max 0 (e j))^2)
+      ≤ h+2*h^2) :
+    p*(∑ i ∈ I, (p*x i)*(max 0 (q*d i))^2) +
+    q*(∑ j ∈ J, (q*y j)*(max 0 (p*e j))^2) ≤ p*q*(p*q*h)+2*(p*q*h)^2 := by
+  have pospart (a b : ℝ) (ha : 0 ≤ a) : max 0 (a*b) = a*max 0 b := by
+    rcases le_total 0 b with hb | hb
+    · rw [max_eq_right hb, max_eq_right (mul_nonneg ha hb)]
+    rw [max_eq_left hb, max_eq_left (mul_nonpos_of_nonneg_of_nonpos ha hb), mul_zero]
+  have scale := mul_le_mul_of_nonneg_left bound (sq_nonneg (p*q))
+  rw [mul_add] at scale
+  refine le_trans (le_of_eq ?_) (scale.trans (le_of_eq (by ring)))
+  simp only [mul_sum]
+  congr 1
+  · exact sum_congr rfl fun i _ => by rw [pospart _ _ hq]; ring
+  exact sum_congr rfl fun j _ => by rw [pospart _ _ hp]; ring
+
+/-- Three pair inequalities, with unnormalized masses, give the
+polynomial in the six-draw certificate. Here u, v, w are products
+of the corresponding class masses and p, q, r are edge masses. -/
+theorem weighted_average (u v w p q r b A B C Z : ℝ)
+    (one : A ≤ u*(p-b)+2*(p-b)^2) (two : B ≤ v*(q-b)+2*(q-b)^2)
+    (three : C ≤ w*(r-b)+2*(r-b)^2) (stars : Z = 27*(A+B+C)) :
+    0 ≤ 27*(u*p+v*q+w*r) - (9*b)*(3*(u+v+w)) +
+      2*(27*(p^2+q^2+r^2)-2*(9*b)*(3*(p+q+r))+(9*b)^2) - Z := by
+  linarith only [one, two, three, stars]
+
+theorem imbalance (p q r : ℝ) (total : p+q+r = 1) :
+    (p-q)^2+(q-r)^2+(r-p)^2 = 3*(p^2+q^2+r^2)-1 ∧
+    3*(p*q+q*r+r*p) = 1-((p-q)^2+(q-r)^2+(r-p)^2)/2 := by
+  have h := congrArg (fun x : ℝ => x^2) total
+  constructor <;> linarith only [h]
+
+/-- In edge counts the penalty of an equitable coloring is at most
+1/25. A violation of the conjecture costs at least that much. -/
+theorem equitable (n cost : ℕ) (s : ℝ) (small : s * (n : ℝ)^2 ≤ 2)
+    (bound : (cost : ℝ) < (3999/100000 + s/50) * (n : ℝ)^2) :
+    25*cost ≤ n^2 := by
+  by_contra! h
+  have gap : n^2 + 1 ≤ 25*cost := h
+  have realGap : (n : ℝ)^2 + 1 ≤ 25*(cost : ℝ) := by exact_mod_cast gap
+  linarith only [small, bound, realGap, sq_nonneg (n : ℝ)]
+
 end
 end MasterThesis.SwitchCuts
