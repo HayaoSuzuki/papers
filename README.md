@@ -52,6 +52,29 @@ python3 check_walk_cover.py
 python3 check_flow_rounding.py
 ```
 
+[Theorem 33](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=62) proves
+**`X_e ≤ n²/25` for every three-colorable triangle-free graph**.
+The same conclusion holds if deleting at most `10⁻⁶ n²` edges makes the
+graph three-colorable. For a proper three-coloring and `|E| ≤ 4n²/25`,
+the proof gives `X_e < 0.039999 n²`. Above that density it uses
+[Balogh, Clemen and Lidický, Theorem 2(b)](https://arxiv.org/pdf/2103.14179#page=2).
+
+Run both checks on [the eleven certificates](NearlyBipartiteGraphs/tripartite_cuts.txt).
+
+```sh
+python3 -B check_tripartite.py
+python3 -B audit_tripartite.py
+```
+
+[The first checker](NearlyBipartiteGraphs/check_tripartite.py) verifies
+coverage and exact bounds. Its `tripartite_cut(colors, x, adj)` returns a
+cut and its cost in the certified range, where the normalized edge mass
+is at most `4/25`. [The second checker](NearlyBipartiteGraphs/audit_tripartite.py)
+shares the input reader and recomputes the bounds by scoring complete
+ordered samples. [SwitchCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/SwitchCuts.lean)
+checks the quartic estimate, the pair and averaging inequalities under
+their stated hypotheses, and the final cost comparison.
+
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.
 Run `python3 check_counterexamples.py` for the explicit examples.

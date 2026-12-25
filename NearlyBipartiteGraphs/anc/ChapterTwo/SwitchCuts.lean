@@ -189,5 +189,94 @@ theorem equitable (n cost : ℕ) (s : ℝ) (small : s * (n : ℝ)^2 ≤ 2)
   have realGap : (n : ℝ)^2 + 1 ≤ 25*(cost : ℝ) := by exact_mod_cast gap
   linarith only [small, bound, realGap, sq_nonneg (n : ℝ)]
 
+/-- Probabilities for the second switching rule. The gains here use
+the units 3x for vertex weights and 9 times the actual edge masses. -/
+def clipped (a d : ℝ) := min 1 (a * max 0 d)
+
+def quartic (a u : ℝ) := a*u^2 - 4*a^3*u^4/27
+
+theorem clipped_range {a : ℝ} (ha : 0 ≤ a) (d : ℝ) :
+    0 ≤ clipped a d ∧ clipped a d ≤ 1 :=
+  ⟨le_min zero_le_one (mul_nonneg ha (le_max_left ..)), min_le_left ..⟩
+
+theorem quartic_bound {a : ℝ} (ha : 0 ≤ a) (d : ℝ) :
+    quartic a (max 0 d) ≤ d * clipped a d := by
+  unfold clipped quartic
+  rcases le_total 0 d with hd | hd
+  · rw [max_eq_right hd]
+    rcases le_total (a*d) 1 with h | h
+    · rw [min_eq_right h]
+      have hn := mul_nonneg (pow_nonneg ha 3) (pow_nonneg hd 4)
+      linarith only [hn]
+    rw [min_eq_left h]
+    have hpos := mul_nonneg (mul_nonneg hd (sq_nonneg (2*a*d-3)))
+        (add_nonneg (mul_nonneg ha hd) (by norm_num : (0 : ℝ) ≤ 3))
+    linarith only [hpos]
+  rw [max_eq_left hd, mul_zero, min_eq_right zero_le_one]
+  exact le_of_eq (by ring)
+
+theorem split_quartic (a d : ℝ) :
+    quartic a (max 0 d) + quartic a (max 0 (-d)) = quartic a d := by
+  unfold quartic
+  rcases le_total 0 d with h | h
+  · rw [max_eq_right h, max_eq_left (neg_nonpos.mpr h)]
+    ring
+  rw [max_eq_left h, max_eq_right (neg_nonneg.mpr h)]
+  ring
+
+theorem clipped_mass (x d : ι → ℝ) {a h : ℝ} (ha : 0 ≤ a)
+    (hx : ∀ i ∈ I, 0 ≤ x i)
+    (side : ∑ i ∈ I, x i*d i*pick (d i) ≤ h) :
+    ∑ i ∈ I, x i*clipped a (d i) ≤ a*h := by
+  simp only [mul_assoc, one_side] at side
+  apply le_trans _ (mul_le_mul_of_nonneg_left side ha)
+  rw [mul_sum]
+  refine sum_le_sum fun i hi => ?_
+  apply le_trans (mul_le_mul_of_nonneg_left (min_le_right 1 _) (hx i hi))
+  exact le_of_eq (by ring)
+
+/-- Bound the polynomial gain without a bound on the signed differences.
+All three hypotheses about costs concern deterministic cuts. -/
+theorem clipped_pair (x : ι → ℝ) (y : κ → ℝ) (d : ι → ℝ) (e : κ → ℝ)
+    (E : ι → κ → ℝ) {a h : ℝ} (ha : 0 ≤ a)
+    (edge : ∀ i ∈ I, ∀ j ∈ J, E i j ≤ x i*y j)
+    (hx : ∀ i ∈ I, 0 ≤ x i) (hy : ∀ j ∈ J, 0 ≤ y j)
+    (left : ∑ i ∈ I, x i*d i*pick (d i) ≤ h)
+    (right : ∑ j ∈ J, y j*e j*pick (e j) ≤ h)
+    (both :
+      let u := fun i => x i*d i
+      let v := fun j => y j*e j
+      let first := best J u E (fun j => clipped a (e j))
+      gain I J u v E first (best I v (fun j i => E i j) first) ≤ h) :
+    (∑ i ∈ I, x i*quartic a (max 0 (d i))) +
+      (∑ j ∈ J, y j*quartic a (max 0 (e j))) ≤ h+2*a^2*h^2 := by
+  have bound := (round_both I J (fun i => x i*d i) (fun j => y j*e j) E
+    (fun i => clipped a (d i)) (fun j => clipped a (e j))
+    (fun _ _ => clipped_range ha _) (fun _ _ => clipped_range ha _)).trans both
+  have correction := collision I J x y E (fun i => clipped a (d i))
+    (fun j => clipped a (e j)) edge (fun _ _ => (clipped_range ha _).1)
+    (fun _ _ => (clipped_range ha _).1) (clipped_mass I x d ha hx left)
+    (clipped_mass J y e ha hy right)
+    (sum_nonneg fun j hj => mul_nonneg (hy j hj) (clipped_range ha _).1)
+  apply le_trans (add_le_add
+    (sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (quartic_bound ha (d i)) (hx i hi))
+    (sum_le_sum fun j hj => mul_le_mul_of_nonneg_left (quartic_bound ha (e j)) (hy j hj)))
+  simp only [gain, mul_assoc] at bound
+  simp only [mul_assoc] at correction
+  linarith only [bound, correction]
+
+theorem clipped_average (a p q r t A B C U V : ℝ)
+    (one : A ≤ (p-t)+2*a^2*(p-t)^2)
+    (two : B ≤ (q-t)+2*a^2*(q-t)^2)
+    (three : C ≤ (r-t)+2*a^2*(r-t)^2)
+    (moments : (A+B+C)/3 = a*U-4*a^3*V/27) :
+    0 ≤ (p+q+r)/3-t+2*a^2*((p^2+q^2+r^2)/3-2*t*((p+q+r)/3)+t^2)
+      - a*U + 4*a^3*V/27 := by
+  linarith only [one, two, three, moments]
+
+theorem restore_edges {cost deleted : ℝ} (hc : cost < 39999/1000000)
+    (hd : deleted ≤ 1/1000000) : cost + deleted < 1/25 := by
+  linarith only [hc, hd]
+
 end
 end MasterThesis.SwitchCuts

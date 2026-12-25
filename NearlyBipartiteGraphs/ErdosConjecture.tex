@@ -35,11 +35,11 @@ equality. Reciprocal degrees give the sharp fractional bound for
 all $g$, settling the case of no odd $K_5$ signed minor. For maximum
 fractional odd-cycle packing value $pn^2/g^2$ with unit capacities,
 we prove the bound for $p\le1/6$ and, if $g\ge7$, for $p\ge1-1/(14g)$.
-For triangle-free graphs the bound holds if removing $0.08n$ vertices
-suffices to obtain a graph mapping to $C_5$. For triangle-free graphs
-with a proper three-coloring, switching two classes and using rooted
-cuts gives $X_e<0.0401n^2$. We prove the conjecture for equitable
-three-colorings and obtain $X_e<0.03999n^2$ for equal classes.
+For triangle-free graphs we prove the conjecture whenever deleting
+at most $10^{-6}n^2$ edges gives a three-colorable graph. The proof
+combines simultaneous switches in two classes, exact six-vertex
+certificates and a known density theorem. The bound also holds if
+removing $0.08n$ vertices gives a graph mapping to $C_5$.
 Four equal independent classes
 give $0.03987n^2$ when every vertex sees the same fraction of each
 other class.
@@ -2868,9 +2868,9 @@ of total weight $J$ and compute $T_h$ on the remaining graph. Thus
 \begin{equation}\label{eq:threebudget}
  J+\tfrac34 T_h\le1/5000 \quad\Longrightarrow\quad B_x(G)\le1/25 .
 \end{equation}
-For a proper three-coloring a counterexample therefore requires
-$T_h>1/3750$. Conversely, a large total imbalance is also useful for
-finding a cut, as the first estimate below shows.
+Section~\ref{sec:tripartite} proves the conjecture for all proper
+three-colorings with a larger family of cuts. Here a large total
+imbalance also helps, as the first estimate below shows.
 
 \subsection{Two ways to choose the cut}\label{sec:threecuts}
 
@@ -3850,8 +3850,9 @@ $V+100S=34919/30067560000$ and a root cut of cost $15041$.
 
 The estimates in Sections~\ref{sec:three} and~\ref{sec:fourcolors}
 use the distribution of each neighborhood among the other classes.
-We return to three independent classes of equal mass and allow that
-distribution to vary freely. We use the rooted cuts of Balogh, Clemen
+We prove the conjecture for every three-colorable triangle-free
+graph in Theorem~\ref{thm:tripartite}. We start with three classes
+of equal mass and allow arbitrary neighborhood distributions. We use the rooted cuts of Balogh, Clemen
 and Lidick\'y~\cite[Section~2.1]{balogh2021max}, retaining the original
 class of each vertex as well as its adjacencies to the roots. We give a
 finite sum-of-squares calculation in the spirit of flag
@@ -3867,8 +3868,8 @@ a partition into three independent classes of mass $1/3$ each. Put
 Thus $p$ is the probability of adjacency for draws from a uniformly
 chosen pair of distinct classes, and $0\le p\le3/4$ by weighted Mantel.
 
-Our goal in this section is the strict bound $B_x(G)<0.03999$
-without further assumptions, proved in Theorem~\ref{thm:switch}.
+Our first goal is $B_x(G)<0.03999$ for equal class masses,
+proved in Theorem~\ref{thm:switch}.
 First let $B_{\rm r}$ be the least cost among the three class extensions
 of Section~\ref{sec:threecuts} and all the rooted rules listed in
 \texttt{balanced\_cuts.txt}, evaluated on their specified events.
@@ -3877,6 +3878,8 @@ restricted family. Section~\ref{sec:switch} uses the same method
 of verification with a different family of cuts.
 Section~\ref{sec:unequal} then removes the equal-mass hypothesis and
 proves the conjectured bound for equitable three-colorings.
+Finally we combine second and fourth moments in
+Section~\ref{sec:tripartite} to handle all class sizes.
 
 \begin{theorem}\label{thm:balanced}
 We have $B_{\rm r}<0.04054$. If $D\le0.266$ or
@@ -4343,9 +4346,8 @@ $9z_i z_j\le9z_1z_2$. Thus
 \[
  B_x(G)<0.35991 z_1z_2 .
 \]
-Consequently any counterexample with a proper three-coloring must
-have $z_1z_2>4000/(9\cdot3999)$ for every such coloring with
-nonempty classes.
+This already gives $B_x(G)<1/25$ if
+$z_1z_2\le4000/(9\cdot3999)$.
 
 \subsection{Unequal classes and equitable colorings}\label{sec:unequal}
 
@@ -4508,6 +4510,161 @@ graph of Section~\ref{sec:threecuts}, double every vertex and add
 one more copy of $(1,0)$. The classes have sizes $11,10,10$.
 The best of the nine switches costs $40$ edges against the allowance
 $31^2/25$. A rooted rule gives a cut of cost $24$.
+
+\subsection{The conjecture for three-colorable graphs}\label{sec:tripartite}
+
+For a bound independent of $s$ we add a second way of switching
+two classes. Use one common scale and cap each probability at one.
+A fourth moment controls the resulting loss. Combining the two
+switching rules gives the following result.
+
+\begin{theorem}\label{thm:tripartite}
+Let $G$ be triangle-free with positive vertex weights of sum one.
+Write $M=\sum_{vw\in E(G)}x_v x_w$. If $G$ is three-colorable, then
+\[
+ B_x(G)\le 1/25,\qquad
+ B_x(G)<0.039999\quad\text{if }M\le 4/25 .
+\]
+More generally, $B_x(G)\le1/25$ whenever deleting edges of total
+weight at most $10^{-6}$ makes $G$ three-colorable. In particular,
+$X_e(G)\le n^2/25$ for every three-colorable triangle-free graph.
+\end{theorem}
+
+\begin{proof}
+If $M>4/25$, then $2M>0.3197$, so the density theorem of
+Balogh, Clemen and Lidick\'y~\cite[Theorem~2(b)]{balogh2021max}
+applies as in Section~\ref{sec:tests}. For rational weights take
+arbitrarily large blow-ups and use Section~\ref{sec:weights}.
+For real weights approximate by rational weights, preserving the
+strict density inequality, and use continuity of the minimum of
+finitely many cut costs.
+
+Suppose now that $M\le4/25$ and fix any proper three-coloring.
+Use $q=3M$ and $s=\sum_{i<j}(z_i-z_j)^2$ as in
+Section~\ref{sec:unequal}. The ranges are
+$0\le q\le0.48$ and $0\le s\le2$. Take $b=0.039999$.
+We may assume every class is nonempty. Suppose all the proposed
+cuts cost at least $b$. Thus \eqref{eq:weighted-switch} still
+gives $R\ge0$ with this new value of $b$.
+
+\paragraph{Clipping the probabilities.}
+Use $\mu_v=3x_v$ and measure costs in units of $1/9$.
+For a pair $V_i,V_j$ initially red and $V_k$ blue put
+\[
+ t=9b,\quad H_{ij}=9m_{ij}-t,\quad D_{ij}(v)=3(d_j(v)-d_k(v))
+ \quad(v\in V_i).
+\]
+The one-sided cuts give
+$\sum_{v\in V_i}\mu_v D_{ij}(v)_+\le H_{ij}$
+and the same bound with $i,j$ interchanged.
+Take $\alpha=5/4$. Independently switch each vertex in $V_i$ with
+probability $P_{ij}(v)=\min\{1,\alpha D_{ij}(v)_+\}$, and use
+$P_{ji}$ in $V_j$. The total $\mu$-mass switched in expectation on
+each side is at most $\alpha H_{ij}$. By independence the correction
+for edges with both ends switched is at most $2\alpha^2 H_{ij}^2$.
+Round first in $V_i$ and then in $V_j$ as in Section~\ref{sec:switch},
+using $P_{ji}$ for the probabilities still to be fixed in the first
+step. This adds just one deterministic cut per unordered pair.
+
+For $u\ge0$ set $F(u)=\alpha u^2-4\alpha^3 u^4/27$. Then
+\[
+                    u\min\{1,\alpha u\}\ge F(u).
+\]
+For $\alpha u\le1$ this follows by dropping the fourth power.
+Otherwise the difference is
+$u(2\alpha u-3)^2(\alpha u+3)/27$.
+The expected saving is at most $H_{ij}$ since rounding can only
+improve it. Bounding its linear terms from below gives
+\[
+ \sum_{v\in V_i}\mu_v F(D_{ij}(v)_+)
+ +\sum_{w\in V_j}\mu_w F(D_{ji}(w)_+)
+ \le H_{ij}+2\alpha^2 H_{ij}^2 .
+\]
+At each vertex the two positive parts come from opposite differences.
+For $d=2,4$ put
+\[
+ U_d=\sum_i\sum_{v\in V_i}x_v \bigl(3(d_j(v)-d_k(v))\bigr)^d,
+\]
+where $j,k$ are the other classes. Average the last inequality
+over the three pairs. Using the brackets of Section~\ref{sec:unequal}
+we obtain
+\begin{equation}\label{eq:clip}
+ A=q-t+2\alpha^2\bigl([0101;01,23]-2tq+t^2\bigr)
+                   -\alpha U_2+\tfrac4{27}\alpha^3 U_4\ge0 .
+\end{equation}
+Indeed $[0101;01,23]=\tfrac13\sum_{i<j}(9m_{ij})^2$.
+To compute $U_d$, sum the brackets on $0w$ over all
+$w\in\{1,2\}^d$, testing adjacency of every leaf to position zero.
+Give each term sign $(-1)$ to the power of the number of twos in $w$.
+The two possible orders of the other classes give the same even
+power. The factor $3^{d+1}$ in the bracket cancels the probability
+$1/3$ of naming the center's class zero and supplies $3^d$.
+
+\paragraph{Covering the two parameters.}
+Use the cut rules and conditional squares of Section~\ref{sec:unequal}
+with new coefficients. Each row combines them with nonnegative
+multiples of $R$, $(q-l)(h-q)$, optionally $(s-g)(k-s)$ and
+optionally $A$. Here $[l,h]$ and $[g,k]$ are the row intervals.
+For the size term use $s=[00]-1$ and
+$s^2=\tfrac13\sum_i[00ii]-2[00]+1$.
+The file \texttt{tripartite\_cuts.txt} begins each block with
+\texttt{three}, the endpoints scaled as in the table and the
+scalar multipliers in the stated order. Two zero size endpoints
+omit the size term. An extra entry $100\alpha=125$ after the
+endpoints includes \eqref{eq:clip}. All coefficient scales and the
+upper bound $U$ are as in Section~\ref{sec:unequal}.
+\[
+\begin{array}{c|c|c|rr|r}
+ 1000q&10^4s&100\alpha&\text{cuts}&\text{squares}&\lfloor-10^9U\rfloor\\\hline
+ {[0,415]}&-&-&50&240&12594\\
+ {[415,426]}&-&-&53&243&424\\
+ {[426,432]}&[0,150]&125&51&248&521\\
+ {[432,437]}&[0,70]&125&51&243&133\\
+ {[437,442]}&[0,70]&125&42&254&26\\
+ {[442,450]}&[0,150]&125&45&250&351\\
+ {[426,438]}&[70,150]&125&51&247&707\\
+ {[438,450]}&[70,150]&125&57&237&1594\\
+ {[426,450]}&[150,20000]&-&67&213&2219\\
+ {[450,465]}&-&-&61&227&1655\\
+ {[465,480]}&-&-&56&217&12020
+\end{array}
+\]
+To see coverage on $426\le1000q\le450$, split $10^4s$ at $70$
+and $150$. The first band uses rows three through six, the second
+uses rows seven and eight, and the last uses row nine.
+The outer four rows have no size restriction. The exact negative
+upper bounds contradict nonnegativity in every case.
+This proves the strict bound when $M\le4/25$.
+
+Finally suppose edges of weight at most $10^{-6}$ can be deleted
+to obtain a three-colorable graph. The case $M>4/25$ was settled
+independently of colorability. Otherwise the remaining graph still
+has edge mass at most $4/25$. Use its cut on the original graph.
+The total cost is less than $0.039999+10^{-6}=1/25$.
+\end{proof}
+
+\paragraph{A test on induced subgraphs.}
+In a counterexample for $g=5$, the complement of every independent
+set $S$ must induce a graph requiring deletions of weight more than
+$10^{-6}$ to become bipartite, measured in the original weights.
+Indeed a bipartition there and the third class $S$ would otherwise
+meet the hypothesis of Theorem~\ref{thm:tripartite}.
+In particular, for every vertex $v$, the vertices outside $N(v)$
+must contain an odd cycle. Even the total edge weight outside
+$N(u)\cup N(v)$ must exceed $10^{-6}$ for every $u,v$, since we
+could delete those edges and use $N(u)$ and $N(v)\setminus N(u)$
+as the other two independent classes.
+
+\paragraph{What the extra switches do.}
+In the graph of Section~\ref{sec:threecuts} take multiplicities
+\[
+ (4,1,6,10,8),\qquad(1,1,6,10,10),\qquad(9,3,3,8,11).
+\]
+There are $91$ vertices, with $q=3531/8281$ and $s=62/8281$.
+The best of the original nine cuts costs $345$ edges. The clipped
+switch for the first and third classes costs $315$, below
+$91^2/25$. With unit multiplicities both switching rules leave
+$10$ edges for every pair, while a rooted rule leaves only $6$.
 
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
@@ -5082,6 +5239,17 @@ eleven blocks, compares the scalar terms, every rooted rule and
 three conditional squares with direct draws, and tests the cut search
 on $3398$ weighted graphs and the two equitable examples.
 
+For Theorem~\ref{thm:tripartite}, run
+\texttt{python3 -B check\_tripartite.py} on
+\texttt{tripartite\_cuts.txt}. This checks coverage of the entire
+rectangle and the eleven rational bounds, tests clipped rounding on
+$3398$ weighted graphs and searches for a cut on the $2556$ within
+the density range. It also tests the examples on $91$ and $15$ vertices.
+For a second calculation run \texttt{python3 -B audit\_tripartite.py}.
+It shares the file reader, enumerates the outcomes and permutations
+independently, scores the complete ordered tuples on all $729$ words
+and checks exact agreement of all eleven upper bounds.
+
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
@@ -5155,7 +5323,11 @@ given the two estimates from cuts.
 bound on the correction term, the pair inequality given the three
 gain bounds and the averaging in \eqref{eq:switch}. It also verifies
 the scaling and sum in \eqref{eq:weighted-switch}, the identity for
-$s$ and the integer deduction given $n^2s\le2$. The interpretation
+$s$ and the integer deduction given $n^2s\le2$. For
+Theorem~\ref{thm:tripartite} it checks the quartic lower bound,
+the clipped pair inequality given the three gain bounds, the
+averaging in \eqref{eq:clip} given the moment expansion and the
+final cost comparison after restoring the deleted edges. The interpretation
 of these quantities as graph cuts is proved in the text.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.

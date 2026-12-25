@@ -244,7 +244,7 @@ def read_blocks(path):
                 result.append(dict(kind=tag, range=[lo, hi, 0, bound], interval=interval,
                                    variance=0, flip=flip, cuts=[], squares=[], zero=[]))
                 basis = None
-            elif tag == 'weighted':
+            elif tag in ('weighted', 'three'):
                 limits, multipliers = args
                 result.append(dict(kind=tag, range=limits, multipliers=multipliers,
                                    cuts=[], squares=[], zero=[]))
@@ -400,23 +400,28 @@ def cut_cost(x, adj, red):
                if i < j and (i in red) == (j in red))
 
 
-def switches(colors, x, adj):
+def switches(colors, x, adj, *, alpha=None):
     """Round the two classes in order by conditional expectation.
 
     The first two candidates for a pair move only one class. The third
     starts from the fractional switches and rounds both classes.
+    With alpha specified, cap the probabilities at one after multiplying
+    the raw gains by 3*alpha divided by the total vertex weight.
     """
     groups = [{v for v, c in enumerate(colors) if c == i} for i in CLASSES]
     for i, j in PAIRS:
         left, right = groups[i], groups[j]
-        size = sum(x[v] for v in left)
         red = left | right
         gain = {v: sum(x[w] if w in red else -x[w] for w in adj[v]) for v in red}
         for side in (left, right):
             yield red - {v for v in side if gain[v] > 0}
         # Fix the left switches while the right probabilities are still fractional.
-        first = {v for v in left if gain[v]*size >
-                 2*sum(x[w]*max(gain[w], 0) for w in adj[v] & right)}
+        # Store probabilities multiplied by a common denominator.
+        scale = sum(x[v] for v in left) if alpha is None else sum(x)
+        factor = 1 if alpha is None else 3*alpha
+        scaled = {w: min(scale, factor*max(gain[w], 0)) for w in right}
+        first = {v for v in left if gain[v]*scale >
+                 2*sum(x[w]*scaled[w] for w in adj[v] & right)}
         second = {w for w in right if gain[w] > 2*sum(x[v] for v in adj[w] & first)}
         yield red - first - second
 

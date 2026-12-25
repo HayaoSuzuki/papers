@@ -18,8 +18,8 @@ from check_balanced import (
 )
 
 FILE = Path(__file__).with_name('unequal_cuts.txt')
-# Clear both the six-draw denominators and the squared cost threshold.
-SCALE = 3**6 * 10**12
+# Clear the six-draw denominators and the squared threshold and rate.
+SCALE = 3**6 * 10**16
 WORDS = Counter(tuple(sorted((word.count(i) for i in CLASSES), reverse=True))
                 for word in product(CLASSES, repeat=6))
 MULTIPLICITY = {w: WORDS[tuple(w.count(i) for i in CLASSES)] for w in SHAPES}
@@ -42,17 +42,17 @@ def constant(score, factor):
         event(score, factor*Q(MULTIPLICITY[shape], 729), shape)
 
 
-def scalars(score, limits, multipliers):
-    """Expand R, (q-l)(h-q) and, on the near-balanced rows, s(c-s)."""
+def scalars(score, limits, multipliers, *, lower=0):
+    """Expand R, (q-l)(h-q) and optionally (s-lower)(c-s)."""
     lo, hi, base, slope, cap = limits
     l, h, c = Q(lo, 1000), Q(hi, 1000), Q(cap, 100000)
     t, u = Q(9*base, 10**6), Q(9*slope, 10**6)
     require(min(multipliers) >= 0, 'negative scalar multiplier')
     switch, interval, size = multipliers if cap else [*multipliers, 0]
     # 9b = t + u*s. Collect 1, q, s, s², s*q and q².
-    a = 2*t*t*switch - l*h*interval
+    a = 2*t*t*switch - l*h*interval - lower*c*size
     b = (l+h)*interval - 4*t*switch
-    d = u*(4*t-1)*switch + c*size
+    d = u*(4*t-1)*switch + (lower+c)*size
     e = u*(Q(1, 2)+2*u)*switch - size
     f = -4*u*switch
     edge, other = ((0, 1), 1), ((2, 3), 1)
@@ -91,15 +91,20 @@ def cut(score, limits, word, pattern, red, weight):
                     score[key] += unit*weight
 
 
-def verify(rec):
+def verify(rec, *, limits=None, extra=None):
+    if limits is None:
+        limits = rec['range']
     score = Counter()
     for word, pat, terms in rec['squares']:
         add_square(score, word, pat, terms)
     for key in score:
         score[key] *= SCALE//UNIT
-    scalars(score, rec['range'], rec['multipliers'])
+    if extra is None:
+        scalars(score, limits, rec['multipliers'])
+    else:
+        extra(score, rec)
     for rule in rec['cuts']:
-        cut(score, rec['range'], *rule)
+        cut(score, limits, *rule)
     # Each shape has its own mass. Only the sum across all words is fixed.
     upper = max(Q(729*score[shape, i], MULTIPLICITY[shape]*len(g))
                 for shape in SHAPES for i, g in enumerate(orbits(shape)))
