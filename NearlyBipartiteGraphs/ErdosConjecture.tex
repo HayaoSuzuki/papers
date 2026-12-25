@@ -26,25 +26,22 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Erd\H{o}s conjectured that an $n$-vertex graph of odd girth at least
-$g$, for odd $g\ge5$, can be made bipartite by deleting at most
-$n^2/g^2$ edges. We prove the bound for graphs that map to a
-subdivision of odd girth at least $g$ with each edge replaced by
-a path of length at least twelve. Equality holds precisely for
-balanced blow-ups of the $g$-cycle. Reciprocal degrees yield the sharp
-fractional bound for every odd $g\ge5$, proving the conjecture
-for graphs with no odd $K_5$ signed minor. For a maximum fractional
-packing with unit edge capacities of value $p n^2/g^2$, we prove
-the bound when $p\le1/6$ and, for $g\ge7$, when $p\ge1-1/(14g)$.
-The first range extends to $1/5$ for $g\ge29$ and $2/9$ for
-$g\ge81$. For triangle-free graphs, the bound holds if deleting
-at most $0.08n$ vertices leaves a graph mapping to $C_5$, or if
-a partition has triangle-free simple quotient of order at most
-$17$ and each part containing an edge has size at most $0.08n$.
-A proper three-coloring with at least $40\%$ of each vertex's
-neighbors in each other class gives $0.0398n^2$. For four equal
-independent classes we use a third moment to obtain $0.03987n^2$
-when each vertex sees the same fixed fraction of each other class.
+Erd\H{o}s conjectured that deleting at most $n^2/g^2$ edges suffices to
+make any $n$-vertex graph of odd girth at least $g$ bipartite,
+for odd $g\ge5$. We prove the bound for graphs mapping to
+subdivisions of odd girth at least $g$ with all replacement paths
+of length at least twelve. Only balanced blow-ups of $C_g$ attain
+equality. Reciprocal degrees give the sharp fractional bound for
+all $g$, settling the case of no odd $K_5$ signed minor. For maximum
+fractional odd-cycle packing value $pn^2/g^2$ with unit capacities,
+we prove the bound for $p\le1/6$ and, if $g\ge7$, for $p\ge1-1/(14g)$.
+For triangle-free graphs the bound holds if removing $0.08n$ vertices
+suffices to obtain a graph mapping to $C_5$. Three equal independent
+classes give $0.04054n^2$, improving to $0.03999n^2$ for degree
+standard deviation at most $0.0032n$ or when each vertex has at least
+$20\%$ of its neighbors in each other class. Four equal independent classes
+give $0.03987n^2$ when every vertex sees the same fraction of each
+other class.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -3847,6 +3844,273 @@ Deleting one edge between the two unit-weight vertices $x,y$ of
 $F$ in copies one and two gives an irregular example with
 $V+100S=34919/30067560000$ and a root cut of cost $15041$.
 
+\section{Balanced three-colorings with arbitrary neighbor proportions}
+\label{sec:balanced}
+
+The estimates in Sections~\ref{sec:three} and~\ref{sec:fourcolors}
+use the distribution of each neighborhood among the other classes.
+We return to three independent classes of equal mass and allow that
+distribution to vary freely. We use the rooted cuts of Balogh, Clemen
+and Lidick\'y~\cite[Section~2.1]{balogh2021max}, retaining the original
+class of each vertex as well as its adjacencies to the roots. We give a
+finite sum-of-squares calculation in the spirit of flag
+algebras~\cite{razborov2007flag}. All draws are with replacement, so
+the inequalities apply directly to finite graphs with real weights.
+
+Let $G$ be triangle-free, with positive vertex weights of sum one and
+a partition into three independent classes of mass $1/3$ each. Put
+\[
+ D=\sum_v x_v d_v,\qquad p=\tfrac32 D,\qquad
+ \sigma^2=\sum_v x_v(d_v-D)^2 .
+\]
+Thus $p$ is the probability of adjacency for draws from a uniformly
+chosen pair of distinct classes, and $0\le p\le3/4$ by weighted Mantel.
+
+\begin{theorem}\label{thm:balanced}
+We have $B_x(G)<0.04054$. If $D\le0.266$ or
+$\sigma\le0.0032$, then $B_x(G)<0.03999$.
+More generally, each row below gives $B_x(G)<b$ on the indicated
+closed interval, subject to the upper bound $s$ on $\sigma$ when
+one is specified. A cut attaining the strict bound can be found
+using at most four ordered roots.
+\[
+\begin{array}{c|r|c|rr|r}
+ 1000p & 10^4s & b & \text{cuts} & \text{squares} & \lfloor -10^9 U\rfloor\\\hline
+ {[0,750]}   & - &0.04054 &43&149&555\\
+ {[0,399]}   & - &0.03999 &30&162&3774\\
+ {[399,408]} &60 &0.03999 &21&170&1115\\
+ {[408,414]} &40 &0.03999 &19&172&293\\
+ {[414,418]} &34 &0.03999 &18&173&96\\
+ {[418,422]} &32 &0.03999 &20&171&248\\
+ {[422,426]} &35 &0.03999 &19&173&133\\
+ {[426,435]} &41 &0.03999 &22&169&100\\
+ {[435,450]} &66 &0.03999 &22&169&252\\
+ {[450,480]} &120&0.03999 &24&165&439\\
+ {[480,750]} &160&0.03999 &34&153&202
+\end{array}
+\]
+Here $U$ is the upper bound in \eqref{eq:orbitupper} below.
+Independently of the degree conditions, $T_{3/5}\le1/1000$ in the
+notation of Section~\ref{sec:three} also gives $B_x(G)<0.03999$.
+This holds in particular when each vertex has at least $20\%$ of
+its neighbor mass in each of the other classes.
+\end{theorem}
+
+For equal vertex weights the degree standard deviation in edge
+counts is $n\sigma$. In particular every regular triangle-free graph
+with a proper three-coloring into equal classes satisfies
+$X_e(G)<0.03999n^2$. In a counterexample with such a partition
+we would need both $0.266<D\le0.3197$ and a degree standard deviation
+exceeding the corresponding threshold in the table. The upper endpoint
+uses the density theorem as in Section~\ref{sec:circulants}.
+
+\subsection{Cut rules and conditional squares}
+
+Randomly assign the names $0,1,2$ to the three classes by a uniform
+permutation. A word specifies an ordered list of classes. For each
+letter sample a vertex independently in its class, with probability
+$3x_v$ for vertex $v$. Use the same naming for the whole experiment.
+The induced pattern on a list records adjacency for every pair of
+positions. Repeated draws of a vertex are nonadjacent to one another.
+
+A cut rule specifies a word of length $r=3$ or $4$, a pattern on
+its roots $z_0,\ldots,z_{r-1}$ and a set of red labels. On the event
+$E$ that the roots have this pattern, color a vertex $v$ red exactly
+when its label
+\[
+ 2^r\,\mathrm{class}(v)+\sum_{j=0}^{r-1}2^j A_{vz_j}
+\]
+is red. This applies to the roots as well. For fixed roots the rule
+gives a single cut of cost $C$. Its contribution is
+\begin{equation}\label{eq:flagcost}
+ \EE[\one_E(C-b)]
+ =\frac19\sum_{i<j}\Pr(E,\ u_i\sim u_j,\ u_i,u_j
+                \text{ have the same color})-b\Pr(E),
+\end{equation}
+where $u_i,u_j$ are fresh draws in the indicated classes. The factor
+$1/9$ cancels the two factors of three in the sampling probabilities.
+Thus a rule with negative contribution produces a suitable cut.
+There is no division by the probability of a root pattern.
+
+For a square choose $r=0,2$ or $4$ roots with a specified word
+and pattern. Given their values and the naming, let $F$ be a linear
+combination of conditional probabilities. Each term prescribes
+an additional word of length $(6-r)/2$ and a pattern on the roots
+followed by the additional draws. Then
+\[
+ \EE[\one_E F^2]\ge0 .
+\]
+To expand this square, use two independent sets of additional draws
+given the same roots. Require the two prescribed patterns on their
+respective lists, leaving all adjacencies between the two new sets
+unspecified. Every product now involves exactly six positions.
+
+Two more quantities have short expansions. Query two edges using
+independently chosen unordered pairs of distinct classes and four
+fresh vertices. The probability of two successes is $p^2$, since
+the mean $p$ is independent of the naming. Instead draw one center
+in class $0$ and for each of two independent vertices to be tested
+choose class $1$ or $2$ with equal probability. Given the center $v$,
+each test succeeds with probability $3d_v/2$. Hence the probability
+of two successes in this experiment is
+\[
+ R=\sum_v x_v(3d_v/2)^2=p^2+\tfrac94\sigma^2 .
+\]
+On a row with $l\le p\le h$ the term $(p-l)(h-p)$ is nonnegative.
+If the row imposes $\sigma\le s$, we may also add
+$9s^2/4-R+p^2\ge0$.
+
+\subsection{Measuring the imbalance with signed stars}\label{sec:signedstars}
+
+For the condition on $T_{3/5}$ take $b=0.03999$. Assume that
+all three class extensions in Section~\ref{sec:threecuts} cost at
+least $b$. By \eqref{eq:threefirst} we have $\Delta\le D-6b$.
+Recall that $e_v$ is the absolute difference of the two neighbor
+masses divided by $d_v$, or zero if $d_v=0$. Write $u_v=3d_v/2$
+and put
+\[
+ L=\sum_v x_v(8-24u_v+32u_v^2-16u_v^3)(u_v e_v)^2 .
+\]
+The choice of polynomial makes the summand without $x_v$ equal
+to $u_v e_v^2(1-(1-2u_v)^4)$. Since
+$e^2\le 3e/5+(e-3/5)_+$ on $[0,1]$, it follows that
+\[
+ L\le \tfrac32\bigl(3\Delta/5+T_{3/5}\bigr)
+ \le \tfrac35(p-9b)+3/2000 .
+\]
+In particular the difference of the last expression and $L$
+is nonnegative. This converts the information from the three class
+extensions into a constraint on the same six positions used for
+the rooted cuts.
+
+To see this, draw the center $v$ from class $0$. For each leaf
+choose its class independently and uniformly from $1,2$, then draw
+a vertex in that class. Count a success if the leaf is adjacent
+to the center. Give successes at the first two leaves sign $+1$
+in class $1$ and $-1$ in class $2$. Keep the remaining successes
+positive and count failures as zero. The two signed means are the
+same and have absolute value $u_v e_v$. With $k+2$ leaves, the
+conditional mean of the product is $(u_v e_v)^2 u_v^k$. Taking
+$k=0,1,2,3$ gives the four terms of $L$. No restriction is imposed
+on adjacency among leaves.
+
+\subsection{The integer certificate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:balanced}]
+Use either a row of the table or the separate block for
+$T_{3/5}\le1/1000$. In the latter case we may assume the three
+class extensions cost at least $b$.
+Suppose that every cut obtained by the chosen rules on
+the specified root events has cost at least $b$. Form a sum of
+\eqref{eq:flagcost}, conditional squares and the two scalar terms
+above with nonnegative multipliers. For the separate block replace
+both scalar terms by $3(p-9b)/5+3/2000-L$.
+We also allow signed multiples
+of the following zero. Take any word and pattern on five positions
+and append a sixth draw. The probability of the pattern on the first
+five positions is the same for any two choices of the last class.
+Subtracting the two probabilities allows us to compare samples with
+different class counts. The entire sum is nonnegative by hypothesis.
+
+Pad shorter queries to six positions with unused draws in class $0$.
+For $\Pr(E)$ in \eqref{eq:flagcost} first append classes $1,2$.
+Use the word $01$ for $p$ and $012012$ for $p^2$, querying one
+pair in each triple. Use $0jk$ for $R$, averaging over $j,k\in\{1,2\}$.
+These conventions fix the coefficients before collecting marginals.
+Group words by their sorted class counts $\lambda$. Within a shape
+use one fixed word and relabel positions and class names accordingly.
+For each labeled triangle-free outcome $H$ let $c_H$ be the sum of
+coefficients of the events it satisfies. No edge may join two
+positions of the same class. The following counts include all
+outcomes consistent with these two restrictions.
+\[
+\begin{array}{c|rrrrrrr}
+ \lambda&600&510&420&411&330&321&222\\\hline
+ \text{labeled outcomes}&1&32&256&337&512&1069&1699\\
+ \text{orbits}&1&6&22&31&26&154&67
+\end{array}
+\]
+The permutations of positions preserving the partition into classes
+may exchange classes of equal size. By the initial uniform naming
+and independent draws, outcomes in an orbit $O$ have the same
+probability. For each shape the orbit masses sum to one. The entire
+sum therefore has upper bound
+\begin{equation}\label{eq:orbitupper}
+ U=\sum_{\lambda}\max_{O\text{ of shape }\lambda}
+                    \frac{1}{|O|}\sum_{H\in O} c_H .
+\end{equation}
+In particular a representative alone cannot be used for a coefficient
+that depends on the order of the roots.
+
+The data in \texttt{balanced\_cuts.txt} and the calculation in
+\texttt{check\_balanced.py} give the final column of the theorem.
+The separate block uses $27$ rooted cuts and $161$ squares and gives
+$\lfloor-10^9 U\rfloor=2229$.
+Each block begins with $(1000l,1000h,10^4s,10^5b)$ and the two
+scalar multipliers, using zero for an absent variance condition.
+The separate block is marked \texttt{tail} and uses only the
+multiplier of its single scalar term.
+Read pattern bits in lexicographic order of pairs of positions,
+least significant bit first. A zero row subtracts the marginal with
+the penultimate letter from that with the last letter. Each cut
+row gives its word, pattern, red labels and multiplier. Each basis
+lists the root word, event and the additional words and patterns.
+Each following square gives one coefficient vector in this basis.
+Divide these vectors by $10^{10}$ and the other multipliers by
+$10^{20}$. The checker uses integer sums before the orbit divisions.
+The semidefinite optimization used to find the vectors is unnecessary
+for verification. Since $U<0$ in every row, the assumed lower bound
+on all the cuts is impossible.
+\end{proof}
+
+In fact, a counterexample would require $T_{3/5}>0.001036$.
+Indeed, the separate block forces $L>3(p-9b)/5+3/2000$ at
+$b=0.03999$ whenever all its rooted cuts cost at least $b$.
+Combining this with $L\le3(3\Delta/5+T_{3/5})/2$ and
+$\Delta<D-6/25$ gives $T_{3/5}>1/1000+(18/5)(1/25-b)$.
+
+\subsection{Examples separating the hypotheses}
+
+First consider the $15$-vertex graph in Section~\ref{sec:threecuts}.
+Use multiplicities $(5,10,5,15,15)$ in order of the second coordinate
+in the first class, and $10$ at every other vertex. All three classes
+have size $50$ in the blow-up. The average degree is $40$, so
+$D=4/15>0.266$. In each of the last two classes the five degrees
+are $45,30,45,40,40$. Thus $\sigma^2=3000/150^3$ exceeds
+$0.006^2$. Yet the largest imbalance $e_v$ is $1/3$, so
+$T_{3/5}=0$. The three class extensions cost $1000,900,900$,
+all at least $150^2/25$. The search in the last certificate block
+finds a cut of cost $800$. The one-root recolorings of
+Section~\ref{sec:threecuts} include a cut of cost $500$ on this example.
+
+The next example satisfies the degree condition even though no
+proper three-coloring meets the neighbor proportion requirement.
+
+On $\mathbb Z/54\mathbb Z$ take the symmetric step interval
+$[19,35]$. Its triple sum is $[57,105]$, which misses multiples
+of $54$. Thus the graph is triangle-free. The three consecutive
+blocks of $18$ vertices are independent, and every degree is $17$.
+The same triple sum shows that vertices at circular distance at
+least three cannot be identified by a homomorphism to a triangle-free
+graph. Each fiber has size at most three, so at least $18$ images
+are needed.
+
+In fact every proper three-coloring has a vertex with at least
+$16$ neighbors of a single color. Take a largest class, of size at
+least $18$, and translate one member to zero. Its members are in
+$[-18,18]$. If the extreme members differ by more than $18$, they
+must be $-18$ and $18$, and only zero can lie between them in the
+class. Hence the class lies in an interval of $19$ positions. The
+middle $17$ positions form the neighborhood of some vertex and
+contain at least $16$ class members. Even at $h=1/4$ this one
+vertex gives $T_h\ge(15-17/4)/54^2>1/3750$ in
+Section~\ref{sec:three}.
+
+The cut search gives cost $108$ against the allowance $54^2/25$.
+Deleting the edge $\{0,19\}$ gives $\sigma^2=2\cdot52/54^4$.
+Now $\sigma>0.0032$, but $450\le1000p\le480$ and $\sigma<0.012$.
+The corresponding search gives cost $107$. Neither cost is claimed optimal.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -4403,6 +4667,13 @@ $K_{2,1,1,1}$ with class weights $(1+2,3,3,3)$ and expands the
 triples directly on the $176$ cases with $p\ge3/10$. It also checks
 the Vega construction and its perturbation.
 
+For Theorem~\ref{thm:balanced}, run \texttt{python3 -B check\_balanced.py}
+beside \texttt{balanced\_cuts.txt}. This checks all twelve blocks on
+$3906$ labeled outcomes, tests the cut search on $1699$ subgraphs
+of $K_{2,2,2}$ with two weight vectors each, and checks the
+$150$-vertex blow-up and both
+$54$-vertex examples.
+
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
@@ -4466,6 +4737,9 @@ classes of intermediate vertices, the square estimate against
 $W/540$, \eqref{eq:fourminorant}, its expansion and the
 remainder, projection and product estimates. The graph averages and variance
 estimates in Section~\ref{sec:fourcolors} are proved in the text.
+\texttt{BalancedCuts} checks the variance identity, the edge scaling,
+the star polynomial and its sum given the leaf means, the product of independent sums, marginalization, orbit averaging
+and cut extraction given the sign of the combined estimate.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

@@ -78,6 +78,7 @@ public import ChapterTwo.ThreeColors
 public import ChapterTwo.Attachments
 public import ChapterTwo.TwoSamples
 public import ChapterTwo.FourColors
+public import ChapterTwo.BalancedCuts
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

@@ -173,6 +173,22 @@ Run `python3 -B check_four_colors.py` for the 360 Bernstein coefficients,
 the weighted five-vertex tests and an example with 680 vertices.
 The function `four_cut(colors, x, adj)` returns a cost and a red set.
 
+[Theorem 29](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=53) gives
+`X_e < 0.04054 n²` for triangle-free graphs with three equal independent
+classes, regardless of how the neighbors split between classes. If the degree
+standard deviation is at most `0.0032 n` or `2|E|/n² ≤ 0.266`, then
+`X_e < 0.03999 n²`. This includes every regular graph with such a partition.
+The same stronger bound holds when each vertex sends at least 20% of its
+neighbors to each other class, or more generally when `T(3/5) ≤ 1/1000`.
+Run `python3 -B check_balanced.py` to verify the twelve blocks of
+[balanced_cuts.txt](NearlyBipartiteGraphs/balanced_cuts.txt) by exact
+arithmetic on 307 orbits. The function `balanced_cut(colors, x, adj)`
+returns the cost and red set of a certified cut for a proper three-coloring
+with equal class weights. It enumerates at most four ordered roots.
+[BalancedCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/BalancedCuts.lean)
+checks the signed star inequality, averaging and cut extraction given the
+certificate bound.
+
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
 ```sh
