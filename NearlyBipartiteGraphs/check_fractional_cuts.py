@@ -122,13 +122,13 @@ def dual_weights(weights, adj):
     return [Fraction(w * max(0, z), SCALE*total**6) for w, z in zip(weights, sums)]
 
 
-def fractional_cut(weights, adj, cover=None):
+def fractional_cut(weights, adj, cover=None, *, marker=None):
     """Return a cost and a red vertex set for D <= 0.3197.
 
     Use integer or rational weights, neighbor sets numbered from zero and
     (independent set, positive multiplicity) pairs satisfying the deficit bound.
-    Without a cover, test the neighborhoods using the local weights. Return
-    None if none of them qualifies.
+    Without a cover, test the supplied independent marker, or all open
+    neighborhoods if it is omitted. Return None if none qualifies.
     """
     n = len(weights)
     total = sum(weights)
@@ -142,11 +142,15 @@ def fractional_cut(weights, adj, cover=None):
     if cover is None:
         y = dual_weights(weights, adj)
         target = P*sum(y) - ETA
-        marker = next((row for row in adj if sum(y[v] for v in row) >= target), None)
+        if marker is not None:
+            assert marker <= set(range(n)) and all(marker.isdisjoint(adj[i]) for i in marker)
+        choices = adj if marker is None else [marker]
+        marker = next((row for row in choices if sum(y[v] for v in row) >= target), None)
         if marker is None:
             return None
         groups = [{v for v in marker if y[v] > 0}]
     else:
+        assert marker is None
         groups = thinned_sets(weights, adj, list(cover))
 
     def cost(red):

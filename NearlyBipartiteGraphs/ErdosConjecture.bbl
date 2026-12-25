@@ -66,4 +66,9 @@ Robert {\v{S}}{\'a}mal.
 \newblock {\em Discrete Mathematics \& Theoretical Computer Science}, 17(2), 2015.
 \newblock \href{https://doi.org/10.46298/dmtcs.2134}{doi:10.46298/dmtcs.2134}.
 
+\bibitem{wang2024common}
+Jian Wang, Weihua Yang, and Fan Zhao.
+\newblock Triangle-free graphs with large minimum common degree.
+\newblock \href{https://arxiv.org/abs/2408.05547}{arXiv:2408.05547}, 2024.
+
 \end{thebibliography}

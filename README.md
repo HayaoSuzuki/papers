@@ -100,8 +100,9 @@ orbits and reproduce the cuts on 74 and 19 vertices.
 The [checker](NearlyBipartiteGraphs/check_fractional_cuts.py) provides
 `fractional_cut(weights, adj, cover=None)` for $D\le 0.3197$.
 With a cover, pass pairs of independent sets and multiplicities.
-Without one, it computes vertex weights from six draws and returns
-`None` if no neighborhood meets the sufficient condition.
+Without one, it computes vertex weights from the degrees or six draws
+and tests either a supplied independent set (`marker=`) or all open
+neighborhoods. It returns `None` if none qualifies.
 
 [Theorem 36](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=69)
 raises the deletion allowance in Theorem 11 from 8% to **8.53%**
@@ -110,6 +111,23 @@ when the remaining graph has fractional chromatic number at most
 [FractionalCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/FractionalCuts.lean)
 checks the averaging, truncation and deficit estimates and the
 exceptional-set inequalities under their stated hypotheses.
+
+[Theorem 37](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=71) gives
+two sufficient conditions for triangle-free graphs. Either all nonedges
+have at least $0.105n$ common neighbors, or all share at least a fifth of
+the union of their neighborhoods. The theorem also allows small weighted
+deficits. [Proposition 38](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=73)
+uses two minimum cuts on a neighborhood union to test for a cheap cut
+and to find independent sets for Theorem 35.
+
+Run `python3 -B check_common_cuts.py` to verify the
+[integer coefficients](NearlyBipartiteGraphs/common_cuts.txt) on 700
+classes with a distinguished pair and 410 classes of eight draws.
+The [checker](NearlyBipartiteGraphs/check_common_cuts.py) provides
+`common_cut(weights, adj)` for $D\le 0.3197$ and tests both flow networks
+against exhaustive enumeration. [CommonCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/CommonCuts.lean)
+checks the expectation identities and numerical deductions under the
+stated graph and flow hypotheses.
 
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.

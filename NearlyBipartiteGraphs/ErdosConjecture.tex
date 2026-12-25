@@ -38,9 +38,9 @@ we prove the bound for $p\le1/6$ and, if $g\ge7$, for $p\ge1-1/(14g)$.
 For triangle-free graphs we prove the conjecture if deleting at
 most $10^{-6}n^2$ edges gives a three-colorable graph, if the
 fractional chromatic number is at most $2.7$, or if deleting at
-most $8.53\%$ of the vertices reduces it to at most $2.5$. We get
-$X_e<0.03999n^2$ if an independent set has size at least $0.463n$
-or the degree standard deviation is at least $\sqrt{0.006}\,n$.
+most $8.53\%$ of the vertices reduces it to at most $2.5$. It
+also suffices that all nonedges have at least $0.105n$ common
+neighbors, or that all share at least a fifth of their neighborhood unions.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -5097,6 +5097,251 @@ counterexample must satisfy, for some $0\le k\le s/2$,
 For example, at $q=2$ every deletion that leaves a bipartite
 graph must remove weight greater than $80/463$.
 
+\section{Overlapping neighborhoods and paths of length three}
+\label{sec:commoncuts}
+
+A nonedge $uv$ gives two independent sets $N(u),N(v)$. When
+their intersection is small, their union is a large bipartite
+subgraph in which we can optimize a cut or find an independent
+set for Theorem~\ref{thm:fractionalcuts}. We first show that
+a counterexample must have many such pairs.
+
+\subsection{Two tests for common neighbors}
+
+Let $G$ be triangle-free with positive vertex weights of sum one.
+Keep the notation $d_u=x(N(u))$, $D=2M$ and
+$c_{uv}=x(N(u)\cap N(v))$. For a symmetric threshold $t_{uv}$ put
+\[
+ L(t)=\sum_{u,v:\,u\not\sim v}x_ux_v(t_{uv}-c_{uv})_+ .
+\]
+The sum uses ordered pairs and includes $u=v$, with $c_{uu}=d_u$.
+Define $t^{\rm rel}_{uv}=(d_u+d_v)/6$ and $t^{\rm abs}_{uv}=21/200$.
+
+\begin{theorem}\label{thm:commoncuts}
+Either condition
+\[
+ L(t^{\rm rel})\le 1/800000
+ \qquad\text{or}\qquad
+ L(t^{\rm abs})\le 1/1000000
+\]
+implies $B_x\le 1/25$, with $B_x<0.03999$ if $D\le0.3197$.
+In particular the conjecture holds if every pair of distinct
+nonadjacent vertices shares at least a fifth of the weight of its
+neighborhood union, or if every such pair has common neighborhood weight at
+least $0.105$.
+\end{theorem}
+
+For comparison, Wang, Yang and Zhao~\cite{wang2024common} proved
+that more than $n/8$ common neighbors at every nonedge force a
+homomorphism to $C_5$. Here we seek only the cut bound. The
+relative test can also apply when the minimum common degree is
+small compared with $n$.
+
+\begin{proof}
+The final assertions follow since $5c_{uv}\ge d_u+d_v-c_{uv}$
+is exactly the relative test at a pair. For the absolute test,
+each vertex with a distinct nonneighbor has degree at least
+$0.105$ under the pointwise hypothesis. A graph with a universal
+vertex is bipartite. For the main assertion, apply the density
+theorem as in Section~\ref{sec:tests} when $D>h=0.3197$.
+
+Suppose $D\le h$ and fix one test. Use eight independent draws
+numbered $0,\ldots,7$ with law $x$ and the codes of
+Section~\ref{sec:degreecuts}. As before $e_{ij}$ records adjacency
+and $H_{r,a}$ fixes the diagram on the first $r$ positions. The
+two labels \texttt{relative} and \texttt{absolute} in
+\texttt{common\_cuts.txt} start separate lists of rules. Write
+$R=10^{24}$ and $b=0.03999$.
+
+\paragraph{A score on seven positions.}
+Construct a random variable $Z$ on the first seven draws by
+summing the following terms and dividing by $R$.
+\begin{itemize}
+\item A row $\mathtt P\ a\ w$ adds $w>0$ when the seven-position
+code has minimum $a$ over both orders of the first pair and all
+permutations of positions $2,\ldots,6$.
+\item A row $\mathtt S\ r\ a\ u_1\ f_1\ \ldots$ adds
+$H_{r,a}f(U)f(V)$ by the square rule of
+Section~\ref{sec:degreecuts} with $m=7$. Here $r=3$ or $5$, so the
+two groups of $(7-r)/2$ new draws are disjoint and avoid position $7$.
+\end{itemize}
+Both types of rows require $e_{01}=0$. For a fixed unordered
+nonadjacent pair $\{u,v\}$ at positions $0,1$, including a repeated
+vertex, write $z_{uv}$ for the conditional mean of $Z$. Then
+\[
+                         0\le z_{uv}\le1 .
+\]
+For the lower bound, condition also on the ordered roots of each
+$\mathtt S$ row. Its two factors have the same law and are
+independent, so their mean product is nonnegative. For the upper
+bound, average the score over the two orders of the pair and the
+$5!$ orders of the other positions. In each of the $700$ resulting
+classes the sum of the unscaled scores is at most $R$ times the
+class size, as checked by integer arithmetic. These permutations
+preserve the conditional law. Individual scores may be negative.
+
+\paragraph{The last draw.}
+Use the term $ZP$ where
+\[
+ P=e_{07}e_{17}-
+ \begin{cases}
+ (e_{07}+e_{17})/6 & \text{for the relative test},\\
+ 21/200 & \text{for the absolute test}.
+ \end{cases}
+\]
+Given the unordered pair, the last draw is independent of $Z$ and
+the probe is symmetric in the pair. Thus
+\begin{equation}\label{eq:overlapprobe}
+ \EE[ZP]=\sum_{u,v:\,u\not\sim v}x_ux_v z_{uv}(c_{uv}-t_{uv})
+             \ge -L(t).
+\end{equation}
+This is where the upper bound on the conditional score allows
+some pairs to fall below the threshold.
+
+\paragraph{The full sum.}
+Add to $ZP$ the $\mathtt C$ and $\mathtt Q$ terms of
+Section~\ref{sec:degreecuts} with $m=8$ and the terms
+$wH_{6,a}(h-e_{67})$ for rows $\mathtt H\ a\ w$, all divided
+by $R$. If each listed cut costs at least $b$ on its root event,
+all the added terms have nonnegative expectations. In particular
+the $\mathtt H$ terms use $w>0$ and two fresh draws.
+
+Average the full sum over all permutations of the eight positions,
+now moving the first pair as well. Let $U_*$ be the largest
+orbit average. On the $4682270$ labeled triangle-free diagrams
+in $410$ orbits, clearing denominators by $600000$ gives
+\[
+\begin{array}{l|rrrrr|r}
+ &\mathtt P&\mathtt S&\mathtt C&\mathtt Q&\mathtt H&
+          \lfloor-10^9 U_*\rfloor\\\hline
+ \text{relative}&76&118&17&181&2&1265\\
+ \text{absolute}&56&118&22&174&13&1039
+\end{array}
+\]
+In both cases $U_*<-L(t)$ under the corresponding hypothesis.
+Exchangeability contradicts \eqref{eq:overlapprobe}. Some listed
+cut therefore costs less than $b$. To find it, enumerate at most
+six ordered roots with replacement, discarding prefixes that
+disagree with the prescribed code.
+\end{proof}
+
+\paragraph{Separating the tests.}
+Use the $16$-vertex graph of Section~\ref{sec:fractionalcuts}
+with the same labels. Double just the indicated vertices.
+The last column gives the cost of a listed cut in edges.
+\[
+\begin{array}{c|c|c|c|c|r}
+ \text{doubled vertices}& n & D & L(t^{\rm rel}) & L(t^{\rm abs}) &
+ \text{cost}\\\hline
+ \{1,3,5\} &19&6/19&1/6859&0&12\\
+ \{3,4,8,14\}&20&3/10&0&23/10000&15
+\end{array}
+\]
+
+Both deficits can be strictly positive. Apply the Mycielski
+construction of Section~\ref{sec:degreecuts} once to this base
+before doubling any vertices. Give each old vertex multiplicity
+$16000$ and each of the $17$ new vertices multiplicity one. On
+the resulting $33$ parts the checker gives
+\[
+ 0.308<D<0.3197,\quad
+ 0<10^7 L(t^{\rm rel})<5,\qquad 0<10^7 L(t^{\rm abs})<9 .
+\]
+The $33$-vertex base has distinct neighborhoods, and every nonadjacent pair
+has a common neighbor. Hence it cannot map to a smaller triangle-free
+graph. Indeed if two vertices have the same image, a neighbor
+of just one of them and a common neighbor of that neighbor and
+the other vertex give a three-edge walk between them. Its image
+would be a triangle.
+
+Even the single-set test using $y$ in
+Section~\ref{sec:fractionalcuts} fails on this example.
+Write $y^0$ for the weights on the uniform $16$-vertex graph and
+$\epsilon=17/256017$ for the mass of the new vertices.
+On the old vertices the contribution to the signed weights from
+six old draws is scaled by $(1-\epsilon)^6$. Taking positive parts
+changes the result by at most the absolute contribution of the
+other outcomes, since $u\mapsto u_+$ is $1$-Lipschitz. Thus,
+extending $y^0$ by zero, we have
+$\|y-(1-\epsilon)^6y^0\|_1\le6\epsilon$. Since $y^0$ is constant
+on the base, $y^0(V)>0.062$ and every independent set $S$ uses
+at most five old vertices,
+\[
+ y(S)-\tfrac{10}{27}y(V)
+ \le (1-\epsilon)^6(5/16-10/27)\,0.062+6\epsilon
+ <-0.003 .
+\]
+
+\subsection{Two minimum cuts on a neighborhood union}\label{sec:pairflow}
+
+For distinct nonadjacent $u,v$ put $U=N(u)\cup N(v)$,
+$A=N(u)$ and $B=N(v)\setminus N(u)$. Both $A,B$ are independent.
+The common neighbors of $u,v$, all placed in $A$, are isolated
+in $G[U]$. Every edge in $G[U]$ corresponds to one path $u,i,j,v$
+with $i\in A$ and $j\in B$.
+
+Give each $i\in U$ a nonnegative price $a_i$ and each edge
+$ij$ in $G[U]$ a nonnegative penalty $b_{ij}$. Define
+\[
+ \Phi(a,b)=\min_{S\subseteq U}
+    \left(\sum_{i\in U\setminus S}a_i+
+          \sum_{ij\in E(G[S])} b_{ij}\right).
+\]
+To compute it, send flow from a source to $A$ and from $B$ to a
+sink with capacities $a_i$. Direct internal edges from $A$ to $B$
+with capacities $b_{ij}$. For a source side $W$ retain
+$S=(A\cap W)\cup(B\setminus W)$. The capacity of the cut is
+exactly the displayed cost, and every $S$ arises this way.
+
+\begin{proposition}\label{prop:pairflow}
+Let $J(U)=\sum_{i\in U}x_i d_i$. In a counterexample both
+networks below must carry the indicated flows.
+\begin{align*}
+ F=\Phi\big((x_i d_i),(2x_ix_j)\big)&>J(U)-M+1/25,\\
+ \Phi\big((y_i),(1+y(V))\big)&>y(U)-\tfrac{10}{27}y(V)+\eta .
+\end{align*}
+Here $y$ and $\eta$ are from Theorem~\ref{thm:fractionalcuts}.
+Moreover the ordered nonedges with $6c_{uv}<d_u+d_v$ have total
+weight greater than $1/125000$. If every $d_i\ge0.27$, then
+for each such pair
+\[
+ F>33/20000,\qquad
+ \sum_{u,i,j,v\ \mathrm{path}}x_i x_j>33/40000 .
+\]
+\end{proposition}
+
+\begin{proof}
+The cut separating $S$ from the whole complement costs
+$M-J(S)+2\sum_{ij\in E(G[S])}x_ix_j$. Its minimum over
+$S\subseteq U$ is $M-J(U)+F$, proving the first inequality.
+In the second network even one internal edge costs more than
+discarding all vertices. Thus a minimizing set is independent
+and has weight $y(U)-\Phi$. Apply \eqref{eq:dual-independent}
+and the max-flow min-cut theorem. If the second inequality fails
+for $D\le0.3197$, the maximizing independent set supplies a
+marker for the search in Section~\ref{sec:fractionalcuts}.
+
+By Theorem~\ref{thm:degreecuts}, $d_i<0.463$. Thus each positive
+relative deficit is at most $0.463/3$, and by
+Theorem~\ref{thm:commoncuts} their weighted sum exceeds
+$1/800000$. This gives the stated pair mass. Under the minimum
+degree hypothesis, each such union has weight greater than
+$5(d_u+d_v)/6\ge0.45$. Then $J(U)>0.27\cdot0.45$ and
+$M\le3197/20000$. Substitution gives $F>33/20000$.
+Every unit of flow crosses one internal edge, so the total
+capacity of those edges gives the path bound.
+\end{proof}
+
+\paragraph{Two neighborhoods can detect more than one.}
+In the same four-bit graph keep only labels $0,\ldots,12$.
+Give vertex $6$ multiplicity three and vertices $9,10$ multiplicity
+two, leaving all others single. There are $17$ vertices and $45$
+edges. Cutting off an independent set costs at least $12>17^2/25$.
+No single neighborhood reaches the target
+$10y(V)/27-\eta$. For $u=4$, $v=7$ the second network returns
+$S=\{5,6,8,11\}$, which does reach it. The rooted cut with red
+parts $\{1,2,4,5,6,8,11\}$ costs $11$ edges.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -5694,6 +5939,13 @@ It checks the coloring and fractional coloring of the $18$-vertex
 base, computes the local weights on the $16$-vertex base and
 constructs both example cuts.
 
+For Theorem~\ref{thm:commoncuts} and Proposition~\ref{prop:pairflow},
+run \texttt{python3 -B check\_common\_cuts.py}. This checks
+the conditional score caps and the two orbit bounds from
+\texttt{common\_cuts.txt}, constructs the example cuts and compares
+both network minima with exhaustive enumeration on every pair
+of the $13$-vertex base.
+
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
 Appendix~\ref{sec:power}, including the averaging argument in
@@ -5782,6 +6034,10 @@ truncation and deficit inequalities, the low-density comparison,
 and the estimates for exceptional vertices given the cut and
 incidence bounds. These include both cases of the edge bound in
 \eqref{eq:cover-mass} for $s>0$ and the comparison at $q=2$.
+\texttt{CommonCuts} checks the finite products of independent
+draws, the relative probe, the orbit and deficit inequalities,
+the cut identities and the numerical deductions for pair mass
+and paths assuming the graph and flow bounds.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 
