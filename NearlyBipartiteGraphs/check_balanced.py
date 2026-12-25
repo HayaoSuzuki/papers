@@ -10,6 +10,7 @@ from fractions import Fraction as Q
 from functools import cache
 from itertools import combinations, combinations_with_replacement, islice, permutations, product
 import json
+from math import prod
 from pathlib import Path
 
 from check_circulants import require
@@ -18,7 +19,7 @@ from check_circulants import require
 CLASSES = range(3)
 SLOTS = tuple(range(6))
 PAIRS = tuple(combinations(CLASSES, 2))
-UNIT = 9 * 400_000_000
+UNIT = 9 * 10**10
 FILE = Path(__file__).with_name('balanced_cuts.txt')
 
 
@@ -124,6 +125,24 @@ def add_stars(score, bound, weight, kind):
             contribute(score, -weight*factor*sign*(UNIT//2**n), word, *edges)
 
 
+def add_switch(score, bound, weight):
+    """Add E[h+2h²] minus the mean squared difference of class fractions.
+
+    Here h = p_ij - 9b. The two probes in p_ij² use the SAME class
+    pair, unlike the independent choices used for the interval term.
+    """
+    require(weight >= 0, 'negative switching multiplier')
+    t = 9*bound
+    contribute(score, weight*t*(2*t-100000)*(UNIT//10**10), (0,)*6, ((), 0))
+    contribute(score, weight*(100000-4*t)*(UNIT//100000),
+               (0, 1, 0, 0, 0, 0), ((0, 1), 1))
+    contribute(score, 2*weight*UNIT, (0, 1)*3, ((0, 1), 1), ((2, 3), 1))
+    for j, k in product((1, 2), repeat=2):
+        sign = -1 if j == k else 1
+        contribute(score, sign*weight*UNIT, (0, j, k, 0, 0, 0),
+                   ((0, 1), 1), ((0, 2), 1))
+
+
 def add_cut(score, bound, word, pattern, red, weight):
     r = len(word)
     require(r in (3, 4) and weight >= 0, 'cut parameters')
@@ -167,6 +186,8 @@ def verify(record):
     add_moments(score, lo, hi, sd, record['interval'], record['variance'])
     if 'stars' in record:
         add_stars(score, bound, record['stars'], record['kind'])
+    if 'flip' in record:
+        add_switch(score, bound, record['flip'])
     for word, pat, weight in record['zero']:
         require(len(word) == 7, 'marginal word')
         for c, sign in zip(word[5:], (-1, 1)):
@@ -202,10 +223,9 @@ def integers(value):
     return type(value) is int or (isinstance(value, list) and all(map(integers, value)))
 
 
-@cache
-def records():
+def read_blocks(path):
     result = []
-    with FILE.open(encoding='ascii') as f:
+    with path.open(encoding='ascii') as f:
         for line in f:
             tag, *args = json.loads(line)
             require(integers(args), 'non-integral certificate entry')
@@ -218,6 +238,11 @@ def records():
                 limits, weight = args
                 result.append(dict(kind=tag, range=limits, interval=0, variance=0, stars=weight,
                                    cuts=[], squares=[], zero=[]))
+                basis = None
+            elif tag == 'flip':
+                (lo, hi, bound), interval, flip = args
+                result.append(dict(kind=tag, range=[lo, hi, 0, bound], interval=interval,
+                                   variance=0, flip=flip, cuts=[], squares=[], zero=[]))
                 basis = None
             elif tag == 'zero':
                 result[-1]['zero'].append(args)
@@ -232,6 +257,22 @@ def records():
                 result[-1]['squares'].append((word, pattern, terms))
             else:
                 raise ValueError(tag)
+    return result
+
+
+@cache
+def switch_records():
+    result = read_blocks(FILE.with_name('switch_cuts.txt'))
+    ends = (0, 430, 440, 450, 500, 750)
+    expected = [[lo, hi, 0, 3999] for lo, hi in zip(ends, ends[1:])]
+    require([r['range'] for r in result] == expected and
+            all(r['kind'] == 'flip' for r in result), 'switching intervals')
+    return result
+
+
+@cache
+def records():
+    result = read_blocks(FILE)
     require([tuple(r['range']) for r in result] == ROWS, 'certificate rows')
     require([r['kind'] for r in result] == ['bound']*TAIL + ['tail', 'joint'], 'block order')
     return result
@@ -248,7 +289,9 @@ def certificate():
             all(s == 0 or s >= 32 for l, h, s, b in intervals), 'coverage')
     print(f'{sum(labels)} labeled graphs, {sum(sizes)} orbits')
     print('p endpoints, sd cap, cost cap, cuts, squares, margin times 10^9 rounded down')
-    for rec in records():
+    for rec in records()+switch_records():
+        if rec['kind'] == 'flip' and rec['range'][0] == 0:
+            print('With simultaneous switches:')
         if rec['kind'] == 'tail':
             print('With T(3/5) <= 1/1000 and the three class extensions:')
         if rec['kind'] == 'joint':
@@ -274,8 +317,8 @@ def star_statistics(colors, x, adj):
     return Q(tail, 5*n*n), joint/n, Q(mass, n)
 
 
-def choose_row(colors, x, adj):
-    """Choose a certified row for a proper balanced three-coloring, exact weights."""
+def degrees(colors, x, adj):
+    """Validate the hypotheses and return raw degrees and normalized density."""
     n = sum(x)
     require(len(colors) == len(x) == len(adj) and min(x) > 0 and
             all(3*sum(w for c, w in zip(colors, x) if c == i) == n for i in CLASSES),
@@ -284,6 +327,13 @@ def choose_row(colors, x, adj):
                 for i, nb in enumerate(adj) for j in nb), 'triangle-free proper coloring')
     d = [sum(x[j] for j in nb) for nb in adj]
     mean = Q(sum(w*v for w, v in zip(x, d)), n*n)
+    return d, mean
+
+
+def choose_row(colors, x, adj):
+    """Choose a row for the restricted family without simultaneous switches."""
+    n = sum(x)
+    d, mean = degrees(colors, x, adj)
     variance = sum(w*(Q(v, n)-mean)**2 for w, v in zip(x, d))/n
     for i, (lo, hi, sd, _) in enumerate(ROWS[1:TAIL], 1):
         if lo <= 1500*mean <= hi and (not sd or variance <= Q(sd, 10000)**2):
@@ -297,7 +347,7 @@ def choose_row(colors, x, adj):
     return 0
 
 
-def balanced_cut(colors, x, adj):
+def restricted_cut(colors, x, adj):
     """Find a cut of certified cost by enumerating roots, in certificate order."""
     record = records()[choose_row(colors, x, adj)]
     allowed = record['range'][-1]*sum(x)**2
@@ -306,6 +356,11 @@ def balanced_cut(colors, x, adj):
         for cost, red in islice(candidates(colors, x, adj), 3):
             if 100000*cost < allowed:
                 return cost, red
+    return rooted_cut(colors, x, adj, record)
+
+
+def rooted_cut(colors, x, adj, record):
+    allowed = record['range'][-1]*sum(x)**2
     edges = [(i, j, x[i]*x[j]) for i, nb in enumerate(adj) for j in nb if i < j]
     rules = defaultdict(list)
     for word, pat, red, weight in record['cuts']:
@@ -331,6 +386,46 @@ def balanced_cut(colors, x, adj):
     raise ArithmeticError('no certified cut found')
 
 
+def cut_cost(x, adj, red):
+    return sum(x[i]*x[j] for i, nb in enumerate(adj) for j in nb
+               if i < j and (i in red) == (j in red))
+
+
+def switches(colors, x, adj):
+    """Round the two classes in order by conditional expectation.
+
+    The first two candidates for a pair move only one class. The third
+    starts from the fractional switches and rounds both classes.
+    """
+    size = Q(sum(x), 3)
+    groups = [{v for v, c in enumerate(colors) if c == i} for i in CLASSES]
+    for i, j in PAIRS:
+        left, right = groups[i], groups[j]
+        red = left | right
+        gain = {v: sum(x[w] if w in red else -x[w] for w in adj[v]) for v in red}
+        for side in (left, right):
+            yield red - {v for v in side if gain[v] > 0}
+        # Fix the left switches while the right probabilities are still fractional.
+        first = {v for v in left if gain[v]*size >
+                 2*sum(x[w]*max(gain[w], 0) for w in adj[v] & right)}
+        second = {w for w in right if gain[w] > 2*sum(x[v] for v in adj[w] & first)}
+        yield red - first - second
+
+
+def balanced_cut(colors, x, adj):
+    """Find a cut of cost strictly below 0.03999 times total weight squared."""
+    _, density = degrees(colors, x, adj)
+    for red in switches(colors, x, adj):
+        cost = cut_cost(x, adj, red)
+        if 100000*cost < 3999*sum(x)**2:
+            return cost, red
+    for rec in switch_records():
+        lo, hi, _, _ = rec['range']
+        if lo <= 1500*density <= hi:
+            return rooted_cut(colors, x, adj, rec)
+    raise ArithmeticError('missing switching interval')
+
+
 def tail_example():
     from check_three_colors import candidates
     colors = [i//5 for i in range(15)]
@@ -342,7 +437,7 @@ def tail_example():
     base = costs[:3]
     require(min(costs[3:]) == 500, 'one-root comparison')
     require(base == [1000, 900, 900], 'class costs')
-    cost, red = balanced_cut(colors, x, adj)
+    cost, red = restricted_cut(colors, x, adj)
     actual = sum(x[i]*x[j] for i in range(15) for j in adj[i]
                  if i < j and (i in red) == (j in red))
     require(cost == actual == 800, 'imbalance cut')
@@ -395,7 +490,7 @@ def joint_example():
     require(choose_row(colors, x, adj) == JOINT, 'joint row')
     costs = [cost for cost, _ in candidates(colors, x, adj)]
     require(costs[:3] == [156, 181, 156] and min(costs[3:]) == 14, 'joint comparison')
-    cost, red = balanced_cut(colors, x, adj)
+    cost, red = restricted_cut(colors, x, adj)
     actual = sum(x[i]*x[j] for i, nb in enumerate(adj) for j in nb
                  if i < j and (i in red) == (j in red))
     require(cost == actual == 52, 'joint cut')
@@ -408,7 +503,7 @@ def example():
     x = [1]*n
     adj = [{(i+j) % n for j in range(19, 36)} for i in range(n)]
     for label, expected in (('regular', 108), ('irregular', 107)):
-        cost, red = balanced_cut(colors, x, adj)
+        cost, red = restricted_cut(colors, x, adj)
         actual = sum(1 for i, nb in enumerate(adj) for j in nb
                      if i < j and (i in red) == (j in red))
         require(actual == cost == expected and 25*cost < n*n, 'example cost')
@@ -419,6 +514,128 @@ def example():
             adj[19].remove(0)
 
 
+from check_balanced import *
+def check_switches(colors, x, adj):
+    """Recompute all nine costs and the expectation by counting edges."""
+    n = sum(x)
+    groups = [{v for v, c in enumerate(colors) if c == i} for i in CLASSES]
+    choices = switches(colors, x, adj)
+    squared = 0
+    for i, j in PAIRS:
+        red = groups[i] | groups[j]
+        base = cut_cost(x, adj, red)
+        prob = {}
+        for v in SLOTS:
+            if v in red:
+                diff = sum(x[w] if w in red else -x[w] for w in adj[v])
+                prob[v] = Q(3*max(0, diff), n)
+            else:
+                prob[v] = 0
+        blue = {v: prob[v] if v in red else 1 for v in SLOTS}
+        expected = sum(x[v]*x[w]*(blue[v]*blue[w]+(1-blue[v])*(1-blue[w]))
+                       for v in SLOTS for w in adj[v] if v < w)
+        gains = []
+        for side in (groups[i], groups[j]):
+            gains.append(base-cut_cost(x, adj, next(choices)))
+            require(gains[-1] == Q(n, 3)*sum(x[v]*prob[v] for v in side),
+                    'one-sided gain')
+        cost = cut_cost(x, adj, next(choices))
+        linear = Q(n, 3)*sum(x[v]*prob[v]**2 for v in red)
+        squared += linear
+        require(cost <= expected <= base-linear+Q(18, n*n)*gains[0]*gains[1],
+                'conditional expectation and collision bound')
+    direct = sum(x[v]*abs(sum(x[w] if colors[w] == (colors[v]+1) % 3 else -x[w]
+                              for w in adj[v]))**2 for v in SLOTS)
+    require(squared == Q(3*direct, n), 'signed star normalization')
+
+
+def switch_examples():
+    colors = [i//5 for i in range(15)]
+    adj = [{j for j in range(15) if colors[i] != colors[j] and (i-j) % 5 in (1, 4)}
+           for i in range(15)]
+    x = [3, 1, 10, 10, 1, 2, 11, 1, 1, 10, 3, 1, 10, 10, 1]
+    require(choose_row(colors, x, adj) == 0, 'outside the restricted criteria')
+    costs = [cut_cost(x, adj, red) for red in switches(colors, x, adj)]
+    require(costs == [232, 299, 232, 232, 232, 212, 299, 232, 232], 'switch example')
+    cost, red = balanced_cut(colors, x, adj)
+    require(cost == cut_cost(x, adj, red) == 212, 'switch witness')
+    print('75-vertex blow-up, switch costs', costs)
+    x = [1]*15
+    require(all(cut_cost(x, adj, red) == 10 for red in switches(colors, x, adj)),
+            'switches alone miss the target')
+    cost, red = balanced_cut(colors, x, adj)
+    require(cost == cut_cost(x, adj, red) == 6, 'root witness')
+    print('15 vertices, switches cost 10, root cost', cost)
+
+
+def check_expansion():
+    """Compare orbit averages with direct draws, including repeated vertices."""
+    colors = (0, 0, 1, 1, 2, 2)
+    x = (1, 4, 2, 3, 3, 2)
+    edges = ((0, 2), (2, 1), (1, 4), (4, 3), (3, 5), (5, 0), (0, 4))
+    adj = [set() for _ in SLOTS]
+    for i, j in edges:
+        adj[i].add(j)
+        adj[j].add(i)
+    _, density = degrees(colors, x, adj)
+    size = sum(x)//3
+
+    def draws(word):
+        for names in permutations(CLASSES):
+            groups = [tuple(v for v in SLOTS if colors[v] == c) for c in names]
+            for draw in product(*(groups[c] for c in word)):
+                yield names, draw, prod(x[v] for v in draw)
+
+    # Build the exact probability of each labeled outcome from the graph.
+    probabilities = {}
+    for shape in SHAPES:
+        counts = Counter()
+        for _, draw, weight in draws(shape):
+            rows = tuple(sum(1 << j for j, w in enumerate(draw) if w in adj[v])
+                         for v in draw)
+            counts[rows] += weight
+        for i, block in enumerate(orbits(shape)):
+            values = {counts[rows] for rows in block}
+            require(len(values) == 1, 'nonuniform orbit')
+            probabilities[shape, i] = Q(values.pop(), 6*size**6)
+
+    def expectation(score):
+        return sum(v*probabilities[key] for key, v in score.items())/UNIT
+
+    p = 3*density/2
+    pairs = [Q(sum(x[v]*x[w] for v, w in edges if {colors[v], colors[w]} == {i, j}),
+               size**2) for i, j in PAIRS]
+    require(len(set(pairs)) == 3 and sum(pairs)/3 == p, 'distinct pair densities')
+    z = Q(sum(x[v]*sum(x[w] if colors[w] == (colors[v]+1) % 3 else -x[w]
+                       for w in adj[v])**2 for v in SLOTS), sum(x)*size**2)
+    score = Counter()
+    add_switch(score, 3999, 1)
+    gaps = [v-Q(9*3999, 100000) for v in pairs]
+    require(expectation(score) == sum(h+2*h*h for h in gaps)/3-z, 'pair moment')
+    for rec in switch_records():
+        lo, hi, _, bound = rec['range']
+        score = Counter()
+        add_moments(score, lo, hi, 0, 1, 0)
+        require(expectation(score) == (p-Q(lo, 1000))*(Q(hi, 1000)-p), 'interval moment')
+        for word, pat, red, _ in rec['cuts']:
+            score = Counter()
+            add_cut(score, bound, word, pat, set(red), 1)
+            total = 0
+            for names, roots, weight in draws(word):
+                code = sum(1 << i for i, (v, w) in enumerate(combinations(roots, 2))
+                           if w in adj[v])
+                if code != pat:
+                    continue
+                labels = [(names.index(colors[v]) << len(roots)) +
+                          sum(1 << j for j, w in enumerate(roots) if w in adj[v])
+                          for v in SLOTS]
+                chosen = {v for v in SLOTS if labels[v] in red}
+                total += weight*(100000*cut_cost(x, adj, chosen)-bound*sum(x)**2)
+            require(expectation(score) == Q(total, 600000*size**len(word)*sum(x)**2),
+                    'direct rooted cut')
+    print('Direct check of the pair and interval moments and all switching-block cut rules')
+
+
 def small_tests():
     # Test the cut search independently of the orbit inequalities.
     colors = (0, 0, 1, 1, 2, 2)
@@ -427,11 +644,15 @@ def small_tests():
         for rows in block:
             adj = [{j for j in SLOTS if row >> j & 1} for row in rows]
             for x in ((1,)*6, (1, 4, 2, 3, 3, 2)):
-                cost, red = balanced_cut(colors, x, adj)
+                check_switches(colors, x, adj)
+                cost, red = restricted_cut(colors, x, adj)
                 actual = sum(x[i]*x[j] for i in SLOTS for j in adj[i]
                              if i < j and (i in red) == (j in red))
                 cap = ROWS[choose_row(colors, x, adj)][-1]
                 require(actual == cost and cost*100000 < cap*sum(x)**2, 'cut search')
+                cost, red = balanced_cut(colors, x, adj)
+                require(cut_cost(x, adj, red) == cost and 100000*cost < 3999*sum(x)**2,
+                        'unconditional cut search')
                 count += 1
     require(count == 3398, 'weighted test count')
     print(count, 'weighted cut searches')
@@ -439,8 +660,10 @@ def small_tests():
 
 if __name__ == '__main__':
     certificate()
+    check_expansion()
     small_tests()
     check_stars()
+    switch_examples()
     tail_example()
     joint_example()
     example()

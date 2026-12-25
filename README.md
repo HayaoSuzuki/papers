@@ -173,29 +173,26 @@ Run `python3 -B check_four_colors.py` for the 360 Bernstein coefficients,
 the weighted five-vertex tests and an example with 680 vertices.
 The function `four_cut(colors, x, adj)` returns a cost and a red set.
 
-[Theorem 29](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=53) gives
-`X_e < 0.04054 n²` for triangle-free graphs with three equal independent
-classes, regardless of how the neighbors split between classes. If the degree
-standard deviation is at most `0.0032 n` or `2|E|/n² ≤ 0.266`, then
-`X_e < 0.03999 n²`. This includes every regular graph with such a partition.
-The same stronger bound holds when each vertex sends at least 20% of its
-neighbors to each other class, or more generally when `T(3/5) ≤ 1/1000`.
+[Theorem 31](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=58) proves
+**`X_e < 0.03999 n²` for every triangle-free graph admitting a proper
+three-coloring into three equal classes**. No degree or neighborhood
+conditions are required. The weighted version needs equal class masses.
+For unequal class masses `z₁ ≥ z₂ ≥ z₃ > 0`, rescaling gives
+`B_x < 0.35991 z₁ z₂`.
 
-[Theorem 30](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=57) gives
-`X_e < 0.03999 n²` also when every vertex sees at most two thirds of each
-other class. In a counterexample with three equal independent classes,
-more than `209 n / 45000` vertices must each see over two thirds of some
-class and have over three quarters of their neighbors in that same class.
-
-Run `python3 -B check_balanced.py` to verify the thirteen blocks of
-[balanced_cuts.txt](NearlyBipartiteGraphs/balanced_cuts.txt) by exact
-arithmetic on 307 orbits. The function `balanced_cut(colors, x, adj)`
-returns the cost and red set of a certified cut for a proper three-coloring
-with equal class weights. It enumerates at most four ordered roots.
+The function `balanced_cut(colors, x, adj)` in
+[check_balanced.py](NearlyBipartiteGraphs/check_balanced.py) tries nine
+cuts and then enumerates at most four ordered roots. It returns the
+cost and red set. Theorems 29 and 30 describe a restricted family,
+available as `restricted_cut`. Run `python3 -B check_balanced.py` to verify
+the five blocks of [switch_cuts.txt](NearlyBipartiteGraphs/switch_cuts.txt)
+and the thirteen blocks of [balanced_cuts.txt](NearlyBipartiteGraphs/balanced_cuts.txt)
+using exact arithmetic on 307 orbits.
+[SwitchCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/SwitchCuts.lean)
+checks the two rounding steps and the pair and average inequalities.
 [BalancedCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/BalancedCuts.lean)
-checks the signed star inequalities, the bound on the mass of vertices
-meeting all four conditions, averaging and cut extraction given the
-certificate bounds.
+checks the signed star inequalities, averaging and cut extraction given
+the certificate bound.
 
 To check the proofs with Git and elan installed, run these commands from the same directory.
 

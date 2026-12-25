@@ -36,10 +36,10 @@ all $g$, settling the case of no odd $K_5$ signed minor. For maximum
 fractional odd-cycle packing value $pn^2/g^2$ with unit capacities,
 we prove the bound for $p\le1/6$ and, if $g\ge7$, for $p\ge1-1/(14g)$.
 For triangle-free graphs the bound holds if removing $0.08n$ vertices
-suffices to obtain a graph mapping to $C_5$. Three equal independent
-classes give $0.04054n^2$, improving to $0.03999n^2$ for degree
-standard deviation at most $0.0032n$ or when each vertex has at least
-$20\%$ of its neighbors in each other class. Four equal independent classes
+suffices to obtain a graph mapping to $C_5$. For every triangle-free graph with
+three equal independent classes we prove the strict bound
+$0.03999n^2$ by switching two classes and using a finite certificate
+for rooted cuts. Four equal independent classes
 give $0.03987n^2$ when every vertex sees the same fraction of each
 other class.
 \end{abstract}
@@ -3866,10 +3866,19 @@ a partition into three independent classes of mass $1/3$ each. Put
 Thus $p$ is the probability of adjacency for draws from a uniformly
 chosen pair of distinct classes, and $0\le p\le3/4$ by weighted Mantel.
 
+Our goal in this section is the strict bound $B_x(G)<0.03999$
+without further assumptions, proved in Theorem~\ref{thm:switch}.
+First let $B_{\rm r}$ be the least cost among the three class extensions
+of Section~\ref{sec:threecuts} and all the rooted rules listed in
+\texttt{balanced\_cuts.txt}, evaluated on their specified events.
+Theorems~\ref{thm:balanced} and~\ref{thm:joint} describe this
+restricted family. Section~\ref{sec:switch} uses the same method
+of verification with a different family of cuts.
+
 \begin{theorem}\label{thm:balanced}
-We have $B_x(G)<0.04054$. If $D\le0.266$ or
-$\sigma\le0.0032$, then $B_x(G)<0.03999$.
-More generally, each row below gives $B_x(G)<b$ on the indicated
+We have $B_{\rm r}<0.04054$. If $D\le0.266$ or
+$\sigma\le0.0032$, then $B_{\rm r}<0.03999$.
+More generally, each row below gives $B_{\rm r}<b$ on the indicated
 closed interval, subject to the upper bound $s$ on $\sigma$ when
 one is specified. A cut attaining the strict bound can be found
 using at most four ordered roots.
@@ -3891,7 +3900,7 @@ using at most four ordered roots.
 \]
 Here $U$ is the upper bound in \eqref{eq:orbitupper} below.
 Independently of the degree conditions, $T_{3/5}\le1/1000$ in the
-notation of Section~\ref{sec:three} also gives $B_x(G)<0.03999$.
+notation of Section~\ref{sec:three} also gives $B_{\rm r}<0.03999$.
 This holds in particular when each vertex has at least $20\%$ of
 its neighbor mass in each of the other classes.
 \end{theorem}
@@ -3899,10 +3908,9 @@ its neighbor mass in each of the other classes.
 For equal vertex weights the degree standard deviation in edge
 counts is $n\sigma$. In particular every regular triangle-free graph
 with a proper three-coloring into equal classes satisfies
-$X_e(G)<0.03999n^2$. In a counterexample with such a partition
-we would need both $0.266<D\le0.3197$ and a degree standard deviation
-exceeding the corresponding threshold in the table. The upper endpoint
-uses the density theorem as in Section~\ref{sec:circulants}.
+$X_e(G)<0.03999n^2$. If $B_{\rm r}\ge1/25$, then $D>0.266$ and
+the degree standard deviation exceeds the corresponding threshold in
+the table.
 
 \subsection{Cut rules and conditional squares}
 
@@ -4063,11 +4071,11 @@ for verification. Since $U<0$ in every row, the assumed lower bound
 on all the cuts is impossible.
 \end{proof}
 
-In fact, a counterexample would require $T_{3/5}>0.001036$.
+In fact, $B_{\rm r}\ge1/25$ would require $T_{3/5}>0.001036$.
 Indeed, the separate block forces $L>3(p-9b)/5+3/2000$ at
 $b=0.03999$ whenever all its rooted cuts cost at least $b$.
 Combining this with $L\le3(3\Delta/5+T_{3/5})/2$ and
-$\Delta<D-6/25$ gives $T_{3/5}>1/1000+(18/5)(1/25-b)$.
+$\Delta\le D-6/25$ gives $T_{3/5}>1/1000+(18/5)(1/25-b)$.
 
 \subsection{Examples separating the hypotheses}
 
@@ -4134,7 +4142,7 @@ total weight of vertices satisfying all four conditions
  m_v>3\ell_v,\qquad m_v-\ell_v>1/6 .
 \]
 Then $J\le 9M/20$. If $J\le 1/500$, in particular if $M\le 1/225$,
-we have $B_x(G)<0.03999$. If $B_x(G)\ge 1/25$, then
+we have $B_{\rm r}<0.03999$. If $B_{\rm r}\ge 1/25$, then
 \[
  J>209/100000,\qquad M>209/45000 .
 \]
@@ -4173,7 +4181,7 @@ rules and $162$ squares. It gives $\lfloor-10^9U\rfloor=499$ in
 \eqref{eq:orbitupper}. Thus either a class extension or a rooted cut
 costs less than $b$.
 
-Finally, if $B_x(G)\ge1/25$, the rooted cuts alone force
+Finally, if $B_{\rm r}\ge1/25$, the rooted cuts alone force
 $S>p-9b+1/500$, while the class extensions give
 $\sum_v x_vw_v\le p-9/25$. Subtracting yields
 $J>1/500+9(1/25-b)=209/100000$, proving both lower bounds.
@@ -4195,6 +4203,146 @@ Now $D=22/75$, $\sigma^2=1471/540000$ and $T_{3/5}=1/750$, but $M=0$.
 The class extensions cost $156,181,156$, all above $60^2/25$.
 The new block finds a cut of cost $52$. A one-root recoloring from
 Section~\ref{sec:threecuts} has cost $14$ on this example.
+
+\subsection{Switching two classes at once}\label{sec:switch}
+
+The class extensions control the mean absolute difference of the two
+neighbor masses. We now use the same extensions to control the cost of
+moving both ends of an edge. This gives a bound on the mean \emph{squared}
+difference. It can be tested directly on three draws.
+
+\begin{theorem}\label{thm:switch}
+Let $G$ be triangle-free with positive vertex weights of sum one.
+If $G$ has a partition into three independent sets of mass $1/3$
+each, then
+\[
+                         B_x(G)<0.03999 .
+\]
+A cut attaining this bound can be found among nine cuts without
+roots and the rules with at most four roots specified below.
+In particular, $X_e(G)<0.03999n^2$ for every triangle-free graph
+with a proper three-coloring into equal classes.
+\end{theorem}
+
+\begin{proof}
+Write $\mu_v=3x_v$, so that each class is a probability space.
+For $v\in V_i$ put $a_j(v)=\sum_{w\sim v,\ w\in V_j}\mu_w$ and
+$p_{ij}=\EE_{v\in V_i}a_j(v)$, where the expectation uses $\mu$.
+Thus $p_{ij}=p_{ji}$ and $p=(p_{01}+p_{12}+p_{20})/3$.
+Measure cut costs in units of $1/9$, and put $b=0.03999$, $t=9b$.
+Assume all the proposed cuts have cost at least $t$ in these units.
+
+\paragraph{The three cuts for a pair.}
+Start with $V_i,V_j$ red and the remaining class $V_k$ blue.
+The initial cost is $p_{ij}$. For $v\in V_i$ let
+$d(v)=a_j(v)-a_k(v)$ and $r(v)=d(v)_+$. For $w\in V_j$ let
+$e(w)=a_i(w)-a_k(w)$ and $s(w)=e(w)_+$. Moving all vertices
+with $d(v)>0$ to blue, leaving $V_j$ red, saves $\EE_i r$.
+Moving only the vertices with $e(w)>0$ saves $\EE_j s$.
+The lower bounds on the costs of these two cuts imply
+\[
+ 0\le\EE_i r\le h_{ij},\qquad 0\le\EE_j s\le h_{ij},\qquad h_{ij}=p_{ij}-t .
+\]
+Here and below $\EE_i$ means expectation in $V_i$.
+
+To obtain the third cut, first consider switching each vertex of
+$V_i$ or $V_j$ independently to blue with its own probability $r(v)$
+or $s(w)$. An edge between two switched vertices remains monochromatic,
+although each switch alone would have saved its weight.
+The expected saving is therefore
+\[
+ \EE_i r^2+\EE_j s^2
+ -2\sum_{v\in V_i,\ w\in V_j}\mu_v\mu_w A_{vw}r(v)s(w).
+\]
+Indeed $d(v)r(v)=r(v)^2$, and likewise for $e(w)s(w)$.
+The sum after the factor $2$ is at most
+$(\EE_i r)(\EE_j s)\le h_{ij}^2$ by dropping $A_{vw}$.
+
+For a deterministic cut, hold the probabilities on $V_j$ fixed.
+Switch precisely the vertices $v\in V_i$ with
+\[
+             d(v)>2\sum_{w\in V_j}\mu_w A_{vw}s(w).
+\]
+Let $F$ be the set just switched. In $V_j$, switch $w$ precisely when
+$e(w)>2\sum_{v\in F}\mu_v A_{vw}$.
+At each step the expected saving is affine in each probability with
+no products within the class being fixed. The displayed tests choose
+the better endpoint of $[0,1]$ for every coordinate. Hence the actual
+saving is at least the expected saving above. By the assumed lower
+bound on the cost of this third cut,
+\[
+                 \EE_i r^2+\EE_j s^2\le h_{ij}+2h_{ij}^2 .
+\]
+
+\paragraph{Averaging the three pairs.}
+Each class contributes the positive and negative parts of the same
+difference, squared. Their sum is the square of the difference. Put
+\[
+ Z=\sum_{i=0}^2\sum_{v\in V_i}x_v(a_j(v)-a_k(v))^2,\qquad
+ Q=\tfrac13(p_{01}^2+p_{12}^2+p_{20}^2),
+\]
+where $j,k$ are the two indices other than $i$. Averaging the last
+inequality over the three unordered pairs gives
+\begin{equation}\label{eq:switch}
+             0\le (1-4t)p+2Q+2t^2-t-Z .
+\end{equation}
+The factor $1/3$ on the left of the averaged pair inequalities
+cancels the factor $3$ in $\mu_v$.
+
+\paragraph{The five certificates.}
+Use the orbit calculation of Section~\ref{sec:balanced} with two
+nonnegative scalar terms, $(p-l)(h-p)$ and the right side of
+\eqref{eq:switch}. The interval term uses $p^2$ as before.
+For $Q$, choose the class pair \emph{once} and test two independent
+edges in that same pair. Use the word $010101$ and query positions
+$(0,1)$ and $(2,3)$, with the final two draws unused.
+For $Z$, sum over $j,k\in\{1,2\}$ the probabilities of edges
+$(0,1),(0,2)$ on $0jk000$, with sign $+1$ for $j=k$ and $-1$
+otherwise. This expands the square with no averaging factor on the
+four terms.
+
+Each block in \texttt{switch\_cuts.txt} starts with \texttt{flip}.
+The header gives $(1000l,1000h,10^5 b)$ and the multipliers of the
+two scalar terms in the order above. All other rows
+and scales follow the conventions of Theorem~\ref{thm:balanced}.
+The exact calculation in \texttt{check\_balanced.py} yields
+\[
+\begin{array}{c|rr|r}
+ 1000p&\text{cuts}&\text{squares}&\lfloor-10^9 U\rfloor\\\hline
+ {[0,430]}&26&163&1567\\
+ {[430,440]}&26&163&1164\\
+ {[440,450]}&27&162&1166\\
+ {[450,500]}&26&161&3603\\
+ {[500,750]}&27&147&39970
+\end{array}
+\]
+In each interval the rooted cuts, in the original cost units,
+contribute \eqref{eq:flagcost} with threshold $b$. Their contributions
+are nonnegative by assumption, and so is the full sum. This contradicts
+$U<0$ in \eqref{eq:orbitupper}. The intervals cover $0\le p\le3/4$.
+\end{proof}
+
+\paragraph{Two examples.}
+Use the graph of Section~\ref{sec:threecuts} with multiplicities
+\[
+ (3,1,10,10,1),\qquad (2,11,1,1,10),\qquad (3,1,10,10,1).
+\]
+The best one-sided cut costs $232$, above $75^2/25=225$.
+Switching in the first and third classes gives cost $212$.
+For unit multiplicities all nine cuts cost $10$, above $15^2/25=9$.
+The first block of rooted rules gives a cut of cost $6$.
+
+\paragraph{Unequal classes.}
+Relabel the classes with masses $z_1\ge z_2\ge z_3>0$. Give a vertex
+in $V_i$ the new weight $x_v/(3z_i)$. Returning to the original
+weights multiplies the cost of any edge between $V_i,V_j$ by
+$9z_i z_j\le9z_1z_2$. Thus
+\[
+ B_x(G)<0.35991 z_1z_2 .
+\]
+Consequently any counterexample with a proper three-coloring must
+have $z_1z_2>4000/(9\cdot3999)$ for every such coloring with
+nonempty classes.
 
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
@@ -4752,11 +4900,16 @@ $K_{2,1,1,1}$ with class weights $(1+2,3,3,3)$ and expands the
 triples directly on the $176$ cases with $p\ge3/10$. It also checks
 the Vega construction and its perturbation.
 
-For Theorems~\ref{thm:balanced} and~\ref{thm:joint}, run \texttt{python3 -B check\_balanced.py}
-beside \texttt{balanced\_cuts.txt}. This checks all thirteen blocks on
+For Theorems~\ref{thm:balanced}--\ref{thm:switch},
+run \texttt{python3 -B check\_balanced.py}.
+The two input files are \texttt{balanced\_cuts.txt} and
+\texttt{switch\_cuts.txt}.
+This checks all eighteen blocks on
 $3906$ labeled outcomes, tests the cut search on $1699$ subgraphs
 of $K_{2,2,2}$ with two weight vectors each, and checks the
-$150$- and $60$-vertex blow-ups and both $54$-vertex examples.
+$150$-, $75$- and $60$-vertex blow-ups and both $54$-vertex examples.
+The tests also compare the nine cuts with the independent switching
+expectations on the weighted six-vertex graphs.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -4827,6 +4980,10 @@ and cut extraction given the sign of the combined estimate.
 It also checks the four simultaneous inequalities, the bound on $J$
 in terms of $M$ and the final subtraction in Theorem~\ref{thm:joint}
 given the two estimates from cuts.
+\texttt{SwitchCuts} verifies the rounding of the bilinear gain, the
+bound on the correction term, the pair inequality given the three
+gain bounds and the averaging in \eqref{eq:switch}. The interpretation
+of these quantities as graph cuts is proved in the text.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 
