@@ -103,15 +103,20 @@ def add_moments(score, lo, hi, sd, interval, variance):
                    ((0, 1), 1), ((0, 2), 1))
 
 
-def add_tail(score, bound, weight):
-    """Add 3(p-9b)/5 + 3/2000 minus the signed star probabilities."""
+def add_stars(score, bound, weight, kind):
+    """Expand the chosen polynomial times the squared signed leaf mean."""
     require(weight >= 0, 'negative imbalance multiplier')
-    constant = 3*(UNIT//2000) - 27*bound*(UNIT//500_000)
+    if kind == 'tail':
+        linear, offset, coefficients = 3*(UNIT//5), 3*(UNIT//2000), (8, -24, 32, -16)
+    else:
+        require(kind == 'joint', 'unknown star condition')
+        linear, offset, coefficients = UNIT, UNIT//500, (-7, 46, -49)
+    constant = offset - 9*bound*(linear//100_000)
     contribute(score, weight*constant, (0,)*6, ((), 0))
-    contribute(score, weight*3*(UNIT//5), (0, 1, 0, 0, 0, 0), ((0, 1), 1))
+    contribute(score, weight*linear, (0, 1, 0, 0, 0, 0), ((0, 1), 1))
     # The first two leaves use opposite signs for the two possible classes.
     # The other leaves count ordinary successes, independently of their class.
-    for n, factor in enumerate((8, -24, 32, -16), 2):
+    for n, factor in enumerate(coefficients, 2):
         for leaves in product((1, 2), repeat=n):
             sign = 1 if leaves[0] == leaves[1] else -1
             word = (0,)+leaves+(0,)*(5-n)
@@ -160,9 +165,8 @@ def verify(record):
     lo, hi, sd, bound = record['range']
     score = Counter()
     add_moments(score, lo, hi, sd, record['interval'], record['variance'])
-    if 'tail' in record:
-        require(tuple(record['range']) == TAIL, 'unexpected imbalance condition')
-        add_tail(score, bound, record['tail'])
+    if 'stars' in record:
+        add_stars(score, bound, record['stars'], record['kind'])
     for word, pat, weight in record['zero']:
         require(len(word) == 7, 'marginal word')
         for c, sign in zip(word[5:], (-1, 1)):
@@ -185,12 +189,13 @@ SHAPES = [w for w in combinations_with_replacement(CLASSES, 6)
 # Endpoints in thousandths (p is 3/2 times the ordered edge density).
 # The third entry is the degree standard deviation cap times 10000.
 # Zero means no degree restriction. The fourth entry is cost times 100000.
-# The final row also assumes the imbalance condition T_{3/5} <= 1/1000.
-TAIL = (0, 750, 0, 3999)
+# The two final blocks have separate hypotheses on signed stars.
+STAR_RANGE = (0, 750, 0, 3999)
 ROWS = [(0, 750, 0, 4054), (0, 399, 0, 3999), (399, 408, 60, 3999),
         (408, 414, 40, 3999), (414, 418, 34, 3999), (418, 422, 32, 3999),
         (422, 426, 35, 3999), (426, 435, 41, 3999), (435, 450, 66, 3999),
-        (450, 480, 120, 3999), (480, 750, 160, 3999), TAIL]
+        (450, 480, 120, 3999), (480, 750, 160, 3999), STAR_RANGE, STAR_RANGE]
+TAIL, JOINT = len(ROWS)-2, len(ROWS)-1
 
 
 def integers(value):
@@ -206,12 +211,12 @@ def records():
             require(integers(args), 'non-integral certificate entry')
             if tag == 'bound':
                 limits, a, b = args
-                result.append(dict(range=limits, interval=a, variance=b,
+                result.append(dict(kind=tag, range=limits, interval=a, variance=b,
                                    cuts=[], squares=[], zero=[]))
                 basis = None
-            elif tag == 'tail':
+            elif tag in ('tail', 'joint'):
                 limits, weight = args
-                result.append(dict(range=limits, interval=0, variance=0, tail=weight,
+                result.append(dict(kind=tag, range=limits, interval=0, variance=0, stars=weight,
                                    cuts=[], squares=[], zero=[]))
                 basis = None
             elif tag == 'zero':
@@ -228,7 +233,7 @@ def records():
             else:
                 raise ValueError(tag)
     require([tuple(r['range']) for r in result] == ROWS, 'certificate rows')
-    require('tail' in result[-1], 'missing imbalance condition')
+    require([r['kind'] for r in result] == ['bound']*TAIL + ['tail', 'joint'], 'block order')
     return result
 
 
@@ -237,16 +242,36 @@ def certificate():
     sizes = [len(orbits(shape)) for shape in SHAPES]
     require(labels == [1, 32, 256, 337, 512, 1069, 1699], 'labeled graph counts')
     require(sizes == [1, 6, 22, 31, 26, 154, 67], 'orbit counts')
-    require(ROWS[1][0] == 0 and ROWS[-2][1] == 750 and
-            all(i[1] == j[0] for i, j in zip(ROWS[1:], ROWS[2:-1])) and
-            all(s == 0 or s >= 32 for l, h, s, b in ROWS[1:]), 'coverage')
+    intervals = ROWS[1:TAIL]
+    require(intervals[0][0] == 0 and intervals[-1][1] == 750 and
+            all(i[1] == j[0] for i, j in zip(intervals, intervals[1:])) and
+            all(s == 0 or s >= 32 for l, h, s, b in intervals), 'coverage')
     print(f'{sum(labels)} labeled graphs, {sum(sizes)} orbits')
     print('p endpoints, sd cap, cost cap, cuts, squares, margin times 10^9 rounded down')
     for rec in records():
-        if 'tail' in rec:
+        if rec['kind'] == 'tail':
             print('With T(3/5) <= 1/1000 and the three class extensions:')
+        if rec['kind'] == 'joint':
+            print('With J <= 1/500 and the three class extensions:')
         margin = verify(rec)
         print(*rec['range'], len(rec['cuts']), len(rec['squares']), int(margin*10**9))
+
+
+def star_statistics(colors, x, adj):
+    """Return T(3/5), J and the mass meeting all four local inequalities."""
+    n = sum(x)
+    tail = joint = mass = 0
+    for i, nb in enumerate(adj):
+        one = sum(x[j] for j in nb if colors[j] == (colors[i]+1) % 3)
+        other = sum(x[j] for j in nb if colors[j] == (colors[i]+2) % 3)
+        large, small = max(one, other), min(one, other)
+        u = Q(3*(large+small), 2*n)
+        w = Q(3*(large-small), 2*n)
+        tail += x[i]*max(0, 5*(large-small)-3*(large+small))
+        joint += x[i]*((-7+46*u-49*u*u)*w*w-w)
+        if 9*large > 2*n and 100*small < 9*n and large > 3*small and 6*(large-small) > n:
+            mass += x[i]
+    return Q(tail, 5*n*n), joint/n, Q(mass, n)
 
 
 def choose_row(colors, x, adj):
@@ -260,16 +285,15 @@ def choose_row(colors, x, adj):
     d = [sum(x[j] for j in nb) for nb in adj]
     mean = Q(sum(w*v for w, v in zip(x, d)), n*n)
     variance = sum(w*(Q(v, n)-mean)**2 for w, v in zip(x, d))/n
-    for i, (lo, hi, sd, _) in enumerate(ROWS[1:-1], 1):
+    for i, (lo, hi, sd, _) in enumerate(ROWS[1:TAIL], 1):
         if lo <= 1500*mean <= hi and (not sd or variance <= Q(sd, 10000)**2):
             return i
-    excess = 0
-    for v, nb in enumerate(adj):
-        j = (colors[v]+1) % 3
-        diff = abs(sum(x[u] if colors[u] == j else -x[u] for u in nb))
-        excess += x[v]*max(0, 5*diff-3*d[v])
-    if 200*excess <= n*n:
-        return len(ROWS)-1
+    tail, joint, mass = star_statistics(colors, x, adj)
+    require(joint <= Q(9, 20)*mass, 'joint mass estimate')
+    if tail <= Q(1, 1000):
+        return TAIL
+    if joint <= Q(1, 500):
+        return JOINT
     return 0
 
 
@@ -277,7 +301,7 @@ def balanced_cut(colors, x, adj):
     """Find a cut of certified cost by enumerating roots, in certificate order."""
     record = records()[choose_row(colors, x, adj)]
     allowed = record['range'][-1]*sum(x)**2
-    if 'tail' in record:
+    if 'stars' in record:
         from check_three_colors import candidates
         for cost, red in islice(candidates(colors, x, adj), 3):
             if 100000*cost < allowed:
@@ -313,7 +337,7 @@ def tail_example():
     x = [5, 10, 5, 15, 15] + [10]*10
     adj = [{j for j in range(15) if colors[i] != colors[j] and (i-j) % 5 in (1, 4)}
            for i in range(15)]
-    require(ROWS[choose_row(colors, x, adj)] == TAIL, 'imbalance row')
+    require(choose_row(colors, x, adj) == TAIL, 'imbalance row')
     costs = [c for c, _ in candidates(colors, x, adj)]
     base = costs[:3]
     require(min(costs[3:]) == 500, 'one-root comparison')
@@ -323,6 +347,59 @@ def tail_example():
                  if i < j and (i in red) == (j in red))
     require(cost == actual == 800, 'imbalance cut')
     print('150-vertex blow-up, class costs', base, 'root cost', cost)
+
+
+def check_stars():
+    # A center of mass 1/3 sees fractions a/k and b/k of the other classes.
+    # Each neighbor sees the entire first class and contributes 7/16 to J
+    # before weighting. The extra case puts the smaller fraction at 27/100.
+    grid = ((k, a, b) for k in range(1, 31) for a in range(k+1) for b in range(a+1))
+    count = 0
+    for k, a, b in [*grid, (100, 85, 27)]:
+        colors, x, adj = [0], [k], [set()]
+        for c, d in enumerate((a, b), 1):
+            if d:
+                adj[0].add(len(x))
+                adj.append({0})
+                colors.append(c)
+                x.append(d)
+            if d < k:
+                adj.append(set())
+                colors.append(c)
+                x.append(k-d)
+        _, joint, mass = star_statistics(colors, x, adj)
+        u, w = Q(a+b, 2*k), Q(a-b, 2*k)
+        neighbors = Q(a+b, 3*k)
+        active = u+w > Q(2, 3) and u-w < Q(27, 100) and w > u/2 and w > Q(1, 4)
+        require(mass == neighbors+Q(int(active), 3), 'joint thresholds')
+        center = (Q(186, 49)-(7*u-Q(23, 7))**2)*w*w-w
+        require(joint == Q(7, 16)*neighbors+center/3 and joint <= Q(9, 20)*mass,
+                'joint star estimate')
+        count += 1
+    print(count, 'weighted stars')
+
+
+def joint_example():
+    from check_three_colors import candidates
+    colors = [i//5 for i in range(15)]
+    x = [9, 1, 2, 1, 7, 2, 2, 1, 9, 6, 9, 1, 2, 1, 7]
+    adj = [{j for j in range(15) if colors[i] != colors[j] and (i-j) % 5 in (1, 4)}
+           for i in range(15)]
+    n = sum(x)
+    d = [sum(x[j] for j in nb) for nb in adj]
+    mean = Q(sum(a*b for a, b in zip(x, d)), n*n)
+    variance = sum(w*(Q(v, n)-mean)**2 for w, v in zip(x, d))/n
+    require((mean, variance) == (Q(22, 75), Q(1471, 540000)), 'joint degrees')
+    require(star_statistics(colors, x, adj) == (Q(1, 750), Q(-1140097, 76800000), 0),
+            'joint statistics')
+    require(choose_row(colors, x, adj) == JOINT, 'joint row')
+    costs = [cost for cost, _ in candidates(colors, x, adj)]
+    require(costs[:3] == [156, 181, 156] and min(costs[3:]) == 14, 'joint comparison')
+    cost, red = balanced_cut(colors, x, adj)
+    actual = sum(x[i]*x[j] for i, nb in enumerate(adj) for j in nb
+                 if i < j and (i in red) == (j in red))
+    require(cost == actual == 52, 'joint cut')
+    print('60-vertex blow-up, class costs', costs[:3], 'root cost', cost)
 
 
 def example():
@@ -363,5 +440,7 @@ def small_tests():
 if __name__ == '__main__':
     certificate()
     small_tests()
+    check_stars()
     tail_example()
+    joint_example()
     example()

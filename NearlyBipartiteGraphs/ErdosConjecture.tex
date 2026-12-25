@@ -4079,7 +4079,7 @@ $D=4/15>0.266$. In each of the last two classes the five degrees
 are $45,30,45,40,40$. Thus $\sigma^2=3000/150^3$ exceeds
 $0.006^2$. Yet the largest imbalance $e_v$ is $1/3$, so
 $T_{3/5}=0$. The three class extensions cost $1000,900,900$,
-all at least $150^2/25$. The search in the last certificate block
+all at least $150^2/25$. The search in the \texttt{tail} block
 finds a cut of cost $800$. The one-root recolorings of
 Section~\ref{sec:threecuts} include a cut of cost $500$ on this example.
 
@@ -4110,6 +4110,91 @@ The cut search gives cost $108$ against the allowance $54^2/25$.
 Deleting the edge $\{0,19\}$ gives $\sigma^2=2\cdot52/54^4$.
 Now $\sigma>0.0032$, but $450\le1000p\le480$ and $\sigma<0.012$.
 The corresponding search gives cost $107$. Neither cost is claimed optimal.
+
+\subsection{Degree and imbalance at the same vertex}\label{sec:joint}
+
+A vertex of small degree may send all its edges to one class.
+To locate the imbalance more precisely, let $m_v\ge \ell_v$ be the
+two neighbor masses at $v$, measured as fractions of the whole graph.
+Write $w_v=u_ve_v=3(m_v-\ell_v)/2$. Then $u_v+w_v=3m_v$ and
+$u_v-w_v=3\ell_v$ are the fractions of the two classes adjacent to
+$v$. In particular $0\le w_v\le 1/2$. Define
+\[
+ P(u)=-7+46u-49u^2,\qquad
+ J=\sum_v x_v\bigl(P(u_v)w_v^2-w_v\bigr).
+\]
+The quadratic factor reduces the contribution of vertices far from
+$u=23/49$, the point where $P$ is largest.
+
+\begin{theorem}\label{thm:joint}
+Under the hypotheses of Theorem~\ref{thm:balanced}, let $M$ be the
+total weight of vertices satisfying all four conditions
+\[
+ m_v>2/9,\qquad \ell_v<9/100,\qquad
+ m_v>3\ell_v,\qquad m_v-\ell_v>1/6 .
+\]
+Then $J\le 9M/20$. If $J\le 1/500$, in particular if $M\le 1/225$,
+we have $B_x(G)<0.03999$. If $B_x(G)\ge 1/25$, then
+\[
+ J>209/100000,\qquad M>209/45000 .
+\]
+\end{theorem}
+
+\begin{proof}
+Write $u=u_v$ and $w=w_v$. A positive contribution to $J$ requires
+$P(u)w>1$. In that case
+\[
+ w\bigl(w-3/5+9P(u)/100\bigr)
+ = (w-3/10)^2+9(P(u)w-1)/100>0 .
+\]
+Hence $w>q(u)=3/5-9P(u)/100$. Completing the square gives
+\[
+\begin{array}{c|cccc}
+ f(u)&2/3-u&u-27/100&u/2&1/4\\\hline
+ \min_{u\in\mathbb R}(q(u)-f(u))&
+ 97/22050&101/44100&419/44100&41/4900
+\end{array}
+\]
+so all four conditions hold at this vertex. Also $P(u)\le186/49<19/5$,
+whence $P(u)w^2-w\le9w/10\le9/20$. Summing proves $J\le9M/20$.
+
+Take $b=0.03999$ and put $S=\sum_v x_vP(u_v)w_v^2$.
+If the three class extensions cost at least $b$ then
+$\sum_v x_vw_v=3\Delta/2\le p-9b$. If also $J\le1/500$, we can
+therefore add the nonnegative term
+\[
+ p-9b+1/500-S
+\]
+to the certificate sum of Section~\ref{sec:balanced}. Use the signed
+stars of Section~\ref{sec:signedstars} with two, three and four leaves
+and coefficients $-7,46,-49$ for $S$. The block marked \texttt{joint}
+in \texttt{balanced\_cuts.txt} uses this single scalar term, $29$ cut
+rules and $162$ squares. It gives $\lfloor-10^9U\rfloor=499$ in
+\eqref{eq:orbitupper}. Thus either a class extension or a rooted cut
+costs less than $b$.
+
+Finally, if $B_x(G)\ge1/25$, the rooted cuts alone force
+$S>p-9b+1/500$, while the class extensions give
+$\sum_v x_vw_v\le p-9/25$. Subtracting yields
+$J>1/500+9(1/25-b)=209/100000$, proving both lower bounds.
+\end{proof}
+
+For equal vertex weights the first and third conditions require the
+same vertex to see more than two thirds of one class and to have more
+than three quarters of its neighbors in that class. In particular,
+if every vertex sees at most two thirds of each other class, then
+$M=0$ and the stronger cut bound holds.
+
+For an example outside all the $0.03999$ rows of
+Theorem~\ref{thm:balanced}, use the same $15$-vertex graph as above,
+with multiplicities
+\[
+ (9,1,2,1,7),\quad(2,2,1,9,6),\quad(9,1,2,1,7).
+\]
+Now $D=22/75$, $\sigma^2=1471/540000$ and $T_{3/5}=1/750$, but $M=0$.
+The class extensions cost $156,181,156$, all above $60^2/25$.
+The new block finds a cut of cost $52$. A one-root recoloring from
+Section~\ref{sec:threecuts} has cost $14$ on this example.
 
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
@@ -4667,12 +4752,11 @@ $K_{2,1,1,1}$ with class weights $(1+2,3,3,3)$ and expands the
 triples directly on the $176$ cases with $p\ge3/10$. It also checks
 the Vega construction and its perturbation.
 
-For Theorem~\ref{thm:balanced}, run \texttt{python3 -B check\_balanced.py}
-beside \texttt{balanced\_cuts.txt}. This checks all twelve blocks on
+For Theorems~\ref{thm:balanced} and~\ref{thm:joint}, run \texttt{python3 -B check\_balanced.py}
+beside \texttt{balanced\_cuts.txt}. This checks all thirteen blocks on
 $3906$ labeled outcomes, tests the cut search on $1699$ subgraphs
 of $K_{2,2,2}$ with two weight vectors each, and checks the
-$150$-vertex blow-up and both
-$54$-vertex examples.
+$150$- and $60$-vertex blow-ups and both $54$-vertex examples.
 
 In Lean~4, \texttt{ChapterTwo.PowerCut} and
 \texttt{FourPoints} check the boundary estimates in
@@ -4740,6 +4824,9 @@ estimates in Section~\ref{sec:fourcolors} are proved in the text.
 \texttt{BalancedCuts} checks the variance identity, the edge scaling,
 the star polynomial and its sum given the leaf means, the product of independent sums, marginalization, orbit averaging
 and cut extraction given the sign of the combined estimate.
+It also checks the four simultaneous inequalities, the bound on $J$
+in terms of $M$ and the final subtraction in Theorem~\ref{thm:joint}
+given the two estimates from cuts.
 The density theorem, graph enumeration,
 integer certificates and finite coloring checks are independent of Lean.
 

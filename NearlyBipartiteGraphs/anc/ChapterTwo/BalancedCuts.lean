@@ -61,6 +61,49 @@ theorem star_slack {p b D L T delta : ℝ} (density : p = 3*D/2)
     0 ≤ 3/5*(p-9*b)+3/2000-L := by
   linarith only [density, cuts, tail, estimate]
 
+/-- The square (w - 3/10)^2 gives a quadratic lower bound for w when
+the contribution to J is positive. All four conclusions use one center. -/
+theorem joint_local {u w : ℝ} (hw : 0 ≤ w) (h : 1 < (-7+46*u-49*u^2)*w) :
+    2/3 < u+w ∧ u-w < 27/100 ∧ u/2 < w ∧ 1/4 < w := by
+  have lower : 3/5 - 9/100*(-7+46*u-49*u^2) < w := by
+    by_contra! bad
+    linarith only [sq_nonneg (w-3/10), h, mul_le_mul_of_nonneg_left bad hw]
+  exact ⟨by linarith only [lower, sq_nonneg (441*u-157)],
+         by linarith only [lower, sq_nonneg (441*u-257)],
+         by linarith only [lower, sq_nonneg (441*u-232)],
+         by linarith only [lower, sq_nonneg (49*u-23)]⟩
+
+/-- The gap is half the difference of two fractions in [0,1]. -/
+theorem joint_point (u : ℝ) {w : ℝ} (hw : 0 ≤ w) (top : w ≤ 1/2) :
+    (-7+46*u-49*u^2)*w^2 - w ≤
+      9/20 * (if 2/3 < u+w ∧ u-w < 27/100 ∧ u/2 < w ∧ 1/4 < w then 1 else 0) := by
+  split
+  · have hg : -7+46*u-49*u^2 ≤ 19/5 := by linarith only [sq_nonneg (49*u-23)]
+    linarith only [mul_le_mul_of_nonneg_right hg (sq_nonneg w),
+      mul_le_mul_of_nonneg_right top hw, top]
+  next outside =>
+    have h := le_of_not_gt (fun bad => outside (joint_local hw bad))
+    linarith only [mul_le_mul_of_nonneg_right h hw]
+
+/-- Weighted comparison of J with the mass satisfying the local conditions. -/
+theorem joint_sum {ι : Type*} (I : Finset ι) (x u w : ι → ℝ)
+    (hx : ∀ i ∈ I, 0 ≤ x i) (hw : ∀ i ∈ I, 0 ≤ w i ∧ w i ≤ 1/2) :
+    (∑ i ∈ I, x i * ((-7+46*u i-49*(u i)^2)*(w i)^2)) - (∑ i ∈ I, x i*w i) ≤
+    9/20 * ∑ i ∈ I, x i * (if 2/3 < u i+w i ∧ u i-w i < 27/100 ∧
+        u i/2 < w i ∧ 1/4 < w i then 1 else 0) := by
+  rw [← sum_sub_distrib, mul_sum]
+  refine sum_le_sum (fun i hi => ?_)
+  rw [← mul_sub, mul_left_comm (9/20 : ℝ)]
+  exact mul_le_mul_of_nonneg_left (joint_point (u i) (hw i hi).1 (hw i hi).2) (hx i hi)
+
+/-- The class extensions bound the first moment W. The certificate gives
+the strict lower bound on the signed star sum S. -/
+theorem joint_obstruction {p S W mass : ℝ}
+    (classes : W ≤ p-9*(1/25)) (roots : p-9*(3999/100000)+1/500 < S)
+    (estimate : S-W ≤ 9/20*mass) :
+    209/100000 < S-W ∧ 209/45000 < mass := by
+  constructor <;> linarith only [classes, roots, estimate]
+
 /-- Three unordered class pairs, with conditional draws of mass 3x. -/
 theorem edge_scale (a b c : ℝ) :
     (9*a + 9*b + 9*c)/9 = a+b+c := by ring

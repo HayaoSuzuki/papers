@@ -180,14 +180,22 @@ standard deviation is at most `0.0032 n` or `2|E|/n² ≤ 0.266`, then
 `X_e < 0.03999 n²`. This includes every regular graph with such a partition.
 The same stronger bound holds when each vertex sends at least 20% of its
 neighbors to each other class, or more generally when `T(3/5) ≤ 1/1000`.
-Run `python3 -B check_balanced.py` to verify the twelve blocks of
+
+[Theorem 30](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=57) gives
+`X_e < 0.03999 n²` also when every vertex sees at most two thirds of each
+other class. In a counterexample with three equal independent classes,
+more than `209 n / 45000` vertices must each see over two thirds of some
+class and have over three quarters of their neighbors in that same class.
+
+Run `python3 -B check_balanced.py` to verify the thirteen blocks of
 [balanced_cuts.txt](NearlyBipartiteGraphs/balanced_cuts.txt) by exact
 arithmetic on 307 orbits. The function `balanced_cut(colors, x, adj)`
 returns the cost and red set of a certified cut for a proper three-coloring
 with equal class weights. It enumerates at most four ordered roots.
 [BalancedCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/BalancedCuts.lean)
-checks the signed star inequality, averaging and cut extraction given the
-certificate bound.
+checks the signed star inequalities, the bound on the mass of vertices
+meeting all four conditions, averaging and cut extraction given the
+certificate bounds.
 
 To check the proofs with Git and elan installed, run these commands from the same directory.
 
