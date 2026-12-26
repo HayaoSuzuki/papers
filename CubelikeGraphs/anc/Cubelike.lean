@@ -1,6 +1,8 @@
 module
 
-public import Cubelike.Core
+public import Cubelike.Steps
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.FieldSimp
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.Finset.Max
@@ -122,6 +124,84 @@ theorem parity_optimal (a : Bits m → ℝ) :
   rw [parity_deletions, deletion_energy]
   unfold W at h'
   linarith only [h']
+
+section Erdos
+
+/-- Sum-free XOR steps give exactly the triangle-free setting of Theorem 1. -/
+def SumFreeSteps (S : Finset (Bits m)) : Prop :=
+  ∀ x ∈ S, ∀ y ∈ S, translate x y ∉ S
+
+/-- Each kernel step contributes N/2 monochromatic edges. -/
+theorem kernel_deletions (S : Finset (Bits m)) (i : Bits m) :
+    deletions (stepIndicator S) (parity i) =
+      halfDensity (kernelSteps (cube m) S i) * (Fintype.card (Bits m) : ℝ)^2 / 4 := by
+  have hn : 0 < (Fintype.card (Bits m) : ℝ) := by positivity
+  rw [parity_deletions, sum_stepIndicator, coeff_difference, step_partition (cube m) S i]
+  unfold halfDensity
+  field_simp
+  ring
+
+/-- Equation (3) of the article for every minimizing parity.
+Both densities use the same denominator, half the order of the cube. -/
+theorem optimal_cut_halves (S : Finset (Bits m)) (hs : SumFreeSteps S) (i : Bits m)
+    (hi : ∀ j, deletions (stepIndicator S) (parity i) ≤
+      deletions (stepIndicator S) (parity j)) :
+    halfDensity (kernelSteps (cube m) S i) ≤
+      halfDensity (crossingSteps (cube m) S i) *
+      (1 - halfDensity (crossingSteps (cube m) S i))^2 := by
+  let z : Bits m := fun _ => false
+  have hz (x : Bits m) : (cube m).sign z x = 1 := by
+    change parity z x = 1
+    simp [parity, bitSign, z]
+  have hzero : z ∉ S := fun h => hs z h z h (show translate z z ∈ S from h)
+  apply walsh_halves (cube m) S z i hz hzero hs
+  intro j
+  have h := hi j
+  rw [parity_deletions, parity_deletions] at h
+  have hn : 0 < (Fintype.card (Bits m) : ℝ) := by positivity
+  apply le_of_mul_le_mul_left _ hn
+  linarith only [h]
+
+/-- The only maximizer of b(1-b)^2 on [0,1] is 1/3, which cannot
+be a density in a binary half-space. -/
+private theorem dyadic_max (T : Finset (Bits m)) (ht : halfDensity T ≤ 1) :
+    halfDensity T * (1 - halfDensity T)^2 < 4/27 := by
+  have hn : 0 < (Fintype.card (Bits m) : ℝ) := by positivity
+  have ne : 1 - 3 * halfDensity T ≠ 0 := by
+    intro h
+    have eq : (Fintype.card (Bits m) : ℝ) = 3 * (2 * (T.card : ℝ)) := by
+      unfold halfDensity at h
+      rw [← mul_div_assoc] at h
+      have e := (div_eq_iff hn.ne').mp (sub_eq_zero.mp h).symm
+      linarith only [e]
+    have natEq : Fintype.card (Bits m) = 3 * (2 * T.card) := by exact_mod_cast eq
+    unfold Bits at natEq
+    rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at natEq
+    have dvd : 3 ∣ 2^m := ⟨2*T.card, natEq⟩
+    exact (by decide : ¬ (3 : ℕ) ∣ 2) (Nat.prime_three.dvd_of_dvd_pow dvd)
+  have pos := mul_pos (sq_pos_of_ne_zero ne)
+    (show 0 < 4 - 3 * halfDensity T by linarith)
+  linarith only [pos]
+
+/-- Theorem 1. An optimal cut of the actual XOR graph has strictly
+fewer than N²/27 monochromatic edges, without the integer certificate. -/
+theorem erdos_bound (S : Finset (Bits m)) (hs : SumFreeSteps S) :
+    ∃ i, (∀ f : Bits m → ℝ, (∀ x, f x * f x = 1) →
+      deletions (stepIndicator S) (parity i) ≤ deletions (stepIndicator S) f) ∧
+      deletions (stepIndicator S) (parity i) < (Fintype.card (Bits m) : ℝ)^2 / 27 := by
+  obtain ⟨i, hi⟩ := parity_optimal (stepIndicator S)
+  refine ⟨i, hi, ?_⟩
+  have cmp := optimal_cut_halves S hs i fun j => hi (parity j) ((cube m).unit j)
+  let B := crossingSteps (cube m) S i
+  have sub : B ⊆ S := filter_subset _ _
+  have bound := sum_free_density (cube m) B fun x hx y hy h =>
+    hs x (sub hx) y (sub hy) (sub h)
+  have h := cmp.trans_lt (dyadic_max B bound)
+  rw [kernel_deletions]
+  have hn : 0 < (Fintype.card (Bits m) : ℝ)^2 := by positivity
+  linarith only [mul_lt_mul_of_pos_right h hn]
+
+end Erdos
 
 /-- The external certificate supplies the strict sign after averaging.
 This step converts the sign, with the paper's normalization, to an
