@@ -1,0 +1,537 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{164F67}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Parity cuts and pentagons in triangle-free cubelike graphs}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbf F_2}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cost}{\beta}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+
+\title{Parity cuts and pentagons in\\triangle-free cubelike graphs}
+\author{Research note accompanying \emph{Sharp Bipartization Bounds}\\
+  \emph{for Triangle-Free Cubelike Graphs}}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+An inequality for the two halves of an optimal parity cut proves
+the bound $N^2/27$ for every triangle-free cubelike graph without
+enumeration. For the stronger bound in Proposition~6 of the
+accompanying article, we handle low and high densities and all
+dimensions up to six. A proof without enumeration remains open
+here for aperiodic maximal sum-free sets of density $0.156<d\le1/4$
+in higher dimensions. We relate the pentagon count required for
+a large bipartization cost to intersections with affine four-spaces.
+\end{abstract}
+
+\section{The reduction}
+
+Let $V=\F^m$, $m\ge1$, $N=2^m$, and let $S\subset V$ be sum-free,
+so $(S+S)\cap S=\varnothing$. Write $d=|S|/N$ and let $\cost(S)$
+be the minimum number of edges to delete from the Cayley graph
+with steps $S$ to make it bipartite, divided by $N^2$.
+Throughout, decimals denote exact rationals.
+
+\begin{theorem}\label{thm:reduction}
+Suppose $d\le 0.30$. Then $\cost(S)<0.031$ if either
+\begin{itemize}
+\item $d\le 0.156$, or
+\item $S$ is contained in a sum-free set of density greater than $1/4$.
+\end{itemize}
+Consequently, to prove the strict gap for all $d\le 0.30$ it suffices
+to prove it for inclusion-maximal sum-free sets of density
+$0.156<d\le 1/4$ with no nonzero translation period.
+Theorem~\ref{thm:six} below further reduces the problem to $m\ge7$.
+\end{theorem}
+
+The distinction between $0.031$ and $1/32$ matters for the stability
+statement of the article. In the second case the proof gives
+$\cost(S)\le\max\{d/10,3/128\}$ without the assumption $d\le0.30$.
+In particular, for $d>1/4$, a cost above $3/128$ forces containment
+in a balanced blow-up of the Clebsch graph.
+
+\subsection*{Normalization}
+Set $f=\one_S$ and $\lambda_\ell=\E_x f(x)(-1)^{\ell(x)}$
+for linear forms $\ell$ on $V$. Let $-r=\min_\ell\lambda_\ell$.
+For a coloring $g:V\to\{1,-1\}$ the normalized number of monochromatic
+edges is $(d+\sum_\ell\lambda_\ell\widehat g(\ell)^2)/4$ by Fourier
+expansion. Parseval gives $\sum_\ell\widehat g(\ell)^2=1$.
+Taking $g$ to be a minimizing character therefore gives
+\begin{equation}\label{eq:cut}
+ \cost(S)=\frac{d-r}{4}
+          =\min_{\ell\ne0}\frac{|S\cap\ker\ell|}{2N}.
+\end{equation}
+The trivial character maximizes the coefficient, so a nontrivial
+minimizer always exists.
+
+\section{A bound from the two halves of a cut}
+
+Choose a minimizing form and let $H$ be its kernel. Fix $v\notin H$
+and put $A=S\cap H$, $B=(S+v)\cap H$. Their densities in $H$ are
+\[
+ a=d-r=4\cost(S),\qquad b=d+r,\qquad a+b=2d.
+\]
+The usual cubic estimate follows from $\sum_\ell\lambda_\ell^2=d$
+and $\sum_\ell\lambda_\ell^3=0$, which give $d^3\le r d(1-d)$.
+The next bound also uses optimality against each pair of forms
+with the same restriction to $H$.
+
+\begin{lemma}\label{lem:halves}
+The two densities satisfy $a\le b(1-b)^2$.
+\end{lemma}
+
+\begin{proof}
+Assume $a>0$. Since $B$ is disjoint from its translate by any
+element of $A$, we have $0<b\le1/2$. For a character of $H$ write
+$x=\widehat{\one_A}$ and $y=\widehat{\one_B}$ at that character.
+The two extensions to $V$ give coefficients $(x+y)/2$ and $(x-y)/2$.
+Thus, writing $L=b-a=2r$, we have
+\[
+                       |y|\le L+x.
+\]
+A prime on a sum omits the trivial character of $H$.
+Parseval and the disjointness of $A$ from $(A+A)\cup(B+B)$ give
+\[
+ \sum' x^2=a(1-a),\quad \sum' y^2=b(1-b),\quad
+ \sum' x^3=-a^3,\quad \sum' xy^2=-ab^2.
+\]
+Use the probability weights $y^2/[b(1-b)]$ on the nontrivial
+characters with $y\ne0$. The mean of $t=-x$ is
+$u=ab/(1-b)>0$ and $t<L$ on this support. For $t<L$ the function
+\[
+              \phi(t)=(a+t_+)\left(\frac{t_+}{L-t_+}\right)^2,
+              \qquad t_+=\max(t,0),
+\]
+is convex. Indeed, on $[0,L)$ each factor is nonnegative,
+nondecreasing and convex, and the right derivative at zero is zero.
+Since $x\le a$ and $|y|\le L-t$, we have
+$(a-x)x^2\ge y^2\phi(-x)$ whenever $y\ne0$.
+Jensen's inequality now gives
+\[
+ a^2=\sum'(a-x)x^2
+ \ \ge\ b(1-b)(a+u)\left(\frac{u}{L-u}\right)^2
+ \ =\ ab\left(\frac{u}{L-u}\right)^2.
+\]
+Thus $b-a=L\ge u(1+\sqrt{b/a})$. Substituting for $u$ and
+cancelling $\sqrt a+\sqrt b$ gives $\sqrt b(1-b)\ge\sqrt a$.
+\end{proof}
+
+In particular, $\cost(S)<1/27$ in every dimension. The maximum
+$4/27$ of $b(1-b)^2$ occurs only at $1/3$, whereas $b$ is dyadic.
+This proves the Erd\H{o}s bound $1/25$ for the cubelike class directly.
+The two-density inequality is tight
+at the Clebsch graph, where $(a,b)=(1/8,1/2)$ by the five-step
+relation and a form killing exactly one step.
+
+If $\cost(S)\ge0.031$ and $d\le0.156$, then $a\ge0.124$ and
+$b\le0.188$. The function $z(1-z)^2$ increases up to $1/3$.
+Lemma~\ref{lem:halves} would give
+$a\le0.188(0.812)^2=0.123956672$, a contradiction.
+For the threshold $1/32$ the same proof gives a strict bound up to
+$d=0.1575$, using $0.190(0.810)^2=0.124659<1/8$.
+
+\section{A cut from a unique triangle}
+
+We use two structural results. The Davydov--Tombak theorem in the
+form of Lev~\cite[Theorem~$1'$]{lev} states that a sum-free set of
+density greater than $1/4$ in dimension at least four is either in
+a nonzero coset of a proper subspace or in the inverse image under
+a linear surjection onto $\F^k$ of a maximal sum-free set $E$ with
+\[
+                k\ge4,\qquad q=2^{k-2},\qquad |E|=q+1.
+\]
+In the first case a linear form is one on the entire set.
+The same holds in dimensions below four. Indeed, the only
+obstruction to assigning one to all the steps by a linear form
+is an odd subset summing to zero. A shortest such subset is
+minimally dependent, since removing an even dependence would
+shorten it. It has at least five members by sum-freeness.
+
+In dimension $k=4$, unless a linear form is one on $E$, all
+five points of $E$ thus form a minimal dependence. Any four form
+a basis and the fifth is their sum. For each of the five points
+there is a linear form vanishing there and equal to one on the
+other four. Their pullbacks count every step of $S$ in exactly
+one kernel, so \eqref{eq:cut} gives $\cost(S)\le d/10$.
+
+\begin{lemma}\label{lem:color}
+In a coloring of the edges of a complete graph on at least two vertices
+with three available colors and no triangle of three different colors,
+some color induces a disconnected spanning graph.
+\end{lemma}
+
+\begin{proof}
+Induct on the order, starting with two vertices. If all three colors
+are connected, remove a vertex $v$. By induction one color, say red,
+is now disconnected. Between any two red components all edges have
+the same color, blue or green. This follows by moving one endpoint
+at a time along red paths. The vertex $v$ has a red neighbor in
+each component. If $v$ has a blue neighbor in component $D$ then
+all edges from $D$ to any other component are blue, by using the
+red neighbor of $v$ there. A green neighbor would force the same
+edges to be green, taking the pair of components containing the
+two neighbors if distinct, and any second component otherwise.
+This contradicts connectivity in both colors.
+\end{proof}
+
+\begin{proposition}\label{prop:quotient}
+If $k\ge5$ and $E$ is as above, some hyperplane of $\F^k$ meets
+$E$ in at most $3q/16$ points. Every $S$ contained in the inverse
+image of $E$ satisfies $\cost(S)\le 3/128$.
+\end{proposition}
+
+\begin{proof}
+The set $E$ spans, since a sum-free set occupies at most half
+its span by translation by any member. By the codimension-two
+form of Davydov--Tombak~\cite[Theorem~2.0.1]{brown} there is a
+codimension-two subspace $W$ disjoint from $E$. Maximality
+implies every point outside $W\cup E$ lies in $E+E$.
+These are the hypotheses of Brown's theorem on unique
+representations~\cite[Theorem~3.3.2]{brown}. It gives
+$x\notin W\cup E$ with a unique unordered representation $x=y+z$
+by points of $E$.
+
+Put $T=\langle y,z\rangle$ and $\Delta=T\setminus\{0\}=\{x,y,z\}$.
+Then $\F^k=W\oplus T$ and the only triangle in $E\cup\{x\}$ is
+$\Delta$. Each $w+T$ with $0\ne w\in W$ contains at most one point
+of this enlarged set, since two would sum to a member of $\Delta$.
+There are $q-1$ such cosets and $q+2-3=q-1$ points left to place.
+We can therefore write
+\[
+             E=\{y,z\}\ \cup\
+               \{w+c(w):w\in W\setminus\{0\}\},
+               \qquad c(w)\in\Delta .
+\]
+Color the edge $uv$ of the complete graph on $W$ by $c(u+v)$.
+A triangle with three different colors would give another
+zero-sum triple, since the three differences and the three colors
+each sum to zero.
+
+By Lemma~\ref{lem:color} some color, say red, is disconnected.
+Let $K$ be the span of the red differences. Its cosets are exactly
+the red components, so $K$ is proper. The function $c$ is constant
+on each coset other than $K$, by looking at the edges from zero
+and walking along red paths. If $|K|\le q/8$, the form on $T$
+killing just red among $\Delta$, extended by zero on $W$, has at
+most $(|K|-1)+1\le q/8$ points of $E$ in its kernel.
+
+Otherwise $|K|=q/2$ or $q/4$. There is a hyperplane $J$ of $W$
+such that $c$ is constant, say equal to $b_0$, outside $J$.
+For index two take $J=K$. For index four two of the three other
+cosets have the same color, so take $J$ to be $K$ together with
+the remaining coset.
+
+For each $t\in\Delta$ take the form on $T$ killing just $t$ among
+$\Delta$. Extend it by zero on $W$ except when $t=b_0$, in which
+case extend it by the form on $W$ with kernel $J$. All three
+forms are one on $w+c(w)$ outside $J$. For $0\ne w\in J$ exactly
+one form vanishes on $w+c(w)$, and each of $y,z$ is counted once.
+Thus the smallest kernel intersection has size at most
+\[
+               \left\lfloor\frac{q/2+1}{3}\right\rfloor
+               \le\frac{3q}{16}.
+\]
+For $q=8$ the floor is one, and for $q\ge16$ the unfloored
+inequality holds. Pulling the form back and dividing by $2(4q)$
+proves the bound on $\cost(S)$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:reduction}]
+The two quotient cases give $\cost(S)\le\max\{d/10,3/128\}$
+whenever a sum-free extension has density greater than $1/4$.
+If a counterexample remains, enlarge it to a maximal sum-free set.
+The cost cannot decrease by \eqref{eq:cut}, and the extension has
+density at most $1/4$. Quotient by its full period subgroup
+$\{h:S+h=S\}$, now writing $S$ for the extension. The image is
+sum-free and maximal, since an enlargement would lift, and its
+density and cost are unchanged. Indeed, forms nonzero on the
+period subgroup split every occupied coset equally, while all
+other forms descend. Lemma~\ref{lem:halves} and its numerical
+consequence give the lower density cutoff.
+\end{proof}
+
+A remaining candidate satisfies $S+S=V\setminus S$ by maximality.
+If $d<0.186$, it must also meet every codimension-two subspace.
+Indeed, if it misses one, the three nonzero forms on the
+two-dimensional quotient count every step in exactly one kernel.
+This gives $\cost(S)\le d/6<0.031$.
+
+\section{How many pentagons must remain?}
+
+A pentagon will mean five distinct steps summing to zero. Put
+\[
+ p=f*f,\qquad u=f*f*f,\qquad
+ M=\E_z p(z)^2=\sum_\ell\lambda_\ell^4,\qquad
+ P=\E_z p(z)u(z)=\sum_\ell\lambda_\ell^5,
+\]
+where $(g*h)(z)=\E_x g(x)h(x+z)$. Then $N^4P$ is the number of
+ordered zero-sum quintuples from $S$. Any repetition would leave
+a zero-sum triple, so each pentagon contributes $5!$ quintuples.
+Any four of its steps form a basis of its span, as a proper
+dependence would leave a shorter odd dependence.
+
+\begin{proposition}\label{prop:pent}
+For $0<d\le1/4$, if $\cost(S)\ge0.031$, then
+\[
+                            P>0.713\,d^5.
+\]
+If $\cost(S)\ge1/32$, the conclusion strengthens to $P\ge(23/32)d^5$.
+For $d>1/4$ the same cost hypothesis still implies $P>0$.
+\end{proposition}
+
+\begin{proof}
+For $R\ge r$ and every nontrivial coefficient $\lambda$,
+\[
+ 0\le\lambda^2(\lambda+R)(\lambda-R/2)^2
+    =\lambda^5-\tfrac34R^2\lambda^3+\tfrac14R^3\lambda^2.
+\]
+Summing and using the second and third moments yields
+\begin{equation}\label{eq:fifth}
+ P\ge d^5-\tfrac34 R^2d^3-\tfrac14 R^3d(1-d).
+\end{equation}
+Take $c=0.124$ or $1/8$ respectively. By \eqref{eq:cut} we can set
+$R=d-c$. After division by $d^5$, the two loss terms are increasing
+for $c\le d\le1/4$. For the second this follows from
+\[
+ \frac{d}{dz}\frac{(z-c)^3(1-z)}{z^4}
+       =\frac{(z-c)^2(4c-(1+3c)z)}{z^5}.
+\]
+At $d=1/4$ the lower bound for $P/d^5$ is
+$1-\tfrac34((1-4c)^2+(1-4c)^3)$, giving $0.713469952$ and
+$23/32$, respectively. Finally, for $1/4<d\le1/2$ and $c=1/8$,
+use $R/d\le3/4$ and $(1-d)/d\le3$ in \eqref{eq:fifth}.
+The relative loss is at most $\tfrac34((3/4)^2+(3/4)^3)<1$.
+The upper limit $d\le1/2$ follows by translating $S$ by a member.
+\end{proof}
+
+One can retain $M$ in this argument. Write $D=Rd(1-d)-d^3$
+and $F=M-d^4$. Summing $\lambda^2(\lambda+R)(\lambda-t)^2$
+over nontrivial characters gives
+$P-d^5+RF-2t(F-Rd^3)+Dt^2\ge0$. For $D>0$, minimizing in $t$
+gives
+\begin{equation}\label{eq:optimized}
+             P\ge d^5-RF+\frac{(F-Rd^3)^2}{D}.
+\end{equation}
+
+\section{Four-spaces through pentagons}
+
+Assume $P>0$. Choose an ordered pentagon $(s_1,\ldots,s_5)$
+uniformly, write $C$ for its set of steps and $U=\langle C\rangle$.
+Independently choose $x$ uniformly in $V$ and put
+\[
+                  K=|S\cap(x+U)|,\qquad A_2=\E_z p(z)^2u(z).
+\]
+This distribution weights a four-space by the number of pentagons
+it contains. The weighting is essential in the following identities.
+
+\begin{proposition}\label{prop:local}
+One has $0\le K\le5$ and
+\begin{equation}\label{eq:k}
+       \E K=16d,\qquad
+       \E[K(K-1)]=160\,A_2/P .
+\end{equation}
+Writing $j=\lfloor16d\rfloor$, it follows that
+\begin{equation}\label{eq:integer}
+          32jd-j(j+1)\le 160\,A_2/P\le64d .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The nonzero elements of $U$ are the five steps and the ten distinct
+pair sums. No two selected points in a coset can differ by a step
+in $C$. Translate a nonempty intersection so that one selected
+point is zero. The rest are pairs of indices, any two of which
+intersect, since two disjoint pairs sum to the remaining step.
+Such a family is a star or is contained in a triangle. Indeed, if
+two pairs share an index, a pair avoiding that index must join the
+other two endpoints. This proves $K\le5$, with equality precisely
+for translates of $C$.
+
+For fixed $C$, averaging over $x$ gives $\E_x K=16d$ and
+\[
+       \E_x[K(K-1)]=16\sum_{i<j}p(s_i+s_j).
+\]
+Each nonzero difference occurs in 16 ordered pairs in $U$, and
+$p$ vanishes on $S$. For any fixed $i<j$ the probability of
+$s_i+s_j=z$ is $p(z)u(z)/(NP)$, by counting the pair and
+the remaining ordered triple separately. Averaging proves
+\eqref{eq:k}. Finally use $(K-j)(K-j-1)\ge0$ for integer $K$
+and $K(K-1)\le4K$.
+\end{proof}
+
+\subsection*{Two further identities}
+For $s,t,v\in S$ put $h(s,t,v)=\E_w f(w+s)f(w+t)f(w+v)$ and
+let $P(Z)$ denote the same normalized pentagon count for
+$Z\subseteq V$, always using the ambient order $N$. Then
+\begin{align}
+ \E\binom K3
+ &=\frac{160}{P}\E_{s,t,v\in V}
+       f(s)f(t)f(v)p(s+t+v)h(s,t,v),\label{eq:three}\\
+ \Pr(K=5)
+ &=\frac{16}{P}\E_w P\big(S\cap(S+w)\big).\label{eq:five}
+\end{align}
+Indeed, every triple of selected points is a translate of a unique
+three-element subset of $C$, with a unique shift. After translating
+one point to zero, the other two pairs have a unique common index,
+which identifies the step mapped to that point. Averaging the
+$\binom53$ choices of subset over the 16 shifts gives
+\eqref{eq:three} since the two remaining steps must sum to $s+t+v$.
+For \eqref{eq:five}, a full intersection is a translate of $C$,
+and $C$ has no nonzero period because it has odd size. Average over
+the 16 possible shifts and then count pentagons all of whose steps
+stay in $S$ after the shift.
+
+\subsection*{Bounds on the mixed moment}
+The coefficients of $u+rp$ are $\lambda_\ell^2(\lambda_\ell+r)\ge0$.
+Thus $u(z)+rp(z)\le u(0)+rp(0)=rd$ at every $z$. Since
+$\E fu=M$ and $\E u=d^3$, we get
+\begin{equation}\label{eq:moment}
+ M\le rd^2,\qquad
+ \frac{P^2}{d^3-M}\le A_2
+ \le r M\left(d-\frac{M}{d^2}\right).
+\end{equation}
+For the lower bound apply Cauchy--Schwarz to $\E pu$ on
+$V\setminus S$, where the total normalized mass of $u$ is
+$d^3-M>0$ because $P>0$. For the upper bound use
+$A_2\le r(dM-\E p^3)$ and $(\E p^2)^2\le(\E p)(\E p^3)$.
+
+\subsection*{What these bounds leave open}
+The scalar bounds alone still permit cost $1/32$. For instance take
+\[
+ d=\frac3{16},\quad r=\frac1{16},\quad
+ M=\frac{18}{10^4},\quad P=\frac{21}{10^5},\quad A_2=\frac3{64}P.
+\]
+Here $a=1/8$, $b=1/4$ satisfy Lemma~\ref{lem:halves}. With $R=r$
+the right side of \eqref{eq:optimized} is below $0.000205$.
+The lower and upper bounds for $A_2$ in \eqref{eq:moment} are
+respectively below $0.0000093$ and above $0.000015$.
+The distribution assigning probabilities $(1,2,2,2,1)/8$ to
+$K=1,2,3,4,5$ gives mean $3$ and second factorial moment $15/2$,
+as required in \eqref{eq:k}. These numbers only witness consistency
+of the displayed scalar inequalities. They give no construction
+of a step set or of a Walsh spectrum. A remaining question is how
+to use the relative positions of the intersections in different
+cosets, information lost in the first two moments of $K$.
+
+\section{A direct proof through dimension six}
+
+Keeping track of the positions within cosets gives more than their
+size distribution alone. In six dimensions there are just three
+cosets outside a pentagon span, so compatibility of the shifts
+amounts to one equation. The following proof is independent of
+the structure theorems in Section~3.
+
+\begin{theorem}\label{thm:six}
+In dimension at most six, either $S$ is the full inverse image of
+the five Clebsch steps under a surjection onto $\F^4$, or
+$\cost(S)\le 3/128$. In particular the strict gap holds for
+$d\le0.30$ in these dimensions.
+\end{theorem}
+
+\begin{proof}
+We may lift $S$ to dimension six by adding unused coordinates.
+This preserves density and cost by \eqref{eq:cut}. If the lift is
+a full inverse image as in the theorem, the unused coordinates lie
+in the kernel of the surjection, since the five steps have no
+nonzero period. Thus the description descends as well.
+
+On 64 vertices the cost is an integer multiple of $1/128$.
+Suppose it exceeds $3/128$, so it is at least $1/32$.
+Proposition~\ref{prop:pent} gives a pentagon $C=\{s_1,\ldots,s_5\}$.
+In its span $U$ we have
+$S\cap U=C$, since all other nonzero vectors are pair sums.
+Choose representatives $v_1,v_2,v_3=v_1+v_2$ for the other cosets.
+Write
+\[
+ X_j=(S+v_j)\cap U \quad (1\le j\le3).
+\]
+Sum-freeness gives $0\notin X_1+X_2+X_3$. By the intersecting-pairs
+argument in Proposition~\ref{prop:local}, each $X_j$ is contained
+in a translate of $C$ or is a four-point affine plane. In the
+latter case the three pairs after translation form a triangle.
+
+For $1\le i\le5$ let $\ell_i$ be the form on $U$ that vanishes
+on $s_i$ and takes value one on the other four steps. An extension
+has values $b_j$ on $v_j$ with $b_1+b_2+b_3=0$, and every such
+choice is possible. We seek at most two kernel points outside $U$,
+since there is just one in $C$.
+
+\paragraph{Three subsets of translates.}
+Write $X_j=t_j+D_j$ with $D_j\subseteq C$ and set
+$\delta=t_1+t_2+t_3$. Whenever $\ell_i(\delta)=0$ we may take
+$b_j=\ell_i(t_j)$. The number of kernel points outside $U$ then
+equals the number of $D_j$ containing $s_i$.
+If $\delta=0$, all five choices are available, and each must
+count at least three points outside $U$ by the cost assumption.
+Thus $D_1=D_2=D_3=C$. The linear map to $U$ fixing $U$ and
+mapping $v_j$ to $t_j$ is well defined since $\delta=0$.
+Its inverse image of $C$ is exactly $S$, as claimed.
+If $\delta=s_i$, that step cannot lie in all three $D_j$ since
+$s_i+s_i+s_i=\delta$ would give $0\in X_1+X_2+X_3$.
+Finally, if $\delta$ is a pair sum, the other three steps sum to
+$\delta$, and the forms indexed by those three all kill $\delta$.
+If each of those steps lay in all three $D_j$, taking one distinct
+step from each would again give a forbidden triple. This covers $U$.
+
+\paragraph{A plane.}
+Relabel and choose representatives so that
+$X_1=P_0=\langle s_1+s_2,s_1+s_3\rangle$. Changing $v_1$ by
+an element of $U$ merely changes $v_3$ along with it.
+Label the four cosets of $P_0$ in $U$ by
+$(\ell_4,\ell_5)\in\F^2$, whose common kernel is $P_0$.
+The label sets of $X_2,X_3$ are disjoint since
+$0\notin P_0+X_2+X_3$. Choose $i=4$ or $5$ and put $b_1=1$.
+This misses $X_1$ entirely, and $b_2,b_3$ are opposite. Thus we can
+choose either coordinate and prescribe opposite bits for $X_2,X_3$,
+paying one kernel point for each mismatch.
+
+If one set is empty, a majority bit for the other costs at most
+$\lfloor5/2\rfloor=2$. If one set uses just one label, match it
+exactly. In the other set a label opposite in both bits costs
+nothing. Each of the other possible labels mismatches in exactly
+one coordinate, so the better coordinate costs at most two.
+
+It remains that each set uses two labels. If the two pairs are
+parallel sides of the square, one coordinate separates them.
+Otherwise both pairs are diagonals. In either set, differences
+between points of opposite labels belong to the class $(1,1)$.
+Three of its four elements are $s_1,s_2,s_3$, all forbidden as
+differences. With only one possible difference, each label has
+just one point. Matching a bit then costs one point per set.
+Thus except for the full inverse image there is a kernel
+containing at most three steps, a contradiction.
+\end{proof}
+
+The bound $3/128$ is attained. Take the inverse image of $C$ under
+a surjection $\F^6\to\F^4$ and remove one of its 20 steps.
+Every form originally had at least four steps in its kernel,
+since forms on the quotient kill at least one of the five steps
+and other forms split every fiber equally. A form killing just
+the image of the removed step among $C$ now has exactly three
+steps in its kernel.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{brown}
+A.~Brown,
+\href{https://uwspace.uwaterloo.ca/items/85a877f5-18cb-4e19-8377-4012a3635e39}
+{\emph{Counting Pentagons in Triangle-free Binary Matroids}},
+Master's thesis, University of Waterloo, 2020.
+\bibitem{lev}
+V.~F.~Lev, \emph{Sum-free sets in $\mathbb Z_5^n$},
+\href{https://arxiv.org/abs/2301.06750}{arXiv:2301.06750}, 2023.
+\end{thebibliography}
+\end{document}
