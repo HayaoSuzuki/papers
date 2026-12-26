@@ -29,17 +29,18 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Every triangle-free Cayley graph on $\mathbf F_2^m$ can be made
-bipartite by deleting at most $N^2/32$ edges, where $N=2^m$.
-Equality holds precisely for balanced blow-ups of the Clebsch graph.
-If at least $(1/32-\epsilon)N^2$ deletions are necessary and
-$0\le\epsilon\le1/4000$, adding at most $5\epsilon N^2$ edges
-gives such a blow-up. The factor five is best possible.
-Equivalently, every sum-free subset of $\mathbf F_2^m$ meets
-some linear hyperplane in at most $N/16$ points, for $m\ge1$.
-For degree at most $3N/10$ we prove a strict gap by an integer
-certificate on six-dimensional restrictions. At larger degrees
-we project every nonbipartite example into the Clebsch graph.
+Let $X_e$ be the minimum number of edges whose deletion makes a
+graph bipartite. Erd\H{o}s conjectured that $X_e\le N^2/25$ for every
+triangle-free graph on $N$ vertices. For triangle-free Cayley graphs
+on $\mathbf F_2^m$ we give a short, computer-free proof of $X_e<N^2/27$
+by comparing the two halves of an optimal parity cut. We then prove
+the sharp bound $X_e\le N^2/32$.
+For this improvement we combine a projection onto the Clebsch graph
+at high degrees with an integer certificate on six-dimensional
+restrictions at lower degrees. Equality holds precisely for balanced
+blow-ups of the Clebsch graph. If $X_e\ge(1/32-\epsilon)N^2$ and
+$0\le\epsilon\le1/4000$, adding at most $5\epsilon N^2$ edges gives
+such a blow-up. The factor five is best possible.
 \end{abstract}
 
 \section{Introduction}
@@ -54,9 +55,8 @@ Erd\H{o}s conjectured that $X_e(G)\le n^2/25$ for every triangle-free
 graph of order $n$. Balanced blow-ups of the pentagon attain this
 value when $5\mid n$. Balogh, Clemen and Lidick\'y~\cite{bcl}
 proved the general bound $n^2/23.5$ and the conjectured bound
-in two ranges of edge density. We determine the sharp constant
-for graphs in which adjacency depends only on the bitwise
-exclusive or of the two vertices.
+in two ranges of edge density. We consider graphs in which adjacency
+depends only on the bitwise exclusive or of the two vertices.
 
 Let $V=\F^m$ with $m\ge1$ and put $N=2^m$. For $S\subset V$
 with $0\notin S$, the \emph{cubelike graph} $G=\cay(V,S)$
@@ -67,12 +67,25 @@ meaning $(S+S)\cap S=\varnothing$. A violation gives the
 triangle $0,s,s+t$, while the three steps around a triangle
 sum to zero.
 
-The \emph{Clebsch graph} is the cubelike graph on $\F^4$ with
+Our first result proves the conjecture for this class by a Fourier
+argument that requires no computer assistance.
+
+\begin{theorem}\label{thm:erdos}
+Every triangle-free cubelike graph $G$ of order $N$ satisfies
+\[
+                     X_e(G)<N^2/27<N^2/25.
+\]
+\end{theorem}
+
+How far can the constant be reduced? The \emph{Clebsch graph}
+is the cubelike graph on $\F^4$ with
 step set
 \[
                C=\{e_1,e_2,e_3,e_4,e_1+e_2+e_3+e_4\},
 \]
-where the $e_i$ are the coordinate vectors. A balanced blow-up
+where the $e_i$ are the coordinate vectors. No three steps sum to
+zero. We will see that this graph requires eight deletions, giving
+a lower bound of $8/16^2=1/32$ on the best constant. A balanced blow-up
 replaces every vertex by an independent set of the same positive
 size and every edge by all edges between the corresponding sets.
 
@@ -88,27 +101,20 @@ $5\epsilon N^2$ edges to $G$ gives such a blow-up. No smaller
 constant than five works for all sufficiently small $\epsilon>0$.
 \end{theorem}
 
-\begin{corollary}\label{cor:linear}
-Every sum-free $S\subseteq V$ admits a nonzero linear functional
-$\ell:V\to\F$ with $|S\cap\ker\ell|\le N/16$. The two classes
-of the cut defined by $\ell$ have size $N/2$ and each spans at
-most $N^2/64$ edges.
-\end{corollary}
+Section~\ref{sec:cuts} proves Theorem~\ref{thm:erdos} and computes
+the optimum for the Clebsch graph. For Theorem~\ref{thm:main} we
+split the argument by degree. At $d>3/10$, every nonbipartite
+example admits five cuts whose costs sum to the number of edges.
+At $d\le3/10$ we prove a strict gap below $1/32$. Only this last
+step, in Section~\ref{sec:gap}, uses computer verification.
 
-In the Clebsch graph the parity of all four coordinates leaves
-just the all-ones step in the kernel, giving eight monochromatic
-edges. Every functional vanishes on at least one step since
-the five sum to zero. Lemma~\ref{lem:parity} thus gives $X_e=8$.
+\section{A Fourier proof of the Erd\H{o}s bound}\label{sec:cuts}
 
-\paragraph{Proof strategy.}
-For $d>3/10$ we project nonbipartite examples onto the Clebsch
-graph and use five cuts counting each edge once. For $d\le3/10$
-we prove $X_e(G)<31N^2/1000$. Failure would make a quadratic
-form nonnegative on all real functions on $V$. Combining the
-form with conditional squares on six random vectors gives a
-contradiction on every possible pattern.
+\subsection{Optimal parity cuts}
 
-\section{Linear cuts and a quadratic form}\label{sec:cuts}
+A parity cut colors a vertex $x$ by the value of a linear functional
+$\ell(x)$. Its monochromatic edges are precisely those whose steps
+lie in $\ker\ell$. One such cut is always optimal.
 
 Bhattacharyya, Grigorescu, Raghavendra and Shapira
 \cite[Corollary~12]{bgrs} identified the distance of a binary
@@ -127,11 +133,6 @@ For every step set $S$,
  =\min_\ell\frac{d+\widehat a(\ell)}4
  =\min_{\ell\ne0}\frac{|S\cap\ker\ell|}{2N}.
 \end{equation}
-If $X_e(G)/N^2\ge\gamma/4$, then for every real $f$ on $V$,
-\begin{equation}\label{eq:form}
-  Q_\gamma(f):=\EE_{y,z} a(y+z) f(y) f(z)
-                  +(d-\gamma)\EE_y f(y)^2\ge0 .
-\end{equation}
 \end{lemma}
 
 \begin{proof}
@@ -141,30 +142,101 @@ $\sum_\ell\chi_\ell(x)\chi_\ell(y)=N\one_{\{x=y\}}$.
 It follows that $f=\sum_\ell\widehat f(\ell)\chi_\ell$ and
 $\sum_\ell\widehat f(\ell)^2=\EE_x f(x)^2$.
 Expanding $a(y+z)$ yields
-\[
+\begin{equation}\label{eq:diagonal}
  \EE_{y,z}a(y+z)f(y)f(z)
               =\sum_\ell\widehat a(\ell)\widehat f(\ell)^2 .
-\]
+\end{equation}
 If $f$ takes values in $\{1,-1\}$, its normalized cost is
 $(d+\EE_{y,z}a(y+z)f(y)f(z))/4$. The sum on the right is then
 a convex combination of the coefficients of $a$. A character
 with smallest coefficient realizes the minimum. For any $\ell$,
 $d+\widehat a(\ell)=2|S\cap\ker\ell|/N$. The zero functional
 maximizes this quantity and $m\ge1$, so a minimizer can be
-chosen nonzero. Finally
-\[
- Q_\gamma(f)=\sum_\ell(\widehat a(\ell)+d-\gamma)\widehat f(\ell)^2,
-\]
-whose coefficients are nonnegative under the stated hypothesis.
+chosen nonzero.
 \end{proof}
 
-For $\ell\ne0$ the two classes are cosets of $\ker\ell$.
-Each step in this kernel gives a perfect matching on each class
-and other steps contribute no internal edges. Thus
-Corollary~\ref{cor:linear} follows from Theorem~\ref{thm:main}
-and \eqref{eq:min}.
+\subsection{Comparing the two halves}
 
-\section{Dense step sets}\label{sec:dense}
+Choose a minimizing nonzero $\ell$ in \eqref{eq:min}, put
+$H=\ker\ell$ and take $v\notin H$. Write
+\[
+ A=S\cap H,\qquad B=(S+v)\cap H,\qquad
+ \alpha=\frac{|A|}{|H|},\qquad \beta=\frac{|B|}{|H|}.
+\]
+The steps in $A$ give monochromatic edges and those in $v+B$
+cross the cut. Thus $\alpha=4X_e(G)/N^2$ and $\alpha+\beta=2d$.
+The key is that every parity on $H$ extends in two ways to $V$.
+Comparing both extensions with the optimal cut will give
+\begin{equation}\label{eq:halves}
+                     \alpha\le\beta(1-\beta)^2 .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:erdos}]
+We may assume $\alpha>0$. The Fourier coefficients of $a$ sum to
+$a(0)=0$ and the trivial coefficient is $d>0$. Thus the minimum
+$(\alpha-\beta)/2$ is negative. Also $\beta\le1/2$ since translating
+$B$ by any member of $A$ gives a set disjoint from $B$.
+
+For each character of $H$ let $x$ and $y$ be the Fourier coefficients
+of $\one_A$ and $\one_B$ there, normalized by $|H|$. The two extensions
+take opposite signs at $v$, so their coefficients for $a$ are
+$(x+y)/2$ and $(x-y)/2$. Both are at least $(\alpha-\beta)/2$.
+Consequently
+\[
+                  |y|\le L+x,\qquad L=\beta-\alpha .
+\]
+Use a prime to omit the trivial character of $H$. Parseval gives
+$\sum' x^2=\alpha(1-\alpha)$ and $\sum' y^2=\beta(1-\beta)$.
+Since $A$ is disjoint from both $A+A$ and $B+B$, applying
+\eqref{eq:diagonal} on $H$ with kernel $\one_A$ and test functions
+$\one_A,\one_B$ gives
+\[
+            \sum' x^3=-\alpha^3,\qquad \sum' xy^2=-\alpha\beta^2 .
+\]
+
+Give each nontrivial character with $y\ne0$ weight
+$y^2/[\beta(1-\beta)]$. These weights sum to one, and the
+weighted mean of $-x$ is $u=\alpha\beta/(1-\beta)>0$.
+Put $t=\max\{-x,0\}$. Then $t<L$ on this support and
+$\EE t\ge u$. The function
+\[
+         \phi(t)=(\alpha+t)\left(\frac{t}{L-t}\right)^2
+                  \qquad (0\le t<L)
+\]
+is increasing and convex, as a product of nonnegative increasing
+convex functions. Whenever $y\ne0$ we have
+\[
+                     (\alpha-x)x^2\ge y^2\phi(t).
+\]
+Indeed, for $x<0$ use $|y|\le L-t$, and for $x\ge0$ use
+$x\le\alpha$ and $\phi(0)=0$. Terms with $y=0$ contribute
+nonnegatively to the sum below. By Jensen's inequality,
+\[
+ \alpha^2=\sum'(\alpha-x)x^2
+ \ \ge\ \beta(1-\beta)\EE\phi(t)
+ \ \ge\ \beta(1-\beta)\phi(u)
+ \ =\ \alpha\beta\left(\frac{u}{L-u}\right)^2 .
+\]
+Hence $\beta-\alpha\ge u(1+\sqrt{\beta/\alpha})$. Substituting
+for $u$ and cancelling $\sqrt\alpha+\sqrt\beta$ gives
+$\sqrt\alpha\le\sqrt\beta(1-\beta)$, proving \eqref{eq:halves}.
+The maximum of $\beta(1-\beta)^2$ is $4/27$, attained only at
+$\beta=1/3$. Since $|H|$ is a power of two, this value of $\beta$
+is impossible. Therefore $X_e(G)/N^2=\alpha/4<1/27$.
+\end{proof}
+
+\subsection{The Clebsch example}
+
+The five steps of $C$ sum to zero, so every linear functional
+vanishes on at least one of them. The parity of all four coordinates
+vanishes only on the all-ones step among $C$. Lemma~\ref{lem:parity}
+gives $X_e=16/2=8$. Here $(\alpha,\beta)=(1/8,1/2)$ and
+\eqref{eq:halves} holds with equality. The loss comes from maximizing
+over $\beta$. To reach $1/32$ we will use the structure of the step
+set when the degree is large and rule out near equality at smaller
+degrees.
+
+\section{Projecting dense step sets onto the Clebsch graph}\label{sec:dense}
 
 The structure theory of Davydov and Tombak~\cite{dt}, in the
 form stated by Lev~\cite[Theorem~$1'$]{lev}, implies the projection
@@ -181,8 +253,8 @@ $S\subseteq\pi^{-1}(C)$.
 \end{lemma}
 
 \begin{proof}
-It contains a
-five-cycle. Indeed, if a shortest odd cycle has length $g$, each
+The graph contains a five-cycle. Indeed, if a shortest odd cycle
+has length $g$, each
 vertex has at most two neighbors on it. For a vertex on the
 cycle this follows from chordlessness. For an outside vertex
 with at least three neighbors, all cyclic gaps are at least two,
@@ -252,7 +324,19 @@ follows by averaging and using $|D|=5N/16$. For the second,
 observe that $|D\setminus S|/(2N)=(5/16-d)/2$.
 \end{proof}
 
+Thus both the sharp bound and the stability estimate hold above
+degree $3N/10$. To finish Theorem~\ref{thm:main} it suffices to
+exclude graphs of smaller or equal degree from the entire stability
+range, whose lower endpoint is $1/32-1/4000=31/1000$.
+
 \section{A strict gap at lower densities}\label{sec:gap}
+
+For small $d$ the proof of Theorem~\ref{thm:erdos} already gives
+the gap we need. If $d\le0.156$ and $X_e(G)/N^2\ge0.031$, then
+$\alpha\ge0.124$ and $\beta=2d-\alpha\le0.188$. As $z(1-z)^2$
+increases up to $1/3$, \eqref{eq:halves} would imply
+$\alpha\le0.188(0.812)^2<0.124$. To cover the full range up to
+$3/10$, we use a computer-assisted argument.
 
 \begin{proposition}\label{prop:gap}
 If $G$ is triangle-free with $d\le3/10$, then
@@ -261,7 +345,12 @@ $X_e(G)<31N^2/1000$.
 
 \begin{proof}
 Suppose $X_e(G)/N^2\ge31/1000$ and set $\gamma=124/1000$.
-By Lemma~\ref{lem:parity}, \eqref{eq:form} holds for all $f$.
+By \eqref{eq:min} every $\widehat a(\ell)$ is at least $\gamma-d$.
+Thus \eqref{eq:diagonal} and Parseval give, for every real $f$ on $V$,
+\begin{equation}\label{eq:form}
+  Q_\gamma(f):=\EE_{y,z} a(y+z) f(y) f(z)
+                  +(d-\gamma)\EE_y f(y)^2\ge0 .
+\end{equation}
 Choose a uniform linear map $L:\F^6\to V$ by taking
 six independent images of a basis. Put $D=L^{-1}(S)$.
 It is sum-free even when the map has a kernel. We construct
@@ -461,6 +550,19 @@ additions suffice. Taking $\epsilon=1/(2N)$ proves sharpness as
 $\epsilon$ tends to zero.
 \end{proof}
 
+\begin{corollary}\label{cor:linear}
+Every sum-free $S\subseteq V$ admits a nonzero linear functional
+$\ell:V\to\F$ with $|S\cap\ker\ell|\le N/16$. The two classes
+of the cut defined by $\ell$ have size $N/2$ and each spans at
+most $N^2/64$ edges.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:main} and \eqref{eq:min} give the kernel bound.
+Each step in the kernel gives a perfect matching on each of its
+two cosets. All other steps cross the cut.
+\end{proof}
+
 \section{Graphs with binary labels}\label{sec:labels}
 
 The parity cut also applies when several vertices share a label,
@@ -629,7 +731,7 @@ identities in \texttt{Cubelike/Core.lean}.
     {ℝ}{{\(\mathbb R\)}}1 {≤}{{\(\le\)}}1 {∑}{{\(\textstyle\sum\)}}2
     {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
     {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
-    {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
+    {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2 {⊆}{{\(\subseteq\)}}1
 }
 \lstset{language=Lean,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
   keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
@@ -659,6 +761,63 @@ theorem parity_optimal (a : Bits m → ℝ) :
   rw [parity_deletions, deletion_energy]
   unfold W at h'
   linarith only [h']
+\end{lstlisting}
+
+\newpage
+\paragraph{The two densities and the Erd\H{o}s bound.}
+The formal proof of Theorem~\ref{thm:erdos} takes a finite set $S$
+of bit strings satisfying \texttt{SumFreeSteps}, namely
+$x+y\notin S$ for all $x,y\in S$. The theorem
+\texttt{optimal\_cut\_halves} proves \eqref{eq:halves} for every
+parity of minimum cost. In \texttt{Cubelike/Steps.lean}, the Walsh
+transform runs over the full space. Each character on $H$ occurs
+twice, once for each extension. The proof derives the moment
+identities and the bounds on both extensions from the hypotheses.
+
+\texttt{Cubelike/Halves.lean} implements the convexity step with
+a supporting line. We give the calculation in the normalized
+variables of Section~\ref{sec:cuts}. Assume $\alpha>0$, and put
+$q=1-\beta$, $M=\alpha+q\beta$, $D=(1+q)x+qL$.
+The tangent to $\phi$ at $qL/(1+q)$ gives the polynomial inequality
+\[
+  L(\alpha-x)x^2
+  \ \ge\ \bigl[Lq^2(\alpha-x)-2qMD\bigr]y^2.
+\]
+To verify it directly, set $c=2q(1+q)D-Lq^2$. The difference
+between the two sides is
+\[
+  (\alpha-x)(Lx^2+cy^2)+2qD^2y^2.
+\]
+If $c\ge0$ this is nonnegative. Otherwise $|y|\le L+x$ gives
+\[
+ Lx^2+cy^2\ge Lx^2+c(L+x)^2=D^2\bigl[L+2q(L+x)\bigr]\ge0 .
+\]
+This also covers $L+x=0$. Summing over the nontrivial characters
+of $H$ and using $\sum' D y^2=\beta(\beta q^2-\alpha)$ yields
+\[
+ 0\le(\beta q^2-\alpha)
+       \bigl[\alpha^2+(2q-1)\alpha\beta+2q^2\beta^2\bigr].
+\]
+The bracket is positive since $q\ge1/2$. This proves
+\eqref{eq:halves}. The final step uses $3\nmid 2^m$ to exclude
+$\beta=1/3$.
+
+\begin{lstlisting}
+theorem erdos_bound (S : Finset (Bits m)) (hs : SumFreeSteps S) :
+    ∃ i, (∀ f : Bits m → ℝ, (∀ x, f x * f x = 1) →
+      deletions (stepIndicator S) (parity i) ≤ deletions (stepIndicator S) f) ∧
+      deletions (stepIndicator S) (parity i) < (Fintype.card (Bits m) : ℝ)^2 / 27 := by
+  obtain ⟨i, hi⟩ := parity_optimal (stepIndicator S)
+  refine ⟨i, hi, ?_⟩
+  have cmp := optimal_cut_halves S hs i fun j => hi (parity j) ((cube m).unit j)
+  let B := crossingSteps (cube m) S i
+  have sub : B ⊆ S := filter_subset _ _
+  have bound := sum_free_density (cube m) B fun x hx y hy h =>
+    hs x (sub hx) y (sub hy) (sub h)
+  have h := cmp.trans_lt (dyadic_max B bound)
+  rw [kernel_deletions]
+  have hn : 0 < (Fintype.card (Bits m) : ℝ)^2 := by positivity
+  linarith only [mul_lt_mul_of_pos_right h hn]
 \end{lstlisting}
 
 \newpage
@@ -701,7 +860,9 @@ theorem certificate_cut {I : Type*} [Fintype I] (a : Bits m → ℝ)
 \end{lstlisting}
 
 \paragraph{Scope.}
-The Lean development also proves the four-translate intersection
+The proof of Theorem~\ref{thm:erdos} in Lean is independent of the
+integer certificate. For Theorem~\ref{thm:main} the development
+proves the four-translate intersection
 and additive extension used in Lemma~\ref{lem:dense}, the dense
 case arithmetic, and the inequalities used to transfer the
 bounds to labeled graphs. In \texttt{fiber\_bound}, the

@@ -528,9 +528,13 @@ selects disjoint representatives from the families of middle edges.
 checks the constants. The C++ checker verifies both density intervals
 and the manuscript combines the groups of pairs.
 
-The [standalone cubelike graph article](CubelikeGraphs/main.pdf) includes
-[its own Lean proofs and integer certificate](CubelikeGraphs/README.md).
-It gives a direct spectral estimate for unequal fibers in Corollary 7.
+The [standalone cubelike graph article](CubelikeGraphs/main.pdf) first
+proves [the Erdős bound without computer assistance](CubelikeGraphs/main.pdf#page=2),
+obtaining $X_e<N^2/27$. It then sharpens the bound to $N^2/32$ using
+an [integer certificate](CubelikeGraphs/README.md). The [Lean development](CubelikeGraphs/anc/Cubelike.lean)
+proves Theorem 1 and selected steps of Theorem 2. The article gives
+a direct spectral estimate for unequal
+fibers in [Corollary 8](CubelikeGraphs/main.pdf#page=8).
 
 [Theorem 82](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=147)
 proves **$X_e\le N^2/32$ for every triangle-free cubelike graph**
