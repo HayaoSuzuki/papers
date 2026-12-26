@@ -1,0 +1,715 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor,listings}
+\definecolor{ink}{HTML}{164F67}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Sharp Bipartization Bounds for Triangle-Free Cubelike Graphs},
+  pdfauthor={Hayao Suzuki}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\F}{\mathbf F_2}
+\newcommand{\cay}{\operatorname{Cay}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+
+\title{Sharp Bipartization Bounds for\\Triangle-Free Cubelike Graphs}
+\author{Hayao Suzuki}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Every triangle-free Cayley graph on $\mathbf F_2^m$ can be made
+bipartite by deleting at most $N^2/32$ edges, where $N=2^m$.
+Equality holds precisely for balanced blow-ups of the Clebsch graph.
+If at least $(1/32-\epsilon)N^2$ deletions are necessary and
+$0\le\epsilon\le1/4000$, adding at most $5\epsilon N^2$ edges
+gives such a blow-up. The factor five is best possible.
+Equivalently, every sum-free subset of $\mathbf F_2^m$ meets
+some linear hyperplane in at most $N/16$ points, for $m\ge1$.
+For degree at most $3N/10$ we prove a strict gap by an integer
+certificate on six-dimensional restrictions. At larger degrees
+we project every nonbipartite example into the Clebsch graph.
+\end{abstract}
+
+\section{Introduction}
+
+Let $X_e(G)$ denote the minimum number of edges whose deletion
+makes a graph $G$ bipartite. Equivalently, $X_e(G)$ is the minimum
+number of monochromatic edges in a two-coloring. Indeed, deleting
+all monochromatic edges suffices, and a bipartition of any remaining
+graph makes every monochromatic edge one of the deleted edges.
+
+Erd\H{o}s conjectured that $X_e(G)\le n^2/25$ for every triangle-free
+graph of order $n$. Balanced blow-ups of the pentagon attain this
+value when $5\mid n$. Balogh, Clemen and Lidick\'y~\cite{bcl}
+proved the general bound $n^2/23.5$ and the conjectured bound
+in two ranges of edge density. We determine the sharp constant
+for graphs in which adjacency depends only on the bitwise
+exclusive or of the two vertices.
+
+Let $V=\F^m$ with $m\ge1$ and put $N=2^m$. For $S\subset V$
+with $0\notin S$, the \emph{cubelike graph} $G=\cay(V,S)$
+joins $x$ to $y$ when $x+y\in S$. Its degree is $|S|$.
+We call the elements of $S$ steps and write $d=|S|/N$.
+The graph is triangle-free if and only if $S$ is sum-free,
+meaning $(S+S)\cap S=\varnothing$. A violation gives the
+triangle $0,s,s+t$, while the three steps around a triangle
+sum to zero.
+
+The \emph{Clebsch graph} is the cubelike graph on $\F^4$ with
+step set
+\[
+               C=\{e_1,e_2,e_3,e_4,e_1+e_2+e_3+e_4\},
+\]
+where the $e_i$ are the coordinate vectors. A balanced blow-up
+replaces every vertex by an independent set of the same positive
+size and every edge by all edges between the corresponding sets.
+
+\begin{theorem}\label{thm:main}
+For every triangle-free cubelike graph $G$ of order $N$,
+\[
+                         X_e(G)\le N^2/32 .
+\]
+Equality holds precisely for balanced blow-ups of the Clebsch
+graph. If $0\le\epsilon\le1/4000$ and
+$X_e(G)\ge (1/32-\epsilon)N^2$, then adding at most
+$5\epsilon N^2$ edges to $G$ gives such a blow-up. No smaller
+constant than five works for all sufficiently small $\epsilon>0$.
+\end{theorem}
+
+\begin{corollary}\label{cor:linear}
+Every sum-free $S\subseteq V$ admits a nonzero linear functional
+$\ell:V\to\F$ with $|S\cap\ker\ell|\le N/16$. The two classes
+of the cut defined by $\ell$ have size $N/2$ and each spans at
+most $N^2/64$ edges.
+\end{corollary}
+
+In the Clebsch graph the parity of all four coordinates leaves
+just the all-ones step in the kernel, giving eight monochromatic
+edges. Every functional vanishes on at least one step since
+the five sum to zero. Lemma~\ref{lem:parity} thus gives $X_e=8$.
+
+\paragraph{Proof strategy.}
+For $d>3/10$ we project nonbipartite examples onto the Clebsch
+graph and use five cuts counting each edge once. For $d\le3/10$
+we prove $X_e(G)<31N^2/1000$. Failure would make a quadratic
+form nonnegative on all real functions on $V$. Combining the
+form with conditional squares on six random vectors gives a
+contradiction on every possible pattern.
+
+\section{Linear cuts and a quadratic form}\label{sec:cuts}
+
+Bhattacharyya, Grigorescu, Raghavendra and Shapira
+\cite[Corollary~12]{bgrs} identified the distance of a binary
+Cayley graph from bipartiteness with half the distance of its
+step indicator from odd-cycle-freeness. We recall the calculation in our normalization.
+
+Write $a=\one_S$ and $\chi_\ell(s)=(-1)^{\ell(s)}$.
+Expectations are uniform, with draws independent unless specified.
+For a real function $f$ on $V$ let
+$\widehat f(\ell)=\EE_x f(x)\chi_\ell(x)$.
+
+\begin{lemma}\label{lem:parity}
+For every step set $S$,
+\begin{equation}\label{eq:min}
+ \frac{X_e(G)}{N^2}
+ =\min_\ell\frac{d+\widehat a(\ell)}4
+ =\min_{\ell\ne0}\frac{|S\cap\ker\ell|}{2N}.
+\end{equation}
+If $X_e(G)/N^2\ge\gamma/4$, then for every real $f$ on $V$,
+\begin{equation}\label{eq:form}
+  Q_\gamma(f):=\EE_{y,z} a(y+z) f(y) f(z)
+                  +(d-\gamma)\EE_y f(y)^2\ge0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $x\ne y$, fix a functional $\eta$ separating the two points
+and pair each $\ell$ with $\ell+\eta$. This gives
+$\sum_\ell\chi_\ell(x)\chi_\ell(y)=N\one_{\{x=y\}}$.
+It follows that $f=\sum_\ell\widehat f(\ell)\chi_\ell$ and
+$\sum_\ell\widehat f(\ell)^2=\EE_x f(x)^2$.
+Expanding $a(y+z)$ yields
+\[
+ \EE_{y,z}a(y+z)f(y)f(z)
+              =\sum_\ell\widehat a(\ell)\widehat f(\ell)^2 .
+\]
+If $f$ takes values in $\{1,-1\}$, its normalized cost is
+$(d+\EE_{y,z}a(y+z)f(y)f(z))/4$. The sum on the right is then
+a convex combination of the coefficients of $a$. A character
+with smallest coefficient realizes the minimum. For any $\ell$,
+$d+\widehat a(\ell)=2|S\cap\ker\ell|/N$. The zero functional
+maximizes this quantity and $m\ge1$, so a minimizer can be
+chosen nonzero. Finally
+\[
+ Q_\gamma(f)=\sum_\ell(\widehat a(\ell)+d-\gamma)\widehat f(\ell)^2,
+\]
+whose coefficients are nonnegative under the stated hypothesis.
+\end{proof}
+
+For $\ell\ne0$ the two classes are cosets of $\ker\ell$.
+Each step in this kernel gives a perfect matching on each class
+and other steps contribute no internal edges. Thus
+Corollary~\ref{cor:linear} follows from Theorem~\ref{thm:main}
+and \eqref{eq:min}.
+
+\section{Dense step sets}\label{sec:dense}
+
+The structure theory of Davydov and Tombak~\cite{dt}, in the
+form stated by Lev~\cite[Theorem~$1'$]{lev}, implies the projection
+below. In their description, a nonbipartite example of density
+greater than $1/4$ is contained in the preimage of a sum-free
+set of density $1/4+2^{-k}$ in dimension $k\ge4$. Our density
+threshold forces $k=4$. We include a direct argument giving the
+projection from the steps of any pentagon.
+
+\begin{lemma}\label{lem:dense}
+If $G$ is triangle-free and nonbipartite with $d>3/10$,
+there exists a linear surjection $\pi:V\to\F^4$ such that
+$S\subseteq\pi^{-1}(C)$.
+\end{lemma}
+
+\begin{proof}
+It contains a
+five-cycle. Indeed, if a shortest odd cycle has length $g$, each
+vertex has at most two neighbors on it. For a vertex on the
+cycle this follows from chordlessness. For an outside vertex
+with at least three neighbors, all cyclic gaps are at least two,
+and one is odd and at most $g-4$. This gives a shorter odd cycle.
+Counting incidences gives $gdN\le2N$, hence $g=5$.
+
+The five differences on the cycle sum to zero. No two coincide
+as that would leave three summing to zero. There is no proper
+nonempty dependence, by taking a complement if needed. Thus
+they span a four-space $U$ and form a set $C$ consisting of a
+basis and its sum. The Cayley graph on $U$ with steps $C$ is
+a copy of the Clebsch graph. We identify $U$ with $\F^4$.
+
+Choose a complement $Q$ to $U$ in $V$. For $x\in Q$ the set
+$T_x=\{u\in U:x+u\in S\}$ is independent in the Clebsch graph,
+since $C\subseteq S$. Every such set has size at most five,
+with equality only for translates of $C$. To see this, translate
+a member to zero. The other members must be among the ten
+distinct sums of two elements of $C$. Their pairs must intersect
+since disjoint pairs sum together to the fifth element.
+An intersecting family of pairs either has a common point or is
+contained in a triangle. Thus at most four pairs occur, with
+equality only for a full star, giving the claimed translate.
+
+Call $x$ good when $|T_x|=5$, and write $T_x=C+c(x)$ then.
+The shift is unique since a nonzero period would force even size.
+As $\EE_x|T_x|=16d>4.8$, more than $4/5$ of $Q$ is good.
+For good $x,y$ we have
+\[
+ T_{x+y}\subseteq U\setminus(T_x+T_y)=C+c(x)+c(y).
+\]
+Here $C+C=U\setminus C$. Thus $c(x+y)=c(x)+c(y)$ whenever
+all three arguments are good.
+
+For each $z$ take good $a,a+z$ and put $b(z)=c(a)+c(a+z)$.
+For a second choice $a'$, take $w$ with $w,w+z,w+a,w+a'$
+all good, possible by the union bound. We have
+$c(w)+c(a)=c(w+a)=c(w+z)+c(a+z)$. Thus
+$c(a)+c(a+z)=c(w)+c(w+z)$, and likewise for $a'$.
+Hence $b$ is well defined. Taking $a,a+z,a+z+t$ good gives
+$b(z)+b(t)=b(z+t)$. Applying the inclusion for $T_{x+y}$ to a good pair $a,a+z$
+gives $T_z\subseteq C+b(z)$ for every $z$. Thus
+\[
+   S\subseteq\pi^{-1}(C),\qquad \pi(x+u)=b(x)+u
+   \quad(x\in Q,\ u\in U),
+\]
+which is a linear surjection since it restricts to the identity on $U$.
+\end{proof}
+
+\begin{corollary}\label{cor:dense}
+Under the hypotheses of Lemma~\ref{lem:dense}, write $D=\pi^{-1}(C)$.
+Then
+\[
+ \frac{X_e(G)}{N^2}\le \frac{d}{10}\le\frac1{32},\qquad
+ \frac{|D\setminus S|}{2N}
+       \le5\left(\frac1{32}-\frac{X_e(G)}{N^2}\right).
+\]
+\end{corollary}
+
+\begin{proof}
+For each member of $C$ there is a functional on $\F^4$ vanishing
+on just that member of $C$, obtained by assigning value one on
+the other four. Pulling the five functionals back by $\pi$
+gives five cuts. Each step in $D$ lies in exactly one kernel,
+so the costs of the five cuts sum to $dN^2/2$. The first bound
+follows by averaging and using $|D|=5N/16$. For the second,
+observe that $|D\setminus S|/(2N)=(5/16-d)/2$.
+\end{proof}
+
+\section{A strict gap at lower densities}\label{sec:gap}
+
+\begin{proposition}\label{prop:gap}
+If $G$ is triangle-free with $d\le3/10$, then
+$X_e(G)<31N^2/1000$.
+\end{proposition}
+
+\begin{proof}
+Suppose $X_e(G)/N^2\ge31/1000$ and set $\gamma=124/1000$.
+By Lemma~\ref{lem:parity}, \eqref{eq:form} holds for all $f$.
+Choose a uniform linear map $L:\F^6\to V$ by taking
+six independent images of a basis. Put $D=L^{-1}(S)$.
+It is sum-free even when the map has a kernel. We construct
+a score of nonnegative expectation and verify that it is
+strictly negative for every possible $D$.
+
+\subsection{Restrictions and their types}
+Identify vectors with integers in binary. Encode a subset $H$
+of a five-space in a chosen basis by $\sum_{j\in H}2^j$.
+Its type is its orbit under invertible linear substitutions.
+Number the $39$ sum-free types from zero in increasing order of
+their smallest masks. Below we check this count and distinguish
+the types by the histograms of the sizes of their intersections
+with the $31$ hyperplanes.
+
+\subsection{Scores on a five-dimensional subspace}
+For each hyperplane $P$ of $\F^6$ choose an ordered basis uniformly,
+independently of $L$. The images of this basis are independent
+uniform vectors in $V$, since the basis extends to one of $\F^6$.
+Write $h_j=a(Lj)$ in these
+coordinates for $0\le j<32$. The file \texttt{anc/cubelike\_cuts.txt}
+has one block per closed density interval $[l/1000,h/1000]$.
+A block starts with $l,h$ and the number of rows, then two
+nonnegative arrays $\lambda,\mu$ of length $39$. Each subsequent
+row gives a letter, a root code and an integer array $w$ indexed
+from zero. Use a score of zero unless the root code matches.
+Read bit lists with the first entry least significant.
+
+For A take $g,b,c$ to be the codes of bits $0$ through $7$, $8$
+through $15$, and $16$ through $23$, respectively. At root $g$
+use $w_b w_c$ from an array of length $256$. Given the images
+of $1,2,4$, the indices $b,c$ are independent with the same law,
+so the conditional mean is a square.
+
+For B and C the root is $h_1$ and the array has length $128$.
+Write $(x,y,u,z,v)$ for the images of $(1,2,4,8,16)$ and let
+$F(y,u)$ denote $w$ at the seven-bit code of
+\[
+   a(x),\ a(y),\ a(x+y),\ a(u),\ a(x+u),\ a(y+u),\ a(x+y+u).
+\]
+Given $x$, put $f(y)=\EE_u F(y,u)$. The two scores are
+\[
+\begin{array}{c|l}
+ \mathtt B & F(y,u)F(z,v)\\
+ \mathtt C & h_{10}F(y,u)F(z,v)+(h_8-\gamma)F(y,u)F(y,v).
+\end{array}
+\]
+The conditional mean of B is $(\EE_y f(y))^2$.
+For C, $h_{10}=a(y+z)$. In the second product $y$ is shared
+and $z$ is unused, so $h_8=a(z)$ has mean $d$ independently
+of that product. This gives the left side of \eqref{eq:form}.
+
+\subsection{Scores using all six coordinates}
+Write $t_P$ for the type of $D\cap P$, and put
+$q_P=|D\setminus P|/32$. Add the density score
+\[
+  \lambda_{t_P}(q_P-l/1000)+\mu_{t_P}(h/1000-q_P).
+\]
+Given the restriction of $L$ to $P$, every vector outside $P$
+has uniform image. Hence $\EE[q_P\mid L|_P]=d$, so the
+conditional mean is nonnegative in the chosen interval.
+
+For each ordered pair $P,R$ of distinct hyperplanes use the
+four-space $J=P\cap R$. Give $D\cap J$ root code $|D\cap J|$,
+except that a four-element set with sum zero has code $9$.
+A sum-free subset of $J$ has at most eight elements since
+translation by any member gives a disjoint set.
+An F row has length $39$ and contributes $w_{t_P}w_{t_R}$
+at its root. Given $L|_J$, the images of one additional basis
+vector from each plane are independent and uniform. Both
+types thus have the same conditional law and are independent.
+The conditional mean is a square.
+
+\subsection{The integer comparison}
+
+Let $A(P)$ denote the sum of the A, B and C rows averaged over
+the ordered bases of $P$, let $B(P)$ denote its density score,
+and let $F(P,R)$ denote the sum of the F rows on the ordered
+pair. For the block containing $d$ we have shown that
+\begin{equation}\label{eq:score}
+ \Phi(D)=\frac1{63}\sum_P\bigl(A(P)+B(P)\bigr)
+       +\frac1{63\cdot62}\sum_{P\ne R}F(P,R)
+ \quad\text{satisfies}\quad \EE_L\Phi(D)\ge0 .
+\end{equation}
+At a shared endpoint either block may be used. Each sum is
+invariant under a change of basis of the six-space. We check
+the sign of $K\Phi(D)$ with
+\[
+ K=4000\cdot 9999360\cdot63\cdot62,
+ \qquad 9999360=31\cdot30\cdot28\cdot24\cdot16 .
+\]
+The second number counts the ordered bases of a five-space.
+For a type of size $r$ each mask is counted $9999360/r$ times.
+The factor $4000$ clears the denominators of all row scores and
+converts the two density factors to $125|D\setminus P|-4l$
+and $4h-125|D\setminus P|$.
+
+For completeness, the following enumeration covers all cases.
+First enumerate the sum-free subsets of the $31$ nonzero vectors
+in a five-space, starting with the empty set. Adjoin points in
+increasing order. After adjoining $j$, forbid $j+s$ for all
+earlier points $s$. This excludes exactly the new violations
+involving a future point. On the $2534530$ masks take orbits under
+cyclic rotation of the coordinates and addition of the first
+coordinate to the second. The $39$ orbits have distinct hyperplane
+histograms. Since these histograms are invariant under all basis
+changes, the orbits give exactly the required types.
+
+Next take a hyperplane of maximum intersection size and move it
+to the first five coordinates, with intersection $H$ the least
+mask of its type. Write the other half of $D$ as $T$ in the last
+coordinate coset. Include $T=\varnothing$. Otherwise a shear
+fixing the hyperplane puts $0$ in $T$. The only sum-free
+constraint left is $(T+T)\cap H=\varnothing$. Enumerate
+increasingly, forbidding $x+H$ after inserting $x$.
+For each nonzero five-bit normal $j$, both halves of $T$ cut
+out by $j$ must have size at most $|H|-|H\cap j^\perp|$.
+These are precisely the maximality checks against the other
+hyperplanes. A violation persists on adding points.
+
+This leaves $123618$ cases, allowing repetitions up to linear
+substitution. For distinct nonzero six-bit normals $i,j$, let
+$w_i=|D\cap i^\perp|$. The intersection of their planes contains
+$(w_i+w_j+w_{i+j}-|D|)/2$ points of $D$, since each point is
+in one or three of the planes. For fixed $i$ use one $j$ from
+each pair $\{j,i+j\}$ with $j\notin\{0,i\}$ to recover the histogram.
+
+\paragraph{Results of the enumeration.}
+The certificate contains $455$ rows across eight blocks.
+For each block the table reports the maximum of $K\Phi(D)$
+over all $123618$ cases.
+\[
+\begin{array}{rr|r|r}
+ l&h&\text{rows}&\text{maximum}\\\hline
+ 0&166&50&-163576453841982074880\\
+ 166&172&57&-437707319792329359360\\
+ 172&177&69&-88144723997352271872\\
+ 177&183&69&-29630547607857463296\\
+ 183&190&78&-16945517010618040320\\
+ 190&200&68&-1024300513851310080\\
+ 200&230&41&-10439133543571783680\\
+ 230&300&23&-442997205913628835840
+\end{array}
+\]
+All eight maxima are negative, contradicting \eqref{eq:score}.
+The checker and its arithmetic bounds are described in
+Appendix~\ref{sec:verification}.
+\end{proof}
+
+\paragraph{Finding the certificate.}
+One can assign trial probabilities to six-space
+patterns and maximize a common lower bound on the expected scores
+of the current rows and the individual density inequalities.
+For each letter and root the expected score is a quadratic form
+in the entries of a new row. A negative eigenvalue supplies a
+new row to add to the linear program. When the common bound
+becomes negative, multiply each row by the square root of its
+dual weight, rescale and round to integers, scaling the density
+weights quadratically. Only the final integer comparison is
+used in the proof.
+
+\section{Equality and stability}\label{sec:stability}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The bipartite case has cost zero. In the range $d\le3/10$,
+Proposition~\ref{prop:gap} gives
+\[
+ \frac{X_e(G)}{N^2}<\frac{31}{1000}
+                  =\frac1{32}-\frac1{4000}.
+\]
+In all remaining cases Corollary~\ref{cor:dense} gives the
+desired upper bound. If $X_e(G)/N^2\ge1/32-\epsilon$ with
+$0\le\epsilon\le1/4000$, we must be in this last range.
+The fibers of $\pi$ have common size $N/16$, and completing
+the step set to $D=\pi^{-1}(C)$ makes their graph a balanced
+blow-up of the Clebsch graph. Each added step contributes
+$N/2$ edges, so at most $5\epsilon N^2$ edges are added.
+
+In particular equality requires the full step set $D$.
+Conversely, a functional on $V$ factoring through $\pi$ vanishes
+on a whole fiber of $D$, since the five steps downstairs sum
+to zero. A functional that does not factor through $\pi$ is
+nonzero on $\ker\pi$ and vanishes on half of each fiber.
+Thus every kernel contains at least $N/16$ steps of $D$.
+Equation~\eqref{eq:min} gives equality. Every balanced blow-up
+on $N=2^m$ vertices is isomorphic to this construction.
+
+For sharpness, remove one step from each of the five fibers
+of the full preimage for arbitrarily large $N$. The best
+functional factoring through $\pi$ has $N/16-1$ remaining
+steps in its kernel. Each other functional has at least
+$5N/32-5$, which is larger for $N\ge64$. Thus the normalized
+deficit is $1/(2N)$ and the missing edge count is $5N/2$.
+Every balanced blow-up on $N$ vertices has the same edge count.
+Hence even if the target partition is chosen freely, no fewer
+additions suffice. Taking $\epsilon=1/(2N)$ proves sharpness as
+$\epsilon$ tends to zero.
+\end{proof}
+
+\section{Graphs with binary labels}\label{sec:labels}
+
+The parity cut also applies when several vertices share a label,
+when allowed edges are missing, and when some edge differences
+lie outside the chosen step set.
+
+\begin{corollary}\label{cor:fibers}
+Label the vertices of a graph $H$ of order $n>0$ by $V$.
+Write $p_x$ for the fraction with label $x$, put
+$M=N\sum_x p_x^2$, and let $e n^2$ be the number of edges
+with label difference outside a sum-free set $S$. Then
+\[
+ \frac{X_e(H)}{n^2}\le e+
+ \begin{cases}
+  31M/1000 & \text{if } |S|\le3N/10,\\
+  (4+M)/160 & \text{if } |S|>3N/10 .
+ \end{cases}
+\]
+In particular, $X_e(H)\le n^2/25$ if $M+32e\le32/25$ or
+if $e=0$ and $M\le40/31$.
+\end{corollary}
+
+\begin{proof}
+Charge all exceptional edges and pull back a cut from $V$.
+For each $s\in S\cap\ker\ell$ the normalized cost is at most
+$\frac12\sum_x p_x p_{x+s}\le\frac12\sum_x p_x^2$ by
+Cauchy--Schwarz. For $d\le3/10$ apply
+Proposition~\ref{prop:gap} and \eqref{eq:min}.
+
+For $d>3/10$ the step graph is bipartite or
+Lemma~\ref{lem:dense} gives $D=\pi^{-1}(C)$ containing $S$.
+In the latter case use the five cuts of Corollary~\ref{cor:dense}.
+Averaging bounds the normalized cost on allowed edges by
+\[
+ \frac1{10}\sum_{x,y}\one_D(x+y)p_xp_y
+       =\frac{N^2}{10}\sum_\ell\widehat{\one_D}(\ell)\widehat p(\ell)^2 .
+\]
+The constant coefficient of $\one_D$ is $5/16$ and every other
+coefficient is at most $1/16$. Indeed, a character nonconstant
+on $\ker\pi$ sums to zero on each fiber. A nontrivial character
+downstairs is negative on a positive even number of the five
+steps. Its sum there is at most one. Since
+$N^2\widehat p(0)^2=1$ and $N^2\sum_\ell\widehat p(\ell)^2=M$,
+the expression is at most $(5+M-1)/160$.
+Finally $M\ge1$, so both bounds on allowed edges are at most
+$M/32$. Substitution gives both sufficient conditions.
+\end{proof}
+
+With equal fibers the allowance is $7n^2/800$ edges. Empty
+fibers are allowed. In particular a subgraph on $n\ge31N/40$
+vertices of a triangle-free cubelike graph has $M=N/n$
+under its natural labeling, so $X_e\le n^2/25$.
+
+\subsection{A test without a prescribed set of steps}
+
+\begin{corollary}\label{cor:translation}
+Let $G$ be any triangle-free graph on $n>0$ vertices.
+Couple a uniform vertex with a uniform label in $V$, and write
+$\nu_x$ for the conditional distribution of the vertex at label
+$x$. For each $s$ take a uniform $x$, then independently draw
+vertices from $\nu_x$ and $\nu_{x+s}$. Write $q_s$ for the
+probability that they are adjacent, and put
+$\rho=\EE_s q_s(1-q_s)$. Then
+\[
+ \frac{X_e(G)}{n^2}\le
+ \max\left\{\frac{31}{1000}+\frac32\rho,\
+                 \frac1{32}+\frac{25}{48}\rho\right\}.
+\]
+In particular, every counterexample to the Erd\H{o}s conjecture
+has $\rho>3/500$ for every such coupling, in every dimension.
+\end{corollary}
+
+For a bijection of the vertices with $V$, this parameter is
+\[
+             \rho=\frac{\EE_z |E(G)\mathbin{\triangle} E(G+z)|}{N^2},
+\]
+where $G+z$ translates both ends by $z$. For a fixed difference
+the two adjacency bits based at $x$ and $x+z$ are independent
+when $x,z$ are uniform. Ordered pairs count each edge twice.
+
+\begin{proof}
+Draw a label independently at each vertex using the reverse
+conditional law. For any functional $\ell$, the expected cost
+of its pullback divided by $n^2$ is
+$\frac12\EE_s q_s\one_{\{\ell(s)=0\}}$. Indeed, sample two
+independent uniform vertices with their labels. Equal vertices
+make no contribution. The two labels have the same distribution
+as $x,x+s$ for independent uniform $x,s$.
+
+Sampling three independent vertices given labels $x,x+s,x+s+t$
+and averaging over $x$ gives $q_s+q_t+q_{s+t}\le2$.
+Consequently $S=\{s:q_s>2/3\}$ is sum-free, including when the
+labels can coincide. The contribution from outside $S$ is at
+most $3\rho/2$ since $q_s\le3q_s(1-q_s)$ there.
+For $|S|\le3N/10$ Proposition~\ref{prop:gap} bounds the
+contribution from $S$ by $31/1000$ for some functional.
+If the cubelike graph is bipartite, its optimal linear cut
+has zero cost on $S$.
+
+Otherwise, in the remaining dense case we have
+$S\subseteq D=\pi^{-1}(C)$ with the five cuts constructed
+above. If $\sum_{s\in D}q_s\le31N/100$, averaging these cuts
+bounds the contribution from $D$ by $31/1000$. The remaining
+steps lie outside $S$. If the sum is larger, then
+$\sum_{s\in D}(1-q_s)<N/400$. For $t\notin D$ the set
+$D\cap(D+t)$ has size at least $N/8$, since every element of
+$\F^4\setminus C$ has at least two ordered representations as a
+sum from $C$. Summing $q_t\le(1-q_s)+(1-q_{s+t})$ over this
+intersection gives $q_t<1/25$. Thus off $D$ the cost is at most
+$25\rho/48$. On $D$ the five cuts give cost at most $1/32$.
+In each case some labeling realizes at most the expected cost.
+Both bounds are at most $1/25$ when $\rho\le3/500$.
+\end{proof}
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Checking the proof}\label{sec:verification}
+
+\subsection{Integer certificate}
+
+From the article directory use a C++17 compiler supporting signed 128-bit integers.
+\begin{verbatim}
+cd anc
+c++ -O3 -std=c++17 check_cubelike.cpp -o /tmp/check-cubelike
+/tmp/check-cubelike cubelike_cuts.txt
+\end{verbatim}
+The program checks coverage, enumerates types and extensions,
+and reports the maximum of $K\Phi$ in each block. It rejects
+any nonnegative value.
+
+In the checker \texttt{score} multiplies the first three kinds
+of rows by $1000$. The entry \texttt{unit} is their sum over
+ordered bases, so its multiplier inside the sum over planes is
+$4\cdot62$. For F rows \texttt{gram} stores the sum of products
+of two entries at each root. The loop over unordered pairs of
+planes doubles the contribution to account for both orders.
+
+Each block has at most $100$ rows, with entries of magnitude at
+most $10^7$ and density weights at most $10^{14}$. The grouped
+F products have magnitude at most $10^{16}$ and fit in signed
+$64$ bits. Each row contributes at most $2\cdot10^{14}$ in
+absolute value before scaling and averaging. The two density
+terms together contribute at most $2\cdot10^{14}$. Thus the
+absolute sum after scaling is at most
+$202\cdot10^{14}K<2^{103}$, within signed $128$-bit arithmetic.
+
+\subsection{Lean proofs}
+
+In \texttt{anc/}, run \texttt{lake build} and
+\texttt{lake env lean Audit.lean} to check the Lean~4.36.0
+proofs and print their axiom dependencies. The excerpts below
+are from \texttt{Cubelike.lean}, which imports the finite-sum
+identities in \texttt{Cubelike/Core.lean}.
+
+\lstdefinelanguage{Lean}{
+  alsoletter={_},
+  morekeywords={def,theorem,if,then,else,by,let,have,obtain,show,at,using,fun,only},
+  morekeywords=[2]{apply,change,constructor,exact,intro,linarith,norm_num,
+    positivity,refine,rw,simp,simpa,unfold},
+  keywordstyle=\color{ink}\bfseries,
+  keywordstyle=[2]\color{violet!70!black},
+  literate=
+    {ℝ}{{\(\mathbb R\)}}1 {≤}{{\(\le\)}}1 {∑}{{\(\textstyle\sum\)}}2
+    {⟨}{{\(\langle\)}}1 {⟩}{{\(\rangle\)}}1 {·}{{\(\cdot\)}}1
+    {∃}{{\(\exists\)}}1 {∀}{{\(\forall\)}}1 {∧}{{\(\land\)}}1
+    {→}{{\(\to\)}}2 {←}{{\(\leftarrow\)}}2
+}
+\lstset{language=Lean,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
+  frame=lines,rulecolor=\color{ink!40},framesep=4pt}
+
+\paragraph{Optimality.}
+On \texttt{Bits m} $=\mathtt{Fin}\ m\to\mathtt{Bool}$,
+\texttt{cube m} uses XOR and products of coordinate signs.
+The sums are unnormalized, with \texttt{deletions} equal to
+$\sum_{x,y} a(x+y)(1+f(x)f(y))/4$.
+
+\begin{lstlisting}
+theorem parity_optimal (a : Bits m → ℝ) :
+    ∃ i, ∀ f : Bits m → ℝ, (∀ x, f x * f x = 1) →
+      deletions a (parity i) ≤ deletions a f := by
+  let W := cube m
+  obtain ⟨i, _, hi⟩ := univ.exists_min_image (coeff W a) univ_nonempty
+  refine ⟨i, fun f signs => ?_⟩
+  have h := sum_le_sum (s := univ) (fun j hj =>
+    mul_le_mul_of_nonneg_right (hi j hj) (sq_nonneg (coeff W f j)))
+  rw [← mul_sum, parseval, diagonalize] at h
+  simp only [pow_two, signs, sum_const, card_univ, nsmul_eq_mul, mul_one] at h
+  have pos : 0 < (Fintype.card (Bits m) : ℝ) := by positivity
+  have h' : (Fintype.card (Bits m) : ℝ) * coeff W a i ≤ energy W a f := by
+    apply le_of_mul_le_mul_left _ pos
+    linarith only [h]
+  rw [parity_deletions, deletion_energy]
+  unfold W at h'
+  linarith only [h']
+\end{lstlisting}
+
+\newpage
+\paragraph{The extremal example.}
+The indicator \texttt{clebsch} sums five point masses on the four
+basis vectors and the all-ones vector. The proof evaluates the
+sixteen character costs and applies optimality to all sign cuts.
+
+\begin{lstlisting}
+theorem clebsch_sharp :
+    deletions clebsch (parity ones) = 8 ∧
+    ∀ f : Bits 4 → ℝ, (∀ x, f x * f x = 1) → 8 ≤ deletions clebsch f := by
+  constructor
+  · rw [clebsch_count]
+    norm_num [parity, ones, bitSign]
+  · obtain ⟨i, hi⟩ := parity_optimal clebsch
+    intro f hf
+    exact (clebsch_min i).trans (hi f hf)
+\end{lstlisting}
+
+\paragraph{The strict gap.}
+For each fixed root in a C row use a function of the two draws
+$y,u$, setting it to zero on a root mismatch. Sum over all such
+rows and roots. Multiplying the expectation in \eqref{eq:score}
+by $1000N^5$ turns their contribution into the sum of
+\texttt{test} below. The other terms, scaled by the same factor,
+give \texttt{other}. The hypothesis \texttt{neg} is supplied by
+the integer comparison and the averaging argument.
+
+\begin{lstlisting}
+theorem certificate_cut {I : Type*} [Fintype I] (a : Bits m → ℝ)
+    (f : I → Bits m → Bits m → ℝ) (other : ℝ) (ho : 0 ≤ other)
+    (neg : other + ∑ i, test (cube m) 124 a (f i) < 0) :
+    ∃ i, deletions a (parity i) < 31 / 1000 * (Fintype.card (Bits m) : ℝ)^2 := by
+  obtain ⟨i, hi⟩ := cheap (cube m) 124 a f other ho neg
+  refine ⟨i, ?_⟩
+  rw [parity_deletions]
+  have pos : 0 < (Fintype.card (Bits m) : ℝ) := by positivity
+  linarith only [mul_lt_mul_of_pos_left hi pos]
+\end{lstlisting}
+
+\paragraph{Scope.}
+The Lean development also proves the four-translate intersection
+and additive extension used in Lemma~\ref{lem:dense}, the dense
+case arithmetic, and the inequalities used to transfer the
+bounds to labeled graphs. In \texttt{fiber\_bound}, the
+coefficient bounds for $\one_D$ are hypotheses. The selection of the pentagon,
+classification of its slices, interpretation of the sampled
+patterns and completeness of the enumeration are mathematical
+arguments in the text. The integer verification runs separately
+from Lean. In particular, \texttt{certificate\_cut} is conditional
+on the sign of the combined score.
+
+\end{document}

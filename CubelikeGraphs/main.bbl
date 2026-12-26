@@ -1,0 +1,24 @@
+\begin{thebibliography}{1}
+
+\bibitem{bcl}
+J.~Balogh, F.~C. Clemen, and B.~Lidick{\'y}.
+\newblock Max cuts in triangle-free graphs.
+\newblock \href{https://arxiv.org/abs/2103.14179}{arXiv:2103.14179}, 2021.
+
+\bibitem{bgrs}
+A.~Bhattacharyya, E.~Grigorescu, P.~Raghavendra, and A.~Shapira.
+\newblock Testing odd-cycle-freeness in {Boolean} functions.
+\newblock \href{https://arxiv.org/abs/1105.1325}{arXiv:1105.1325}, 2011.
+
+\bibitem{dt}
+A.~A. Davydov and L.~M. Tombak.
+\newblock Quasiperfect linear binary codes with distance 4 and complete caps in projective geometry.
+\newblock {\em Problems of Information Transmission}, 25(4):265--275, 1989.
+\newblock \href{https://www.mathnet.ru/eng/ppi669}{Math-Net.Ru: ppi669}.
+
+\bibitem{lev}
+V.~F. Lev.
+\newblock Sum-free sets in {$\mathbb Z_5^n$}.
+\newblock \href{https://arxiv.org/abs/2301.06750}{arXiv:2301.06750}, 2023.
+
+\end{thebibliography}
