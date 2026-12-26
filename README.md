@@ -55,6 +55,22 @@ vertices and over packed cycles to prove the cut bound for small `p`.
 | --- | --- | --- | --- | --- | --- | --- |
 | Sufficient upper bound on `p` | 1/6 | 3/16 | 1/5 | 2/9 | 3/13 | 4/17 |
 
+For `g = 5`, [Theorem 55](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=103)
+strengthens the first entry to `1/3` using five-cycles alone. In particular,
+the conjecture holds if deleting at most 10% of the edges eliminates every
+five-cycle. Longer odd cycles may remain. [Theorem 59](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=108)
+allows deletion of 21.6% of the vertices, or 20% of the vertices and a
+further `n²/2000` edges, to eliminate all five-cycles.
+
+[Theorem 61](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=110)
+tests a proper coloring by counting ordered two-step walks, including
+backtracks. In a triangle-free counterexample, the fraction with both
+ends of the same color lies strictly between 35% and 62% in every
+four-coloring. For five colors, define `J₅` by summing, over each vertex
+and each of the other four colors, the squared difference between the
+neighbor count in that color and one quarter of the degree, then dividing
+by `n³`. The bound holds if `2m/n² ≥ 0.2615 + 50 J₅`.
+
 The first two commands reproduce the integer certificates in Appendices A.5
 and C. The other commands independently check five-vertex signed graphs, the
 cycle weights and colorings, and the two averages in Theorem 10.
@@ -67,7 +83,7 @@ python3 check_walk_cover.py
 python3 check_flow_rounding.py
 ```
 
-[Theorem 33](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=62) proves
+[Theorem 33](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=63) proves
 **`X_e ≤ n²/25` for every three-colorable triangle-free graph**.
 The same conclusion holds if deleting at most `10⁻⁶ n²` edges makes the
 graph three-colorable. For a proper three-coloring and `|E| ≤ 4n²/25`,
@@ -90,7 +106,7 @@ ordered samples. [SwitchCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/SwitchCu
 checks the quartic estimate, the pair and averaging inequalities under
 their stated hypotheses, and the final cost comparison.
 
-[Theorem 34](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=65) gives
+[Theorem 34](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=66) gives
 **$X_e<0.03999n^2$ without a prescribed coloring** for triangle-free graphs
 with an independent set of size at least $0.463n$, or with
 $\operatorname{Var}(d_v)+(D-11/40)^2/3\ge 3/500$, where $d_v=\deg(v)/n$
@@ -105,7 +121,7 @@ set for the first test and uses the degree test when the set is omitted.
 [DegreeCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/DegreeCuts.lean)
 checks the weight splitting, moment identities and scalar deductions.
 
-[Theorem 35](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=67) proves
+[Theorem 35](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=68) proves
 the conjecture for triangle-free graphs with **fractional chromatic
 number at most 2.7**. It allows a small weighted shortfall in the
 probability that a vertex belongs to a random independent set.
@@ -119,7 +135,7 @@ Without one, it computes vertex weights from the degrees or six draws
 and tests either a supplied independent set (`marker=`) or all open
 neighborhoods. It returns `None` if none qualifies.
 
-[Theorem 36](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=69)
+[Theorem 36](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=70)
 raises the deletion allowance in Theorem 11 from 8% to **8.53%**
 when the remaining graph has fractional chromatic number at most
 2.5, including graphs mapping to a pentagon.
@@ -127,22 +143,366 @@ when the remaining graph has fractional chromatic number at most
 checks the averaging, truncation and deficit estimates and the
 exceptional-set inequalities under their stated hypotheses.
 
-[Theorem 37](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=71) gives
+[Theorem 37](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=72) gives
 two sufficient conditions for triangle-free graphs. Either all nonedges
 have at least $0.105n$ common neighbors, or all share at least a fifth of
 the union of their neighborhoods. The theorem also allows small weighted
-deficits. [Proposition 38](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=73)
+deficits. [Proposition 38](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=74)
 uses two minimum cuts on a neighborhood union to test for a cheap cut
 and to find independent sets for Theorem 35.
 
+[Theorems 39 and 40](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=75)
+weight the overlap deficit by the number of paths of length three.
+In a counterexample, more than `7n²/800` unordered nonedges each support
+more than `n²/1000` such paths and share less than one quarter of their
+neighborhood union. One can select more than `n²/680` edge-disjoint
+paths on distinct qualifying pairs. With the stricter one-fifth overlap
+threshold, more than `n²/17000` paths can be selected. More than
+`n⁵/800000` five-cycles have a diagonal passing the quarter test.
+[Theorem 41](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=80)
+gives the exact minimum for blow-ups of the Mycielskian of the four-bit
+graph with one size each for originals, shadows and the apex.
+
 Run `python3 -B check_common_cuts.py` to verify the
-[integer coefficients](NearlyBipartiteGraphs/common_cuts.txt) on 700
+[overlap](NearlyBipartiteGraphs/common_cuts.txt) and
+[path coefficients](NearlyBipartiteGraphs/path_cuts.txt) on 700
 classes with a distinguished pair and 410 classes of eight draws.
 The [checker](NearlyBipartiteGraphs/check_common_cuts.py) provides
 `common_cut(weights, adj)` for $D\le 0.3197$ and tests both flow networks
-against exhaustive enumeration. [CommonCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/CommonCuts.lean)
-checks the expectation identities and numerical deductions under the
-stated graph and flow hypotheses.
+against exhaustive enumeration. It also compares `extend_cut` with all
+extensions on six-vertex graphs and checks the 65,536 original colorings
+in Theorem 41. [CommonCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/CommonCuts.lean)
+checks the expectation identities, path charges and interpolation under
+the stated hypotheses.
+
+For the stronger estimates in Theorem 40 the checker uses
+[three integer certificates](NearlyBipartiteGraphs/path_packing.txt)
+on 700 prefix classes and 1,897 types of nine draws. From
+`NearlyBipartiteGraphs` run
+
+```sh
+c++ -std=c++17 -O3 check_path_packing.cpp -o /tmp/check-paths
+/tmp/check-paths path_packing.txt
+```
+
+Append `--direct` to compare against every permutation.
+[PathPacking.lean](NearlyBipartiteGraphs/anc/ChapterTwo/PathPacking.lean)
+proves the scalar and summation estimates, the exchange of one path
+for two, and the diagonal bound. The Python checker examines every
+maximum packing on all 410 eight-vertex types.
+
+[Theorem 42](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=81) allows
+arbitrary part sizes and missing edges in the 33-vertex model.
+The conjecture holds if deleting at most $3n^2/4000$ edges gives a
+homomorphism to that graph. The equivalent test uses four cuts after
+removing an independent set whose neighborhood is independent.
+Run `python3 -B check_mycielski_cuts.py` from NearlyBipartiteGraphs
+to check the [quartic certificate](NearlyBipartiteGraphs/mycielski_cuts.txt)
+and the exact minimum of 1,661 edges on the six-chromatic example
+with 214 vertices.
+
+[Proposition 43](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=83)
+covers all orders through 25 by sampling nine distinct vertices.
+[Theorem 44](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=85) allows
+two arbitrary vertices to be set aside before testing the four cuts.
+The budget for deleting additional edges is $3n^2/4000$, or
+$3n^2/2000$ if the two vertices are adjacent.
+[ExceptionalCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/ExceptionalCuts.lean)
+checks the sampling identities, the homomorphism, and the cost estimates.
+Run the integer checks from NearlyBipartiteGraphs.
+
+~~~sh
+c++ -O3 -std=c++17 check_finite_cuts.cpp -o /tmp/nbg-finite
+/tmp/nbg-finite finite_cuts.txt
+python3 -B check_two_vertices.py
+~~~
+
+The optional `--direct` argument after `finite_cuts.txt` compares the
+grouped sums with direct summation over all $9!$ vertex orders.
+The second checker also computes the exact costs of 72 and 104 edges
+on the 50- and 66-vertex examples using minimum cuts.
+
+[Theorem 45](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=87)
+allows up to 6% of the vertices to be set aside before testing the
+four cuts, with up to $n^2/100000$ further edge deletions. Sample one
+exceptional vertex and record incidences with the entire exceptional set.
+Run `python3 -B check_exceptional_cuts.py` from NearlyBipartiteGraphs
+to verify the [coefficient table](NearlyBipartiteGraphs/exceptional_cuts.txt)
+and the exact minimum $75k^2$ for a family of order $50k$.
+
+[Theorem 46](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=90)
+samples an ordered monochromatic edge of an optimal coloring so that
+both endpoints have the prescribed vertex weights. This gives one
+common flow for all pairs of neighborhoods at a weighted maximizer.
+[Proposition 47](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=91)
+allows a recursive cut to take part of a vertex weight. A single split
+suffices. [Corollary 48](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=92)
+improves the bound on the four-cycle density by more than
+$12\cdot10^{-9}$ whenever the largest and smallest weighted degrees
+differ by at most $0.001$. The improvement is independent of the
+smallest vertex weight. Run `/tmp/check-paths --degrees degree_intervals.txt`
+to verify the [three degree intervals](NearlyBipartiteGraphs/degree_intervals.txt).
+Append `--direct` for a second check using all permutations.
+
+[OptimalCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/OptimalCuts.lean)
+checks the finite optimization argument and the inequalities for adjacent
+roots. [NearRegular.lean](NearlyBipartiteGraphs/anc/ChapterTwo/NearRegular.lean)
+proves the degree estimates and the conversion from a common-neighbor
+bound to the gain on two-edge walks. Run `python3 -B check_partial_deletion.py`
+to compare the example with all 42,768 nonempty bipartite supports.
+
+[Theorem 49](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=94)
+fixes one neighborhood and sorts the remaining vertices by half
+their degree minus the weight of their common neighbors with the root.
+The resulting improvement exceeds $10^{-5}$ in the bound on the
+four-cycle density of a weighted maximizer, without a regularity
+hypothesis. [Proposition 50](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=96)
+constructs arbitrarily large maximal triangle-free graphs where this
+test works and every nonempty bipartite support fails the deletion test.
+
+```sh
+/tmp/check-paths --side side_cuts.txt --direct
+python3 -B check_side_cuts.py
+```
+
+The first command verifies the [integer certificate](NearlyBipartiteGraphs/side_cuts.txt).
+The [second](NearlyBipartiteGraphs/check_side_cuts.py) compares the
+minimum with exhaustive search and constructs the example on 53,560
+vertices. [SideCuts.lean](NearlyBipartiteGraphs/anc/ChapterTwo/SideCuts.lean)
+and [SideGain.lean](NearlyBipartiteGraphs/anc/ChapterTwo/SideGain.lean)
+prove the threshold rule and the finite inequalities used to convert
+the certificate score into a gain.
+
+[Theorem 52](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=99)
+chooses edges repeatedly and gives opposite colors to the uncolored
+parts of their neighborhoods. Optimizing the relative orientation of
+the first two draws saves more than $n^2/400$ over a single draw
+in a counterexample. [Proposition 51](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=98)
+classifies the graphs with no gain from the orientation step.
+[Theorems 53 and 54](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=101)
+count the boundary of a pair of neighborhoods by induced paths on
+four vertices. A counterexample with $m$ edges admits over $m/10$ such
+paths sharing neither an edge nor an endpoint pair. For sufficiently
+large orders the number exceeds $11m/50$.
+
+[Theorem 55](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=103)
+gives a fractional packing of five-cycles of size greater than
+$2m/25+17n^2/5000$ with unit edge capacities in a counterexample.
+This implies the edge deletion criterion in
+[Corollary 56](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=105).
+With unit vertex capacities a separate packing has weight greater than
+$n/10$. For sufficiently large orders, edge-disjoint five-cycles cover over
+half the edges, and a family of vertex-disjoint five-cycles covers over
+half the vertices.
+
+[Corollary 58](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=107)
+gives five mixed vertex and edge budgets with a strict cut bound
+for all densities. For example, if deleting at most $9n/50$ vertices and
+$n^2/625000$ further edges destroys all five-cycles, then $X_e < 0.03999 n^2$.
+
+[Theorem 59](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=108)
+records pairs that share a neighbor in the remaining graph. Its three
+budgets for $X_e\le n^2/25$ are as follows.
+
+| Vertices removed | Additional edges removed |
+| --- | --- |
+| $n/5$ | $n^2/2000$ |
+| $21n/100$ | $3n^2/20000$ |
+| $27n/125$ | $n^2/100000$ |
+
+[Corollary 60](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=109) applies
+the last row to homomorphisms. A sufficient condition on a triangle-free
+target is that the hypergraph of its five-cycles has fractional chromatic
+number at most $125/98$.
+
+```sh
+/tmp/check-paths --exterior exterior_cuts.txt --direct
+/tmp/check-paths --packing pentagon_packing.txt --direct
+/tmp/check-paths --vertices vertex_packing.txt --direct
+python3 -B check_exterior_cuts.py
+python3 -B check_pentagon_deletion.py
+python3 -B check_distance_cuts.py
+python3 -B check_color_walks.py
+```
+
+The first three commands verify the [cut and path bounds](NearlyBipartiteGraphs/exterior_cuts.txt)
+and the bounds with [edge](NearlyBipartiteGraphs/pentagon_packing.txt) or
+[vertex](NearlyBipartiteGraphs/vertex_packing.txt) capacities.
+The [Python check](NearlyBipartiteGraphs/check_exterior_cuts.py)
+constructs deterministic cuts by conditional expectation.
+[ExteriorRegular.lean](NearlyBipartiteGraphs/anc/ChapterTwo/ExteriorRegular.lean)
+proves strong regularity in the reduced case.
+[FirstHit.lean](NearlyBipartiteGraphs/anc/ChapterTwo/FirstHit.lean),
+[FirstHitGain.lean](NearlyBipartiteGraphs/anc/ChapterTwo/FirstHitGain.lean)
+and [BoundaryPaths.lean](NearlyBipartiteGraphs/anc/ChapterTwo/BoundaryPaths.lean)
+cover the sequential coloring and the boundary calculation.
+[RecordLoads.lean](NearlyBipartiteGraphs/anc/ChapterTwo/RecordLoads.lean)
+and [TrimPacking.lean](NearlyBipartiteGraphs/anc/ChapterTwo/TrimPacking.lean)
+check the load estimates and the adjustment to capacities.
+[The deletion checker](NearlyBipartiteGraphs/check_pentagon_deletion.py)
+verifies the [marked sample sums](NearlyBipartiteGraphs/pentagon_deletion.txt)
+and includes a cut construction from a mixed deletion witness.
+[PentagonWalks.lean](NearlyBipartiteGraphs/anc/ChapterTwo/PentagonWalks.lean)
+and [PentagonHits.lean](NearlyBipartiteGraphs/anc/ChapterTwo/PentagonHits.lean)
+prove the edge charge and the five budget implications given the lower bounds
+on the ordered cycle counts.
+[The two-step checker](NearlyBipartiteGraphs/check_distance_cuts.py)
+verifies the [three tables](NearlyBipartiteGraphs/distance_cuts.txt)
+by integer arithmetic and finds cuts when the density after the edge
+deletions is at most 0.3197.
+[PentagonRelation.lean](NearlyBipartiteGraphs/anc/ChapterTwo/PentagonRelation.lean)
+proves the characterization by triples and its preservation under homomorphic
+preimages.
+
+[The color checker](NearlyBipartiteGraphs/check_color_walks.py)
+verifies [four blocks](NearlyBipartiteGraphs/color_walks.txt) on six
+colored draws and eight ordinary draws. It constructs cuts from a proper
+coloring or from a split of each vertex into colored copies with a small
+total weight of monochromatic edges.
+[ColorWalks.lean](NearlyBipartiteGraphs/anc/ChapterTwo/ColorWalks.lean)
+relates the walk counts to the squared deviations.
+
+[Theorem 62](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=113)
+tests all possible independent neighborhoods of new vertices at once.
+For example, adding one vertex for each of the five stars of the Petersen
+graph raises the normalized deletion cost from 0.030 to 0.032 at suitable
+weights. [Theorem 63](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=114)
+gives sufficient conditions for strict local maximality under simultaneous
+changes in masses, adjacency and order, up to splitting twins.
+[Theorem 64](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=116)
+applies them to the 33-vertex Mycielskian of the Clebsch graph, at a
+value of 0.037392976… below the uniform pentagon.
+Run `python3 -B check_local_maximum.py` to verify the
+[cut counts, independent sets and matrix inequality](NearlyBipartiteGraphs/check_local_maximum.py).
+[IndependentSets.lean](NearlyBipartiteGraphs/anc/ChapterTwo/IndependentSets.lean)
+checks the graph extension and its effect on the costs.
+[LocalMaximum.lean](NearlyBipartiteGraphs/anc/ChapterTwo/LocalMaximum.lean)
+checks finite minimax, the change of cut distribution and scalar estimates.
+
+[Theorem 65](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=119)
+allows a shadow for each of the 56 maximal independent sets of the
+Clebsch graph. The bound holds if at most `n²/2500` deletions give a
+map to this 73-vertex graph. Run `python3 -B check_independent_extensions.py`
+to [check](NearlyBipartiteGraphs/check_independent_extensions.py)
+the [quartic certificate](NearlyBipartiteGraphs/independent_extensions.txt)
+and the minimum of 21,625 deletions in the 810-vertex example.
+[IndependentExtension.lean](NearlyBipartiteGraphs/anc/ChapterTwo/IndependentExtension.lean)
+proves the exact cut criterion at fixed shadow mass.
+[RootExtension.lean](NearlyBipartiteGraphs/anc/ChapterTwo/RootExtension.lean)
+checks the neighborhood and mapping rules for one and two roots.
+
+[Theorem 66](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=121)
+covers maps to a triangle-free graph with an odd cycle transversal of
+size at most five. Run `python3 -B check_bipartite_remainder.py`
+to [verify](NearlyBipartiteGraphs/check_bipartite_remainder.py)
+the [coefficients](NearlyBipartiteGraphs/bipartite_remainder.txt)
+and the 97-vertex example. The minimum cost is 312 edges.
+[BipartiteRemainder.lean](NearlyBipartiteGraphs/anc/ChapterTwo/BipartiteRemainder.lean)
+proves the mapping and the transfer of the weighted cut bound.
+
+[Theorem 67](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=123)
+classifies equality at the third layer. In a counterexample,
+choosing three orientations saves more than $3n^2/1000$.
+[Theorem 68](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=126)
+raises the saving over the same one-edge cut to more than
+$11n^2/2000$. It recolors by adjacency to the two ends and five
+further sampled vertices. For the Clebsch graph, keeping both
+neighborhoods intact costs at least 12 edges. Choosing the
+cheapest available rule for each sample costs about 10.237 edges
+on average. Choosing the sample as well attains the optimum of eight.
+
+```sh
+/tmp/check-paths --third third_orientations.txt --direct
+/tmp/check-paths --recolor root_recoloring.txt --direct
+python3 -B check_root_recoloring.py
+```
+
+The [checker](NearlyBipartiteGraphs/check_path_packing.cpp) verifies
+the [42 orientation choices](NearlyBipartiteGraphs/third_orientations.txt)
+and the [291 cut rules](NearlyBipartiteGraphs/root_recoloring.txt).
+The [Python program](NearlyBipartiteGraphs/check_root_recoloring.py)
+applies the rules and sums over all samples on small graphs.
+[ThirdHit](NearlyBipartiteGraphs/anc/ChapterTwo/ThirdHit.lean),
+[ThirdPentagon](NearlyBipartiteGraphs/anc/ChapterTwo/ThirdPentagon.lean)
+and [RootRecoloring](NearlyBipartiteGraphs/anc/ChapterTwo/RootRecoloring.lean)
+check the orientation gain, the reduced equality case and the passage
+from the coefficient bounds to the expected saving.
+
+[Theorem 69](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=128)
+proves the conjectured bound when two induced bipartite subgraphs
+cover at least $7/8$ of the edges or when a complete bipartite
+subgraph contains at least $33\%$ of them.
+[Theorem 70](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=129)
+bounds the connectivity of the complement of the biclique line graph.
+In a counterexample we could order the edges cyclically so that
+each successive pair induces two separate edges or a four-vertex path.
+[Theorem 71](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=130)
+allows $\lfloor m/6\rfloor$ disjoint successive pairs to be
+outer edges of induced five-vertex paths.
+
+```sh
+python3 -B check_edge_order.py
+/tmp/check-paths --five five_path_packing.txt --direct
+```
+
+The [Python checker](NearlyBipartiteGraphs/check_edge_order.py)
+uses [eight rules for three colors](NearlyBipartiteGraphs/three_color_deletion.txt).
+The [C++ checker](NearlyBipartiteGraphs/check_path_packing.cpp)
+compares two counts for all five [path inequalities](NearlyBipartiteGraphs/five_path_packing.txt).
+[EdgeOrder](NearlyBipartiteGraphs/anc/ChapterTwo/EdgeOrder.lean)
+and [FivePath](NearlyBipartiteGraphs/anc/ChapterTwo/FivePath.lean)
+verify the sign changes and the numerical steps in the proofs.
+
+[Theorem 72](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=133)
+shows that a triangle-free graph with no induced $3K_2$ and two
+anticomplete pentagons is three-colorable. Five edges between
+the pentagons can be added simultaneously while preserving
+both triangle-freeness and the coloring.
+[Theorem 73](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=135)
+proves the conjectured bound if deleting at most $10^{-5}n^2$
+edges leaves no induced matching of size three. In a counterexample
+three independent uniform edges would induce a matching with
+probability greater than $10^{-6}$.
+
+```sh
+python3 -B check_pentagon_grid.py
+/tmp/check-paths --matching induced_matching.txt --direct
+```
+
+The [grid enumeration](NearlyBipartiteGraphs/check_pentagon_grid.py)
+tests all $25531$ supports and the four targets.
+[PentagonBridges](NearlyBipartiteGraphs/anc/ChapterTwo/PentagonBridges.lean)
+proves the extension in Lean using a separate case analysis.
+[InducedMatching](NearlyBipartiteGraphs/anc/ChapterTwo/InducedMatching.lean)
+proves the sampling identities and deductions from the four
+[integer comparisons](NearlyBipartiteGraphs/induced_matching.txt)
+checked in C++.
+
+[Theorem 74](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=137)
+forces an induced $C_5\cup K_2$ even after deleting up to
+$n^2/10^5$ edges from a counterexample.
+[Theorem 75](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=137)
+gives a 13-vertex subdivision of $K_5$ when the graph is maximal
+triangle-free. In [Theorem 76](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=139),
+every counterexample of order $n\ge59$ retains a pentagon with
+$\lfloor n/59\rfloor$ paths of length three per diagonal after
+the same edge deletions. All internal vertices are distinct and
+outside the pentagon. [Corollary 78](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=142)
+counts more than $10^{-26}n^{15}$ subdivisions with all ten paths odd.
+
+```sh
+/tmp/check-paths --remote remote_pentagon.txt --direct
+/tmp/check-paths --diagonals pentagon_diagonals.txt --direct
+```
+
+[RemotePentagon](NearlyBipartiteGraphs/anc/ChapterTwo/RemotePentagon.lean)
+constructs the 13 vertices and the signed minor in Lean.
+[MatchingReciprocals](NearlyBipartiteGraphs/anc/ChapterTwo/MatchingReciprocals.lean)
+proves the bound on matchings with prescribed edges.
+[DiagonalCount](NearlyBipartiteGraphs/anc/ChapterTwo/DiagonalCount.lean)
+uses this bound to count the pentagons admitting the paths, given
+the score estimate. The C++ checker verifies the integer sums on
+all 1,897 triangle-free types of order nine.
 
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.
@@ -150,10 +510,10 @@ Run `python3 check_counterexamples.py` for the explicit examples.
 
 For triangle-free graphs, Theorem 11 proves the cut bound if removing at most
 8% of the vertices leaves a graph mapping to a pentagon. Theorem 12 covers
-graphs of any order mapping to a triangle-free graph on at most 17 vertices.
+graphs of any order mapping to a triangle-free graph on at most 19 vertices.
 [FractionalCore.lean](NearlyBipartiteGraphs/anc/ChapterTwo/FractionalCore.lean)
-checks the inequalities used in both proofs. To reproduce the enumeration
-and check all 25,379 nonbipartite supports with integer arithmetic, run
+checks the inequalities used in both proofs. From NearlyBipartiteGraphs,
+first check the 25,379 nonbipartite targets through order 17.
 
 ```sh
 c++ -std=c++17 -O3 search_bipartization.cpp -o /tmp/nbg-search
@@ -162,6 +522,21 @@ c++ -std=c++17 -O3 find_cut_covers.cpp -o /tmp/nbg-covers
 /tmp/nbg-covers < /tmp/nbg-supports.txt > /tmp/nbg-bases.txt
 python3 check_cut_covers.py /tmp/nbg-supports.txt /tmp/nbg-bases.txt
 ```
+
+The remaining 3,292,527 targets use individual cut distributions, comparisons
+of vertex weights and cubic polynomials. The search uses floating point and
+[the verifier](NearlyBipartiteGraphs/check_target_cuts.cpp) uses integers.
+Allow several GB of temporary space for the full run. For a shorter test,
+replace 19 by 18 in both commands that specify an order.
+
+~~~sh
+/tmp/nbg-search --targets 19 > /tmp/nbg-targets
+/tmp/nbg-covers --targets < /tmp/nbg-targets > /tmp/nbg-trees
+awk '$2=="X" {print $1}' /tmp/nbg-trees > /tmp/nbg-exceptions
+uv run --locked python -B find_target_cubics.py < /tmp/nbg-exceptions > /tmp/nbg-cubes
+c++ -std=c++17 -O3 check_target_cuts.cpp -o /tmp/nbg-check-targets
+/tmp/nbg-check-targets 19 /tmp/nbg-targets /tmp/nbg-trees /tmp/nbg-cubes
+~~~
 
 For the two circulants in Section 4.6, run the checks below.
 [Counterexamples.lean](NearlyBipartiteGraphs/anc/ChapterTwo/Counterexamples.lean)
@@ -265,7 +640,7 @@ Run `python3 -B check_four_colors.py` for the 360 Bernstein coefficients,
 the weighted five-vertex tests and an example with 680 vertices.
 The function `four_cut(colors, x, adj)` returns a cost and a red set.
 
-[Theorem 31](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=58) proves
+[Theorem 31](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=59) proves
 **`X_e < 0.03999 n²` for every triangle-free graph admitting a proper
 three-coloring into three equal classes**. No degree or neighborhood
 conditions are required. The weighted version needs equal class masses.
@@ -286,7 +661,7 @@ checks the two rounding steps and the pair and average inequalities.
 checks the signed star inequalities, averaging and cut extraction given
 the certificate bound.
 
-[Theorem 32](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=60) proves
+[Theorem 32](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=61) proves
 **`X_e ≤ n²/25` for every triangle-free graph with a proper three-coloring
 whose class sizes differ by at most one**. For arbitrary class masses
 `z₀, z₁, z₂` of sum one, let `s` be the sum of the three squared pairwise

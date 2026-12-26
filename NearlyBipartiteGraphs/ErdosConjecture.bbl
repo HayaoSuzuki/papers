@@ -5,6 +5,18 @@ J{\'o}zsef Balogh, Felix~Christian Clemen, and Bernard Lidick{\'y}.
 \newblock Max cuts in triangle-free graphs.
 \newblock \href{https://arxiv.org/abs/2103.14179}{arXiv:2103.14179}, 2021.
 
+\bibitem{chvatal1972circuits}
+V{\'a}clav Chv{\'a}tal and Paul Erd\H{o}s.
+\newblock A note on {H}amiltonian circuits.
+\newblock {\em Discrete Mathematics}, 2:111--113, 1972.
+\newblock \href{https://www.renyi.hu/~p_erdos/1972-02.pdf}{Author's copy}.
+
+\bibitem{cui2026nine}
+Xinghui Cui.
+\newblock A nine-vertex integer certificate for bipartizing triangle-free graphs on 25 vertices.
+\newblock {\em certXiv: Journal of Certified and Reproducible Science}, 1, 2026.
+\newblock \href{https://certxiv.org/abs/certxiv:2612.00133v2}{certxiv:2612.00133v2}.
+
 \bibitem{deza2001skeleton}
 Antoine Deza, Komei Fukuda, Dmitrii Pasechnik, and Masanori Sato.
 \newblock On the skeleton of the metric polytope.
@@ -32,11 +44,29 @@ Naveen Garg, Vijay~V. Vazirani, and Mihalis Yannakakis.
 \newblock Approximate max-flow min-(multi)cut theorems and their applications.
 \newblock {\em SIAM Journal on Computing}, 25(2):235--251, 1996.
 
+\bibitem{groshaus2012bicliques}
+Marina Groshaus, Pavol Hell, and Juraj Stacho.
+\newblock On edge-sets of bicliques in graphs.
+\newblock {\em Discrete Applied Mathematics}, 160:2698--2708, 2012.
+\newblock \href{https://arxiv.org/abs/1307.4629}{Corrected version, arXiv:1307.4629}.
+
 \bibitem{guenin2001characterization}
 Bertrand Guenin.
 \newblock A characterization of weakly bipartite graphs.
 \newblock {\em Journal of Combinatorial Theory, Series B}, 83(1):112--168, 2001.
 \newblock \href{https://doi.org/10.1006/jctb.2001.2051}{doi:10.1006/jctb.2001.2051}.
+
+\bibitem{haggkvist1982specified}
+Roland H{\"a}ggkvist and Carsten Thomassen.
+\newblock Circuits through specified edges.
+\newblock {\em Discrete Mathematics}, 41(1):29--34, 1982.
+\newblock \href{https://doi.org/10.1016/0012-365X(82)90078-4}{doi:10.1016/0012-365X(82)90078-4}.
+
+\bibitem{kahn1996asymptotically}
+Jeff Kahn.
+\newblock Asymptotically good list-colorings.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 73(1):1--59, 1996.
+\newblock \href{https://doi.org/10.1006/jcta.1996.0001}{doi:10.1006/jcta.1996.0001}.
 
 \bibitem{komlos1997covering}
 J{\'a}nos Koml{\'o}s.
@@ -49,10 +79,22 @@ Tomasz {\L}uczak, Joanna Polcyn, and Christian Reiher.
 \newblock {\em Journal of Graph Theory}, 98(1):57--80, 2021.
 \newblock \href{https://arxiv.org/abs/2002.01498}{arXiv:2002.01498}.
 
+\bibitem{mckaybipartization}
+Brendan~D. McKay.
+\newblock Extremal graphs for bipartization of triangle-free graphs.
+\newblock \href{https://users.cecs.anu.edu.au/~bdm/data/graphs.html}{Combinatorial Data}.
+\newblock Graph catalogue through order 23.
+
 \bibitem{messuti2016structure}
 Silvia Messuti and Mathias Schacht.
 \newblock On the structure of graphs with given odd girth and large minimum degree.
 \newblock \href{https://arxiv.org/abs/1602.03904}{arXiv:1602.03904}, 2016.
+
+\bibitem{razborov2021halves}
+Alexander Razborov.
+\newblock More about sparse halves in triangle-free graphs.
+\newblock \href{https://arxiv.org/abs/2104.09406}{arXiv:2104.09406}, 2021.
+\newblock \href{https://doi.org/10.1070/SM9615}{doi:10.1070/SM9615}.
 
 \bibitem{razborov2007flag}
 Alexander~A. Razborov.
@@ -66,9 +108,20 @@ Robert {\v{S}}{\'a}mal.
 \newblock {\em Discrete Mathematics \& Theoretical Computer Science}, 17(2), 2015.
 \newblock \href{https://doi.org/10.46298/dmtcs.2134}{doi:10.46298/dmtcs.2134}.
 
+\bibitem{davis2026cuts}
+{Solved conjectures}.
+\newblock {Erd\H{o}s}'s triangle-free bipartization conjecture.
+\newblock \href{https://itsdavis.com/solved-conjectures/results/erdos-23-vega/}{Online results and verification notes}, 2026.
+\newblock Curated by \href{https://itsdavis.com/}{Cinna Davis} and OpenAI Codex. See \href{https://itsdavis.com/solved-conjectures/results/erdos-23-vega/three-colours/}{Three colours} and \href{https://itsdavis.com/solved-conjectures/results/erdos-23-vega/independence/}{Independence}.
+
 \bibitem{wang2024common}
 Jian Wang, Weihua Yang, and Fan Zhao.
 \newblock Triangle-free graphs with large minimum common degree.
 \newblock \href{https://arxiv.org/abs/2408.05547}{arXiv:2408.05547}, 2024.
+
+\bibitem{xiang2026barriers}
+Chucheng Xiang.
+\newblock Mid-density structural barriers and a reproducible full order-9 flag algebra benchmark for {Erd\H{o}s} problem no.~23.
+\newblock \href{https://hexagonmath.org/pdf/2612.00911v1}{Hexagon Math 2612.00911v1}, 2026.
 
 \end{thebibliography}

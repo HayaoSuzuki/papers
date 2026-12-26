@@ -80,14 +80,14 @@ def square(table, n, r, t, entries):
             table[a | b] += UNIT * x * y
 
 
-def cut(table, r, t, mask, weight):
+def cut(table, r, t, mask, weight, threshold=B):
     """One root event, followed by an ordered edge probe."""
     assert 0 <= mask < 1 << (1 << r) and weight > 0
     for i, j in product(range(1 << r), repeat=2):
         g = t | (i << bits(r)) | (j << bits(r+1))
         mono = ((mask >> i) & 1) == ((mask >> j) & 1)
-        table[g] -= weight * B
-        table[g | edge(r, r+1)] += weight * (mono * (UNIT//2) - B)
+        table[g] -= weight * threshold
+        table[g | edge(r, r+1)] += weight * (mono * (UNIT//2) - threshold)
 
 
 def tables(path, fixed):
@@ -154,13 +154,12 @@ def degree_cut(weights, adj, independent=None):
     assert n and len(adj) == n and min(weights) > 0
     assert all(u not in adj[u] and all(u in adj[v] and adj[u].isdisjoint(adj[v])
                for v in adj[u]) for u in range(n))
-    edges = [(u, v, weights[u]*weights[v]) for u in range(n) for v in adj[u] if u < v]
-    vertices = list(range(n))
-    marked = set()
-    fixed = int(independent is not None)
-    if fixed:
+    partial = None
+    marked = None
+    if independent is not None:
+        marked = set()
         group = set(independent)
-        assert group <= set(vertices) and all(group.isdisjoint(adj[v]) for v in group)
+        assert group <= set(range(n)) and all(group.isdisjoint(adj[v]) for v in group)
         need = 463 * total
         for v in sorted(group):
             if need <= 0:
@@ -168,7 +167,7 @@ def degree_cut(weights, adj, independent=None):
             marked.add(v)
             need -= 1000 * weights[v]
             if need < 0:
-                vertices.append(v)  # Unmarked twin, mapped back to v in each cut.
+                partial = v
         if need > 0:
             raise ValueError("Independent set too small")
         filename = 'independent_cuts.txt'
@@ -179,6 +178,22 @@ def degree_cut(weights, adj, independent=None):
         if var + (D-Fraction(11, 40))**2/3 < Fraction(3, 500):
             raise ValueError("Degree condition fails")
         filename = 'variance_cuts.txt'
+    rows = Path(__file__).with_name(filename).read_text().splitlines()
+    return listed_cut(weights, adj, rows, marked, partial)
+
+
+def listed_cut(weights, adj, rows, marked=None, partial=None, *, required=True, threshold=B):
+    """Try the C rows. The optional partial vertex also has an unmarked twin."""
+    n = len(weights)
+    total = sum(weights)
+    edges = [(u, v, weights[u]*weights[v]) for u in range(n) for v in adj[u] if u < v]
+    vertices = list(range(n))
+    fixed = int(marked is not None)
+    if partial is not None:
+        assert fixed and partial in marked
+        vertices.append(partial)
+    if not fixed:
+        marked = set()
 
     def extensions(roots, r, t):
         j = fixed + len(roots)
@@ -192,7 +207,7 @@ def degree_cut(weights, adj, independent=None):
                    for k, u in enumerate(roots, fixed)):
                 yield from extensions((*roots, v), r, t)
 
-    for line in Path(__file__).with_name(filename).read_text().splitlines():
+    for line in rows:
         if not line.startswith('C '):
             continue
         r, t, mask, _ = map(int, line.split()[1:])
@@ -208,9 +223,11 @@ def degree_cut(weights, adj, independent=None):
                 options.append(options[0] ^ {vertices[-1]})
             for side in options:
                 cost = sum(w for u, v, w in edges if (u in side) == (v in side))
-                if 100_000*cost < 3999*total**2:
+                if UNIT*cost < threshold*total**2:
                     return cost, side
-    raise AssertionError('No certified cut found')
+    if required:
+        raise AssertionError('No certified cut found')
+    return None
 
 
 def mycielski(adj):

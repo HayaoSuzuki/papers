@@ -1,5 +1,5 @@
 module
-public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -103,6 +103,31 @@ theorem comparison {a b i j k : ℝ} (h : a*i ≤ b*j) (hk : 0 ≤ k) :
 
 /-- Each row bounds the uncut load plus a correction z. The correction
 need only have nonnegative total cost for the given capacities p. -/
+theorem scaled_cover {ι κ : Type*} (E : Finset ι) (C : Finset κ)
+    (p : ι → ℝ) (y : κ → ℝ) (u : κ → ι → ℝ) (z : ι → ℝ) {B r s : ℝ}
+    (hr : 0 ≤ r)
+    (hp : ∀ e ∈ E, 0 ≤ p e) (hy : ∀ c ∈ C, 0 ≤ y c)
+    (pos : 0 < ∑ c ∈ C, y c)
+    (base : ∀ c ∈ C, B ≤ ∑ e ∈ E, p e * u c e)
+    (aux : 0 ≤ ∑ e ∈ E, p e * z e)
+    (load : ∀ e ∈ E, r * ((∑ c ∈ C, y c * u c e) + z e) ≤ s * ∑ c ∈ C, y c) :
+    r * B ≤ s * ∑ e ∈ E, p e := by
+  apply le_of_mul_le_mul_left _ pos
+  have bound := sum_le_sum (fun c hc => mul_le_mul_of_nonneg_left (base c hc) (hy c hc))
+  rw [← sum_mul] at bound
+  simp only [mul_sum] at bound
+  rw [sum_comm] at bound
+  have row (e) (he : e ∈ E) :
+      r * ((∑ c ∈ C, y c * (p e * u c e)) + p e * z e) ≤ (s * ∑ c ∈ C, y c) * p e := by
+    rw [show (∑ c ∈ C, y c * (p e * u c e)) = p e * ∑ c ∈ C, y c * u c e by
+          rw [mul_sum]; exact sum_congr rfl (fun _ _ => mul_left_comm _ _ _),
+        ← mul_add, mul_left_comm, mul_comm _ (p e)]
+    exact mul_le_mul_of_nonneg_left (load e he) (hp e he)
+  have h := sum_le_sum row
+  rw [← mul_sum, sum_add_distrib, ← mul_sum] at h
+  linarith only [mul_le_mul_of_nonneg_left bound hr, h, mul_nonneg hr aux]
+
+/-- The one-quarter certificate for the smaller targets. -/
 theorem cover_cost {ι κ : Type*} (E : Finset ι) (C : Finset κ)
     (p : ι → ℝ) (y : κ → ℝ) (u : κ → ι → ℝ) (z : ι → ℝ) {B : ℝ}
     (hp : ∀ e ∈ E, 0 ≤ p e) (hy : ∀ c ∈ C, 0 ≤ y c)
@@ -111,19 +136,47 @@ theorem cover_cost {ι κ : Type*} (E : Finset ι) (C : Finset κ)
     (aux : 0 ≤ ∑ e ∈ E, p e * z e)
     (load : ∀ e ∈ E, 4 * ((∑ c ∈ C, y c * u c e) + z e) ≤ ∑ c ∈ C, y c) :
     4 * B ≤ ∑ e ∈ E, p e := by
-  apply le_of_mul_le_mul_left _ pos
-  have bound := sum_le_sum (fun c hc => mul_le_mul_of_nonneg_left (base c hc) (hy c hc))
-  rw [← sum_mul] at bound
-  simp only [mul_sum] at bound
-  rw [sum_comm] at bound
-  have row (e) (he : e ∈ E) :
-      4 * ((∑ c ∈ C, y c * (p e * u c e)) + p e * z e) ≤ (∑ c ∈ C, y c) * p e := by
-    rw [show (∑ c ∈ C, y c * (p e * u c e)) = p e * ∑ c ∈ C, y c * u c e by
-          rw [mul_sum]; exact sum_congr rfl (fun _ _ => mul_left_comm _ _ _),
-        ← mul_add, mul_left_comm, mul_comm _ (p e)]
-    exact mul_le_mul_of_nonneg_left (load e he) (hp e he)
-  have h := sum_le_sum row
-  rw [← mul_sum, sum_add_distrib, ← mul_sum] at h
-  linarith only [bound, h, aux]
+  simpa using scaled_cover E C p y u z (r := 4) (s := 1) (by positivity)
+    hp hy pos base aux (by simpa using load)
+
+/-- The integer load bound at a leaf of a comparison tree. -/
+theorem target_cost {M B : ℝ} (density : M ≤ 3197/20000)
+    (load : 3197 * B ≤ 800 * M) : B ≤ 1/25 := by
+  linarith
+
+section Cubic
+variable {ι : Type*}
+
+def cubic (S : Finset ι) (x : ι → ℝ) (T : ι → ι → ι → ℝ) : ℝ :=
+  ∑ i ∈ S, ∑ j ∈ S, ∑ k ∈ S, x i * x j * x k * T i j k
+
+theorem cyclic (S : Finset ι) (x : ι → ℝ) (T : ι → ι → ι → ℝ) :
+    cubic S x (fun i j k => T j k i) = cubic S x T := by
+  unfold cubic
+  rw [sum_comm]
+  refine sum_congr rfl fun _ _ => ?_
+  rw [sum_comm]
+  refine sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => ?_
+  ring
+
+/-- For a symmetric matrix in each slice, the integer checker verifies
+these cyclic sums, including the cases with two or three equal indices. -/
+theorem cubic_negative (S : Finset ι) (x : ι → ℝ) (T : ι → ι → ι → ℝ)
+    (hx : ∀ i ∈ S, 0 ≤ x i) (mass : ∑ i ∈ S, x i = 1)
+    (bound : ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, T i j k + T j k i + T k i j ≤ -1) :
+    cubic S x T < 0 := by
+  have h := sum_le_sum (s := S) fun i hi =>
+    sum_le_sum (s := S) fun j hj =>
+    sum_le_sum (s := S) fun k hk =>
+    mul_le_mul_of_nonneg_left (bound i hi j hj k hk)
+      (mul_nonneg (mul_nonneg (hx i hi) (hx j hj)) (hx k hk))
+  have h₁ := cyclic S x T
+  have h₂ := cyclic S x (fun i j k => T j k i)
+  simp only [mul_add, sum_add_distrib, mul_neg, mul_one, sum_neg_distrib,
+    ← mul_sum, mass] at h
+  unfold cubic at *
+  linarith only [h, h₁, h₂]
+
+end Cubic
 
 end MasterThesis.FractionalCore

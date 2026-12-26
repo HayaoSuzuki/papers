@@ -2,6 +2,8 @@
 // Compile with c++ -std=c++17 -O3 search_bipartization.cpp -o search
 // Run ./search g last [file of twin-free supports [blow-up order]]
 // or ./search --support g blow-up-order upper-triangle-string.
+// ./search --targets last prints the nonbipartite twin-free targets
+// for g=5, one upper triangle per line, with no MaxCut computation.
 #include <algorithm>
 #include <cstdint>
 #include <fstream>
@@ -11,6 +13,7 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -347,6 +350,131 @@ Graph decode(const string& key) {
     return graph;
 }
 
+// Delete a minimum-degree vertex v of a twin-free maximal triangle-free
+// graph. Complete the parent: only edges inside N(v) can be added. Each
+// twin class of the completed parent has at most one vertex on each side
+// of N(v). Hence we can start from its twin-free quotient h. Duplicate D
+// and keep the original copies in N(v), together with the singletons T.
+struct TargetExtensions {
+    const Graph& h;
+    int m, n, copies;
+    Mask full;
+    unordered_set<string>& output;
+
+    TargetExtensions(const Graph& parent, int order, unordered_set<string>& dest)
+        : h(parent), m(parent.size()), n(order), copies(n-1-m),
+          full(bit(m)-1), output(dest) {}
+
+    void insert(Mask D, Mask T, int d) {
+        Mask S = D | T, covered = 0, outside = full ^ T;
+        // Index the vertices outside S by their classes in h. For a
+        // doubleton this index refers to its second copy.
+        for (Mask a=S; a; a &= a-1) {
+            int i = first(a);
+            Mask row = h[i] & outside;
+            if (size_of(row)+1 < d) return;
+            for (Mask b=a&(a-1); b; b &= b-1)
+                if ((h[first(b)] & outside) == row) return;
+            covered |= h[i];
+        }
+        // A nonneighbor of v needs a common neighbor with v. A missing
+        // edge across S needs a common neighbor outside S.
+        if (outside & ~covered) return;
+        for (Mask a=S; a; a &= a-1) {
+            int i = first(a);
+            Mask reached = h[i] | bit(i) | neighbors(h,h[i]&outside);
+            if (outside & ~reached) return;
+        }
+        // Only a singleton parent can give a twin of v: an outside
+        // neighbor of a doubled class sees both copies.
+        if (!D)
+            for (Mask a=outside; a; a &= a-1)
+                if (h[first(a)] == S) return;
+
+        Graph child = h;
+        for (Mask a=D; a; a &= a-1) {
+            int i = first(a), j = child.size();
+            child.push_back(child[i]);
+            for (Mask b=child[j]; b; b &= b-1) child[first(b)] |= bit(j);
+        }
+        for (Mask a=S; a; a &= a-1) {
+            int i = first(a);
+            child[i] = (child[i] & ~S) | bit(n-1);
+        }
+        child.push_back(S);
+        if (!maximal(child,5) || int(compress(child).graph.size()) != n)
+            throw logic_error("invalid twin-free extension");
+        output.insert(canonical(child,{bit(n)-1}));
+    }
+
+    void singletons(Mask D, Mask T, Mask available, int left, int d) {
+        if (!left) {
+            insert(D,T,d);
+            return;
+        }
+        for (; size_of(available)>=left; available &= available-1) {
+            int i = first(available);
+            if (size_of(h[i]&~T)+1 >= d)
+                singletons(D,T|bit(i),available&(available-1),left-1,d);
+        }
+    }
+
+    void choose_degree(Mask D) {
+        // A selected vertex has degree at most deg_h(i)+1. An outside
+        // vertex has degree deg_h(i)+|N_h(i) intersect D|. A doubleton
+        // must meet both bounds, a singleton at least one.
+        int high = 2*n/5;
+        for (int i=0; i<m; ++i) {
+            int extra = size_of(h[i]&D);
+            int bound = D&bit(i) ? min(1,extra) : max(1,extra);
+            high = min(high,size_of(h[i])+bound);
+        }
+        for (int d=max(2,copies); d<=high; ++d) {
+            Mask forced = 0;
+            for (int i=0; i<m; ++i)
+                if (size_of(h[i])+size_of(h[i]&D) < d) forced |= bit(i);
+            int left = d-copies-size_of(forced);
+            if (left<0 || (forced&D)) continue;
+            Mask a = D|forced;
+            while (a && size_of(h[first(a)]&~forced)+1 >= d) a &= a-1;
+            if (!a) singletons(D,forced,full&~(D|forced),left,d);
+        }
+    }
+
+    void doubletons(Mask D, Mask available, int left) {
+        if (!left) {
+            choose_degree(D);
+            return;
+        }
+        for (; size_of(available)>=left; available &= available-1)
+            doubletons(D|bit(first(available)),available&(available-1),left-1);
+    }
+};
+
+void enumerate_targets(int last) {
+    if (last<5 || last>19) throw invalid_argument("expected order 5 through 19");
+    vector<vector<string>> levels(last+1);
+    levels[5].push_back("0011011100");
+    for (int n=5; n<=last; ++n) {
+        unordered_set<string> next;
+        for (int m=max(5,n-1-2*n/5); m<n; ++m) {
+            for (const string& key : levels[m]) {
+                Graph parent = decode(key);
+                TargetExtensions ext(parent,n,next);
+                ext.doubletons(0,ext.full,ext.copies);
+            }
+        }
+        auto& level = levels[n];
+        level.reserve(next.size());
+        while (!next.empty())
+            level.push_back(std::move(next.extract(next.begin()).value()));
+        sort(level.begin(),level.end());
+        for (const string& key : level) cout << key << '\n';
+        if (!cout.flush()) throw runtime_error("write failed");
+        cerr << n << " vertices: " << level.size() << " targets\n";
+    }
+}
+
 bool report(const WeightedSearch& weights, const string& key) {
     if (!weights.count) return false;
     int g = weights.g, total = weights.total;
@@ -358,6 +486,10 @@ bool report(const WeightedSearch& weights, const string& key) {
 }
 
 int main(int argc, char** argv) try {
+    if (argc == 3 && string(argv[1]) == "--targets") {
+        enumerate_targets(stoi(argv[2]));
+        return 0;
+    }
     if (argc == 5 && string(argv[1]) == "--support") {
         int g = stoi(argv[2]), total = stoi(argv[3]);
         auto graph = decode(argv[4]);
