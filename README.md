@@ -504,6 +504,29 @@ uses this bound to count the pentagons admitting the paths, given
 the score estimate. The C++ checker verifies the integer sums on
 all 1,897 triangle-free types of order nine.
 
+[Theorem 79](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=144)
+applies after the same edge deletions. More than 86.85% of ordered
+vertex pairs are joined by a walk of length three. More than
+$n^8/950$ ordered eight-tuples have this property for every pair.
+For $n\ge6000$, some eight branches give a subdivision of $K_8$
+with all paths of length one or three and disjoint interiors.
+The corresponding sufficient orders for $K_6$ and $K_7$ are
+1,220 and 1,780.
+
+```sh
+/tmp/check-paths --walks walk_moments.txt --direct
+```
+
+[WalkMoments](NearlyBipartiteGraphs/anc/ChapterTwo/WalkMoments.lean)
+proves the variance identity for two trials with a shared vertex.
+[WalkSelection](NearlyBipartiteGraphs/anc/ChapterTwo/WalkSelection.lean)
+controls the sum of losses at each branch.
+[WalkRainbow](NearlyBipartiteGraphs/anc/ChapterTwo/WalkRainbow.lean)
+selects disjoint representatives from the families of middle edges.
+[WalkBounds](NearlyBipartiteGraphs/anc/ChapterTwo/WalkBounds.lean)
+checks the constants. The C++ checker verifies both density intervals
+and the manuscript combines the groups of pairs.
+
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.
 Run `python3 check_counterexamples.py` for the explicit examples.

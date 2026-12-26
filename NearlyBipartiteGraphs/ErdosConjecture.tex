@@ -70,6 +70,10 @@ $C_5\cup K_2$. After any such deletion in a counterexample
 of order $n\ge59$, there is a pentagon with $\lfloor n/59\rfloor$
 paths of length three on each diagonal. All these paths have
 distinct internal vertices outside the pentagon.
+After the same deletions, more than $86.85\%$ of ordered
+vertex pairs are joined by walks of length three. For
+$n\ge6000$ there is a subdivision of $K_8$ with every path
+of length one or three.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -220,6 +224,12 @@ the maximal triangle-free case. Section~\ref{sec:diagonals}
 uses matchings containing a prescribed edge to find many
 $15$-vertex subdivisions with all ten paths odd. This applies
 to every counterexample of order at least $59$.
+Section~\ref{sec:walkmoments} uses two trials with a shared
+random vertex to bound the probability of a three-step walk
+between random ends. Minimizing the sum of the resulting
+pairwise losses gives eight branches, and a disjoint choice
+of middle edges gives an all-odd subdivision of $K_8$ for
+$n\ge6000$.
 
 For three-colorable triangle-free graphs a proof of the weighted
 bound appears in the online notes~\cite{davis2026cuts}. Both that
@@ -10765,6 +10775,273 @@ at an endpoint, since its derivative has the sign of
 $649r-10n$. This finishes the proof.
 \end{proof}
 
+\section{Eight vertices joined by short odd walks}\label{sec:walkmoments}
+
+A blow-up of the pentagon can contain the subdivision in
+Corollary~\ref{cor:manyodd}. To distinguish a counterexample from
+this extremal graph we allow the branch vertices to vary.
+Let $S(H)$ join two vertices when there is a walk of length three
+between them in $H$. This includes adjacent pairs, by traversing
+an edge three times. In a triangle-free graph there are no such
+walks from a vertex to itself. For a nonadjacent pair every such
+walk is a path.
+
+\begin{theorem}\label{thm:walkmoments}
+Let $H$ be obtained from a triangle-free counterexample of order
+$n$ by deleting any set of at most $n^2/10^5$ edges. Then
+\[
+              2|E(S(H))|>0.8685n^2 .
+\]
+More than $n^8/950$ ordered eight-tuples span cliques in $S(H)$.
+For each column in the table and every integer $r\ge1$ with
+$n\ge N_k r$, there are $k$ distinct branch vertices in $H$
+with the following property.
+\[
+\begin{array}{c|rrr}
+ k&6&7&8\\\hline
+ N_k&1220&1780&6000
+\end{array}
+\]
+Keep each edge between branch vertices. For every nonadjacent
+pair of branches take $r$ paths of length three, with all
+internal vertices distinct and outside the branches.
+In particular, $n\ge6000$ suffices for a subdivision of $K_8$
+in which all $28$ paths have length one or three.
+\end{theorem}
+
+A homomorphism $H\to F$ into a triangle-free graph gives a
+homomorphism $S(H)\to S(F)$, since it preserves walks.
+Consequently the conjecture holds if such a deletion gives a
+map into any triangle-free $F$ for which $S(F)$ has no $K_8$.
+For $F=C_5$, for instance, $S(F)=K_5$.
+In a balanced blow-up of $C_5$ the probability that two independent
+uniform vertices are joined by a three-step walk is exactly $4/5$.
+
+\subsection{Two trials with a shared vertex}
+
+We use the weighted hypotheses
+\[
+        0.24858\le D\le0.3197,\qquad B_x\ge0.03999
+\]
+from Section~\ref{sec:diagonals}. Take independent draws from $x$,
+allowing repetition. Given nonadjacent ends $u,v$, write $s$ for
+the mass of $N(u)\mathbin\triangle N(v)$, and $p$ for the
+probability that two further independent draws $i,j$ give
+$u\sim i\sim j\sim v$. By triangle-freeness this tests an edge
+of the middle graph between the two exclusive sides, in the order
+specified by $u,v$.
+
+Choose a further vertex $z$, called the mark. A trial on
+$u,v,z,i,j,l$ returns a signed value $Y$. Write $y_z$ for
+its conditional mean given $u,v,z$. We shall verify
+\begin{align}
+ \mathbb E_z y_z &\le p L(s), &
+ L(s)&=225(1-s)^2-111s(1-s)+27s^2, \label{eq:walkcontrol}\\
+ \sum_{u\not\sim v} x_u x_v\,\mathbb E_z(1-y_z)^2
+     &< c,\qquad c=\frac{263}{2000}. \label{eq:walkloss}
+\end{align}
+The sum includes the diagonal. The purpose of using a shared
+mark can be seen in the identity
+\begin{equation}\label{eq:walkvariance}
+ \mathbb E[(1-Y)(1-Y')\mid u,v]
+    = \mathbb E_z(1-y_z)^2
+    = (1-\mathbb E_z y_z)^2+\operatorname{Var}_z(y_z).
+\end{equation}
+Here $Y'$ uses the same $u,v,z$ and a fresh independent triple.
+The first term on the right detects pairs with few paths.
+The second records the cost of allowing the conditional mean to
+vary with the mark. For example, adding a function of the marked
+configuration that averages to zero over its four possible marks
+preserves $\mathbb E_z y_z$ and can reduce this variance. This
+allows nonzero values even on trials with no visible path.
+
+Put $W_{uv}=0$ on edges, and on nonedges put
+\[
+               W_{uv}=\min\{1,\mathbb E_z(1-y_z)^2\}.
+\]
+This is symmetric by the construction below. For $p=0$,
+\eqref{eq:walkcontrol} and \eqref{eq:walkvariance} give
+$W_{uv}=1$, in particular $W_{uu}=1$. Thus
+\eqref{eq:walkloss} bounds the probability of missing a walk by
+$c$, as required. We also need a bound when some vertices are
+forbidden. For $0\le s\le1$,
+\[
+    0<L(s)\le225,\qquad 27-sL(s)=3(1-s)(3-11s)^2\ge0 .
+\]
+The first inequality follows from the negative discriminant and
+convexity of $L$. With uniform weights write $t_{uv}=pn^2$ for
+the number of middle edges and put $M_{uv}=27n/L(s)$. Then
+\begin{equation}\label{eq:walkroom}
+ \Delta(H_{uv})\le sn\le M_{uv},\qquad M_{uv}\ge 3n/25,\qquad
+ \frac{t_{uv}}{M_{uv}}\ge\frac n{27}(1-\sqrt{W_{uv}}).
+\end{equation}
+Here $H_{uv}$ is the middle graph. For $W_{uv}<1$ the last
+inequality follows by dropping the variance. For $W_{uv}=1$
+its right side vanishes. Deleting one vertex costs at most
+$M_{uv}$ candidates.
+
+\paragraph{Integer verification.}
+The two blocks in \texttt{walk\_moments.txt} cover the density
+intervals $[a,b]=[0.24858,0.27]$ and $[a,b]=[0.27,0.3197]$.
+Each header lists $\mathtt R,10^5a,10^5b,450,-111,54,86850,\sqrt R$,
+where $\sqrt R=500000$. The next $446$ rows $\mathtt J,h,w_h$
+specify $Y=w_h/1000$. Use the least code $h$ of the induced graph
+on the six positions under exchanging the ends and permuting the
+last three positions. The mark stays fixed. Enumerate all
+triangle-free codes with nonadjacent ends, including codes that
+arise when positions coincide.
+
+For each such six-position graph, vary the mark over the four
+positions after the ends, and let $\overline Y$ be the average.
+For each ordered pair $i,j$ of distinct positions among the four
+that gives the path, count how many of the remaining two positions
+belong to exactly one endpoint neighborhood. Denote this count
+by $d_{ij}$. The check is
+\[
+          12\overline Y\le \sum_{i,j\ \mathrm{giving\ a\ path}}
+               b_{d_{ij}},\qquad
+          (b_0,b_1,b_2)=(225,-111/2,27).
+\]
+There are twelve possible ordered pairs. Conditional on the
+ends and a tested pair, the two unused draws are independent.
+Averaging proves \eqref{eq:walkcontrol}.
+
+On nine positions take the ends first, then the mark, then two
+triples. With $U=10^{10}$ start the score at
+\[
+       U\big((1-e_{01})(1-Y)(1-Y')-1\big),
+\]
+where the trial values can be taken as zero on adjacent ends.
+Use the $\mathtt C,\mathtt L,\mathtt Q$ rules of
+Section~\ref{sec:matchingcheck} with $U$ in place of $10^{12}$.
+The single row $\mathtt M,w$ adds
+$(Uw/R)(e_{01}-a)(b-e_{23})$, with nonnegative mean by
+independence and $a\le D\le b$. Multiply by $R$ and sum
+over all $9!$ orders for each of the $1897$ types.
+\[
+\begin{array}{c|rrr|r}
+ a&\mathtt C&\mathtt L&\mathtt Q&\text{largest sum}\\\hline
+ 0.24858&30&45&145&-787926897636964081608000000\\
+ 0.27   &39&41&141&-789215818418235209068800000
+\end{array}
+\]
+Dividing by $9!RU$ gives less than $-0.8685$ in both intervals.
+By \eqref{eq:walkvariance} this proves \eqref{eq:walkloss}.
+
+\subsection{Selecting the branches and the paths}
+
+\begin{lemma}\label{lem:walkselection}
+Let $W$ be a symmetric nonnegative matrix on a finite set,
+with diagonal entries one. If two independent draws have mean
+entry less than $c$, then for every $k\ge2$ there is a tuple
+$v_1,\ldots,v_k$ with
+\[
+           \sum_{j\ne i}W_{v_i v_j}<(k-1)c\qquad(1\le i\le k).
+\]
+The vertices are distinct if $(k-1)c\le1$.
+\end{lemma}
+
+\begin{proof}
+Minimize $\mu=\sum_{u,v}z_u z_v W_{uv}$ over probability vectors
+$z$. Moving mass between any two points in the support shows
+that $\sum_v z_v W_{uv}$ is constant there, hence equal to $\mu<c$.
+Among tuples from this support, allowing repetition, minimize
+$\sum_{i<j}W_{v_i v_j}$. Replacing $v_i$ by a random draw from
+$z$ gives expected incident sum $(k-1)\mu$, so the old incident
+sum is at most this. A repeated vertex would contribute one.
+\end{proof}
+
+\begin{lemma}\label{lem:walkrainbow}
+Let $F_1,\ldots,F_h$ be simple graphs on a common vertex set.
+Suppose for each $i$ there is a real number $M_i$ with
+\[
+       M_i\ge\max\{\Delta(F_i),4(h-1)\},\qquad
+       |E(F_i)|>(h-1)M_i .
+\]
+One can choose one edge of each graph with all $2h$ ends distinct.
+The graphs may coincide.
+\end{lemma}
+
+\begin{proof}
+Induct on $h$, with the empty family immediate.
+If some $F_i$ has a vertex of degree greater than $2(h-1)$,
+reserve that vertex and delete it from every other graph.
+Each $F_j$ loses at most $M_j$ edges. After applying induction,
+at most $2(h-1)$ of the reserved vertex's neighbors have been
+used, so it still has a free neighbor in $F_i$.
+Otherwise choose any edge of $F_1$ and delete its two ends.
+Each remaining graph loses at most $4(h-1)\le M_j$ edges,
+so induction again applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:walkmoments}]
+As in Theorem~\ref{thm:diagonals}, the two weighted hypotheses
+hold on $H$ with the uniform distribution. This gives the edge
+bound on $S(H)$. To count cliques, let $p_j$ be the probability
+that $j$ independent draws span a clique in $S(H)$, with $p_1=1$.
+For $j\ge2$,
+\[
+          (j-1)p_{j+1}\ge j\,p_j^2/p_{j-1}-p_j
+\]
+whenever $p_{j-1}>0$. Indeed, in a $j$-clique sum the common
+neighborhood masses of its $j$ subcliques of order $j-1$.
+A vertex adjacent to all $j$ contributes its mass $j$ times
+and any other vertex at most once. On averaging over ordered
+$j$-cliques with their original probability weights, each of
+the $j$ terms has integral at least $p_j^2/p_{j-1}$ by
+Cauchy--Schwarz on the extension probability of a
+$(j-1)$-clique. Starting with $p_2>1-c$ gives successively
+$p_{j+1}/p_j>1-jc$ up to $j=7$. In particular
+\[
+               p_8>\prod_{j=1}^7(1-jc)>1/950 .
+\]
+
+To obtain disjoint interiors, apply Lemma~\ref{lem:walkselection}
+with $q=(k-1)c$. Each branch has incident sum less than $q<1$.
+Order the nonadjacent branch pairs by decreasing $W_{uv}$.
+Process three groups, using thresholds $d=1,2,k-1$ in that order.
+In group $d<k-1$ take all remaining pairs with
+$W_{uv}\ge q/(d+1)$, and in the last group finish all pairs.
+The cumulative number of pairs through group $d$ is at most
+$b_d=\lfloor kd/2\rfloor$, since no branch can be incident to
+$d+1$ pairs at or above that threshold.
+
+Let $a$ be the preceding threshold index, taking $a=0$ in the
+first group. Every pair in the current group has $W_{uv}<q/(a+1)$.
+For $m=k-3+b_a+b_d$ the numerical checks are
+\[
+\begin{array}{c|r|rrr}
+ & &\multicolumn{3}{c}{m}\\
+ k&N_k& (0,1)&(1,2)&(2,k-1)\\\hline
+ 6&1220&6&12&24\\
+ 7&1780&7&14&32\\
+ 8&6000&9&17&41
+\end{array}
+\qquad
+ 27m\le N_k,\qquad
+ (a+1)(N_k-27m)^2\ge q N_k^2 .
+\]
+Thus \eqref{eq:walkroom} gives $t_{uv}>rm M_{uv}$.
+Suppose earlier groups have used $P$ paths and this group
+requires $h$ paths, counting $r$ copies per pair. Then
+$P\le r b_a$ and $P+h\le r b_d$. The other $k-2$ branches
+and the $2P$ earlier internal vertices forbid at most
+$(k-2+2P)M_{uv}$ middle edges. Since
+\[
+         k-2+2P+h-1\le k-3+r(b_a+b_d)\le rm,
+\]
+more than $(h-1)M_{uv}$ remain. Also
+$M_{uv}\ge3n/25\ge4r\binom{k}{2}$. Lemma~\ref{lem:walkrainbow}
+applies to the remaining middle graphs with their repetitions.
+This constructs the requested paths in all three groups.
+\end{proof}
+
+In particular a counterexample of order at least $6000$ has
+more than $n^2/(84\cdot10^5)$ edge-disjoint subdivisions of
+the indicated $K_8$. Take a maximal family. Its edge union
+must exceed $n^2/10^5$, and each subdivision uses at most
+$3\binom82=84$ edges.
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -11514,6 +11791,17 @@ $\theta a+\lambda\langle\alpha\rangle$. It tests the pentagon
 density by requiring five degrees two and dividing by twelve.
 The denominator accounts for the ten cyclic orders out of $5!$.
 
+For Section~\ref{sec:walkmoments}, run
+\begin{verbatim}
+./check-paths --walks walk_moments.txt --direct
+\end{verbatim}
+The first calculation uses unordered ends, a mark, and an unordered
+partition into triples, with multiplicity $2\cdot2\cdot(3!)^2$.
+The direct calculation over all orders uses $Y(2-Y')$ for
+$1-(1-Y)(1-Y')$ on nonedges after averaging, interchanging the
+ends in the second trial. Each block checks all marked coefficients
+and the bound averaged over the four marks.
+
 For Theorem~\ref{thm:fivepacking} use
 \texttt{--packing pentagon\_packing.txt} and
 \texttt{--vertices vertex\_packing.txt}. On each of the $410$
@@ -11830,6 +12118,20 @@ integer sums and the large-order estimate given the collision
 and H\"older bounds. The interpretation of the sample scores,
 the collision count and the application of H\"older's
 inequality are in the text.
+
+\texttt{WalkSelection} proves Lemma~\ref{lem:walkselection}
+for uniform weights by minimizing over long tuples with repetition.
+\texttt{WalkMoments} checks the variance identity and the bound
+when a set of vertices blocks all paths. Given the two moment
+bounds, \texttt{WalkOrder} and \texttt{WalkPacking} formalize
+selection one path at a time. For this rule the sufficient
+multipliers for $k=6,7,8$ are $1360,2200,8000$, respectively.
+\texttt{WalkRainbow} proves Lemma~\ref{lem:walkrainbow}.
+\texttt{WalkBounds} checks the two integer comparisons, the
+existence of the eight branches from the moment bounds, and the
+numerical inequalities for both selection rules. The score
+interpretation, clique count and assembly of the three groups
+are in the text.
 
 \texttt{PentagonWalks} proves the bound on weighted completions
 of one edge. \texttt{PentagonHits} checks the sum over rotations,

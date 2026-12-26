@@ -1,16 +1,17 @@
-// Exact nine-position certificates for induced paths, matchings and cuts.
+// Exact nine-position certificates for cuts, paths, matchings and walk moments.
 // Build with a C++17 compiler supporting __int128 and overflow intrinsics.
 // The first eight positions are averaged directly. On nine positions we
 // group orders by their roots and the two disjoint extensions.
 #include "nine_vertex_types.hpp"
 #include "pentagon_samples.hpp"
+#include "walk_moments.hpp"
 
 namespace {
 using namespace nine_vertex;
 constexpr int prefix_count = 1 << 21;
 enum class Test {
     Paths, Pentagons, Common, Optimized, Boundary, Hit, Records, Three,
-    Five, Recolor, Separated, Diagonals, Cycles, Packing
+    Five, Recolor, Separated, Diagonals, Cycles, Walks, Packing
 };
 
 void end_row(istream &row) {
@@ -620,6 +621,7 @@ struct Diagonals {
 
 struct Block {
     Separated induced;
+    WalkMoments walks;
     Third third;
     FivePath five;
     SideGain side{};
@@ -633,7 +635,8 @@ struct Block {
     map<Code, long long> degree;
     using DegreeTable = array<array<Int, N>, N>;
     bool local_cuts() const {
-        return test == Test::Separated || test == Test::Diagonals || test == Test::Cycles;
+        return test == Test::Separated || test == Test::Diagonals ||
+               test == Test::Cycles || test == Test::Walks;
     }
     bool exterior() const {
         return test == Test::Boundary || test == Test::Hit ||
@@ -689,6 +692,10 @@ struct Block {
             int bound;
             require(bool(head >> bound >> root_scale) && bound == 540 && root_scale == 50000000,
                     "invalid pentagon density");
+        } else if (kind == 'R') {
+            test = Test::Walks;
+            unit = WalkMoments::unit;
+            walks.read(head, in, root_scale);
         } else if (kind == 'Z') {
             test = Test::Diagonals;
             unit = Diagonals::unit;
@@ -773,7 +780,8 @@ struct Block {
                 require(test == Test::Packing, "unexpected cycle");
                 samples.read_cycle(row);
             } else if (kind == 'M') {
-                require(uses_band() && !local_cuts() && !band && bool(row >> w) && w > 0,
+                require(uses_band() && (!local_cuts() || test == Test::Walks) &&
+                            !band && bool(row >> w) && w > 0,
                         "invalid density moment");
                 band = w;
             } else if (kind == 'Z') {
@@ -853,7 +861,9 @@ struct Block {
         iota(p.begin(), p.end(), 0);
         do {
             Code t = restrict_to(g, p, 8);
-            if (test == Test::Cycles) {
+            if (test == Test::Walks) {
+                sum = add(sum, mul(band, walks.interval(t, false)));
+            } else if (test == Test::Cycles) {
                 sum = add(sum, mul(scale, -Diagonals::cycle(t, false)));
             } else if (test == Test::Diagonals) {
                 // The diagonal score needs all nine slots.
@@ -962,7 +972,10 @@ struct Block {
         iota(p.begin(), p.end(), 0);
         do {
             Code t = restrict_to(g, p, 9);
-            if (test == Test::Cycles) {
+            if (test == Test::Walks) {
+                ordinary = add(ordinary, mul(band, walks.interval(t, true)));
+                ordinary = add(ordinary, mul(scale, -walks.audit(t)));
+            } else if (test == Test::Cycles) {
                 ordinary = add(ordinary, mul(scale, -Diagonals::cycle(t, true)));
             } else if (test == Test::Diagonals) {
                 ordinary = add(ordinary, mul(scale, -Diagonals::audit(t)));
@@ -1064,6 +1077,7 @@ struct Block {
         for (Code g : types9) {
             Int sum = mul(factor(), nine(g));
             if (test == Test::Optimized) sum = add(sum, mul(scale, -side.sum9(g)));
+            if (test == Test::Walks) sum = add(sum, mul(scale, -walks.sum(g)));
             if (test == Test::Diagonals) sum = add(sum, mul(scale, -Diagonals::sum(g)));
             auto table = degrees(g, choices, seen);
             for (const auto &row : table)
@@ -1086,6 +1100,7 @@ struct Block {
         } else if (exterior()) {
             cout << (test == Test::Boundary ? "boundary cost" :
                      test == Test::Hit ? "first-hit saving" :
+                     test == Test::Walks ? "walk moments" :
                      test == Test::Cycles ? "pentagon density" :
                      test == Test::Diagonals ? "five diagonals" :
                      test == Test::Three ? "third-layer saving" :
@@ -1094,6 +1109,7 @@ struct Block {
                          "pentagon and edge " + to_string(induced.mode - Separated::matching) :
                      test == Test::Separated ? "induced matching " + to_string(induced.mode) :
                      test == Test::Recolor ? "seven-root recoloring" : "path records");
+            if (test == Test::Walks) cout << ", density " << walks.low << " to " << walks.high;
         } else if (test == Test::Optimized) {
             cout << "optimized side";
         } else if (test == Test::Common) {
@@ -1110,6 +1126,10 @@ struct Block {
             cout << ", margin (10^-12) " << decimal(mul(largest / (den / Separated::unit), -1)) << endl;
         else
             cout << ", margin (10^-9) " << decimal(mul(largest / (den / 1000000000), -1)) << endl;
+        if (test == Test::Walks) {
+            require(largest < mul(-WalkMoments::target, den / 100000), "insufficient walk bound");
+            return;
+        }
         if (test == Test::Cycles) {
             require(mul(largest, 1000000) < mul(-540, den), "insufficient pentagon density");
             return;
@@ -1138,21 +1158,22 @@ int main(int argc, char **argv) try {
     bool recolor = argc > 1 && string(argv[1]) == "--recolor";
     bool third = argc > 1 && string(argv[1]) == "--third";
     bool five = argc > 1 && string(argv[1]) == "--five";
+    bool walks = argc > 1 && string(argv[1]) == "--walks";
     bool diagonals = argc > 1 && string(argv[1]) == "--diagonals";
     bool remote = argc > 1 && string(argv[1]) == "--remote";
     bool matching = argc > 1 && string(argv[1]) == "--matching";
     bool packing = argc > 1 && string(argv[1]) == "--packing";
     bool vertices = argc > 1 && string(argv[1]) == "--vertices";
     int file = (intervals || opt || exterior || five || third || recolor || matching || remote ||
-                diagonals || packing || vertices) ? 2 : 1;
+                diagonals || walks || packing || vertices) ? 2 : 1;
     bool audit = argc == file + 2 && string(argv[file + 1]) == "--direct";
     require(argc == file + 1 || audit,
-            "usage: check-paths [--degrees|--side|--exterior|--five|--third|--recolor|--matching|--remote|--diagonals|--packing|--vertices] file [--direct]");
+            "usage: check-paths [--degrees|--side|--exterior|--five|--third|--recolor|--matching|--remote|--diagonals|--walks|--packing|--vertices] file [--direct]");
     ifstream in(argv[file]);
     require(bool(in), "cannot open input file");
     auto types8 = graphs(8), types9 = graphs();
     int blocks = matching ? Separated::matching : remote ? Separated::remote :
-                 five ? FivePath::Count : (vertices || diagonals) ? 2 :
+                 five ? FivePath::Count : (vertices || diagonals || walks) ? 2 :
                  (opt || third || recolor || packing) ? 1 : 3;
     for (int i = 0; i < blocks; ++i) {
         Block block;
@@ -1165,6 +1186,10 @@ int main(int argc, char **argv) try {
         } else if (packing) {
             require(block.test == Test::Packing && !block.samples.by_vertex,
                     "expected edge packing");
+        } else if (walks) {
+            constexpr int endpoints[] = {24858, 27000, 31970};
+            require(block.test == Test::Walks && block.walks.low == endpoints[i] &&
+                        block.walks.high == endpoints[i+1], "unexpected walk interval");
         } else if (diagonals) {
             require(block.test == (i ? Test::Cycles : Test::Diagonals), "expected five diagonals or density");
         } else if (remote) {

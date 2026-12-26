@@ -560,6 +560,27 @@ $$
 
 この 15 頂点の細分は、五角形の各頂点を 3 頂点ずつに置き換えた等号例にもある。上の 13 頂点の細分は五角形への準同型を持たない。元の五角形は全単射で写るので、$u$ の行き先をどこに選んでも、連続する 3 頂点のうち少なくとも一つの像と隣り合う。その像への長さ 2 の歩道は存在しない。
 
+### 期待値と分散による評価
+
+[定理 79](ErdosConjecture.pdf#page=144) ではグラフを固定し、頂点を復元抽出する。両端を独立に選び、長さ 3 の歩道で結べる確率を調べる。隣接する場合は同じ辺を 3 回通ればよい。隣接しない場合には、三角形がないので 4 頂点が全て異なる道になる。五角形を均等に膨らませた等号例では、両端が異なる部に入る確率 $4/5$ に等しい。
+
+端点 $u,v$ に加えて 1 頂点 $z$ を選び、この 3 頂点を固定する。さらに 3 頂点を選び、6 頂点の隣接関係に応じて[係数表](walk_moments.txt)の値 $Y$ を返す。固定した 3 頂点の下での平均を $y_z$ とする。追加の 3 頂点だけを独立に選び直して $Y'$ を得ると、
+
+$$
+\mathbb E[(1-Y)(1-Y')\mid u,v]
+=(1-\mathbb E_z y_z)^2+\operatorname{Var}_z(y_z).
+$$
+
+道がない非隣接対では $\mathbb E_z y_z\le0$ なので左辺は 1 以上になる。隣接対の損失を 0 とし、非隣接対では左辺を損失とすると、全体の平均は $0.1315$ 未満となる。したがって歩道が存在する確率は **86.85% 超** である。この評価は反例から任意に $n^2/10^5$ 本まで辺を消した後にも成り立つ。
+
+[補題 80](ErdosConjecture.pdf#page=145) で、各頂点から残りの $k-1$ 頂点への損失の和が $(k-1)\cdot0.1315$ 未満になるように $k$ 頂点を選ぶ。$k=8$ でもこの上限が 1 より小さいため、28 対のどれにも歩道がある。さらに、損失が大きい対を先に扱う。道の中央の辺を選ぶ際、ある頂点の次数が十分大きければその頂点だけを確保して相手は最後に決める。どの次数も小さければ 1 辺を選んで両端を確保する。[補題 81](ErdosConjecture.pdf#page=146) はこの手順で全ての道の内部頂点を異なるように選ぶための条件を与える。
+
+| 分岐頂点数 $k$ | 6 | 7 | 8 |
+|---|---:|---:|---:|
+| 十分条件 $n\ge N_k r$ の係数 $N_k$ | 1,220 | 1,780 | 6,000 |
+
+分岐頂点のうち隣接する対は辺をそのまま使い、非隣接対はそれぞれ長さ 3 の道を $r$ 本取る。$r=1$ なら各道が奇数長の $K_k$ の細分になる。これらの頂点数は十分条件で、最小値は分かっていない。
+
 ### 境界の辺と誘導道
 
 [定理 53](ErdosConjecture.pdf#page=101) は、$U=N(u)\cup N(v)$ と外側を結ぶ辺 1 本が、$uv$ を端の辺とする 4 頂点の誘導道を与えることを使う。$s=x(U)$ として $s(2-s)$ を両向きの辺で重み付きで足した値を $S$、向きを区別した誘導道の密度を $P_4$ と置く。定理 49 の範囲で
@@ -665,6 +686,7 @@ c++ -std=c++17 -O3 check_path_packing.cpp -o /tmp/check-paths
 /tmp/check-paths --matching induced_matching.txt --direct
 /tmp/check-paths --remote remote_pentagon.txt --direct
 /tmp/check-paths --diagonals pentagon_diagonals.txt --direct
+/tmp/check-paths --walks walk_moments.txt --direct
 python3 -B check_pentagon_grid.py
 python3 -B check_edge_order.py
 python3 -B check_exterior_cuts.py
@@ -683,6 +705,8 @@ python3 -B check_color_walks.py
 [五角形の表の検算](check_pentagon_grid.py) は 25,531 通りを列挙する。Lean では [90 通りに分岐する証明](anc/ChapterTwo/PentagonGrid.lean) から [頂点の座標](anc/ChapterTwo/PentagonPair.lean) を決め、[5 本の辺の追加](anc/ChapterTwo/PentagonBridges.lean) を証明した。[誘導マッチングの係数表](induced_matching.txt) は C++ で 4 区間すべてを照合する。[InducedMatching](anc/ChapterTwo/InducedMatching.lean) は標本の積の恒等式と、4 本の評価を仮定した確率や個数の下限を証明する。
 
 [五角形と離れた辺の整数表](remote_pentagon.txt) と [対角線と五角形の密度の整数表](pentagon_diagonals.txt) は、それぞれ 2 組の係数を検算する。[RemotePentagon](anc/ChapterTwo/RemotePentagon.lean) は 13 頂点の単射と符号付きマイナーを、[RemoteBounds](anc/ChapterTwo/RemoteBounds.lean) は辺を同時に加えても三角形ができないことを証明する。[MatchingReciprocals](anc/ChapterTwo/MatchingReciprocals.lean) は指定した辺を含むマッチングの評価、[PentagonDiagonals](anc/ChapterTwo/PentagonDiagonals.lean) は全ての道の内部頂点の単射、[DiagonalCount](anc/ChapterTwo/DiagonalCount.lean) は数値評価を仮定した五角形の個数を扱う。
+
+[歩道の係数表](walk_moments.txt) では、密度の区間ごとに 446 個の係数と 9 頂点の整数和を検査する。[WalkMoments](anc/ChapterTwo/WalkMoments.lean) は分散の式と道が塞がれる条件、[WalkSelection](anc/ChapterTwo/WalkSelection.lean) は分岐頂点の選択、[WalkRainbow](anc/ChapterTwo/WalkRainbow.lean) は中央の辺を取る補題、[WalkBounds](anc/ChapterTwo/WalkBounds.lean) は各定数の比較を証明する。3 組に分けて補題を適用する議論は原稿にある。
 
 [頂点と辺の削除の検算](check_pentagon_deletion.py) は [5 行に対応する 9 組の整数表](pentagon_deletion.txt) を使う。関数 `deletion_cut(weights, adj, deleted, removed)` は、削除する頂点と辺を確認してから元のグラフの分割を求める。`conjecture=True` を指定すると系 58 の追加の辺数も扱う。上の 7 閉路から始める 15、31、63 頂点の例で、得られた同色辺数は順に 7、27、109 本だった。
 
