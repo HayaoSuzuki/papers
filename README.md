@@ -8,6 +8,7 @@
 | A Divisor Criterion for Mixed van der Waerden Numbers | [PDF](MixedVanDerWaerdenNumbers/main.pdf) · [LaTeX](MixedVanDerWaerdenNumbers/main.tex) | [BibTeX](MixedVanDerWaerdenNumbers/references.bib) | [MixedVanDerWaerden](MixedVanDerWaerdenNumbers/anc/MixedVanDerWaerden.lean) |
 | Making Graphs without Short Odd Cycles Bipartite | [PDF](NearlyBipartiteGraphs/main.pdf) · [LaTeX](NearlyBipartiteGraphs/main.tex) | [BibTeX](NearlyBipartiteGraphs/references.bib) | [ChapterTwo](NearlyBipartiteGraphs/anc/ChapterTwo.lean) |
 | Cuts and odd-cycle packings in Erdős’s bipartization conjecture | [PDF](NearlyBipartiteGraphs/ErdosConjecture.pdf) · [LaTeX](NearlyBipartiteGraphs/ErdosConjecture.tex) | [BibTeX](NearlyBipartiteGraphs/references.bib) | [Entropy](NearlyBipartiteGraphs/anc/ChapterTwo/CycleEntropy.lean) · [Rounding](NearlyBipartiteGraphs/anc/ChapterTwo/PowerCut.lean) · [Four points](NearlyBipartiteGraphs/anc/ChapterTwo/FourPoints.lean) · [Endpoint allocation](NearlyBipartiteGraphs/anc/ChapterTwo/EndpointBudget.lean) · [Cycle weights and cuts](NearlyBipartiteGraphs/anc/ChapterTwo/WalkCover.lean) · [Small packings](NearlyBipartiteGraphs/anc/ChapterTwo/FlowRounding.lean) |
+| Sharp Bipartization Bounds for Triangle-Free Cubelike Graphs | [PDF](CubelikeGraphs/main.pdf) · [LaTeX](CubelikeGraphs/main.tex) | [BibTeX](CubelikeGraphs/references.bib) | [Parity cuts and Clebsch graph](CubelikeGraphs/anc/Cubelike.lean) · [Supporting lemmas](CubelikeGraphs/anc/Cubelike/Core.lean) · [Verification](CubelikeGraphs/README.md) |
 
 Each directory is self-contained. The manuscripts named `main.tex` print the principal Lean proofs using
 [Lean's listings approach](https://lean-lang.org/documentation/latex-syntax-highlighting/).
@@ -527,6 +528,10 @@ selects disjoint representatives from the families of middle edges.
 checks the constants. The C++ checker verifies both density intervals
 and the manuscript combines the groups of pairs.
 
+The [standalone cubelike graph article](CubelikeGraphs/main.pdf) includes
+[its own Lean proofs and integer certificate](CubelikeGraphs/README.md).
+It gives a direct spectral estimate for unequal fibers in Corollary 7.
+
 [Theorem 82](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=147)
 proves **$X_e\le N^2/32$ for every triangle-free cubelike graph**
 on $N=2^m$ vertices. A single parity check splits the vertices into
@@ -762,6 +767,13 @@ for paper in GeometricProgressions MixedVanDerWaerdenNumbers NearlyBipartiteGrap
     zip -FS -X -r "$paper.zip" main.tex main.bbl references.bib anc -x 'anc/.lake/*' '*/.*'
   ) || exit 1
 done
+
+(
+  cd CubelikeGraphs || exit 1
+  zip -FS -X CubelikeGraphs.zip main.tex main.bbl references.bib \
+    anc/lean-toolchain anc/lakefile.toml anc/lake-manifest.json \
+    anc/*.lean anc/Cubelike/*.lean anc/check_cubelike.cpp anc/cubelike_cuts.txt
+)
 ```
 
 ## Master's thesis
