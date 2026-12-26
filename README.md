@@ -527,6 +527,44 @@ selects disjoint representatives from the families of middle edges.
 checks the constants. The C++ checker verifies both density intervals
 and the manuscript combines the groups of pairs.
 
+[Theorem 82](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=147)
+proves **$X_e\le N^2/32$ for every triangle-free cubelike graph**
+on $N=2^m$ vertices. A single parity check splits the vertices into
+equal halves, each spanning at most $N^2/64$ edges. Equality holds
+precisely for balanced blow-ups of the Clebsch graph. If
+$X_e\ge(1/32-\varepsilon)N^2$ with $0\le\varepsilon\le1/4000$,
+adding at most $5\varepsilon N^2$ edges gives such a blow-up.
+The factor five is sharp.
+
+[Corollary 83](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=151)
+allows unequal fibers and exceptional edges. If the fractions in the
+fibers are $p_x$ and at most $e n^2$ edges have a difference outside
+the allowed sum-free set, $N\sum_x p_x^2+32e\le32/25$ suffices.
+Every subgraph retaining at least $31N/40$ vertices satisfies the
+conjecture at its own order.
+
+[Corollary 84](NearlyBipartiteGraphs/ErdosConjecture.pdf#page=151)
+gives a test for arbitrary triangle-free graphs using random binary
+labels. For a bijective labeling, a counterexample must change more
+than $3N^2/500$ unordered pairs on average when all labels are
+translated by the same uniform binary string.
+
+From `NearlyBipartiteGraphs/`, check the [integer certificate](NearlyBipartiteGraphs/cubelike_cuts.txt)
+with
+
+```sh
+c++ -O3 -std=c++17 check_cubelike.cpp -o /tmp/check-cubelike
+/tmp/check-cubelike cubelike_cuts.txt
+```
+
+The checker classifies 2,534,530 sum-free sets in five dimensions
+into 39 types. It verifies strictly negative scores on all 123,618
+normalized six-dimensional cases in each of eight density intervals.
+[Cubelike.lean](NearlyBipartiteGraphs/anc/ChapterTwo/Cubelike.lean)
+proves the character and sampling identities, the additive extension
+on dense slices and the transfer inequalities. The manuscript
+connects the bit patterns to the samples and classifies the slices.
+
 [Counterexample search](NearlyBipartiteGraphs/COUNTEREXAMPLES.md) gives the constructions,
 search ranges and commands for reproducing the weighted enumeration.
 Run `python3 check_counterexamples.py` for the explicit examples.

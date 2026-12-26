@@ -115,6 +115,7 @@ public import ChapterTwo.PentagonBridges
 public import ChapterTwo.InducedMatching
 public import ChapterTwo.DiagonalCount
 public import ChapterTwo.WalkBounds
+public import ChapterTwo.Cubelike
 public import ChapterTwo.Cubic
 public import ChapterTwo.Signing
 public import ChapterTwo.Matching

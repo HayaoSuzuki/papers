@@ -70,10 +70,10 @@ $C_5\cup K_2$. After any such deletion in a counterexample
 of order $n\ge59$, there is a pentagon with $\lfloor n/59\rfloor$
 paths of length three on each diagonal. All these paths have
 distinct internal vertices outside the pentagon.
-After the same deletions, more than $86.85\%$ of ordered
-vertex pairs are joined by walks of length three. For
-$n\ge6000$ there is a subdivision of $K_8$ with every path
-of length one or three.
+After these deletions, three-step walks join over $86.85\%$ of
+ordered pairs. For $n\ge6000$ we obtain a subdivision of $K_8$
+with paths of length one or three. For triangle-free cubelike
+graphs a linear cut gives the sharp bound $X_e\le n^2/32$.
 \end{abstract}
 
 \section{The conjecture and the main results}\label{sec:intro}
@@ -11042,6 +11042,378 @@ the indicated $K_8$. Take a maximal family. Its edge union
 must exceed $n^2/10^5$, and each subdivision uses at most
 $3\binom82=84$ edges.
 
+\section{Linear cuts in cubelike graphs}\label{sec:cubelike}
+
+Let $V=\mathbf F_2^m$, $m\ge1$, and $N=2^m$.
+A cubelike graph has vertices $V$ and joins $x,y$ when $x+y\in S$,
+where $0\notin S$. It is triangle-free precisely when $S$ is
+sum-free, that is, $s+t\notin S$ for all $s,t\in S$.
+Indeed, a violation gives the triangle $0,s,s+t$, and the three
+differences around any triangle sum to zero. Write $d=|S|/N$.
+
+\begin{theorem}\label{thm:cubelike}
+Every sum-free $S\subseteq V$ admits a nonzero linear functional
+$\ell:V\to\mathbf F_2$ with $|S\cap\ker\ell|\le N/16$.
+In the corresponding cubelike graph the two color classes have
+size $N/2$ and each spans at most $N^2/64$ edges. In particular,
+\[
+                      X_e\le N^2/32 .
+\]
+Equality holds precisely for balanced blow-ups of the Clebsch graph.
+If $0\le\epsilon\le1/4000$ and $X_e\ge(1/32-\epsilon)N^2$,
+adding at most $5\epsilon N^2$ edges gives such a blow-up.
+The factor five is sharp.
+\end{theorem}
+
+\subsection{Cuts and characters}
+
+Write $a=\one_S$, $\chi_\ell(s)=(-1)^{\ell(s)}$ and
+$\widehat a(\ell)=\EE_s a(s)\chi_\ell(s)$.
+All draws are independent and uniform unless shared explicitly.
+The cost of the linear cut divided by $N^2$ is
+\[
+    \frac{|S\cap\ker\ell|}{2N}=\frac{d+\widehat a(\ell)}4 .
+\]
+Each difference in the kernel gives a matching, half of whose
+edges lie in each class when $\ell\ne0$. The zero functional
+maximizes this cost, so a minimizer can be taken nonzero.
+
+For real $f$ on $V$ and $\gamma\in\mathbf R$ we have
+\begin{equation}\label{eq:cubeform}
+ \EE_{y,z} a(y+z) f(y) f(z)+(d-\gamma)\EE_y f(y)^2
+    =\sum_\ell (\widehat a(\ell)+d-\gamma)\widehat f(\ell)^2 .
+\end{equation}
+Indeed $\sum_\ell\chi_\ell(x)\chi_\ell(y)=N\one_{\{x=y\}}$,
+by pairing terms using a functional separating distinct $x,y$.
+This gives Fourier inversion and Parseval. Inserting the
+expansion of $a(y+z)$ gives the identity.
+For signs $f$, the cut cost divided by $N^2$ is
+$(d+\EE_{y,z}a(y+z)f(y)f(z))/4$. Since
+$\sum_\ell\widehat f(\ell)^2=1$, the best linear cut is optimal
+among all cuts. In particular, if the minimum normalized cost is
+at least $\gamma/4$, then \eqref{eq:cubeform} is nonnegative
+for \emph{every} real $f$.
+
+\subsection{The dense case and the extremizers}
+
+Suppose $d>3/10$ and the graph is nonbipartite. It contains a
+five-cycle. Indeed, if a shortest odd cycle has length $g$, each
+vertex has at most two neighbors on it. For a vertex on the
+cycle this follows from chordlessness. For an outside vertex
+with at least three neighbors, all cyclic gaps are at least two,
+and one is odd and at most $g-4$. This gives a shorter odd cycle.
+Counting incidences gives $gdN\le2N$, hence $g=5$.
+
+The five differences on the cycle sum to zero. No two coincide
+as that would leave three summing to zero. There is no proper
+nonempty dependence, by taking a complement if needed. Thus
+they span a four-space $U$ and form a set $C$ consisting of a
+basis and its sum. The Cayley graph on $U$ with steps $C$ is
+the Clebsch graph of Section~\ref{sec:profiles}.
+
+Choose a complement $Q$ to $U$ in $V$. For $x\in Q$ the set
+$T_x=\{u\in U:x+u\in S\}$ is independent in the Clebsch graph,
+since $C\subseteq S$. Every such set has size at most five,
+with equality only for translates of $C$. To see this, translate
+a member to zero. The other members must be among the ten
+distinct sums of two elements of $C$. Their pairs must intersect
+since disjoint pairs sum together to the fifth element.
+An intersecting family of pairs either has a common point or is
+contained in a triangle. Thus at most four pairs occur, with
+equality only for a full star, giving the claimed translate.
+
+Call $x$ good when $|T_x|=5$, and write $T_x=C+c(x)$ then.
+The shift is unique since a nonzero period would force even size.
+As $\EE_x|T_x|=16d>4.8$, more than $4/5$ of $Q$ is good.
+For good $x,y$ we have
+\[
+ T_{x+y}\subseteq U\setminus(T_x+T_y)=C+c(x)+c(y).
+\]
+Here $C+C=U\setminus C$. Thus $c(x+y)=c(x)+c(y)$ whenever
+all three arguments are good.
+
+For each $z$ take good $a,a+z$ and put $b(z)=c(a)+c(a+z)$.
+For a second choice $a'$, take $w$ with $w,w+z,w+a,w+a'$
+all good, possible by the union bound. We have
+$c(w)+c(a)=c(w+a)=c(w+z)+c(a+z)$. Thus
+$c(a)+c(a+z)=c(w)+c(w+z)$, and likewise for $a'$.
+Hence $b$ is well defined. Taking $a,a+z,a+z+t$ good gives
+$b(z)+b(t)=b(z+t)$. In particular
+\[
+   S\subseteq\pi^{-1}(C),\qquad \pi(x+u)=b(x)+u
+   \quad(x\in Q,\ u\in U),
+\]
+with $\pi$ a linear surjection.
+
+For each member of $C$ there is a functional on $U$ vanishing
+on just that member of $C$, by assigning value one on the other
+four. Pulling back gives five cuts. Each step in $S$ occurs in
+exactly one kernel. Consequently
+\[
+ \frac{X_e}{N^2}\le \frac{d}{10}\le\frac1{32},
+ \qquad
+ \frac{|\pi^{-1}(C)\setminus S|}{2N}
+       =\frac{5/16-d}{2}\le5\left(\frac1{32}-\frac{X_e}{N^2}\right).
+\]
+The left side of the second bound is the fraction of $N^2$ edges
+to add to get the balanced blow-up. For the full preimage,
+a functional factoring through $\pi$ vanishes on at least one
+step of $C$ downstairs, since their sum is zero. All other
+functionals vanish on half of each fiber. This proves equality
+for the full preimage, hence for every isomorphic graph.
+
+For sharpness, remove one step from each of the five fibers
+of the full preimage for arbitrarily large $N$. The best
+functional factoring through $\pi$ has $N/16-1$ remaining
+steps in its kernel. Each other functional has at least
+$5N/32-5$, which is larger for $N\ge64$. Thus the normalized
+deficit is $1/(2N)$ and the missing edge count is $5N/2$.
+Every balanced blow-up on $N$ vertices has the same edge count.
+
+\subsection{A strict gap at density at most three tenths}
+
+We prove $X_e/N^2<31/1000=1/32-1/4000$. Together with
+the dense case and the trivial bipartite case this will prove
+Theorem~\ref{thm:cubelike}. Suppose to the contrary that
+\eqref{eq:cubeform} is nonnegative for every $f$ at
+$\gamma=124/1000$, as it must be if the asserted gap fails.
+
+Choose a uniform linear map $L:\mathbf F_2^6\to V$ by taking
+six independent images of a basis. Put $D=L^{-1}(S)$.
+It is sum-free even when the map has a kernel. We construct
+a score of nonnegative expectation and verify that it is
+strictly negative for every possible $D$.
+
+\paragraph{Types.}
+Identify vectors with integers in binary. Encode a subset $H$
+of a five-space in a chosen basis by $\sum_{j\in H}2^j$.
+Its type is its orbit under invertible linear substitutions.
+Number the $39$ sum-free types from zero in increasing order of
+their smallest masks. Below we check this count and distinguish
+the types by the histograms of the sizes of their intersections
+with the $31$ hyperplanes.
+
+\paragraph{Scores on a five-space.}
+For a hyperplane $P$ of the six-space use the five-space
+$P$ with a uniform ordered basis. Write $h_j=a(Lj)$ in these
+coordinates for $0\le j<32$. The file \texttt{cubelike\_cuts.txt}
+has one block per closed density interval $[l/1000,h/1000]$.
+A block starts with $l,h$ and the number of rows, then two
+nonnegative arrays $\lambda,\mu$ of length $39$. Each subsequent
+row gives a letter, a root code and an integer array $w$ indexed
+from zero. Use a score of zero unless the root code matches.
+Read bit lists with the first entry least significant.
+
+For A take $g,b,c$ to be the codes of bits $0$ through $7$, $8$
+through $15$, and $16$ through $23$, respectively. At root $g$
+use $w_b w_c$ from an array of length $256$. Given the images
+of $1,2,4$, the indices $b,c$ are independent with the same law,
+so the conditional mean is a square.
+
+For B and C the root is $h_1$ and the array has length $128$.
+Write $(x,y,u,z,v)$ for the images of $(1,2,4,8,16)$ and let
+$F(y,u)$ denote $w$ at the seven-bit code of
+\[
+   a(x),\ a(y),\ a(x+y),\ a(u),\ a(x+u),\ a(y+u),\ a(x+y+u).
+\]
+Given $x$, put $f(y)=\EE_u F(y,u)$. The two scores are
+\[
+\begin{array}{c|l}
+ \mathtt B & F(y,u)F(z,v)\\
+ \mathtt C & h_{10}F(y,u)F(z,v)+(h_8-\gamma)F(y,u)F(y,v).
+\end{array}
+\]
+The conditional mean of B is $(\EE_y f(y))^2$.
+For C, $h_{10}=a(y+z)$. In the second product $y$ is shared
+and $z$ is unused, so $h_8=a(z)$ has mean $d$ independently
+of that product. This gives the left side of \eqref{eq:cubeform}.
+
+\paragraph{Scores using all six coordinates.}
+Write $t_P$ for the type of $D\cap P$, and put
+$q_P=|D\setminus P|/32$. Add the density score
+\[
+  \lambda_{t_P}(q_P-l/1000)+\mu_{t_P}(h/1000-q_P).
+\]
+Given the restriction of $L$ to $P$, every vector outside $P$
+has uniform image. Hence $\EE[q_P\mid L|_P]=d$, so the
+conditional mean is nonnegative in the chosen interval.
+
+For each ordered pair $P,R$ of distinct hyperplanes use the
+four-space $J=P\cap R$. Give $D\cap J$ root code $|D\cap J|$,
+except that a four-element set with sum zero has code $9$.
+A sum-free subset of $J$ has at most eight elements since
+translation by any member gives a disjoint set.
+An F row has length $39$ and contributes $w_{t_P}w_{t_R}$
+at its root. Given $L|_J$, the images of one additional basis
+vector from each plane are independent and uniform. Both
+types thus have the same conditional law and are independent.
+The conditional mean is a square.
+
+\paragraph{Integer comparison.}
+Average the A, B and C scores over all ordered bases of $P$.
+Add the density score and average over the $63$ choices of $P$.
+Add the mean of the F scores over all $63\cdot62$ ordered pairs.
+The resulting score depends only on $D$ up to linear substitution.
+The checker multiplies it by
+\[
+                4000\cdot 9999360\cdot63\cdot62,
+\]
+where $9999360=31\cdot30\cdot28\cdot24\cdot16$ is the number
+of ordered bases of a five-space. In particular, a type of size
+$r$ has each of its masks counted $9999360/r$ times. The two
+integer density factors are $125|D\setminus P|-4l$ and
+$4h-125|D\setminus P|$.
+
+For completeness, the following enumeration covers all cases.
+First enumerate the sum-free subsets of the $31$ nonzero vectors
+in a five-space, starting with the empty set. Adjoin points in
+increasing order. After adjoining $j$, forbid $j+s$ for all
+earlier points $s$. This excludes exactly the new violations
+involving a future point. On the $2534530$ masks take orbits under
+cyclic rotation of the coordinates and addition of the first
+coordinate to the second. The $39$ orbits have distinct hyperplane
+histograms. Since these histograms are invariant under all basis
+changes, the orbits give exactly the required types.
+
+Next take a hyperplane of maximum intersection size and move it
+to the first five coordinates, with intersection $H$ the least
+mask of its type. Write the other half of $D$ as $T$ in the last
+coordinate coset. Include $T=\varnothing$. Otherwise a shear
+fixing the hyperplane puts $0$ in $T$. The only sum-free
+constraint left is $(T+T)\cap H=\varnothing$. Enumerate
+increasingly, forbidding $x+H$ after inserting $x$.
+For each nonzero five-bit normal $j$, both halves of $T$ cut
+out by $j$ must have size at most $|H|-|H\cap j^\perp|$.
+These are precisely the maximality checks against the other
+hyperplanes. A violation persists on adding points.
+
+This leaves $123618$ cases, allowing repetitions up to linear
+substitution. For distinct six-bit normals $i,j$, let
+$w_i=|D\cap i^\perp|$. The intersection of their planes contains
+$(w_i+w_j+w_{i+j}-|D|)/2$ points of $D$, since each point is
+in one or three of the planes. For fixed $i$ use one $j$ from
+each pair $\{j,i+j\}$ to recover the histogram. Checking every
+case in every block gives the following maxima after scaling.
+\[
+\begin{array}{rr|r|r}
+ l&h&\text{rows}&\text{maximum}\\\hline
+ 0&166&50&-163576453841982074880\\
+ 166&172&57&-437707319792329359360\\
+ 172&177&69&-88144723997352271872\\
+ 177&183&69&-29630547607857463296\\
+ 183&190&78&-16945517010618040320\\
+ 190&200&68&-1024300513851310080\\
+ 200&230&41&-10439133543571783680\\
+ 230&300&23&-442997205913628835840
+\end{array}
+\]
+All are negative, contradicting nonnegative expectation. This
+finishes the proof of Theorem~\ref{thm:cubelike}.
+
+To find the rows, one can assign trial probabilities to six-space
+patterns and maximize a common lower bound on the expected scores
+of the current rows and the individual density inequalities.
+For each letter and root the expected score is a quadratic form
+in the entries of a new row. A negative eigenvalue supplies a
+new row to add to the linear program. When the common bound
+becomes negative, multiply each row by the square root of its
+dual weight, rescale and round to integers, scaling the density
+weights quadratically. Only the final integer comparison is
+used in the proof.
+
+\subsection{Unequal fibers and exceptional edges}
+
+\begin{corollary}\label{cor:cubefibers}
+Label the vertices of an $n$-vertex graph, $n>0$, by $V$.
+Write $p_x$ for the fraction with label $x$ and let $e n^2$
+be the number of edges whose label difference is outside a
+fixed sum-free set $S$. Then
+\[
+ \frac{X_e}{n^2}\le\frac1{32} N\sum_x p_x^2+e .
+\]
+In particular the conjectured bound holds if
+$N\sum_x p_x^2+32e\le32/25$. If $e=0$ it also holds for
+$N\sum_x p_x^2\le40/31$.
+\end{corollary}
+
+\begin{proof}
+Pull back the linear cut. For each $s\in S\cap\ker\ell$ the
+normalized cost is at most $\frac12\sum_x p_xp_{x+s}$.
+This is at most $\frac12\sum_x p_x^2$ by Cauchy--Schwarz,
+since translation permutes the labels. Apply
+Theorem~\ref{thm:cubelike} and charge each exceptional edge once.
+If $e=0$ and $d\le3/10$ use the strict bound $31/1000$ in place
+of $1/32$. If $e=0$ and $d>3/10$ the graph is bipartite or
+maps to the Clebsch graph, so Theorem~\ref{thm:smalltargets}
+applies without any restriction on the fibers.
+\end{proof}
+
+With equal fibers the allowance is $7n^2/800$ edges.
+Empty fibers are allowed. In particular every subgraph on at
+least $31N/40$ vertices of a triangle-free cubelike graph
+satisfies the conjecture, with the bound scaled to its own order.
+
+\subsection{A test without a prescribed set of steps}
+
+\begin{corollary}\label{cor:translation}
+Let $G$ be any triangle-free graph on $n>0$ vertices.
+Couple a uniform vertex with a uniform label in $V$, and write
+$\nu_x$ for the conditional distribution of the vertex at label
+$x$. For each $s$ take a uniform $x$, then independently draw
+vertices from $\nu_x$ and $\nu_{x+s}$. Write $q_s$ for the
+probability that they are adjacent, and put
+$\rho=\EE_s q_s(1-q_s)$. Then
+\[
+ \frac{X_e(G)}{n^2}\le
+ \max\left\{\frac{31}{1000}+\frac32\rho,\
+                 \frac1{32}+\frac{25}{48}\rho\right\}.
+\]
+In particular, every counterexample has $\rho>3/500$ for every
+such coupling, in every dimension.
+\end{corollary}
+
+For a bijection of the vertices with $V$, this parameter is
+\[
+             \rho=\frac{\EE_z |E(G)\mathbin{\triangle} E(G+z)|}{N^2},
+\]
+where $G+z$ translates both ends by $z$. For a fixed difference
+the two adjacency bits based at $x$ and $x+z$ are independent
+when $x,z$ are uniform. Ordered pairs count each edge twice.
+
+\begin{proof}
+Draw a label independently at each vertex using the reverse
+conditional law. For any functional $\ell$, the expected cost
+of its pullback divided by $n^2$ is
+$\frac12\EE_s q_s\one_{\{\ell(s)=0\}}$. Indeed, sample two
+independent uniform vertices with their labels. Equal vertices
+make no contribution. The two labels have the same distribution
+as $x,x+s$ for independent uniform $x,s$.
+
+Sampling three independent vertices given labels $x,x+s,x+s+t$
+and averaging over $x$ gives $q_s+q_t+q_{s+t}\le2$.
+Consequently $S=\{s:q_s>2/3\}$ is sum-free, including when the
+labels can coincide. The contribution from outside $S$ is at
+most $3\rho/2$ since $q_s\le3q_s(1-q_s)$ there.
+For $|S|\le3N/10$ the strict gap proved above bounds the
+contribution from $S$ by $31/1000$ for some functional.
+If the cubelike graph is bipartite, its optimal linear cut
+has zero cost on $S$.
+
+Otherwise, in the remaining dense case we have
+$S\subseteq D=\pi^{-1}(C)$ with the five cuts constructed
+above. If $\sum_{s\in D}q_s\le31N/100$, averaging these cuts
+bounds the contribution from $D$ by $31/1000$. The remaining
+steps lie outside $S$. If the sum is larger, then
+$\sum_{s\in D}(1-q_s)<N/400$. For $t\notin D$ the set
+$D\cap(D+t)$ has size at least $N/8$, since every element of
+$U\setminus C$ has at least two ordered representations as a
+sum from $C$. Summing $q_t\le(1-q_s)+(1-q_{s+t})$ over this
+intersection gives $q_t<1/25$. Thus off $D$ the cost is at most
+$25\rho/48$. On $D$ the five cuts give cost at most $1/32$.
+In each case some labeling realizes at most the expected cost.
+Both bounds are at most $1/25$ when $\rho\le3/500$.
+\end{proof}
+
 \appendix
 \section{Rounding a fractional cycle packing}\label{sec:power}
 
@@ -11802,6 +12174,19 @@ $1-(1-Y)(1-Y')$ on nonedges after averaging, interchanging the
 ends in the second trial. Each block checks all marked coefficients
 and the bound averaged over the four marks.
 
+For Theorem~\ref{thm:cubelike} run
+\begin{verbatim}
+c++ -O3 -std=c++17 check_cubelike.cpp -o /tmp/check-cubelike
+/tmp/check-cubelike cubelike_cuts.txt
+\end{verbatim}
+The checker uses bit masks and signed $128$-bit sums.
+Each block has at most $100$ rows, entries of magnitude at
+most $10^7$ and density weights at most $10^{14}$.
+The F products grouped by root and pair of types sum to at
+most $10^{16}$ in absolute value and fit in signed $64$ bits.
+The absolute sum after scaling is at most
+$202\cdot10^{14}\cdot4000\cdot9999360\cdot63\cdot62<2^{103}$.
+
 For Theorem~\ref{thm:fivepacking} use
 \texttt{--packing pentagon\_packing.txt} and
 \texttt{--vertices vertex\_packing.txt}. On each of the $410$
@@ -12132,6 +12517,18 @@ existence of the eight branches from the moment bounds, and the
 numerical inequalities for both selection rules. The score
 interpretation, clique count and assembly of the three groups
 are in the text.
+
+\texttt{Cubelike} proves character orthogonality, inversion,
+Parseval and the quadratic identity for a separating symmetric
+family of binary characters. It expands the two trials in row C
+and derives a cheap character from negativity of the combined
+sum. It proves that four translates of the good set meet and
+that the shifts on good slices extend additively. It checks the
+dense-case estimate, the correlation and budget inequalities
+for unequal fibers and the estimate for rare differences.
+The classification of the slices, the connection between samples
+and bit patterns and the orbit argument are in the text. The
+integer sums are checked by C++.
 
 \texttt{PentagonWalks} proves the bound on weighted completions
 of one edge. \texttt{PentagonHits} checks the sum over rotations,
